@@ -13,3 +13,13 @@ STUDIO-LOCAL SWEEPS: retired-block-name retarget, 19/08/2026. Upstream story-bib
        - No longer standalone — World Plate folded into the § SLOT 5 — ASSETS location asset line (`@x_plate = the location — ...`), with grade selection sitting in § SLOT 10 — LIGHT & COLOUR.
        - Inverted — Cross-Frame Rules became § SLOT 16 — LOCKS, restated as a positive ordered chain of what holds rather than a list of prohibitions.
      Loci, named by enclosing section (never by line number): four of the five director-handoff bullets (voice, movement/stillness, aesthetic era, ensemble dynamics — the production-rules bullet names no retired block and is unchanged) and the closing paste-verbatim paragraph under § TWO WAYS THE BIBLE GETS USED / Mode 2 - Context source for a video prompt director skill; the bible-feeds-the-director mapping item under § THE BUILD FLOW / Step 7, "Paired-with-director-skill mode"; and the Speech/Movement/Stillness feeder bullets under `references/character-section-format.md` § Rules, rule 1 (wrapped in that file).
+
+Vault adaptation (plan 177, 13/11/2026): the save line in the "Ship the file" step
+under § THE BUILD FLOW / Step 7 saves to the active chat's `outputs/` folder, else
+`Notes/`, or the project's `02 Working/` folder when the user names a project, never
+`03 Deliverables/` (upstream: `/mnt/user-data/outputs/[working-title-slug].md`).
+Carry over any future upstream drop.
+
+Vault adaptation (plan 179, 17/11/2026): the fallback save folder in the
+"Ship the file" step is `Inbox/` (was `Notes/`), after the vault renamed its root
+`Notes/` folder. Carry over any future upstream drop.

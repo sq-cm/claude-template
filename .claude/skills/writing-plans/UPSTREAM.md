@@ -28,3 +28,7 @@ Vault adaptation (plan 148): one sentence added to the Global Constraints templa
 time figures at AGENTS.md § Time Estimates & Status. The upstream "2-5 minutes" step line is
 kept as step granularity, not a duration prediction.
 Re-sync rule: carry these adaptations over any future upstream replace.
+
+Vault adaptation (plan 177, 13/11/2026): "(recommended)" removed from the
+Orchestrator-dispatched option under Execution Handoff, so neither option is
+presented as the default. Carry over any future upstream replace.

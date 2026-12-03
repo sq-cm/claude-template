@@ -13,11 +13,19 @@ replace (this file is deliberately ~70 lines against upstream's ~136):
 - Completed the shame-framing removal the 11/07/2026 (W19) note claimed was already
   done: removed "dishonesty, not efficiency" (upstream Overview), the "just this
   once" / "tired and wanting work over" red flags, and the "I'm tired | Exhaustion
-  ≠ excuse" pair — the excuse pairs are compressed into the trigger table's fatigue
-  and hedged-wording rows, not deleted outright.
+  ≠ excuse" pair — the excuse pairs were compressed into the trigger table's fatigue
+  and hedged-wording rows (the fatigue row was later deleted by plan 177).
 - Merged Common Failures, Red Flags - STOP, Rationalization Prevention, and most of
   Key Patterns into the single trigger table below.
 - Kept two Key Patterns examples: Tests, and the vault-adapted Agent delegation.
 - Dropped The Bottom Line section.
 - Kept intact and verbatim: the Iron Law, the Gate Function, the spirit-over-letter
-  clause (now a table row), and the "Rule applies to" list.
+  clause (now a table row), and the "Rule applies to" list (its last item was later
+  reworded by plan 177).
+
+Vault adaptation (plan 177, 13/11/2026): the trigger table's "Fatigue or time
+pressure" row was deleted. Under When To Apply, "**ALWAYS before:**" became
+"**Apply before:**", and the last "Rule applies to" item now reads "any
+communication suggesting completion or correctness" (upstream: "ANY communication
+suggesting completion/correctness"), so that list is no longer fully verbatim.
+Carry over any future upstream replace.

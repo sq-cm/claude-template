@@ -13,3 +13,9 @@ removed the npx skills check key-command line.
 Re-sync rule: carry the Vault note over any future upstream replace.
 Second adaptation (drift-audit F19): description narrowed to explicit skill-ecosystem
 requests so discovery doesn't compete with grill-me intake.
+
+Vault adaptation (plan 177, 13/11/2026): the "Use this skill when the user:" bullet
+list under When to Use This Skill is replaced by one sentence limiting the skill to
+explicit find, search or install requests, matching the narrowed description;
+ordinary "how do I do X" requests go through normal intake.
+Carry over any future upstream replace.
