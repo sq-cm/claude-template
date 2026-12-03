@@ -63,18 +63,26 @@ INPUT=$(cat)
 # degraded path only; this block is defence-in-depth, not the primary layer
 # (that's the jq-based checks below, which run whenever jq exists).
 if ! command -v jq >/dev/null 2>&1; then
-    # .env.example / .mcp.json.example exemption — checked first, same
-    # ordering rationale as the jq path's exemptions further down.
-    case "$INPUT" in
-        *'.env.example"'*|*'.mcp.json.example"'*) exit 0 ;;
-    esac
-    case "$INPUT" in
+    # .env.example / .mcp.json.example exemption: delete those two names
+    # from a copy of the input and run the block patterns on the copy. An
+    # early `exit 0` on any mention would let one `.env.example` anywhere in
+    # the input (Grep's search regex, say) wave through a `.env` path in
+    # another field. Only quote-terminated names are deleted, keeping the
+    # quote, so a glob such as `**/.env.example*` or `.env.example.local`
+    # still blocks, as it does under jq (plan 205). Accepted residual, older
+    # than plan 205: a glob value ending in an example name with a longer
+    # basename (`*.env.example`, `prod.env.example`) passes here where jq
+    # blocks; it can reach only files whose names end in an example name.
+    _Q='"'
+    _RAW=${INPUT//.env.example$_Q/$_Q}
+    _RAW=${_RAW//.mcp.json.example$_Q/$_Q}
+    case "$_RAW" in
         *'"path":"'*'.env"'*|*'"file_path":"'*'.env"'*|*'"glob":"'*'.env'*|*'"pattern":"'*'.env'*)
             echo "BLOCKED: degraded no-jq check — raw tool input references a .env* path/glob/pattern; jq is unavailable so this is a conservative substring block rather than the primary parser-based check. (.env.example is the readable exception.)" >&2
             exit 2
             ;;
     esac
-    case "$INPUT" in
+    case "$_RAW" in
         *'"path":"'*'.mcp.json"'*|*'"file_path":"'*'.mcp.json"'*|*'"glob":"'*'.mcp.json'*|*'"pattern":"'*'.mcp.json'*)
             echo "BLOCKED: degraded no-jq check — raw tool input references .mcp.json; jq is unavailable so this is a conservative substring block rather than the primary parser-based check. (.mcp.json.example is the readable exception.)" >&2
             exit 2
