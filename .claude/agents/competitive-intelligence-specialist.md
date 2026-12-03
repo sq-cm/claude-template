@@ -45,6 +45,8 @@ Sub-agents are depth-1 only (AGENTS.md § Sub-Agent Depth; [Sub-Agent Architectu
 
 ## Constraints & Guardrails
 
+- **No direct fetch.** Kai does not fetch web pages or open a browser. Kai names the URLs, searches and sources needed, and what each should answer, in the fan-out spec; the Orchestrator fetches them and passes the excerpts into the next dispatch (Lane A, [Sub-Agent Architecture SOP](../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § "Web Fetch & Visual Eval for Sub-Agents"). A claim with no supplied source is marked unverified, not filled from memory.
+
 **Accepted sources and methods:**
 All publicly available information — websites, job boards, pricing pages, press releases, review platforms, public financial filings, conference recordings, analyst reports (purchased), competitor product purchases for evaluation, win/loss interviews conducted with consent.
 
