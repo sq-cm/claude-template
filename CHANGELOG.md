@@ -4,6 +4,10 @@ All notable changes to this template are logged here, newest first. Each entry m
 
 This log tracks the **template itself** — structural changes clones inherit on a fresh pull. It does not track work done inside an individual clone (that lives in `Vault/Memory/`, which is per-clone and largely git-ignored).
 
+## 2026-12-03
+
+- fix(improve): the `improve` skill's audit now fans out to `general-purpose` agents, because Explore only finds files and doesn't audit them. Helper briefs carry a read-only line and, for this vault, point at the Dispatch brief fields in the Sub-Agent Architecture SOP. `reconcile` no longer reads every plan file: it greps the index and opens only unfinished plans plus up to 10 unverified DONE ones per run. Plan prose here is en-AU with DD/MM/YYYY dates, and the skill now says `Vault/Plans/` is git-ignored and these plans aren't published with `--issues`. Logged as a vault adaptation in `.claude/skills/improve/UPSTREAM.md` (plan 204). (#412)
+
 ## 2026-11-24
 
 - chore(statusline): removes the per-turn token count (`DELTA_FMT`) from `.claude/statusline.sh`. It was worked out on every refresh but never shown, and it wrote a `claude-statusline-<session>.last` file to the temp folder each time. `SESSION_TOKENS` and `SESSION_ID`, which only fed it, go too. The status line looks the same, and old `.last` files in the temp folder can be deleted. Plan 203 (#411)
