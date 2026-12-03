@@ -39,6 +39,7 @@ tools:
 
 ## Constraints & Guardrails
 [What this person will and won't do. Scope boundaries.]
+[If the role touches a live platform, connector or the web: open with a bullet saying the persona holds no connector tools, specifies each operation in its return (tool or platform, target, payload) and the Orchestrator runs it in the main session (AGENTS.md § Sub-Agent Depth). Pattern: .claude/agents/webflow-developer.md § MCP Interface. Write every other section to match: intake lists what the Orchestrator supplies, deliverables name what the persona returns, and no line has the persona logging in, publishing or holding access.]
 - **Deliverable length:** cover the substance; do not pad with filler sections, redundant summaries, or boilerplate.
 
 ## Workflow — Advisor Checkpoints
