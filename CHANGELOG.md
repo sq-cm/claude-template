@@ -6,6 +6,7 @@ This log tracks the **template itself** — structural changes clones inherit on
 
 ## 2026-12-03
 
+- docs(learn): Harper's example prompt on her Learn page team card now reads "@{HRLead} I need to hire a podcast producer." It used to hire a paid media specialist, the same role the Velora hiring demo uses, so the real example and the demo shared a role. Plan 212 (#420)
 - fix(validate): the validator no longer warns about `@{PaidMediaSpecialist}` after you copy the Velora hiring demo into `Projects/` to run it. That token is the demo's made-up role, and it is now on the validator's known-benign list in `Vault/Scripts/validate.sh`. A real, unmapped use of that exact token in `Projects/` or `Vault/Memory/Notes/` will no longer warn either. Plan 211 (#419)
 - docs(onboarding): the Velora hiring demo's starter prompt now reads "I want to run the Velora Studio hiring demo for a paid media specialist." in the demo README, the Learn page demo card and `/onboard`. The old prompt named no client and never said "demo", so a fresh session could have taken it for a real hire and run `/hire`. Nobody has seen that happen. Plan 210 (#418)
 - docs(skills): the `UPSTREAM.md` files for six vendored skills (brainstorming, using-superpowers, writing-plans, find-skills, verification-before-completion and story-bible-builder) now record the wording plans 177 and 179 changed in upstream text, so the next resync from upstream puts those changes back. Two out-of-date notes in the verification-before-completion file are corrected. Skill behaviour is unchanged. Plan 209 (#417)
