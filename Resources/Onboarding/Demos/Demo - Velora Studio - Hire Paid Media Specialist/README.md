@@ -34,7 +34,7 @@ A hiring pipeline exercise. Velora Studio has a paid media campaign to run — a
 10. Draft Reed's name-map entry and file-path table row in `02 Working/roster-announcement-template.md`; leave the live `Vault/Memory/theme-name-map.md` alone (a real hire updates it through `/hire`). Root `AGENTS.md` stays untouched; its `## Theme & Roster` section just points to the name map
 
 ## How to start
-Tell the Orchestrator: *"I want to run the paid media specialist hiring pipeline."*
+Tell the Orchestrator: *"I want to run the Velora Studio hiring demo for a paid media specialist."*
 
 **Work in a copy.** Before any work, the Orchestrator copies this folder into `Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - Velora Studio - Hire Paid Media Specialist" Projects/`, skipped if `Projects/Demo - Velora Studio - Hire Paid Media Specialist/` already exists). Every path in "What you need to complete" means the copy, not this folder.
 
