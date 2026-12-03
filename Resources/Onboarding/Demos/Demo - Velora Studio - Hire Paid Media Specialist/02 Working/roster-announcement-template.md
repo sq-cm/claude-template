@@ -16,19 +16,19 @@ Routing: any request for paid search, paid social, campaign setup, budget manage
 
 ## Roster Update
 
-The team roster in `Vault/Memory/theme-name-map.md` has been updated:
+Draft roster update for Reed. In this demo it stays in this file and the live `Vault/Memory/theme-name-map.md` is left alone (a real hire applies it there through `/hire`):
 
 | Role Token | Current Name | Role | File |
 |---|---|---|---|
 | `@{PaidMediaSpecialist}` | Reed | Paid Media Specialist | .claude/agents/paid-media-specialist.md |
 
-*(Add `PaidMediaSpecialist: Reed` to the name map and this row to the file-path table in `Vault/Memory/theme-name-map.md` — that's the only file to update. Root `AGENTS.md`'s `## Theme & Roster` section just points to the name map and never changes per-hire.)*
+*(Name-map entry: `PaidMediaSpecialist: Reed`. File-path table row: the row above. A real hire adds both to `Vault/Memory/theme-name-map.md`, the only file to update. Root `AGENTS.md`'s `## Theme & Roster` section just points to the name map and never changes per-hire.)*
 
 ---
 
 ## Next steps
 
-- [ ] Persona file saved to `.claude/agents/paid-media-specialist.md`
-- [ ] `Vault/Memory/theme-name-map.md` updated with new role token (name map entry + file-path table row)
+- [ ] Persona file saved to `02 Working/paid-media-specialist.md` in the copy (a real hire saves to `.claude/agents/` through `/hire`)
+- [ ] Name-map entry and file-path table row drafted above (a real hire adds them to `Vault/Memory/theme-name-map.md` through `/hire`)
 - [ ] Orchestrator announcement logged (this file)
 - [ ] First task routed: Velora Studio paid media campaign

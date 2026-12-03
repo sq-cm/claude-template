@@ -28,7 +28,7 @@ A client (Velora Studio) wants to run paid advertising across Google and Meta to
 
 ---
 
-*Orchestrator's note: Once permission is granted, this follows the standard hiring pipeline:*
-1. *The Senior Researcher researches the role → writes brief to `Resources/Research/paid-media-specialist-brief.md`*
-2. *The HR Lead reads brief → builds persona at `.claude/agents/paid-media-specialist.md`*
-3. *The Orchestrator announces hire + updates the team roster in `Vault/Memory/theme-name-map.md` (root `AGENTS.md` only points to it — never edited per-hire)*
+*Orchestrator's note: Once permission is granted, this follows the standard hiring pipeline. In this demo every step writes to the copy's `02 Working/`:*
+1. *The Senior Researcher researches the role → writes brief to `02 Working/ryan-research-brief.md` (a real hire writes to `Resources/Research/paid-media-specialist-brief.md` through `/hire`)*
+2. *The HR Lead reads brief → builds persona at `02 Working/paid-media-specialist.md` (a real hire writes to `.claude/agents/paid-media-specialist.md` through `/hire`)*
+3. *The Orchestrator announces hire + drafts the roster update in `02 Working/roster-announcement-template.md` (a real hire updates `Vault/Memory/theme-name-map.md` through `/hire`; root `AGENTS.md` only points to it — never edited per-hire)*

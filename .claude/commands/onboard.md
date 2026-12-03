@@ -301,7 +301,7 @@ Print the following block exactly:
 
 **Want to try something straight away? Here are five sample projects — just copy and send any one of them.**
 
-The `Resources/Onboarding/Demos/` folder contains 5 half-finished sample projects. Each one teaches a different workflow layer. No setup needed. Work through them in order — each builds on what the previous one introduced.
+The `Resources/Onboarding/Demos/` folder contains 5 half-finished sample projects. Each one teaches a different workflow layer. No setup needed: {Orchestrator} copies each one into `Projects/` first, so the originals stay as they are and `/update` keeps working. Work through them in order — each builds on what the previous one introduced.
 
 | # | Project | What it teaches |
 |---|---------|-----------------|
@@ -350,4 +350,4 @@ To begin any project, just copy and send the prompt below.
 **5. Demo - Velora Studio - Hire Paid Media Specialist** ★ *teaches the hiring pipeline*
 > I want to run the paid media specialist hiring pipeline.
 
-*The Orchestrator confirms the gap, routes to the Senior Researcher (research brief), then the HR Lead (persona file), then updates the roster. This is the most important meta-workflow — it teaches how the team grows.*
+*The Orchestrator confirms the gap, routes to the Senior Researcher (research brief), then the HR Lead (persona file), then drafts the roster update in your copy without applying it. This is the most important meta-workflow — it teaches how the team grows.*

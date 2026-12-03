@@ -181,7 +181,7 @@ ambiguous, rebuild).
 
 ## Demo projects
 
-Demo projects (for learning the system) live under `Resources/Onboarding/Demos/` — not in `Projects/`. See that folder's README for the index.
+The template originals of the demo projects (for learning the system) live under `Resources/Onboarding/Demos/`. Before any work on a demo, the Orchestrator copies its folder into `Projects/`, so the originals stay untouched. The index is in [Resources/Onboarding/Demos/README.md](../Onboarding/Demos/README.md).
 
 ---
 

@@ -2,7 +2,7 @@
 **Researcher:** the Senior Researcher
 **Date:** 2026-01-06
 **Status:** IN PROGRESS — 3 sections incomplete
-**Output path:** `Resources/Research/paid-media-specialist-brief.md`
+**Output path:** `02 Working/ryan-research-brief.md` in the copy (a real hire saves to `Resources/Research/`; `/hire` does that step)
 
 ---
 

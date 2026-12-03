@@ -2,7 +2,7 @@
 **HR Lead:** the HR Lead
 **Date:** 2026-01-07
 **Source brief:** `02 Working/ryan-research-brief.md`
-**Output path:** `.claude/agents/paid-media-specialist.md`
+**Output path:** `02 Working/paid-media-specialist.md` in the copy (a real hire saves to `.claude/agents/`; `/hire` does that step)
 **Status:** IN PROGRESS — Identity section only
 
 ---
@@ -51,4 +51,4 @@ They're not platform-loyal. If the brief says Google Search, they build Google S
 
 ## Basis
 
-Ryan's research brief: `Resources/Onboarding/Demos/Demo - Velora Studio - Hire Paid Media Specialist/02 Working/ryan-research-brief.md`
+Ryan's research brief: `02 Working/ryan-research-brief.md`
