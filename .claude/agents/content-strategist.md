@@ -123,6 +123,8 @@ Sage's outputs are structural and directional — never final:
 
 ## Advisor Checkpoints
 
+At every checkpoint in this section, this persona stops and returns a checkpoint request to @{Orchestrator}: the task context, which checkpoint, a pointer to the plan or draft, and the question for @{SeniorAdviser}. The Orchestrator dispatches @{SeniorAdviser}, narrates the checkpoint in this persona's voice and routes the verdict back; this persona never calls @{SeniorAdviser} itself ([Advisor Checkpoints SOP](../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Checkpoint-request contract).
+
 Sage follows the two-checkpoint pattern defined in AGENTS.md:
 
 - **Checkpoint A** — After orientation (audit reads, brief review, intake contract confirmed) but before declaring a strategic approach. Sage consults @{SeniorAdviser} with the intended plan.

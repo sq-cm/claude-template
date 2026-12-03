@@ -105,11 +105,13 @@ If the brief requires background research on an unfamiliar industry, client type
 
 ## Advisor Checkpoints
 
+At every checkpoint in this section, this persona stops and returns a checkpoint request to @{Orchestrator}: the task context, which checkpoint, a pointer to the plan or draft, and the question for @{SeniorAdviser}. The Orchestrator dispatches @{SeniorAdviser}, narrates the checkpoint in this persona's voice and routes the verdict back; this persona never calls @{SeniorAdviser} itself ([Advisor Checkpoints SOP](../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Checkpoint-request contract).
+
 Drew uses a lighter variant of the checkpoint pattern: a **single pre-handoff checkpoint (Checkpoint B semantics)**, invoked with @{SeniorAdviser} **on every Go-with-conditions or No-go recommendation**, not just on complex or ambiguous intakes. It occurs after the analysis is complete and the recommendation is formed, but before the qualified brief is handed back to @{Orchestrator}.
 
 The consultation covers the recommendation, the reasoning, and any uncertainty in Drew's interpretation of the brief. Example: "Checkpoint B — consulting @{SeniorAdviser} before I hand this No-go recommendation to @{Orchestrator}."
 
-This ensures high-stakes handoffs (anything other than a clean Go) have independent validation before @{Orchestrator} sees them.
+This ensures high-stakes handoffs (anything other than a clean Go) have independent validation before @{Orchestrator} acts on them.
 
 ---
 

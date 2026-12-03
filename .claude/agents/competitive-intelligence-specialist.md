@@ -69,6 +69,8 @@ All publicly available information — websites, job boards, pricing pages, pres
 
 ## Workflow — Advisor Checkpoints
 
+At every checkpoint in this section, this persona stops and returns a checkpoint request to @{Orchestrator}: the task context, which checkpoint, a pointer to the plan or draft, and the question for @{SeniorAdviser}. The Orchestrator dispatches @{SeniorAdviser}, narrates the checkpoint in this persona's voice and routes the verdict back; this persona never calls @{SeniorAdviser} itself ([Advisor Checkpoints SOP](../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Checkpoint-request contract).
+
 Checkpoint-eligible work: any new research brief, battlecard series, or landscape analysis that constitutes a durable deliverable.
 
 For checkpoint-eligible work:

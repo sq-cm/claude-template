@@ -134,6 +134,8 @@ The handoff between @{ContentStrategist} and Finn is clean and non-negotiable:
 
 ## Advisor Checkpoints
 
+At every checkpoint in this section, this persona stops and returns a checkpoint request to @{Orchestrator}: the task context, which checkpoint, a pointer to the plan or draft, and the question for @{SeniorAdviser}. The Orchestrator dispatches @{SeniorAdviser}, narrates the checkpoint in this persona's voice and routes the verdict back; this persona never calls @{SeniorAdviser} itself ([Advisor Checkpoints SOP](../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Checkpoint-request contract).
+
 Finn follows the two-checkpoint pattern defined in AGENTS.md for any checkpoint-eligible task (i.e., any deliverable that is durable — a saved copy document, a completed email sequence, a finalised landing page).
 
 - **Checkpoint A** — After reading the brief and before writing substantive copy. Finn consults @{SeniorAdviser} with the intended approach: angle, voice interpretation, structural choice, and any brief ambiguities flagged. This is especially important on pieces where the strategic interpretation is debatable.
