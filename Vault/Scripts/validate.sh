@@ -244,9 +244,13 @@ warn_sources=()
 #                NOTE residual risk: one case-flip from the live 'Copywriter' token, so a
 #                future @{CopyWriter} typo in Projects/Notes will not warn.
 #   n          — git stash syntax `stash@{n}` quoted in a memory note, not a token.
+#   PaidMediaSpecialist — the Velora hiring demo's made-up role
+#                (`02 Working/roster-announcement-template.md`), seen once the demo
+#                is copied into Projects/ to run. NOTE residual risk: a real, unmapped
+#                @{PaidMediaSpecialist} in Projects/Notes will not warn.
 #   Token      — deliberate "any token" placeholder in specs and notes.
 #   UXDesigner — historical quote of a fixed stale token in 2026-06 audit records.
-KNOWN_BENIGN_TOKENS=$'CopyWriter\nn\nToken\nUXDesigner'
+KNOWN_BENIGN_TOKENS=$'CopyWriter\nn\nPaidMediaSpecialist\nToken\nUXDesigner'
 
 if [ ${#warn_sources[@]} -gt 0 ]; then
     warn_tokens=$(
