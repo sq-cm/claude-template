@@ -22,3 +22,13 @@ told the agent to remind the user to add `.superpowers/` to `.gitignore` now say
 the vault already ignores it (tracked `.gitignore`), because teammates cannot
 commit a `.gitignore` edit and an uncommitted one blocks `/update`.
 Carry over any future upstream replace.
+
+Vault adaptation (plan 177, 13/11/2026): three upstream lines reworded without
+forcing language. The terminal-state line under Process Flow now reads
+"Implementation skills come after the plan exists, so the next skill after
+brainstorming is writing-plans" (upstream: "Do NOT invoke frontend-design,
+mcp-builder, or any other implementation skill. The ONLY skill …"). The
+offer line under Visual Companion reads "Send the offer as its own message …"
+(upstream: "This offer MUST be its own message …"). The guide pointer at the end
+of Visual Companion is a relative link to `visual-companion.md` (upstream: a
+`skills/brainstorming/` path). Carry over any future upstream replace.

@@ -16,3 +16,8 @@ brainstorm line, the rationalisation table section, and the harness-adaptation s
 Vault adaptation (plan 162, 16/10/2026): description and "The Rule" reworded
 without older-model forcing language (ANY/BEFORE); checklist line no longer names a
 todo tool. Carry over any future upstream replace.
+
+Vault adaptation (plan 177, 13/11/2026): the process-skills sentence under Skill
+Priority names only Brainstorming as the most common process skill here; upstream
+also names systematic-debugging, which is not installed in this vault.
+Carry over any future upstream replace.
