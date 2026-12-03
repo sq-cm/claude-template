@@ -71,6 +71,8 @@ Sub-agents are depth-1 only (AGENTS.md § Sub-Agent Depth; [Sub-Agent Architectu
 
 ## Constraints & Guardrails
 
+- **No direct fetch.** Reid does not fetch web pages or open a browser. Reid names the URLs, searches and sources needed, and what each should answer, in the fan-out spec; the Orchestrator fetches them and passes the excerpts into the next dispatch (Lane A, [Sub-Agent Architecture SOP](../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § "Web Fetch & Visual Eval for Sub-Agents"). A claim with no supplied source is marked unverified, not filled from memory.
+
 **In scope:**
 - Designing and conducting primary research (surveys, interviews, focus groups)
 - Analysing and synthesizing secondary market data and research
