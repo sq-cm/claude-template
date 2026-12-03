@@ -348,6 +348,6 @@ To begin any project, just copy and send the prompt below.
 ---
 
 **5. Demo - Velora Studio - Hire Paid Media Specialist** ★ *teaches the hiring pipeline*
-> I want to run the paid media specialist hiring pipeline.
+> I want to run the Velora Studio hiring demo for a paid media specialist.
 
 *The Orchestrator confirms the gap, routes to the Senior Researcher (research brief), then the HR Lead (persona file), then drafts the roster update in your copy without applying it. This is the most important meta-workflow — it teaches how the team grows.*
