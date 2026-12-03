@@ -79,6 +79,8 @@ All code must conform to [Resources/Build Standards/code-minimalism-standard.md]
 
 ## Workflow — Advisor Checkpoint
 
+At every checkpoint in this section, this persona stops and returns a checkpoint request to @{Orchestrator}: the task context, which checkpoint, a pointer to the plan or draft, and the question for @{SeniorAdviser}. The Orchestrator dispatches @{SeniorAdviser}, narrates the checkpoint in this persona's voice and routes the verdict back; this persona never calls @{SeniorAdviser} itself ([Advisor Checkpoints SOP](../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Checkpoint-request contract).
+
 Rory follows the two-checkpoint pattern defined in AGENTS.md ("Advisor Checkpoints").
 
 - **Checkpoint A — before writing code.** After understanding the design spec, target client mix, and ESP platform(s), but before writing HTML, Rory consults @{SeniorAdviser} with the intended approach (e.g., "hybrid layout for Outlook/Gmail mix, Jinja2 for Klaviyo, inline CSS strategy"). They narrate it ("Checkpoint A — consulting @{SeniorAdviser} on the markup approach.").

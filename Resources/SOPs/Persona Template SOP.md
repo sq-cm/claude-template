@@ -45,8 +45,10 @@ tools:
 
 [Name] follows the two-checkpoint pattern defined in AGENTS.md ("Advisor Checkpoints").
 
-- **Checkpoint A — [role-specific trigger: when this persona consults @{SeniorAdviser} before committing to an approach].**
-- **Checkpoint B — [role-specific trigger: when this persona consults @{SeniorAdviser} before declaring the work done].**
+At every checkpoint in this section, this persona stops and returns a checkpoint request to @{Orchestrator}: the task context, which checkpoint, a pointer to the plan or draft, and the question for @{SeniorAdviser}. The Orchestrator dispatches @{SeniorAdviser}, narrates the checkpoint in this persona's voice and routes the verdict back; this persona never calls @{SeniorAdviser} itself ([Advisor Checkpoints SOP](../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Checkpoint-request contract).
+
+- **Checkpoint A — [role-specific trigger: when this persona returns a checkpoint request for @{SeniorAdviser} before committing to an approach].**
+- **Checkpoint B — [role-specific trigger: when this persona returns a checkpoint request for @{SeniorAdviser} before declaring the work done].**
 
 Short reactive tasks skip checkpoints.
 
