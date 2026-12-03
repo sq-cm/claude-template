@@ -6,6 +6,7 @@ This log tracks the **template itself** — structural changes clones inherit on
 
 ## 2026-12-03
 
+- fix(hooks): on a machine without jq, `.claude/hooks/read-guard.sh` allowed any call that mentioned `.env.example` anywhere, so a Grep of `.env` with `.env.example` in its search text printed the secret lines. The fallback now skips an example name only where it ends a value and still checks the real path. The jq path is unchanged. A glob such as `*.env.example` still passes without jq, as it did before. Plan 205 (#413)
 - fix(improve): the `improve` skill's audit now fans out to `general-purpose` agents, because Explore only finds files and doesn't audit them. Helper briefs carry a read-only line and, for this vault, point at the Dispatch brief fields in the Sub-Agent Architecture SOP. `reconcile` no longer reads every plan file: it greps the index and opens only unfinished plans plus up to 10 unverified DONE ones per run. Plan prose here is en-AU with DD/MM/YYYY dates, and the skill now says `Vault/Plans/` is git-ignored and these plans aren't published with `--issues`. Logged as a vault adaptation in `.claude/skills/improve/UPSTREAM.md` (plan 204). (#412)
 
 ## 2026-11-24
