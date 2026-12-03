@@ -20,7 +20,7 @@ Panel mode replaces Phase 3's solo vetting with an adversarial persona-judge pip
 
 Chosen per run, at Checkpoint A, by the Orchestrator:
 
-- **4–5 persona judges.** Persona agents, not generic Explore agents — domain priors are part of the method (in the worked example, the security judge caught the permission findings and the roster judge refuted a mis-attributed evidence leg from roster knowledge).
+- **4–5 persona judges.** Persona agents, not generic general-purpose agents — domain priors are part of the method (in the worked example, the security judge caught the permission findings and the roster judge refuted a mis-attributed evidence leg from roster knowledge).
 - **Lens-coverage rule:** the panel must cover the audit categories in scope for this run; each judge holds exactly one distinct lens; no lens doubled.
 - **Senior Adviser is never a judge.** Their fixed roles: Checkpoint A (scope), Checkpoint B (draft findings), and tie-breaker on split verdicts. Tie-break authority must not sit with any finding's author.
 - Resolve persona names via `Vault/Memory/theme-name-map.md` at run time — never hardcode names in briefs copied from old reports.
@@ -51,7 +51,7 @@ Five mandatory stages, bracketed by the two checkpoints. Per the Advisor Checkpo
 
 ## 4. Judge brief checklist
 
-Each judge brief contains, in addition to **everything on the Phase 2 subagent-brief list in SKILL.md** (playbook absolute path with the exact section headings **including "## Finding format"**, recon facts, domain risk hints, decided tradeoffs, findings-only instruction, Hard Rules 4 and 6 verbatim):
+Each judge brief contains, in addition to **everything on the Phase 2 subagent-brief list in SKILL.md** (playbook absolute path with the exact section headings **including "## Finding format"**, recon facts, domain risk hints, decided tradeoffs, findings-only instruction, Hard Rules 4 and 6 verbatim, the read-only line, and the vault's Dispatch brief fields):
 
 - **The assigned lens**, and an instruction to stay inside it — cross-lens observations become challenge-round nominations, not round-1 findings.
 - **The settled-rulings exclusion list** from Checkpoint A, verbatim.

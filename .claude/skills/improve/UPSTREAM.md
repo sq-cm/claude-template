@@ -18,3 +18,12 @@ Vault adaptation (13/11/2026, plan 177): upstream's `execute <plan>` mode is rem
 invocation bullet, the Hard Rules 1, 2 and 5 references, and the `execute` section of
 references/closing-the-loop.md — because AGENTS.md § Orchestrator-Only Operations allows
 `improve` read-only sub-agents only. Re-strip it on any resync.
+
+## Vault adaptation 03/12/2026 (plan 204)
+
+Re-apply on any resync:
+1. `SKILL.md` Phase 2: the audit fans out to `general-purpose` agents; Explore only locates files beforehand. `references/panel-mode.md` §2 says "generic general-purpose agents" to match.
+2. `SKILL.md` subagent brief list: two added bullets — the verbatim read-only line (behavioural, not config-enforced) and, for this vault, the Sub-Agent Architecture SOP § Dispatch brief fields.
+3. `reconcile` (`SKILL.md` bullet, `references/closing-the-loop.md`): grep the index's status rows; open only TODO, IN PROGRESS, BLOCKED and not-yet-reconcile-verified DONE plans (a section-level `reconcile-verified on <short SHA>` mark covers its rows; at most 10 unmarked DONE plans per run, newest first, the rest reported as unverified); any other status (MERGED, SHIPPED, PARKED, DEFERRED) is closed, skipped and counted; drift check per plan's own `Planned at` SHA and Scope paths.
+4. Locale, this vault: plan and report prose en-AU with DD/MM/YYYY (`SKILL.md` Phase 4; `references/plan-template.md` date placeholders); file-name prefixes unchanged.
+5. `Vault/Plans/` is git-ignored, so plans are the local record, not a backup, and this vault's plans are never published with `--issues` (`SKILL.md` Phase 4 and `--issues` bullet; `references/closing-the-loop.md` DONE bullet and `--issues` preflight).
