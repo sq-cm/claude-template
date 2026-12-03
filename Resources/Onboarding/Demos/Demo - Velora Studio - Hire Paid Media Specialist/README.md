@@ -26,15 +26,17 @@ A hiring pipeline exercise. Velora Studio has a paid media campaign to run — a
 4. Open `02 Working/harper-persona-stub.md`
 5. Read the Senior Researcher's completed brief
 6. Fill in all remaining persona template sections using Ryan's research
-7. Save to `.claude/agents/paid-media-specialist.md`
+7. Save to `02 Working/paid-media-specialist.md` in the copy (a real hire saves to `.claude/agents/`; `/hire` does that step)
 
 ### Step 3 — Orchestrator announces and updates the roster
 8. Open `02 Working/roster-announcement-template.md`
 9. Fill in the announcement
-10. Update `Vault/Memory/theme-name-map.md` to include Reed (name map entry + file-path table row) — root `AGENTS.md` stays untouched; its `## Theme & Roster` section just points to the name map
+10. Draft Reed's name-map entry and file-path table row in `02 Working/roster-announcement-template.md`; leave the live `Vault/Memory/theme-name-map.md` alone (a real hire updates it through `/hire`). Root `AGENTS.md` stays untouched; its `## Theme & Roster` section just points to the name map
 
 ## How to start
 Tell the Orchestrator: *"I want to run the paid media specialist hiring pipeline."*
+
+**Work in a copy.** Before any work, the Orchestrator copies this folder into `Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - Velora Studio - Hire Paid Media Specialist" Projects/`, skipped if `Projects/Demo - Velora Studio - Hire Paid Media Specialist/` already exists). Every path in "What you need to complete" means the copy, not this folder.
 
 The Orchestrator will confirm the gap and route to the Senior Researcher first, then the HR Lead.
 
