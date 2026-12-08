@@ -6,6 +6,7 @@ This log tracks the **template itself** — structural changes clones inherit on
 
 ## 2026-12-08
 
+- docs(sops): the Sub-Agent Architecture SOP now gives one answer on when the Orchestrator commits: once per plan step, after every todo in it is done, starting each step from a clean tree. Later todos in a step can build on checked work that isn't committed yet. Each checked todo's files are staged by name, so undoing a failed todo goes back only to that staged point, never to the last commit. A todo's Files written now maps to the Scope field of its dispatch brief. Plan 216 (#424)
 - docs(sops): the Sub-Agent Architecture SOP has a new section, "Breaking work into todos". Each sub-agent dispatch is now one todo: one output, one owner, a check you can run, and no hidden dependency. The Orchestrator splits the work at plan time. The list lives in the project's `tracker.md`, which @{ProjectManager} keeps in step, and ready todos go out together in waves. Fast-Path work, Advisor Checkpoints, the QA Gate and single files that can't be split still run one at a time. AGENTS.md gets a pointer and a plan-checklist line, and the PM Handoff SOP and the `dispatching-parallel-agents` skill point to the new section. Plan 215 (#423)
 
 ## 2026-12-03
