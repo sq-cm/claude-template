@@ -4,6 +4,10 @@ All notable changes to this template are logged here, newest first. Each entry m
 
 This log tracks the **template itself** — structural changes clones inherit on a fresh pull. It does not track work done inside an individual clone (that lives in `Vault/Memory/`, which is per-clone and largely git-ignored).
 
+## 2026-12-08
+
+- docs(sops): the Sub-Agent Architecture SOP has a new section, "Breaking work into todos". Each sub-agent dispatch is now one todo: one output, one owner, a check you can run, and no hidden dependency. The Orchestrator splits the work at plan time. The list lives in the project's `tracker.md`, which @{ProjectManager} keeps in step, and ready todos go out together in waves. Fast-Path work, Advisor Checkpoints, the QA Gate and single files that can't be split still run one at a time. AGENTS.md gets a pointer and a plan-checklist line, and the PM Handoff SOP and the `dispatching-parallel-agents` skill point to the new section. Plan 215 (#423)
+
 ## 2026-12-03
 
 - docs(personas): Dex, Juno and Jordan's persona files no longer have them logging in, publishing or holding live-platform access. They return specs, ready-to-post packages and handoff briefs, and the Orchestrator does the live work. `Resources/Onboarding/dependencies.md` now agrees with Jordan's Figma line, and the Persona Template SOP's template tells new personas to work this way. The `description:` lines are unchanged; a follow-up is logged. Plan 214 (#422)

@@ -92,6 +92,65 @@ When two or more dispatches that can write files run at the same time (one messa
 
 Dispatches that write no files (Explore, or a research or review run that replies only) need none of this.
 
+## Breaking work into todos
+
+AGENTS.md § Parallel Fan-Out sends independent steps out together; this section sets how big each dispatch is and in what order dispatches go out. A bundle of several steps in one dispatch gives no progress signal, no per-step `duration_ms`, and stalls on any failure. A todo fixes all three.
+
+**Size.** One todo has one output, one owner persona, a done-when check you can run, and no hidden dependency: every input it needs is already on disk or listed in Depends on. Size is not measured in time. A long todo that meets all four is fine; a short one that writes two outputs is two todos.
+
+**Who breaks it down.** The Orchestrator, at plan time, as part of the plan the user approves. A persona whose brief turns out to hold more than one todo returns a fan-out spec (§ Fan-Out Spec Handoff) proposing the split; the Orchestrator adopts or adjusts it.
+
+**Fields.** Each todo carries:
+
+| Field | Holds |
+|---|---|
+| ID | `T<n>`, unique within the plan, never reused. |
+| Owner | Theme name and role token of the one persona that does it. |
+| Output | The one path it writes or changes, or `reply only`. |
+| Done when | The check, with command and expected result where one exists. |
+| Depends on | Todo IDs it waits for, or `—`. |
+| Files written | Every path it may write, side effects included (lockfiles, build output, formatter rewrites). Disjoint from every todo not linked to it by Depends on, directly or through a chain (§ Parallel writers). |
+| Status | `todo`, `running`, `done · <n> min`, `failed: <reason>`, `blocked: <todo ID>`. |
+
+**Where the list lives.**
+- Project work: `Projects/<project>/tracker.md`. @{ProjectManager} creates it with the project's first todo list.
+- Standalone work in an active chat: `Chats/<chat>/tracker.md`.
+- Standalone work with no chat: the main-session task list, plus a todo table in the approved plan.
+
+**Who updates it.** The Orchestrator keeps the main-session task list live as todos start and finish; that list is the dispatch queue. @{ProjectManager} syncs `tracker.md` in one batched dispatch at the end of each plan step, and whenever a todo fails. The sync never gates a wave: the next ready todos go out whether or not it has returned. `tracker.md` is @{ProjectManager}'s file and appears in no other brief's Files written.
+
+**Waves.**
+- A todo is `done` only once the Orchestrator has run its done-when check and read its diff against the brief. A worker reporting that it finished is not enough.
+- A todo is ready when everything in its Depends on is `done`.
+- Send every ready todo in one message, one `Agent` call per todo, under § Parallel writers: disjoint files, no worker commits, the Orchestrator commits once.
+- As each todo finishes, dispatch any todo it has made ready. Don't wait for the whole wave.
+- The `Workflow` tool runs a scripted, multi-agent plan in the background instead of one-off `Agent` calls. Use it only when the user opts in; the same rules hold under it: one todo per agent, disjoint Files written, no worker commits, the Orchestrator commits once.
+
+**Exceptions (run sequentially, not as waves).** Fast-Path work; @{SeniorAdviser} Advisor Checkpoints; @{QAComplianceReviewer} QA Gate dispatches; a single-file output that can't be split (one todo, nothing to parallelise).
+
+**When a todo fails.** Re-dispatch only that todo, with the failure in its Inputs. Its dependents stay `blocked: T<n>`; todos that don't depend on it carry on.
+- The re-dispatch brief states the current state of each path in the todo's Files written: untouched, partly written, or left as the failed run wrote it.
+- Only the Orchestrator resets those paths. Workers still run no git command that writes.
+- If the fault traces to an upstream todo, reopen that todo (status back to `todo`) and re-run it first; everything downstream of it waits again.
+- A second failure of the same todo goes to the user, not to a third dispatch.
+
+**Durations.** Put each todo's `duration_ms` in its status (`done · 19 min`) and its ID in the task words of `/log-session`'s `## Dispatch Durations` line (`Ellis | T2 presets (plan 215) | wave 1 | 19 min`). That line is the evidence AGENTS.md § Time Estimates & Status asks for.
+
+**Worked example.** One Ellis build that used to be a single dispatch, split into four todos:
+
+| ID | Owner | Output | Done when | Depends on | Files written |
+|---|---|---|---|---|---|
+| T1 | Ellis | `scripts/build.py` | `python scripts/build.py samples/in.json` exits 0 | — | `scripts/build.py`; side effect `build/sample/` |
+| T2 | Ellis | `presets/presets.yaml` | every preset parses against `presets/schema.json` | — | `presets/presets.yaml` |
+| T3 | Ellis | `tests/results.md` | harness passes for every preset | T1, T2 | `tests/results.md`; side effect `build/` |
+| T4 | Ellis | `docs/guide.md` | the guide's commands run as written | T3 | `docs/guide.md`; side effect `build/guide-check/` |
+
+- T1, T3 and T4 all write under `build/`. That is allowed because each pair is linked by Depends on, so they never run at the same time. T2 shares no path with any of them.
+- Wave 1: T1 and T2 in one message (disjoint files).
+- Wave 2: T3, sent as soon as both T1 and T2 are `done`.
+- Wave 3: T4, after T3.
+- If T2 fails, T1 still finishes; T3 and T4 show `blocked: T2` until the re-dispatched T2 is `done`.
+
 ## Web Fetch & Visual Eval for Sub-Agents
 
 > **Annotation (correction).** Earlier revisions of this section stated that sub-agents "cannot" fetch live web content because the redirect target was unreachable at runtime. Empirical re-verification (2026-07-01, see Change Log) found that claim false: `WebFetch`, the `ctx_*` MCP tools, and Playwright's `browser_*` tools are deferred but technically reachable from inside a dispatched `Agent`. The constraint below is corrected from "technically impossible" to a **policy stance** — capability exists, self-service by a persona is prohibited, and the prohibition is enforced behaviourally (see **Enforcement** below).
@@ -194,6 +253,7 @@ Adapted from [cursor/plugins/pstack](https://github.com/cursor/plugins/blob/8370
 
 ## Change Log
 
+- **2026-12-08** — Added § Breaking work into todos: one output, one owner, a runnable done-when check and no hidden dependency per todo; the Orchestrator breaks work down at plan time; the list lives in `tracker.md` (@{ProjectManager}) and the main-session task list; ready todos go out in waves under § Parallel writers; Fast-Path, checkpoints, the QA Gate and unsplittable single-file outputs run sequentially (plan 215).
 - **2026-10-16** — § Constraint: sub-agents can't start, propose or hand off sessions. A 16/10/2026 probe showed a built-in `general-purpose` sub-agent could raise a session card unprompted; the new `PreToolUse` hook `.claude/hooks/subagent-session-guard.sh` blocks `mcp__ccd_session__start_session` and `mcp__ccd_session__hand_off_to_session` when the hook input carries `agent_id`. § Verification Procedure gains the re-test. Plan 166.
 - **2026-10-16** — § Dispatch brief: persona dispatches never pass the Agent tool's per-call `model` either, since it beats a persona's `model:` pin; the model precedence order is stated. The effort precedence list gains its last step, the session dial, which reaches only agents with no `effort:` key and never a persona. Plan 165.
 - **2026-10-16** — Added § Parallel writers: when two or more dispatches that can write files run at the same time (one message, or background runs that overlap), each brief names disjoint paths, workers don't commit, and the Orchestrator checks `git status` against the allowed paths, reads each diff, then commits once. It covers same-persona fan-outs (several Ellis briefs on separate chunks) and any other parallel writers; the `WorktreeCreate` hook blocks the worktree isolation that would separate sub-agents. AGENTS.md § Parallel Fan-Out points here. Plan 164.

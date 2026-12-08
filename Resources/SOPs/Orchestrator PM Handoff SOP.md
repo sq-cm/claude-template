@@ -20,6 +20,7 @@
 | Checkpoint-eligible flag set | @{Orchestrator} | Flags at routing time; @{ProjectManager} is looped in simultaneously |
 | Task handed to team member | @{ProjectManager} | Takes over pipeline ownership; tracks through to delivery |
 | Team member blocks or needs re-routing | @{ProjectManager} | Escalates to @{Orchestrator} — does NOT re-route directly |
+| Todo finishes or fails | @{ProjectManager} | Syncs todo status in `tracker.md` at the end of each plan step and on any failure ([Sub-Agent Architecture SOP](Sub-Agent%20Architecture%20SOP.md#breaking-work-into-todos)) |
 | Deliverable declared done by team member | @{ProjectManager} | Confirms Checkpoint B was run; closes the task |
 | Output handed back to user | @{Orchestrator} | Receives from @{ProjectManager}; announces completion to user |
 
@@ -27,7 +28,7 @@
 
 ## What @{Orchestrator} Does NOT do After Routing
 
-- Track task status or progress
+- Track task status or progress in `tracker.md` (the main-session task list is its dispatch queue)
 - Chase team members for updates
 - Modify a task's scope post-routing (scope changes → new routing decision)
 
