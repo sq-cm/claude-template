@@ -88,7 +88,7 @@ When two or more dispatches that can write files run at the same time (one messa
 
 1. **Disjoint files.** Each brief's Scope names the exact paths that worker may write, and no path appears in two briefs. That includes files a command writes as a side effect (a lockfile, build output, files a repo-wide formatter rewrites) and the Orchestrator's own edits while background workers run. Two chunks that need the same file aren't independent: run them one after the other.
 2. **No worker commits.** Each brief's Scope bans every git command that writes, including `add`, `rm`, `mv`, `commit`, `stash`, `restore`, `checkout`, `reset`, `switch` and `pull`. The ban wins over any persona habit of committing each change. Workers leave their changes in the working tree.
-3. **The Orchestrator commits once.** It dispatches from a clean tree, so every change traces to a brief. When every worker has replied, it checks `git status --short --untracked-files=all` against the paths the briefs allowed (a path outside them → stop and sort it out before committing) and reads each worker's diff against its brief. It stages the allowed paths by name, never `git add -A`, then commits. If a worker stopped or failed, its paths stay out of the commit until its fix has been routed.
+3. **The Orchestrator commits once.** It starts each plan step from a clean tree, so every change traces to a brief. Under § Breaking work into todos, later todos in a step may go out on top of earlier todos' checked, uncommitted changes, because every path still traces to a todo's Files written. When every worker in the step has replied (every todo in the step is `done`, or the user has ruled on a twice-failed one), it checks `git status --short --untracked-files=all` against the paths the briefs allowed (a path outside them → stop and sort it out before committing) and reads each worker's diff against its brief. It stages the allowed paths by name, never `git add -A`, then commits. If a worker stopped or failed, its unchecked changes stay out of the commit until its fix has been routed.
 
 Dispatches that write no files (Explore, or a research or review run that replies only) need none of this.
 
@@ -109,7 +109,7 @@ AGENTS.md § Parallel Fan-Out sends independent steps out together; this section
 | Output | The one path it writes or changes, or `reply only`. |
 | Done when | The check, with command and expected result where one exists. |
 | Depends on | Todo IDs it waits for, or `—`. |
-| Files written | Every path it may write, side effects included (lockfiles, build output, formatter rewrites). Disjoint from every todo not linked to it by Depends on, directly or through a chain (§ Parallel writers). |
+| Files written | Every path it may write, side effects included (lockfiles, build output, formatter rewrites). Disjoint from every todo not linked to it by Depends on, directly or through a chain (§ Parallel writers). It becomes the write list in the dispatch brief's Scope. |
 | Status | `todo`, `running`, `done · <n> min`, `failed: <reason>`, `blocked: <todo ID>`. |
 
 **Where the list lives.**
@@ -117,20 +117,20 @@ AGENTS.md § Parallel Fan-Out sends independent steps out together; this section
 - Standalone work in an active chat: `Chats/<chat>/tracker.md`.
 - Standalone work with no chat: the main-session task list, plus a todo table in the approved plan.
 
-**Who updates it.** The Orchestrator keeps the main-session task list live as todos start and finish; that list is the dispatch queue. @{ProjectManager} syncs `tracker.md` in one batched dispatch at the end of each plan step, and whenever a todo fails. The sync never gates a wave: the next ready todos go out whether or not it has returned. `tracker.md` is @{ProjectManager}'s file and appears in no other brief's Files written.
+**Who updates it.** The Orchestrator keeps the main-session task list live as todos start and finish; that list is the dispatch queue. @{ProjectManager} syncs `tracker.md` in one batched dispatch at the end of each plan step, and whenever a todo fails. The sync never gates a wave: the next ready todos go out whether or not it has returned. `tracker.md` is @{ProjectManager}'s file and appears in no other todo's Files written, so in no other brief's Scope.
 
 **Waves.**
-- A todo is `done` only once the Orchestrator has run its done-when check and read its diff against the brief. A worker reporting that it finished is not enough.
+- A todo is `done` only once the Orchestrator has run its done-when check and read its diff against the brief. A worker reporting that it finished is not enough. The Orchestrator then stages its Files written by name, new files included; git-ignored paths are skipped.
 - A todo is ready when everything in its Depends on is `done`.
 - Send every ready todo in one message, one `Agent` call per todo, under § Parallel writers: disjoint files, no worker commits, the Orchestrator commits once.
-- As each todo finishes, dispatch any todo it has made ready. Don't wait for the whole wave.
+- As each todo finishes, dispatch any todo it has made ready. Don't wait for the whole wave. Commit once per plan step, when every todo in it is `done`, or the user has ruled on a twice-failed one (§ Parallel writers rule 3).
 - The `Workflow` tool runs a scripted, multi-agent plan in the background instead of one-off `Agent` calls. Use it only when the user opts in; the same rules hold under it: one todo per agent, disjoint Files written, no worker commits, the Orchestrator commits once.
 
 **Exceptions (run sequentially, not as waves).** Fast-Path work; @{SeniorAdviser} Advisor Checkpoints; @{QAComplianceReviewer} QA Gate dispatches; a single-file output that can't be split (one todo, nothing to parallelise).
 
 **When a todo fails.** Re-dispatch only that todo, with the failure in its Inputs. Its dependents stay `blocked: T<n>`; todos that don't depend on it carry on.
 - The re-dispatch brief states the current state of each path in the todo's Files written: untouched, partly written, or left as the failed run wrote it.
-- Only the Orchestrator resets those paths. Workers still run no git command that writes.
+- Only the Orchestrator resets those paths, with `git restore <path>` (back to the staged state), never to `HEAD`; a file with no staged version is deleted instead. Workers still run no git command that writes.
 - If the fault traces to an upstream todo, reopen that todo (status back to `todo`) and re-run it first; everything downstream of it waits again.
 - A second failure of the same todo goes to the user, not to a third dispatch.
 
@@ -253,6 +253,7 @@ Adapted from [cursor/plugins/pstack](https://github.com/cursor/plugins/blob/8370
 
 ## Change Log
 
+- **2026-12-08** — § Parallel writers rule 3 and § Breaking work into todos agree on commit timing: one commit per plan step, from a clean tree at the step's start; Files written maps to the brief's Scope; the Orchestrator stages each checked todo's paths by name; a failed todo's paths reset to the staged state, never `HEAD` (plan 216, Checkpoint B follow-ups on plan 215).
 - **2026-12-08** — Added § Breaking work into todos: one output, one owner, a runnable done-when check and no hidden dependency per todo; the Orchestrator breaks work down at plan time; the list lives in `tracker.md` (@{ProjectManager}) and the main-session task list; ready todos go out in waves under § Parallel writers; Fast-Path, checkpoints, the QA Gate and unsplittable single-file outputs run sequentially (plan 215).
 - **2026-10-16** — § Constraint: sub-agents can't start, propose or hand off sessions. A 16/10/2026 probe showed a built-in `general-purpose` sub-agent could raise a session card unprompted; the new `PreToolUse` hook `.claude/hooks/subagent-session-guard.sh` blocks `mcp__ccd_session__start_session` and `mcp__ccd_session__hand_off_to_session` when the hook input carries `agent_id`. § Verification Procedure gains the re-test. Plan 166.
 - **2026-10-16** — § Dispatch brief: persona dispatches never pass the Agent tool's per-call `model` either, since it beats a persona's `model:` pin; the model precedence order is stated. The effort precedence list gains its last step, the session dial, which reaches only agents with no `effort:` key and never a persona. Plan 165.
