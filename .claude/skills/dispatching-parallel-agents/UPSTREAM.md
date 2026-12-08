@@ -15,3 +15,7 @@ upstream replace.
 Vault adaptation (plan 159, 16/10/2026): the "one per response = sequential"
 line now says sub-agents run in the background, so a dependent step waits for the
 completion notification. Carry over any future upstream replace.
+Vault adaptation (plan 215, 08/12/2026): a one-paragraph "In this vault" note
+after the Core principle line points to Sub-Agent Architecture SOP
+§ Breaking work into todos (todo size and waves). Carry over any future
+upstream replace.

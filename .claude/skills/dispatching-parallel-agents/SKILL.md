@@ -15,6 +15,8 @@ When you have multiple unrelated failures (different test files, different subsy
 
 **Core principle:** Dispatch one agent per independent problem domain. Let them work concurrently.
 
+**In this vault:** each dispatch is one todo (one output, one owner, a done-when check) and ready todos go out in waves. See [Sub-Agent Architecture SOP § Breaking work into todos](../../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md#breaking-work-into-todos).
+
 ## When to Use
 
 ```dot

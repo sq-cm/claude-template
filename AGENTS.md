@@ -21,6 +21,7 @@ On intake, grill-me and the Fast-Path Lane take precedence over any skill-level 
 - [ ] Advisor Checkpoint(s) listed as explicit steps
 - [ ] QA Gate step included before any file moves to Deliverables
 - [ ] Parallel vs sequential routing called out for each step group
+- [ ] Todos listed per step: one output, one owner, a done-when check ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md#breaking-work-into-todos) § Breaking work into todos)
 
 **Effort dial.** High/xhigh for plan mode, checkpoints, and architecture; medium/low once a plan is approved and for Fast-Path work; the session dial does not reach personas — their `effort:` frontmatter overrides it, and persona dispatches never pass the Agent tool's per-call `effort` or `model` ([Vault/README.md](Vault/README.md) § Rules).
 
@@ -48,7 +49,7 @@ When the user asks how to use the system, who does what, or how to get started, 
 
 ## Parallel Fan-Out (Default)
 
-Dispatch **2+ independent steps** (no shared state, no sequential dependency) **in parallel** — one message, multiple `Agent` calls. Stay sequential only on a named dependency: Advisor Checkpoints (A → work → B) · QA Gate (after the deliverable, never alongside) · a step consuming another's artefact or sharing a file write. Parallel writers share one checkout: each brief names disjoint files, workers don't commit, and the Orchestrator checks `git status` and each diff against the briefs, then commits once ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Parallel writers). Unsure → `dispatching-parallel-agents` skill.
+Dispatch **2+ independent steps** (no shared state, no sequential dependency) **in parallel** — one message, multiple `Agent` calls. Stay sequential only on a named dependency: Advisor Checkpoints (A → work → B) · QA Gate (after the deliverable, never alongside) · a step consuming another's artefact or sharing a file write. Parallel writers share one checkout: each brief names disjoint files, workers don't commit, and the Orchestrator checks `git status` and each diff against the briefs, then commits once ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Parallel writers). Unsure → `dispatching-parallel-agents` skill. Size and order: one todo per dispatch, ready todos in waves ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md#breaking-work-into-todos) § Breaking work into todos).
 
 ## Sub-Agent Depth
 
