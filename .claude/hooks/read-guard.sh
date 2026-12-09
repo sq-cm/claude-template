@@ -28,6 +28,15 @@
 # matching, case-insensitivity, and the Glob branch added by plan 056.
 # Image/PDF exemption added by plan 130.
 #
+# Plan 222 extends the secret-file guard to command text (Bash, and the
+# context-mode tools' code/command fields) via `classify_command`, which
+# splits the text into tokens and runs each through `classify_path`. That
+# tokeniser is lexical, so these known residuals stay open alongside the
+# symlink and `.en*` wildcard residuals logged at `classify_path`: a name
+# built at run time (`cat .e''nv`, `f=.e; cat ${f}nv`), a recursive search
+# that never names the file (`grep -r KEY .`), a dotfile wildcard
+# (`cat .*`), and PowerShell syntax.
+#
 # Degraded no-jq path (below) is the ONLY fail-open branch in this file —
 # it always ends in its own `exit 0` inside the `if`. There is deliberately
 # no second fail-open check after it; jq is a declared repo prerequisite,
@@ -194,6 +203,41 @@ classify_path() {
     return 0
 }
 
+# Classify command text (a Bash command, context-mode code). Echoes env | mcp
+# | "" like classify_path, which it calls on every token. Shared by the Bash
+# and context-mode branches so the two can't drift apart.
+# The prefilter runs first and costs one `tr`: every Bash call passes through
+# this hook, so text that can't name a secret file exits before any per-token
+# subshell. Tokens are split on shell punctuation as well as whitespace: `@`
+# for `curl -d @.env`, `:` for `git show HEAD:.env`, `$( )` for
+# `grep KEY $(echo .env)`. Glob mode runs only on tokens holding `*` or `?`,
+# so `cat *.env` is caught but `process.env.HOME` (every Node one-liner) is
+# not.
+classify_command() {
+    _cc_lc=$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]')
+    case "$_cc_lc" in
+        *.env*|*.mcp.json*) ;;
+        *) return 0 ;;
+    esac
+    _cc_words=$(printf '%s' "$1" | tr ';|&<>(){}$=,@:"`'"'" ' ')
+    _cc_oldifs=$IFS
+    IFS=$' \t\n'
+    # set -f: the split must not glob `*.env` against the working directory.
+    set -f
+    for _cc_t in $_cc_words; do
+        _cc_r=$(classify_path "$_cc_t")
+        case "$_cc_t" in
+            *[*?]*) [ -n "$_cc_r" ] || _cc_r=$(classify_path "$_cc_t" glob) ;;
+        esac
+        if [ -n "$_cc_r" ]; then
+            IFS=$_cc_oldifs; set +f; printf '%s' "$_cc_r"; return 0
+        fi
+    done
+    IFS=$_cc_oldifs
+    set +f
+    return 0
+}
+
 TOOL_NAME=$(printf '%s' "$INPUT" | jq -r '.tool_name // empty' 2>/dev/null)
 
 if [ "$TOOL_NAME" = "Grep" ]; then
@@ -224,6 +268,40 @@ if [ "$TOOL_NAME" = "Glob" ]; then
     case "$(classify_path "$GLOB_PATH")" in
         env) echo "BLOCKED: Glob path '$GLOB_PATH' enumerates .env material. (.env.example is the readable exception.)" >&2; exit 2 ;;
         mcp) echo "BLOCKED: Glob path '$GLOB_PATH' enumerates .mcp.json. (.mcp.json.example is the readable exception.)" >&2; exit 2 ;;
+    esac
+    exit 0
+fi
+
+# Secret-file guard for Bash. Plan 056 kept Bash outside the matcher because
+# an out-of-allowlist call prompted, and named the condition for widening it:
+# `defaultMode: "auto"` auto-approving such calls. It does (a classifier, not
+# a prompt), so plan 222 widened the matcher and added this branch.
+# The allowlist is exact-match on purpose: onboarding's copy and existence
+# checks name `.env` but read nothing, and anything longer
+# (`cp .env.example .env && cat .env`) falls through and is blocked. Adding
+# an entry needs a reviewer. A bare `.env` mention in a harmless command
+# (`echo "edit .env"`) is an accepted false positive; the user can still run
+# it themselves with `! <command>`.
+if [ "$TOOL_NAME" = "Bash" ]; then
+    BASH_CMD=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null)
+    _bc=$BASH_CMD
+    while :; do
+        case "$_bc" in
+            [[:space:]]*) _bc=${_bc#?} ;;
+            *[[:space:]]) _bc=${_bc%?} ;;
+            *) break ;;
+        esac
+    done
+    case "$_bc" in
+        'cp .env.example .env'|'cp -n .env.example .env'|\
+        'cp .mcp.json.example .mcp.json'|'cp -n .mcp.json.example .mcp.json'|\
+        'test -e .env'|'test -f .env'|'[ -e .env ]'|'[ -f .env ]'|\
+        'test -e .mcp.json'|'test -f .mcp.json'|'[ -e .mcp.json ]'|'[ -f .mcp.json ]'|\
+        'git check-ignore .env'|'git check-ignore -v .env') exit 0 ;;
+    esac
+    case "$(classify_command "$BASH_CMD")" in
+        env) echo "BLOCKED: Bash command references .env material — secrets must not be read this way. Allowed as-is: 'cp [-n] .env.example .env', 'test -e|-f .env', '[ -e|-f .env ]', 'git check-ignore [-v] .env'. (.env.example is the readable exception.)" >&2; exit 2 ;;
+        mcp) echo "BLOCKED: Bash command references .mcp.json — may hold inline MCP server secrets. Allowed as-is: 'cp [-n] .mcp.json.example .mcp.json', 'test -e|-f .mcp.json', '[ -e|-f .mcp.json ]'. (.mcp.json.example is the readable exception.)" >&2; exit 2 ;;
     esac
     exit 0
 fi
