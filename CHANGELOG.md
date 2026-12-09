@@ -6,6 +6,7 @@ This log tracks the **template itself** — structural changes clones inherit on
 
 ## 2026-12-10
 
+- fix(hooks): the secrets guard `.claude/hooks/read-guard.sh` now also runs on Bash, NotebookRead and context-mode calls, so `cat .env` is blocked the same way `Read .env` is. Before this it was wired only to `Read|Grep|Glob`, and with `"defaultMode": "auto"` a Bash or `ctx_execute` read of `.env` or `.mcp.json` went to the classifier without ever reaching the hook. Onboarding's plain forms stay allowed by exact match (`cp [-n] .env.example .env`, `test -e|-f .env`, `[ -e|-f .env ]`, `git check-ignore [-v] .env`, and the `.mcp.json` equivalents); a harmless command that merely mentions `.env` is an accepted false positive, run it with `! <command>`. The check is lexical, and the hook header lists what it cannot see. The line-limit message now points at `ctx_execute` with its `file` field, since `ctx_execute_file` does not exist in context-mode 2.2.0. Plan 222 (#427)
 - fix(hooks): session-capture redaction in `.claude/hooks/capture-log.sh` now masks Notion (`ntn_`, legacy `secret_`), OpenRouter (`sk-or-v1-`), ClickUp (`pk_<digits>_`) and Figma (`figd_`) tokens, and hyphenated key labels such as `x-api-key:`. Before this, all five passed into `Vault/Logs/Sessions/Captures/` unmasked. `Vault/Scripts/tests/redact-regression.sh` now has a row for each of the nine existing token rules it never exercised, so breaking any of them fails the test. Plan 223 (#426)
 
 ## 2026-12-08
