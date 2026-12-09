@@ -35,7 +35,10 @@
 # symlink and `.en*` wildcard residuals logged at `classify_path`: a name
 # built at run time (`cat .e''nv`, `f=.e; cat ${f}nv`), a recursive search
 # that never names the file (`grep -r KEY .`), a dotfile wildcard
-# (`cat .*`), and PowerShell syntax.
+# (`cat .*`), an implicit loader (a `dotenv`-style library that reads the
+# file without the command naming it), a flag glued to the name
+# (`-f.env`), a `file://` URL with a query string (`file:///x/.env?q`),
+# and PowerShell syntax.
 #
 # Degraded no-jq path (below) is the ONLY fail-open branch in this file —
 # it always ends in its own `exit 0` inside the `if`. There is deliberately
@@ -217,24 +220,29 @@ classify_path() {
 # this hook, so text that can't name a secret file exits before any per-token
 # subshell. Tokens are split on shell punctuation as well as whitespace: `@`
 # for `curl -d @.env`, `:` for `git show HEAD:.env`, `$( )` for
-# `grep KEY $(echo .env)`. Glob mode runs only on tokens holding `*` or `?`,
-# so `cat *.env` is caught but `process.env.HOME` (every Node one-liner) is
-# not.
+# `grep KEY $(echo .env)`. The split runs on the lower-cased text, which
+# classify_path would lower-case anyway, so a per-token prefilter can skip
+# every token that can't name a secret file before paying for a subshell; a
+# long script that names `.env` once would otherwise fork for every word.
+# Glob mode runs only when a `*` or `?` comes BEFORE the name, so `cat *.env`
+# is caught but `process.env.HOME`, `process.env.FOO?.trim()` and
+# `grep "process.env.*KEY"` are not.
 classify_command() {
     _cc_lc=$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]')
     case "$_cc_lc" in
         *.env*|*.mcp.json*) ;;
         *) return 0 ;;
     esac
-    _cc_words=$(printf '%s' "$1" | tr ';|&<>(){}$=,@:"`'"'" ' ')
+    _cc_words=$(printf '%s' "$_cc_lc" | tr ';|&<>(){}$=,@:"`'"'" ' ')
     _cc_oldifs=$IFS
     IFS=$' \t\n'
     # set -f: the split must not glob `*.env` against the working directory.
     set -f
     for _cc_t in $_cc_words; do
+        case "$_cc_t" in *.env*|*.mcp.json*) ;; *) continue ;; esac
         _cc_r=$(classify_path "$_cc_t")
         case "$_cc_t" in
-            *[*?]*) [ -n "$_cc_r" ] || _cc_r=$(classify_path "$_cc_t" glob) ;;
+            *[*?]*.env*|*[*?]*.mcp.json*) [ -n "$_cc_r" ] || _cc_r=$(classify_path "$_cc_t" glob) ;;
         esac
         if [ -n "$_cc_r" ]; then
             IFS=$_cc_oldifs; set +f; printf '%s' "$_cc_r"; return 0
