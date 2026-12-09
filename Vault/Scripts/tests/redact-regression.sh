@@ -41,7 +41,7 @@ sed -n '/^redact() {/,/^}/p' "$HOOK" > "$T/fn.sh"
 
 # Sample lines. Rows 1-30 are the plan 193/194 table, 31-37 the older token
 # rules and backslash values, 38-63 the plan 199 shapes, 64-77 harmless lines
-# that must come out unchanged.
+# that must come out unchanged, 78-87 the plan 223 coverage rows.
 cat > "$T/in.txt" <<'IN'
 password="abcdefgh'TAILTAIL99" after
 token: "abcdefghij\"TAILTAIL99" after
@@ -120,6 +120,16 @@ npm_config_registry=https://registry.npmjs.org/
 bypass: everything-here-is-fine
 the tokenizer => splits words
 x => y
+key sk-proj-xxxxxxxxxxxxxxxxxxxxxxxx end
+key sk-xxxxxxxxxxxxxxxxxxxxxxxx end
+key github_pat_xxxxxxxxxxxxxxxxxxxxxx end
+key AKIAXXXXXXXXXXXXXXXX end
+key AIzaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end
+key GOCSPX-xxxxxxxxxxxxxxxxxxxxxxxx end
+key sk_live_xxxxxxxxxxxxxxxxxxxx end
+key xoxb-xxxxxxxxxxxxxxxx end
+key 1//xxxxxxxxxxxxxxxxxxxxxxxx end
+my-sk-proj-name-is-a-slug-not-a-key
 IN
 
 cat > "$T/want.txt" <<'WANT'
@@ -198,6 +208,16 @@ npm_config_registry=https://registry.npmjs.org/
 bypass: everything-here-is-fine
 the tokenizer => splits words
 x => y
+key sk-***REDACTED*** end
+key sk-***REDACTED*** end
+key github_pat_***REDACTED*** end
+key AKIA***REDACTED*** end
+key AIza***REDACTED*** end
+key GOCSPX-***REDACTED*** end
+key sk_live_***REDACTED*** end
+key xox-***REDACTED*** end
+key 1//***REDACTED*** end
+my-sk-proj-name-is-a-slug-not-a-key
 WANT
 
 # Which seds to run. The system sed always runs. If it is not GNU sed and a
