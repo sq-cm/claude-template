@@ -306,6 +306,45 @@ if [ "$TOOL_NAME" = "Bash" ]; then
     exit 0
 fi
 
+# Secret-file guard for NotebookRead (plan 222). Not in every Claude Code
+# version's tool list; kept so a version that has it is still covered.
+if [ "$TOOL_NAME" = "NotebookRead" ]; then
+    NB_PATH=$(printf '%s' "$INPUT" | jq -r '.tool_input.notebook_path // empty' 2>/dev/null)
+    case "$(classify_path "$NB_PATH")" in
+        env) echo "BLOCKED: NotebookRead path '$NB_PATH' targets .env material — secrets must not be read this way. (.env.example is the readable exception.)" >&2; exit 2 ;;
+        mcp) echo "BLOCKED: NotebookRead path '$NB_PATH' targets .mcp.json — may hold inline MCP server secrets. (.mcp.json.example is the readable exception.)" >&2; exit 2 ;;
+    esac
+    exit 0
+fi
+
+# Secret-file guard for the context-mode MCP tools (plan 222; field names
+# checked against context-mode 2.2.0). `path`, `file` and `url` name a file
+# (`ctx_index` takes a file:// URL), so each goes through classify_path.
+# `code`, `command` and every element of `commands[]` (`ctx_batch`) are
+# command text, joined one per line and classified once by classify_command:
+# tokens split on whitespace, so joining loses nothing, and one blocked
+# element blocks the call. `?` and `strings` make an absent or wrongly typed
+# field yield nothing rather than a jq error. `ctx_index.content`,
+# `ctx_index.source` and `queries` are inline text and labels, not file
+# references, and stay unchecked.
+case "$TOOL_NAME" in
+    mcp__plugin_context-mode_*)
+        for _field in path file url; do
+            _val=$(printf '%s' "$INPUT" | jq -r --arg f "$_field" '.tool_input[$f]? // empty | strings' 2>/dev/null)
+            case "$(classify_path "$_val")" in
+                env) echo "BLOCKED: context-mode $_field '$_val' targets .env material — secrets must not be read this way. (.env.example is the readable exception.)" >&2; exit 2 ;;
+                mcp) echo "BLOCKED: context-mode $_field '$_val' targets .mcp.json — may hold inline MCP server secrets. (.mcp.json.example is the readable exception.)" >&2; exit 2 ;;
+            esac
+        done
+        CTX_CMDS=$(printf '%s' "$INPUT" | jq -r '.tool_input.code?, .tool_input.command?, .tool_input.commands[]? | strings' 2>/dev/null)
+        case "$(classify_command "$CTX_CMDS")" in
+            env) echo "BLOCKED: context-mode code or command references .env material — secrets must not be read this way. (.env.example is the readable exception.)" >&2; exit 2 ;;
+            mcp) echo "BLOCKED: context-mode code or command references .mcp.json — may hold inline MCP server secrets. (.mcp.json.example is the readable exception.)" >&2; exit 2 ;;
+        esac
+        exit 0
+        ;;
+esac
+
 # Line-limit guard applies to Read alone. A >LIMIT-line file must stay editable
 # and globbable; only an unbounded READ of it is the problem.
 [ "$TOOL_NAME" = "Read" ] || exit 0
@@ -349,7 +388,7 @@ LINES=$(wc -l < "$FILE_PATH" 2>/dev/null | tr -d '[:space:]')
 case "$LINES" in ''|*[!0-9]*) exit 0 ;; esac
 
 if [ "$LINES" -gt "$LIMIT" ]; then
-    echo "BLOCKED: $(basename "$FILE_PATH") is $LINES lines (unbounded-read limit $LIMIT). Re-read with offset/limit for the section you need, use Grep to locate it, or use ctx_execute_file to derive the answer in the sandbox." >&2
+    echo "BLOCKED: $(basename "$FILE_PATH") is $LINES lines (unbounded-read limit $LIMIT). Re-read with offset/limit for the section you need, use Grep to locate it, or use ctx_execute with its file field to derive the answer in the sandbox." >&2
     exit 2
 fi
 
