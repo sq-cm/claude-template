@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# read-guard.sh — PreToolUse hook (matcher: Read|Grep|Glob).
+# read-guard.sh — PreToolUse hook (matcher: Read|Grep|Glob|Bash|NotebookRead|mcp__plugin_context-mode_.*).
 # Blocks unbounded Read calls on files over LIMIT lines; bounded reads
 # (any `offset` or `limit` in the tool input) always pass, so
 # Edit-prerequisite reads of large files still work via offset/limit.
@@ -27,6 +27,18 @@
 # amendments. Grep .env* guard added per 2026-07-06 drift audit; component
 # matching, case-insensitivity, and the Glob branch added by plan 056.
 # Image/PDF exemption added by plan 130.
+#
+# Plan 222 extends the secret-file guard to command text (Bash, and the
+# context-mode tools' code/command fields) via `classify_command`, which
+# splits the text into tokens and runs each through `classify_path`. That
+# tokeniser is lexical, so these known residuals stay open alongside the
+# symlink and `.en*` wildcard residuals logged at `classify_path`: a name
+# built at run time (`cat .e''nv`, `f=.e; cat ${f}nv`), a recursive search
+# that never names the file (`grep -r KEY .`), a dotfile wildcard
+# (`cat .*`), an implicit loader (a `dotenv`-style library that reads the
+# file without the command naming it), a flag glued to the name
+# (`-f.env`), a `file://` URL with a query string (`file:///x/.env?q`),
+# and PowerShell syntax.
 #
 # Degraded no-jq path (below) is the ONLY fail-open branch in this file —
 # it always ends in its own `exit 0` inside the `if`. There is deliberately
@@ -76,14 +88,21 @@ if ! command -v jq >/dev/null 2>&1; then
     _Q='"'
     _RAW=${INPUT//.env.example$_Q/$_Q}
     _RAW=${_RAW//.mcp.json.example$_Q/$_Q}
+    # The command, code, commands, file and notebook_path fields (Bash,
+    # context-mode, NotebookRead; plan 222) are unanchored substring checks.
+    # A command that names `.env` as well as the example (onboarding's
+    # `cp .env.example .env`) blocks here, unlike under jq's allowlist.
+    # Accepted: jq is a declared prerequisite and this path only ever blocks.
     case "$_RAW" in
-        *'"path":"'*'.env"'*|*'"file_path":"'*'.env"'*|*'"glob":"'*'.env'*|*'"pattern":"'*'.env'*)
+        *'"path":"'*'.env"'*|*'"file_path":"'*'.env"'*|*'"glob":"'*'.env'*|*'"pattern":"'*'.env'*|\
+        *'"command":"'*'.env'*|*'"code":"'*'.env'*|*'"commands":['*'.env'*|*'"file":"'*'.env'*|*'"notebook_path":"'*'.env'*)
             echo "BLOCKED: degraded no-jq check — raw tool input references a .env* path/glob/pattern; jq is unavailable so this is a conservative substring block rather than the primary parser-based check. (.env.example is the readable exception.)" >&2
             exit 2
             ;;
     esac
     case "$_RAW" in
-        *'"path":"'*'.mcp.json"'*|*'"file_path":"'*'.mcp.json"'*|*'"glob":"'*'.mcp.json'*|*'"pattern":"'*'.mcp.json'*)
+        *'"path":"'*'.mcp.json"'*|*'"file_path":"'*'.mcp.json"'*|*'"glob":"'*'.mcp.json'*|*'"pattern":"'*'.mcp.json'*|\
+        *'"command":"'*'.mcp.json'*|*'"code":"'*'.mcp.json'*|*'"commands":['*'.mcp.json'*|*'"file":"'*'.mcp.json'*|*'"notebook_path":"'*'.mcp.json'*)
             echo "BLOCKED: degraded no-jq check — raw tool input references .mcp.json; jq is unavailable so this is a conservative substring block rather than the primary parser-based check. (.mcp.json.example is the readable exception.)" >&2
             exit 2
             ;;
@@ -194,6 +213,46 @@ classify_path() {
     return 0
 }
 
+# Classify command text (a Bash command, context-mode code). Echoes env | mcp
+# | "" like classify_path, which it calls on every token. Shared by the Bash
+# and context-mode branches so the two can't drift apart.
+# The prefilter runs first and costs one `tr`: every Bash call passes through
+# this hook, so text that can't name a secret file exits before any per-token
+# subshell. Tokens are split on shell punctuation as well as whitespace: `@`
+# for `curl -d @.env`, `:` for `git show HEAD:.env`, `$( )` for
+# `grep KEY $(echo .env)`. The split runs on the lower-cased text, which
+# classify_path would lower-case anyway, so a per-token prefilter can skip
+# every token that can't name a secret file before paying for a subshell; a
+# long script that names `.env` once would otherwise fork for every word.
+# Glob mode runs only when a `*` or `?` comes BEFORE the name, so `cat *.env`
+# is caught but `process.env.HOME`, `process.env.FOO?.trim()` and
+# `grep "process.env.*KEY"` are not.
+classify_command() {
+    _cc_lc=$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]')
+    case "$_cc_lc" in
+        *.env*|*.mcp.json*) ;;
+        *) return 0 ;;
+    esac
+    _cc_words=$(printf '%s' "$_cc_lc" | tr ';|&<>(){}$=,@:"`'"'" ' ')
+    _cc_oldifs=$IFS
+    IFS=$' \t\n'
+    # set -f: the split must not glob `*.env` against the working directory.
+    set -f
+    for _cc_t in $_cc_words; do
+        case "$_cc_t" in *.env*|*.mcp.json*) ;; *) continue ;; esac
+        _cc_r=$(classify_path "$_cc_t")
+        case "$_cc_t" in
+            *[*?]*.env*|*[*?]*.mcp.json*) [ -n "$_cc_r" ] || _cc_r=$(classify_path "$_cc_t" glob) ;;
+        esac
+        if [ -n "$_cc_r" ]; then
+            IFS=$_cc_oldifs; set +f; printf '%s' "$_cc_r"; return 0
+        fi
+    done
+    IFS=$_cc_oldifs
+    set +f
+    return 0
+}
+
 TOOL_NAME=$(printf '%s' "$INPUT" | jq -r '.tool_name // empty' 2>/dev/null)
 
 if [ "$TOOL_NAME" = "Grep" ]; then
@@ -227,6 +286,79 @@ if [ "$TOOL_NAME" = "Glob" ]; then
     esac
     exit 0
 fi
+
+# Secret-file guard for Bash. Plan 056 kept Bash outside the matcher because
+# an out-of-allowlist call prompted, and named the condition for widening it:
+# `defaultMode: "auto"` auto-approving such calls. It does (a classifier, not
+# a prompt), so plan 222 widened the matcher and added this branch.
+# The allowlist is exact-match on purpose: onboarding's copy and existence
+# checks name `.env` but read nothing, and anything longer
+# (`cp .env.example .env && cat .env`) falls through and is blocked. Adding
+# an entry needs a reviewer. A bare `.env` mention in a harmless command
+# (`echo "edit .env"`) is an accepted false positive; the user can still run
+# it themselves with `! <command>`.
+if [ "$TOOL_NAME" = "Bash" ]; then
+    BASH_CMD=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null)
+    _bc=$BASH_CMD
+    while :; do
+        case "$_bc" in
+            [[:space:]]*) _bc=${_bc#?} ;;
+            *[[:space:]]) _bc=${_bc%?} ;;
+            *) break ;;
+        esac
+    done
+    case "$_bc" in
+        'cp .env.example .env'|'cp -n .env.example .env'|\
+        'cp .mcp.json.example .mcp.json'|'cp -n .mcp.json.example .mcp.json'|\
+        'test -e .env'|'test -f .env'|'[ -e .env ]'|'[ -f .env ]'|\
+        'test -e .mcp.json'|'test -f .mcp.json'|'[ -e .mcp.json ]'|'[ -f .mcp.json ]'|\
+        'git check-ignore .env'|'git check-ignore -v .env') exit 0 ;;
+    esac
+    case "$(classify_command "$BASH_CMD")" in
+        env) echo "BLOCKED: Bash command references .env material — secrets must not be read this way. Allowed as-is: 'cp [-n] .env.example .env', 'test -e|-f .env', '[ -e|-f .env ]', 'git check-ignore [-v] .env'. (.env.example is the readable exception.)" >&2; exit 2 ;;
+        mcp) echo "BLOCKED: Bash command references .mcp.json — may hold inline MCP server secrets. Allowed as-is: 'cp [-n] .mcp.json.example .mcp.json', 'test -e|-f .mcp.json', '[ -e|-f .mcp.json ]'. (.mcp.json.example is the readable exception.)" >&2; exit 2 ;;
+    esac
+    exit 0
+fi
+
+# Secret-file guard for NotebookRead (plan 222). Not in every Claude Code
+# version's tool list; kept so a version that has it is still covered.
+if [ "$TOOL_NAME" = "NotebookRead" ]; then
+    NB_PATH=$(printf '%s' "$INPUT" | jq -r '.tool_input.notebook_path // empty' 2>/dev/null)
+    case "$(classify_path "$NB_PATH")" in
+        env) echo "BLOCKED: NotebookRead path '$NB_PATH' targets .env material — secrets must not be read this way. (.env.example is the readable exception.)" >&2; exit 2 ;;
+        mcp) echo "BLOCKED: NotebookRead path '$NB_PATH' targets .mcp.json — may hold inline MCP server secrets. (.mcp.json.example is the readable exception.)" >&2; exit 2 ;;
+    esac
+    exit 0
+fi
+
+# Secret-file guard for the context-mode MCP tools (plan 222; field names
+# checked against context-mode 2.2.0). `path`, `file` and `url` name a file
+# (`ctx_index` takes a file:// URL), so each goes through classify_path.
+# `code`, `command` and every element of `commands[]` (`ctx_batch`) are
+# command text, joined one per line and classified once by classify_command:
+# tokens split on whitespace, so joining loses nothing, and one blocked
+# element blocks the call. `?` and `strings` make an absent or wrongly typed
+# field yield nothing rather than a jq error. `ctx_index.content`,
+# `ctx_index.source` and `queries` are inline text and labels, not file
+# references, and stay unchecked.
+case "$TOOL_NAME" in
+    mcp__plugin_context-mode_*)
+        for _field in path file url; do
+            _val=$(printf '%s' "$INPUT" | jq -r --arg f "$_field" '.tool_input[$f]? // empty | strings' 2>/dev/null)
+            case "$(classify_path "$_val")" in
+                env) echo "BLOCKED: context-mode $_field '$_val' targets .env material — secrets must not be read this way. (.env.example is the readable exception.)" >&2; exit 2 ;;
+                mcp) echo "BLOCKED: context-mode $_field '$_val' targets .mcp.json — may hold inline MCP server secrets. (.mcp.json.example is the readable exception.)" >&2; exit 2 ;;
+            esac
+        done
+        CTX_CMDS=$(printf '%s' "$INPUT" | jq -r '.tool_input.code?, .tool_input.command?, .tool_input.commands[]? | strings' 2>/dev/null)
+        case "$(classify_command "$CTX_CMDS")" in
+            env) echo "BLOCKED: context-mode code or command references .env material — secrets must not be read this way. (.env.example is the readable exception.)" >&2; exit 2 ;;
+            mcp) echo "BLOCKED: context-mode code or command references .mcp.json — may hold inline MCP server secrets. (.mcp.json.example is the readable exception.)" >&2; exit 2 ;;
+        esac
+        exit 0
+        ;;
+esac
 
 # Line-limit guard applies to Read alone. A >LIMIT-line file must stay editable
 # and globbable; only an unbounded READ of it is the problem.
@@ -271,7 +403,7 @@ LINES=$(wc -l < "$FILE_PATH" 2>/dev/null | tr -d '[:space:]')
 case "$LINES" in ''|*[!0-9]*) exit 0 ;; esac
 
 if [ "$LINES" -gt "$LIMIT" ]; then
-    echo "BLOCKED: $(basename "$FILE_PATH") is $LINES lines (unbounded-read limit $LIMIT). Re-read with offset/limit for the section you need, use Grep to locate it, or use ctx_execute_file to derive the answer in the sandbox." >&2
+    echo "BLOCKED: $(basename "$FILE_PATH") is $LINES lines (unbounded-read limit $LIMIT). Re-read with offset/limit for the section you need, use Grep to locate it, or use ctx_execute with its file field to derive the answer in the sandbox." >&2
     exit 2
 fi
 

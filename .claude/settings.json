@@ -111,7 +111,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Read|Grep|Glob",
+        "matcher": "Read|Grep|Glob|Bash|NotebookRead|mcp__plugin_context-mode_.*",
         "hooks": [
           {
             "type": "command",
