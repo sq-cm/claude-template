@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# read-guard.sh — PreToolUse hook (matcher: Read|Grep|Glob).
+# read-guard.sh — PreToolUse hook (matcher: Read|Grep|Glob|Bash|NotebookRead|mcp__plugin_context-mode_.*).
 # Blocks unbounded Read calls on files over LIMIT lines; bounded reads
 # (any `offset` or `limit` in the tool input) always pass, so
 # Edit-prerequisite reads of large files still work via offset/limit.
