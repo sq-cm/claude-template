@@ -41,7 +41,8 @@ sed -n '/^redact() {/,/^}/p' "$HOOK" > "$T/fn.sh"
 
 # Sample lines. Rows 1-30 are the plan 193/194 table, 31-37 the older token
 # rules and backslash values, 38-63 the plan 199 shapes, 64-77 harmless lines
-# that must come out unchanged, 78-87 the plan 223 coverage rows.
+# that must come out unchanged, 78-97 the plan 223 coverage rows and new
+# service-token shapes.
 cat > "$T/in.txt" <<'IN'
 password="abcdefgh'TAILTAIL99" after
 token: "abcdefghij\"TAILTAIL99" after
@@ -130,6 +131,16 @@ key sk_live_xxxxxxxxxxxxxxxxxxxx end
 key xoxb-xxxxxxxxxxxxxxxx end
 key 1//xxxxxxxxxxxxxxxxxxxxxxxx end
 my-sk-proj-name-is-a-slug-not-a-key
+key ntn_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end
+key secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end
+key sk-or-v1-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end
+key pk_12345678_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX end
+key figd_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end
+x-api-key: xxxxxxxxxxxxxxxxxxxx
+the secret_sauce variable
+pk_live_is_not_this_shape
+Authorization: Bearer sk-or-v1-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx TAILTAIL99pw
+ntn_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxtoken=abcdefghij1234
 IN
 
 cat > "$T/want.txt" <<'WANT'
@@ -218,6 +229,16 @@ key sk_live_***REDACTED*** end
 key xox-***REDACTED*** end
 key 1//***REDACTED*** end
 my-sk-proj-name-is-a-slug-not-a-key
+key ntn_***REDACTED*** end
+key secret_***REDACTED*** end
+key sk-or-v1-***REDACTED*** end
+key pk_***REDACTED*** end
+key figd_***REDACTED*** end
+x-api-key: ***REDACTED***
+the secret_sauce variable
+pk_live_is_not_this_shape
+Authorization: Bearer ***REDACTED***
+ntn_***REDACTED***=***REDACTED***
 WANT
 
 # Which seds to run. The system sed always runs. If it is not GNU sed and a
