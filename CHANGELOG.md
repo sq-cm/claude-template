@@ -4,6 +4,10 @@ All notable changes to this template are logged here, newest first. Each entry m
 
 This log tracks the **template itself** — structural changes clones inherit on a fresh pull. It does not track work done inside an individual clone (that lives in `Vault/Memory/`, which is per-clone and largely git-ignored).
 
+## 2026-12-10
+
+- fix(hooks): session-capture redaction in `.claude/hooks/capture-log.sh` now masks Notion (`ntn_`, legacy `secret_`), OpenRouter (`sk-or-v1-`), ClickUp (`pk_<digits>_`) and Figma (`figd_`) tokens, and hyphenated key labels such as `x-api-key:`. Before this, all five passed into `Vault/Logs/Sessions/Captures/` unmasked. `Vault/Scripts/tests/redact-regression.sh` now has a row for each of the nine existing token rules it never exercised, so breaking any of them fails the test. Plan 223 (#426)
+
 ## 2026-12-08
 
 - fix(scripts): `Vault/Scripts/git-dfs-guard.sh` no longer deletes files in git-ignored folders. It used to delete any untracked `<name> N.<ext>` file sitting beside `<name>.<ext>`, with no content check, including in `Projects/`, `Inbox/` and `Chats/`, so a real `Report 2.docx` next to `Report.docx` was removed. It now looks only at untracked files git does not ignore (`git ls-files --others --exclude-standard`), which are the only ones that can block `/update`. A duplicate branch or tag is deleted only when it is identical to the original; one that differs is kept and reported, so a local branch can't be rolled back to an older commit. Remote-tracking duplicates are deleted as before. When a duplicate is kept, the script's summary line changes so the daily check logs it. This re-opens the 17/07 "by-design" ruling for git-ignored folders only; a matching untracked file outside them is still deleted. Plan 217 (#425)
