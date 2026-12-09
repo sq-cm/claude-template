@@ -29,7 +29,7 @@ redact() {
   # has no `I` flag on s///, so this is the portable way to catch `api_key=`,
   # `Api_Key:` and `API_KEY=` without a case flag. `KW` feeds the two
   # key-value rules in the sed pass below.
-  KW='([Aa][Pp][Ii]_?[Kk][Ee][Yy]|[Tt][Oo][Kk][Ee][Nn]|[Ss][Ee][Cc][Rr][Ee][Tt]|[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]|[Pp][Aa][Ss][Ss][Ww][Dd]|[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll][Ss]?|[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee]|[Pp][Rr][Ii][Vv][Aa][Tt][Ee]_?[Kk][Ee][Yy]|[Aa][Cc][Cc][Ee][Ss][Ss]_?[Kk][Ee][Yy]|[Aa][Uu][Tt][Hh]_?[Kk][Ee][Yy])'
+  KW='([Aa][Pp][Ii][-_]?[Kk][Ee][Yy]|[Tt][Oo][Kk][Ee][Nn]|[Ss][Ee][Cc][Rr][Ee][Tt]|[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]|[Pp][Aa][Ss][Ss][Ww][Dd]|[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll][Ss]?|[Pp][Aa][Ss][Ss][Pp][Hh][Rr][Aa][Ss][Ee]|[Pp][Rr][Ii][Vv][Aa][Tt][Ee][-_]?[Kk][Ee][Yy]|[Aa][Cc][Cc][Ee][Ss][Ss][-_]?[Kk][Ee][Yy]|[Aa][Uu][Tt][Hh][-_]?[Kk][Ee][Yy])'
 
   # First pass (awk): blank out the body of PEM-style key blocks, which span
   # lines and so cannot be matched by line-oriented sed. Armoured PGP private
@@ -48,11 +48,14 @@ redact() {
   # Plan 199 added GitLab `glpat-` tokens, Hugging Face and npm tokens, Slack
   # webhook paths, Azure AccountKey values, a password inside a URL
   # (scheme://user:pass@), Basic auth after an Authorization label, and
-  # `-u user:pass`. These seven rules run after the two key-value rules, so
-  # the older rules, the bearer rule included, always see the original text
-  # first. The key-value rules also accept `=>` as the separator. A
-  # placeholder that follows `:`, `=`, a space or a quote triggers the last
-  # rule, so the rest of such a line is hidden as well.
+  # `-u user:pass`. Plan 223 added Notion (`ntn_`, legacy `secret_`),
+  # OpenRouter, ClickUp and Figma tokens and hyphenated key labels; a bare
+  # 64-hex rule was rejected because it would mask checksums. These twelve
+  # rules run after the two key-value rules, so the older rules, the bearer
+  # rule included, always see the original text first. The key-value rules
+  # also accept `=>` as the separator. A placeholder that follows `:`, `=`, a
+  # space or a quote triggers the last rule, so the rest of such a line is
+  # hidden as well.
   # Three rules hide key=value secrets: the two key-value rules and the last
   # rule. The first key-value rule matches what the earlier single rule
   # matched and keeps an unclosed opening quote; the second extends a quoted
@@ -80,6 +83,11 @@ redact() {
     -e "s/(([A-Za-z_]*)${KW}[A-Za-z_]*[\"']?[[:space:]]*[=:]>?[[:space:]]*)(\"([^\"\\\\]|\\\\.){8,}(\"|\\\\?\$)|'([^'\\\\]|\\\\.){8,}('|\\\\?\$)|(\\*\\*\\*REDACTED\\*\\*\\*)?[^[:space:]\"'*][^[:space:]\"']{7,})/\\1***REDACTED***/g" \
     -e 's/glpat-[A-Za-z0-9_-]{20,}/glpat-***REDACTED***/g' \
     -e 's/(^|[^A-Za-z0-9_])(hf|npm)_[A-Za-z0-9]{30,}/\1\2_***REDACTED***/g' \
+    -e 's/sk-or-v1-[A-Za-z0-9]{32,}/sk-or-v1-***REDACTED***/g' \
+    -e 's/(^|[^A-Za-z0-9_])ntn_[A-Za-z0-9]{40,}/\1ntn_***REDACTED***/g' \
+    -e 's/(^|[^A-Za-z0-9_])secret_[A-Za-z0-9]{40,}/\1secret_***REDACTED***/g' \
+    -e 's/(^|[^A-Za-z0-9_])pk_[0-9]{4,}_[A-Za-z0-9]{20,}/\1pk_***REDACTED***/g' \
+    -e 's/(^|[^A-Za-z0-9_])figd_[A-Za-z0-9_-]{30,}/\1figd_***REDACTED***/g' \
     -e 's#(hooks\.slack\.com/services/)[A-Za-z0-9/_-]+#\1***REDACTED***#g' \
     -e 's#(AccountKey=)[A-Za-z0-9+/=]{20,}#\1***REDACTED***#g' \
     -e 's#([A-Za-z][A-Za-z0-9+.-]*://[^/[:space:]:@]*:)[^@/[:space:]]+@#\1***REDACTED***@#g' \
