@@ -167,7 +167,7 @@ Claude - TEMPLATE/
 │   ├── commands/                      ← slash commands (/onboard, /update, /hire, /handoff-save, /handoff-load, …)
 │   ├── hooks/                         ← SessionStart / UserPromptSubmit bash hooks
 │   ├── output-styles/                 ← reply styles (ELI5, ASD-STE100); switch with /output-style
-│   ├── skills/                        ← 34 reusable skill modules (see its README.md)
+│   ├── skills/                        ← 35 reusable skill modules (see its README.md)
 │   └── settings.json                  ← permissions, hooks, enabledPlugins
 ├── Chats/                             ← per-conversation workspaces, created via /chat (git-ignored)
 ├── Inbox/                             ← Personal/ and Team/ scratch, staging for unrouted material (git-ignored)

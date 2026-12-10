@@ -37,6 +37,8 @@
 #              tracked AGENTS.md with no tracked sibling CLAUDE.md stub
 #   Check 24 — AGENTS.md over 9,000 characters; load-orchestrator-rules.sh missing, untracked,
 #              or not registered under SessionStart in settings.json
+#   Check 25 — soft-limit hook (soft-limit-precompact/inject/clear.sh) missing, untracked, or not
+#              registered under its events and matchers; env CLAUDE_CODE_AUTO_COMPACT_WINDOW unset
 #
 # WARN → non-fatal, exit unaffected:
 #   Check 4  — unmapped @{Token} in Projects/ or Vault/Memory/Notes/ (minus known-benign allowlist)
@@ -472,7 +474,7 @@ echo ""
 # Check 7 — doc counts match README assertions
 #
 # Live agent count: ls .claude/agents/*.md | wc -l → expect 28
-# Live skill count: find .claude/skills -maxdepth 1 -mindepth 1 -type d | wc -l → expect 34
+# Live skill count: find .claude/skills -maxdepth 1 -mindepth 1 -type d | wc -l → expect 35
 #
 # Odin correction 6: target ONLY the numeric assertion in README.md (the line with
 # "N reusable skill modules") — not the prose mention around line 58.
@@ -487,7 +489,7 @@ echo "--- Check 7: Doc counts match README assertions ---"
 check7_pass=true
 
 EXPECTED_AGENT_COUNT=28
-EXPECTED_SKILL_COUNT=34
+EXPECTED_SKILL_COUNT=35
 
 # Live counts
 live_agent_count=$(ls "$AGENTS_DIR"/*.md 2>/dev/null | grep -Ecv '/(CLAUDE|AGENTS)\.md$' | tr -d ' ')
@@ -1238,6 +1240,7 @@ skill:dispatching-parallel-agents
 skill:handoff
 skill:hyperframes-cli
 skill:hyperframes-media
+skill:queue
 skill:using-superpowers
 skill:verification-before-completion
 skill:writing-plans"
@@ -1776,6 +1779,71 @@ elif ! awk '/"SessionStart"/{p=1} p && /load-orchestrator-rules\.sh/{f=1} END{ex
 fi
 
 $check24_pass && pass "AGENTS.md is $check24_chars $check24_unit (limit $CHECK24_MAX_CHARS); $CHECK24_HOOK_REL is tracked and registered under SessionStart"
+echo ""
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Check 25 — 200k soft-limit hooks: present, tracked, registered; window set
+#
+# Plan 230: the soft limit is three hooks plus the auto-compact window. All FAIL:
+#   (a) each hook file exists and is tracked (an untracked hook never ships);
+#   (b) settings.json registers each under every event (and matcher) it needs:
+#       PreCompact `auto` → precompact (a matcher-less entry would also block
+#       `manual`); UserPromptSubmit and PostToolUse `*` → inject; PostCompact,
+#       SessionStart `compact` and SessionEnd → clear (SessionStart without the
+#       `compact` matcher would clear on `resume`);
+#   (c) env CLAUDE_CODE_AUTO_COMPACT_WINDOW is a positive integer.
+# Needs jq for (b) and (c); without it a loose grep confirms each hook name
+# appears in settings.json. Syntax is Check 18's job.
+# ──────────────────────────────────────────────────────────────────────────────
+echo "--- Check 25: 200k soft-limit hooks (tracked, registered) and auto-compact window ---"
+check25_pass=true
+CHECK25_REGS="PreCompact|auto|soft-limit-precompact.sh
+UserPromptSubmit||soft-limit-inject.sh
+PostToolUse|*|soft-limit-inject.sh
+PostCompact||soft-limit-clear.sh
+SessionStart|compact|soft-limit-clear.sh
+SessionEnd||soft-limit-clear.sh"
+
+for check25_hook in soft-limit-precompact.sh soft-limit-inject.sh soft-limit-clear.sh; do
+    check25_rel=".claude/hooks/$check25_hook"
+    if [ ! -f "$PROJECT_ROOT/$check25_rel" ]; then
+        fail "$check25_rel missing — the 200k soft limit is not enforced"
+        check25_pass=false
+    elif [ -z "$(git -C "$PROJECT_ROOT" ls-files -- "$check25_rel" 2>/dev/null)" ]; then
+        fail "$check25_rel is not tracked — it will not ship"
+        check25_pass=false
+    fi
+done
+
+if [ ! -f "$SETTINGS_FILE" ]; then
+    fail "settings.json missing — cannot confirm the soft-limit hooks are registered"
+    check25_pass=false
+elif command -v jq >/dev/null 2>&1; then
+    while IFS='|' read -r check25_event check25_matcher check25_hook; do
+        # Matcher-less events: the entry must have no matcher (or "" / "*"); others must match exactly.
+        if [ -z "$(jq -r --arg e "$check25_event" --arg m "$check25_matcher" '
+              .hooks[$e][]? | select(if $m == "" then ((.matcher // "") | (. == "" or . == "*")) else .matcher == $m end)
+              | .hooks[]?.command // empty' "$SETTINGS_FILE" 2>/dev/null | grep -F "$check25_hook")" ]; then
+            fail "settings.json does not register $check25_hook under hooks.$check25_event${check25_matcher:+ (matcher \"$check25_matcher\")}"
+            check25_pass=false
+        fi
+    done <<EOF
+$CHECK25_REGS
+EOF
+    check25_window=$(jq -r '.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW // empty' "$SETTINGS_FILE" 2>/dev/null)
+    case "$check25_window" in
+        ''|*[!0-9]*|0) fail "settings.json env CLAUDE_CODE_AUTO_COMPACT_WINDOW is unset or not a positive integer (got '${check25_window}')"; check25_pass=false ;;
+    esac
+else
+    for check25_hook in soft-limit-precompact.sh soft-limit-inject.sh soft-limit-clear.sh CLAUDE_CODE_AUTO_COMPACT_WINDOW; do
+        if ! grep -qF "$check25_hook" "$SETTINGS_FILE"; then
+            fail "settings.json does not mention $check25_hook (grep fallback; jq unavailable)"
+            check25_pass=false
+        fi
+    done
+fi
+
+$check25_pass && pass "soft-limit hooks tracked and registered; CLAUDE_CODE_AUTO_COMPACT_WINDOW=${check25_window:-set}"
 echo ""
 
 # ──────────────────────────────────────────────────────────────────────────────

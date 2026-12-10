@@ -201,6 +201,16 @@ Applies when the Orchestrator runs work nobody is watching: background `Agent` d
 4. **Cap the nudges.** Stop after two or three automatic continuations on the same task and report to the user, rather than repeating indefinitely.
 5. **Wait for running work.** If a background command or sub-agent is still running, the task is not done. Wait for it to finish before judging the result.
 
+### Session queues and the 200k soft limit
+
+A session queue runs big work as parts, one after another, each in a fresh session that starts the next when its part is done. The queue file in `Vault/Queues/` (git-ignored) and the handoffs are the source of truth; a claude-mem work-state list mirrors them where claude-mem is installed.
+
+- **When.** In plan mode the Orchestrator marks a plan multi-session when it has 2+ big parts that each need their own reviews, or is too big for one session; the user approves the marker with the plan. Anyone can also say "run this as a queue". Helpers inside one session still run side by side when they edit separate files.
+- **How.** The [`/queue` skill](../../.claude/skills/queue/SKILL.md) holds the recipe: check the parts, write the queue file from its template, start the first session. The Orchestrator runs it itself; typing `/queue` is optional.
+- **Launch routes**, in order: the Claude app's start-session tool (the new session starts by itself), then `orca agent launch` (only for folders Orca already knows), then a line for the user to paste into a new session. Only the main session launches: `subagent-session-guard.sh` blocks sub-agents from the app's start-session tools.
+- **The soft limit.** Every session in this vault, queued or not, gets a soft-limit message once its context passes about 200k. Hooks block auto-compaction in that band, so nothing is summarised away mid-task. On the message, the session finishes only the tool call or edit in hand, runs `/handoff-save`, which starts exactly one fresh session on the handoff with no question, and stops; if it can't pause safely, it hands off at once. The `soft-limit-*.sh` hooks hold the thresholds and the message.
+- **Hard-wall fallback.** On a 200k-context model, compaction fires before the band and runs as normal. On a 1M model the block lifts past 300k and auto-compaction resumes, so a session that ignores the message compacts rather than failing with `Prompt is too long`. A manual `/compact` is never blocked.
+
 ## Auto mode and permissions
 
 How plans and the Orchestrator avoid needless auto-mode friction, and how to keep `.claude/settings.local.json` from rotting.
@@ -253,6 +263,7 @@ Adapted from [cursor/plugins/pstack](https://github.com/cursor/plugins/blob/8370
 
 ## Change Log
 
+- **2026-12-10** — § Long unattended runs gains § Session queues and the 200k soft limit: what a queue is, the multi-session marker, the `/queue` skill, launch routes (app start-session tool, Orca, paste text), the soft-limit hooks and the hard-wall fallback (plan 230).
 - **2026-12-10** — § Breaking work into todos (When a todo fails): the Orchestrator's reset covers only paths git doesn't ignore, so a failed todo can no longer delete project or chat work. A twice-failed todo the user skips is marked `failed: skipped by user` and its changes are cleared before the next step; § Parallel writers rule 3 points there (plan 218).
 - **2026-12-08** — § Parallel writers rule 3 and § Breaking work into todos agree on commit timing: one commit per plan step, from a clean tree at the step's start; Files written maps to the brief's Scope; the Orchestrator stages each checked todo's paths by name; a failed todo's paths reset to the staged state, never `HEAD` (plan 216, Checkpoint B follow-ups on plan 215).
 - **2026-12-08** — Added § Breaking work into todos: one output, one owner, a runnable done-when check and no hidden dependency per todo; the Orchestrator breaks work down at plan time; the list lives in `tracker.md` (@{ProjectManager}) and the main-session task list; ready todos go out in waves under § Parallel writers; Fast-Path, checkpoints, the QA Gate and unsplittable single-file outputs run sequentially (plan 215).

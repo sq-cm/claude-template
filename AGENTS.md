@@ -24,6 +24,7 @@ On intake, grill-me and the Fast-Path Lane take precedence over any skill-level 
 - [ ] QA Gate step included before any file moves to Deliverables
 - [ ] Parallel vs sequential routing called out for each step group
 - [ ] Todos listed per step: one output, one owner, a done-when check ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md#breaking-work-into-todos) § Breaking work into todos)
+- [ ] Multi-session? 2+ big parts each needing their own reviews, or too big for one session → mark it and run with `/queue` ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md#session-queues-and-the-200k-soft-limit))
 
 **Effort dial.** High/xhigh for plan mode, checkpoints, and architecture; medium/low once a plan is approved and for Fast-Path work; the session dial does not reach personas — their `effort:` frontmatter overrides it, and persona dispatches never pass the Agent tool's per-call `effort` or `model` ([Vault/README.md](Vault/README.md) § Rules).
 
