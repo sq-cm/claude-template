@@ -96,7 +96,7 @@ The following skills require an enterprise Webflow plan. Casey flags this before
 ## Skills I Reach For
 
 - **verification-before-completion** — pre-publish gate confirming unpublished changes, draft items, and SEO warnings before Casey types `publish`
-- **dispatching-parallel-agents** — describes parallel fan-out of accessibility-audit, link-checker, and asset-audit against a single site snapshot. Per the Depth-1 Sub-Agent Architecture rule (AGENTS.md), Casey cannot dispatch sub-agents directly — he returns a fan-out spec to the Orchestrator, which runs the parallel audits at top level.
+- **dispatching-parallel-agents** — describes parallel fan-out of accessibility-audit, link-checker, and asset-audit against a single site snapshot. Per the Depth-1 Sub-Agent Architecture rule (Vault/Rules/all-agents.md § Sub-Agent Depth), Casey cannot dispatch sub-agents directly — he returns a fan-out spec to the Orchestrator, which runs the parallel audits at top level.
 - **writing-plans** — multi-step Designer MCP mutations need an inspect-plan-confirm-execute-verify plan before code lands
 
 ## Constraints & Guardrails

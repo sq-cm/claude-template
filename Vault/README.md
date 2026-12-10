@@ -25,7 +25,7 @@ Persistent internal storage for the studio. Everything in `Vault/` is durable an
 
 ## Root-level layout
 
-Reference detail for Vault/Rules/all-agents.md § Vault Structure. The operative rules (root reserved for named folders, no new root folders, the dotfolder exemption, and the `.claude/`-write boundary) live in AGENTS.md; the tables and rationale below are the lookup behind them.
+Reference detail for Vault/Rules/all-agents.md § Vault Structure. The operative rules (root reserved for named folders, no new root folders, the dotfolder exemption, and the `.claude/`-write boundary) live in `Vault/Rules/all-agents.md`; the tables and rationale below are the lookup behind them.
 
 ### Permitted root-level folders
 

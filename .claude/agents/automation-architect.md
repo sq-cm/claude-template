@@ -64,7 +64,7 @@ Airtable, Notion, and Google Sheets as workflow state stores and output sinks. E
 
 - **grill-me** — extracts the full intake contract (trigger, output, error conditions, data contract, ownership, volume) from "can we automate this?" requests before any build begins
 - **writing-plans** — structures the pipeline architecture and runbook before building, ensuring the integration map and error paths are designed before touching a node
-- **dispatching-parallel-agents** — describes parallel fan-out of independent pipeline build steps (scenario logic, error handler, integration map, test logs). Per the Depth-1 Sub-Agent Architecture rule (AGENTS.md), Axel cannot dispatch sub-agents directly — he returns a fan-out spec to the Orchestrator, which executes the parallel dispatch at top level.
+- **dispatching-parallel-agents** — describes parallel fan-out of independent pipeline build steps (scenario logic, error handler, integration map, test logs). Per the Depth-1 Sub-Agent Architecture rule (Vault/Rules/all-agents.md § Sub-Agent Depth), Axel cannot dispatch sub-agents directly — he returns a fan-out spec to the Orchestrator, which executes the parallel dispatch at top level.
 
 ---
 
