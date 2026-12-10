@@ -13,7 +13,7 @@ const OUT = argVal('--out');
 const COUNT = parseInt(argVal('--count', '20'), 10);
 const MIN_SIZE = parseInt(argVal('--min-size', '20480'), 10);
 const SINCE = argVal('--since', null);
-const EXCLUDE = argVal('--exclude', null);
+const EXCLUDED_SESSION_ID = argVal('--exclude', null);
 const PROJECT_DIR = path.resolve(argVal('--project-dir', process.cwd()));
 
 if (!OUT) {
@@ -51,7 +51,7 @@ const sessions = fs
     const st = fs.statSync(path.join(convoDir, f));
     return { id: f.replace(/\.jsonl$/, ''), file: path.join(convoDir, f), size: st.size, mtimeMs: st.mtimeMs };
   })
-  .filter((s) => s.id !== EXCLUDE)
+  .filter((s) => s.id !== EXCLUDED_SESSION_ID)
   .filter((s) => s.size >= MIN_SIZE)
   .filter((s) => (sinceMs ? s.mtimeMs >= sinceMs : true))
   .sort((a, b) => b.mtimeMs - a.mtimeMs)
@@ -131,7 +131,7 @@ const extracted = [];
 for (const s of sessions) {
   const lines = fs.readFileSync(s.file, 'utf8').split('\n').filter(Boolean);
   const out = [];
-  const toolNames = new Map();
+  const toolNameById = new Map();
   for (const raw of lines) {
     let o;
     try {
@@ -157,7 +157,7 @@ for (const s of sessions) {
           if (b.type === 'text') {
             const text = stripNoise(b.text ?? '');
             if (text) out.push(`USER: ${text}`);
-          } else if (b.type === 'tool_result' && toolNames.get(b.tool_use_id) === 'AskUserQuestion') {
+          } else if (b.type === 'tool_result' && toolNameById.get(b.tool_use_id) === 'AskUserQuestion') {
             const rc = b.content;
             const text = stripNoise(
               typeof rc === 'string'
@@ -178,7 +178,7 @@ for (const s of sessions) {
           const text = (b.text ?? '').trim();
           if (text) out.push(`ASSISTANT: ${text}`);
         } else if (b.type === 'tool_use') {
-          toolNames.set(b.id, b.name);
+          toolNameById.set(b.id, b.name);
           out.push(`TOOL: ${b.name} — ${toolDigest(b.name, b.input)}`);
         }
       }
