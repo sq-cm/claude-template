@@ -1,25 +1,4 @@
 #!/usr/bin/env bash
-# redact-regression.sh — manual regression check for redact() in
-# .claude/hooks/capture-log.sh (plan 199).
-#
-#   bash Vault/Scripts/tests/redact-regression.sh
-#   bash Vault/Scripts/tests/redact-regression.sh --exhaustive <git-ref>
-#
-# Run it by hand from the repo root after any change to redact(). It is not
-# wired to a hook or to validate.sh: PR #328 removed the general test harness,
-# and this one file is the maintainer's exception for redact() alone.
-#
-# Default run: feeds the sample lines below through redact() and compares the
-# result with the expected lines, once with the system sed and once with GNU
-# sed when a second sed is installed (gsed), then times four long lines.
-# --exhaustive <git-ref>: also generates about 1.16 million lines and checks
-# that the current redact() never shows more of a secret than the redact() at
-# <git-ref> does. Needs python3; takes about a minute.
-#
-# Every sample value is a dummy. Never paste a real key into this file.
-# Exit codes: 0 pass, 1 a check failed, 2 the check could not run.
-#
-# Bash 3.2 / Git Bash safe: no arrays, no `timeout`, POSIX+BSD/GNU portable.
 
 set -u
 
@@ -39,10 +18,6 @@ trap 'rm -rf "$T"' EXIT
 sed -n '/^redact() {/,/^}/p' "$HOOK" > "$T/fn.sh"
 [ -s "$T/fn.sh" ] || { echo "No redact() function found in $HOOK."; exit 2; }
 
-# Sample lines. Rows 1-30 are the plan 193/194 table, 31-37 the older token
-# rules and backslash values, 38-63 the plan 199 shapes, 64-77 harmless lines
-# that must come out unchanged, 78-97 the plan 223 coverage rows and new
-# service-token shapes.
 cat > "$T/in.txt" <<'IN'
 password="abcdefgh'TAILTAIL99" after
 token: "abcdefghij\"TAILTAIL99" after
@@ -241,9 +216,6 @@ Authorization: Bearer ***REDACTED***
 ntn_***REDACTED***=***REDACTED***
 WANT
 
-# Which seds to run. The system sed always runs. If it is not GNU sed and a
-# gsed binary exists, a second leg runs GNU sed through a temporary link named
-# `sed`, because redact() calls plain `sed`.
 LEGS="system"
 if ! sed --version >/dev/null 2>&1 && command -v gsed >/dev/null 2>&1; then
   mkdir -p "$T/gnubin"
@@ -252,7 +224,7 @@ if ! sed --version >/dev/null 2>&1 && command -v gsed >/dev/null 2>&1; then
   fi
 fi
 
-leg_path() {  # $1 = leg name; prints the PATH for that leg
+leg_path() {
   if [ "$1" = "gnu" ]; then printf '%s' "$T/gnubin:$PATH"; else printf '%s' "$PATH"; fi
 }
 
@@ -269,8 +241,6 @@ for leg in $LEGS; do
   fi
 done
 
-# Long lines: a pattern that backtracks badly shows up as seconds, not
-# milliseconds. Five seconds is a loose ceiling for a slow Drive mount.
 printf 'password="%s\n' "$(printf '%020000d' 0)" > "$T/long.txt"
 printf 'password="abcdefghij" %s\n' "$(printf '%020000d' 0)" >> "$T/long.txt"
 printf 'postgres://u:%s\n' "$(printf '%020000d' 0)" >> "$T/long.txt"
@@ -292,7 +262,6 @@ case "$LEGS" in
   *) sed --version >/dev/null 2>&1 || echo "NOTE: GNU sed leg skipped — no gsed found (macOS: brew install gnu-sed)." ;;
 esac
 
-# Optional: never show more than the redact() at <git-ref>.
 if [ -n "$REF" ]; then
   command -v python3 >/dev/null 2>&1 || { echo "--exhaustive needs python3."; exit 2; }
   git show "$REF:.claude/hooks/capture-log.sh" 2>/dev/null | sed -n '/^redact() {/,/^}/p' > "$T/ref.sh"

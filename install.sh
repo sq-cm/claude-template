@@ -1,12 +1,7 @@
 #!/usr/bin/env bash
-# Run once after cloning to configure your local instance.
-#
-# Maintainer install: export CLAUDE_TEMPLATE_MAINTAINER=1 before running.
-# Maintainer mode keeps push enabled and skips the read-only gate.
 
 set -e
 
-# Work in the vault this script lives in, whatever folder it was run from.
 cd "$(dirname "$0")"
 if [ ! -f AGENTS.md ] || [ ! -d .githooks ] || [ ! -e .git ]; then
   echo "✗ This doesn't look like the vault folder: $(pwd)"
@@ -19,7 +14,6 @@ if [ "${CLAUDE_TEMPLATE_MAINTAINER:-}" = "1" ]; then
   echo "  Maintainer mode detected (CLAUDE_TEMPLATE_MAINTAINER=1)"
   echo "  Push will remain enabled."
 else
-  # 1. Block push to upstream (this is someone else's template repo)
   if git remote get-url origin >/dev/null 2>&1; then
     git remote set-url --push origin no_push
     echo "✓ Push to upstream blocked (fetch-only)"
@@ -28,7 +22,6 @@ else
   fi
 fi
 
-# 2. Activate git hooks
 git config core.hooksPath .githooks
 RESOLVED_HOOKS=$(git config --get core.hooksPath)
 if [ "$RESOLVED_HOOKS" = ".githooks" ]; then
@@ -38,20 +31,15 @@ else
   exit 1
 fi
 
-# 2a. Ensure hook files are executable (no-op on Windows; harmless)
 chmod +x .githooks/pre-commit .githooks/pre-push 2>/dev/null || true
 chmod +x .claude/hooks/*.sh 2>/dev/null || true
 chmod +x Vault/Scripts/*.sh 2>/dev/null || true
 chmod +x .claude/statusline.sh 2>/dev/null || true
 
-# 2b. Ignore working-tree exec-bit changes (stops phantom mode-diff noise).
-#     Local-only config — git can't version it, so each clone sets it here.
-#     Pairs with the 100755 index modes above; does not alter the index.
 git config core.fileMode false
 echo "✓ core.fileMode=false (exec-bit diff noise suppressed)"
 find .claude/skills -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
 
-# 3. Copy env file if not present
 if [ -f .env ]; then
   echo "  .env already exists, skipping"
 elif [ -s .env.example ] && cp .env.example .env; then
@@ -60,7 +48,6 @@ else
   echo "⚠ .env not created — .env.example is missing, empty or unreadable (partial pull?). Pull again, then re-run install.sh"
 fi
 
-# 3a. Seed per-clone local memory if not present (gitignored; MEMORY.md stays template-owned)
 if [ -f Vault/Memory/context.md ]; then
   echo "  Vault/Memory/context.md already exists, skipping"
 elif [ -s Vault/Memory/context.example.md ] && cp Vault/Memory/context.example.md Vault/Memory/context.md; then
@@ -69,7 +56,6 @@ else
   echo "⚠ Vault/Memory/context.md not created — context.example.md is missing, empty or unreadable (partial pull?). Pull again, then re-run install.sh"
 fi
 
-# 3b. Seed the personal scratchpad if not present (gitignored; yours to edit freely)
 mkdir -p Inbox/Personal
 if [ -f Inbox/Personal/Notes.md ]; then
   echo "  Inbox/Personal/Notes.md already exists, skipping"

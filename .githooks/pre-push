@@ -1,7 +1,4 @@
 #!/bin/bash
-# pre-push — block teammate pushes; allow maintainer pushes
-#
-# Maintainer override: export CLAUDE_TEMPLATE_MAINTAINER=1
 
 if [ "$CLAUDE_TEMPLATE_MAINTAINER" = "1" ]; then
   exit 0
