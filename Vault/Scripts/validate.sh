@@ -1055,6 +1055,21 @@ if ! command -v jq >/dev/null 2>&1 || [ ! -f "$HOOK_FILE" ] || [ ! -f "$SETTINGS
 else
     required_keys=$(grep -m1 '^REQUIRED_KEYS=' "$HOOK_FILE" | sed -E 's/^REQUIRED_KEYS="(.*)"$/\1/')
 
+    # Loud-fail: no tier2_plugin_* key, or a value sed couldn't strip, means
+    # the line moved, was renamed or was split — the loop below would then
+    # check nothing and pass. Same guard shape as Check 18's zero-files guard.
+    case "$required_keys" in
+        REQUIRED_KEYS=*) check14_keys_ok=false ;;
+        *) case " $required_keys " in
+               *" tier2_plugin_"*) check14_keys_ok=true ;;
+               *) check14_keys_ok=false ;;
+           esac ;;
+    esac
+    if ! $check14_keys_ok; then
+        fail "Check 14 found no tier2_plugin_* keys in REQUIRED_KEYS in ${HOOK_FILE#$PROJECT_ROOT/} — the line moved, was renamed or was split"
+        check14_pass=false
+    fi
+
     for key in $required_keys; do
         case "$key" in
             tier2_plugin_*)
