@@ -1240,6 +1240,7 @@ skill:dispatching-parallel-agents
 skill:handoff
 skill:hyperframes-cli
 skill:hyperframes-media
+skill:queue
 skill:using-superpowers
 skill:verification-before-completion
 skill:writing-plans"
