@@ -1349,12 +1349,16 @@ echo ""
 # validate.sh never `cd`s, so every glob below is prefixed with
 # "$PROJECT_ROOT/" — a relative glob run from another cwd would silently
 # yield zero files and a false FAIL.
+#
+# Skill scripts (.claude/skills/*/scripts/*.sh) and test scripts
+# (Vault/Scripts/tests/*.sh) are in the set too: they run by hand or from a
+# skill, so a syntax error there would otherwise ship unnoticed.
 # ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 18: Shell scripts parse with bash -n ---"
 check18_pass=true
 check18_file_count=0
 
-for f in "$PROJECT_ROOT"/.claude/*.sh "$PROJECT_ROOT"/.claude/hooks/*.sh "$PROJECT_ROOT"/Vault/Scripts/*.sh "$PROJECT_ROOT"/Vault/Scripts/lib/*.sh "$PROJECT_ROOT"/.githooks/pre-commit "$PROJECT_ROOT"/.githooks/pre-push "$PROJECT_ROOT"/install.sh; do
+for f in "$PROJECT_ROOT"/.claude/*.sh "$PROJECT_ROOT"/.claude/hooks/*.sh "$PROJECT_ROOT"/Vault/Scripts/*.sh "$PROJECT_ROOT"/Vault/Scripts/lib/*.sh "$PROJECT_ROOT"/Vault/Scripts/tests/*.sh "$PROJECT_ROOT"/.claude/skills/*/scripts/*.sh "$PROJECT_ROOT"/.githooks/pre-commit "$PROJECT_ROOT"/.githooks/pre-push "$PROJECT_ROOT"/install.sh; do
     [ -e "$f" ] || continue
     check18_file_count=$((check18_file_count + 1))
     if ! syntax_err=$(bash -n "$f" 2>&1); then
