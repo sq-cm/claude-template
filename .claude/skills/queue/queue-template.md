@@ -1,0 +1,60 @@
+# Run queue: <title>
+
+Written <DD/MM/YYYY> by <who> with `/queue`. Git-ignored working file; delete it when the queue is empty. Approved plan: `<path, or none>`.
+
+## What the user decided
+
+- <DD/MM/YYYY, source (grill-me, plan approval)>: <ruling>
+- <…>
+
+One fresh session per part, one part at a time. You are one of those sessions.
+
+## The queue
+
+Order: **<part 1> → <part 2> → …**
+
+| # | Part | Type | Brief or plan file | Done when | Status |
+| :- | :- | :- | :- | :- | :- |
+| 1 | <name> | plan / task | `<path>` | <check> | TODO |
+
+- Status lives in this table. <Plans only: the part's row in `Vault/Plans/README.md` too, kept in step.> <claude-mem only: the work-state list `<name>` mirrors it; update both.>
+- Strictly one part at a time. Parts share one checkout. Cut each branch from `main` only after the previous part has merged.
+
+## What you do
+
+1. **Pick your part.** Take the first row in the table whose status is `TODO`. None left → "Queue empty".
+2. **Re-test before acting.** `git status --short` is empty, the branch is `main`, `git pull` is current, there's no leftover branch for your part, and `gh pr list` shows no open PR for it. Run the part's own drift check if it has one. Anything off → "If you have to stop".
+3. **Run the part.**
+   - **Plan part:** the plan pipeline. Checkpoint A on the plan before any change (must-fixes go into the plan file first) → branch → build (governance edits by the Orchestrator, code by the owning persona; workers don't commit) → check the persona's claims against git and re-run the plan's verification yourself → Checkpoint B on the diff → push, open the PR (`gh pr create --body-file`), add the CHANGELOG line once the PR number exists, push, squash-merge → confirm the commit is on `main` → mark the README row `DONE`.
+   - **Task part:** brief → persona → verify the done-when yourself → QA Gate when a Deliverable is involved.
+   - Inside a session, run helpers side by side when they edit separate files (`AGENTS.md` § Parallel Fan-Out).
+   - A part's own instructions win over this list where they differ.
+   - Mark the part's row `DONE` with the PR number or output path.
+4. **Intake rules.** The rulings above cover the parts as written. Skip grill-me and plan approval for them and log the skip with this file's path. New scope, a design choice the part leaves open, or a STOP condition goes to the user.
+5. **Start the next session**, only after your part is finished and `main` is clean. Prompt: `Read <this file's path> and follow it.` Routes, in order:
+   1. Claude app: `mcp__ccd_session__start_session` (load it with `ToolSearch` if deferred) with `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: false`. It starts by itself, no card.
+   2. Orca: `orca agent launch --agent claude --worktree "path:<vault root>" --prompt "<prompt>" --json`; check `result.prompt.outcome` is `journaled` or `handed-to-terminal`. Reply lost → `--retry-launch <operationId>`, never a second fresh launch.
+   3. Paste text: end with "Open a new Claude Code session in `<vault root>` and paste: `<prompt>`".
+
+   In your last message, tell the user which part you finished (PR number or output) and how the next session started. Then stop: don't start another part in your own session.
+
+## Things that will trip you
+
+- <Lessons from earlier runs that apply to these parts.>
+- `main` is PR-protected and squash-only. Even a CHANGELOG line rides on the part's PR.
+- `.claude/` writes prompt by design. A refusal is a stop, not something to work around.
+- Sub-agents run in the background and die if the machine sleeps; resume them by ID rather than re-dispatching.
+
+## The 200k soft limit
+
+When a `SOFT LIMIT (200k) REACHED` message appears, it overrides the general note that you don't need to wrap up early. Finish only the tool call or edit you are in the middle of; don't start the next sub-task. Then run `/handoff-save`. Its Next Concrete Action must say where the part is up to (branch, last commit, which checkpoint) and end with: "then continue the queue per `<this file's path>`". Start the fresh session with the prompt `/handoff-load <handoff path>` by the routes in step 5, and stop. Mid-way through something that can't pause safely → hand off at once and say so in the handoff.
+
+## If you have to stop
+
+A STOP condition, a refusal, a premise that fails the re-test, or a decision only the user can make:
+
+- Don't improvise, and don't start the next session. Tell the user plainly what stopped, with the exact text, and what you need from them (two options at most, with your pick). Mark the part's row `BLOCKED <DD/MM/YYYY> — <reason>` (and the README row and the mirror, where they exist).
+
+## Queue empty
+
+No row is `TODO`: close the mirror list if there is one, tell the user the queue is finished with one line per part (PR number, output, or blocked reason), delete this file, and don't launch anything.
