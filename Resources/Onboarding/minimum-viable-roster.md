@@ -1,6 +1,6 @@
 # Minimum Viable Roster (MVR)
 
-This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your vault clone. The template upstream keeps all 28 personas; cuts happen in your clone only, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md).
+This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 28 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
 
 ---
 
@@ -101,7 +101,7 @@ The next three are the **AI-Cinema unit** — a narrative AI-film pipeline (char
 
 ## Removal procedure
 
-To remove personas from your clone, follow [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md) — it covers agent file deletion, theme map updates, AGENTS.md cleanup, and git tracking. Do not delete manually.
+To remove personas from your maintainer copy (never a teammate clone whose push URL is `no_push`), follow [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md) — it covers agent file deletion, theme map updates, AGENTS.md cleanup, and git tracking. Do not delete manually.
 
 A trim also has to satisfy two validator constraints, or `Vault/Scripts/validate.sh` hard-fails:
 

@@ -1,7 +1,7 @@
 # SOP — Roster Drift Check
 
 **Purpose:** Ensure the two sources of team roster truth stay in sync: `Vault/Memory/theme-name-map.md` and the `.claude/agents/` files on disk.
-**Audience:** Orchestrator. Run before any hire, fire, or theme-swap operation.
+**Audience:** Orchestrator. Run before any hire, fire, or theme-swap operation. Those operations run in a maintainer copy only (any copy whose push URL isn't `no_push`).
 **Status:** Active. Owned by the Orchestrator.
 
 ---
@@ -33,6 +33,8 @@ The `TEAM` JS array in `Resources/Learn/index.html` carries a row per team membe
 - Before firing or archiving a team member
 - Before applying or reverting a naming theme
 - Whenever a discrepancy is suspected
+
+The check itself only reads, so it runs anywhere. A hire, fire, archive or theme change, manual or by command, doesn't run on a teammate clone (push URL `no_push`): it edits tracked files the clone can't commit, and the clone's updates stop. Send it to the maintainer instead.
 
 ---
 

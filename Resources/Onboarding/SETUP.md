@@ -123,7 +123,8 @@ The vault ships with placeholder role names. You have two options:
 **Option A — Keep default (no action needed)**
 Default names are already set in `Vault/Memory/theme-name-map.md`. Skip to Step 4.
 
-**Option B — Apply a naming theme**
+**Option B — Apply a naming theme (maintainer copy only)**
+A theme edits shared template files, which a teammate clone can't commit, and its updates would stop. Teammates keep the theme their maintainer chose.
 Ask Sam: `apply a [theme] naming theme to the team` — e.g. Norse mythology, Greek gods, Pokémon.
 Sam will route to Ryan (research) → Sam (execution).
 See `Resources/SOPs/Theme SOP.md` for the full workflow.

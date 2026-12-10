@@ -128,13 +128,13 @@ Each project has a `README.md` with learning objectives and completion steps.
 **Rename the workspace:**
 Duplicate this folder, rename it `Claude - [YourCompany]`, and open that copy in Claude Code. Any edit you make to `AGENTS.md` or `CLAUDE.md`, persona files, or `Vault/Scripts/validate.sh` is local-only: `.githooks/pre-commit` blocks it from being committed back to the template, which is deliberate (the clone is read-only for template files; see [SETUP.md](Resources/Onboarding/SETUP.md)).
 
-**Add a team member:**
+**Add a team member (maintainer copy only):**
 Tell the Orchestrator you have a capability gap. The hiring pipeline handles the rest.
 
-**Remove a team member:**
+**Remove a team member (maintainer copy only):**
 Tell the Orchestrator to archive them. The Orchestrator moves the persona file to `Vault/Archive/` and removes them from the roster.
 
-**Apply a theme:**
+**Apply a theme (maintainer copy only):**
 Rename the team to match a theme of your choice (Greek myths, Studio Ghibli, etc.):
 > "Set theme to [your theme]"
 
