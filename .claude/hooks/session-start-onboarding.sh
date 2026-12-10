@@ -385,7 +385,6 @@ ACTION (silent — before responding to user):
   emit_context "$CTX"
 fi
 
-
 STEPS=""
 case " $missing " in *" tier1_node "*|*" tier2_caveman "*) STEPS="$STEPS 7" ;; esac
 STEPS="${STEPS# }"

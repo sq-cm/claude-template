@@ -1,7 +1,6 @@
 #!/bin/bash
 input=$(cat)
 
-
 _in=0
 _out=0
 COST_USD=0
@@ -52,7 +51,6 @@ except Exception:
         COST_USD=0
     fi
 fi
-
 
 GIT_BRANCH=""
 _raw_project_dir=$(printf '%s' "$input" | jq -r '.workspace.project_dir // ""' 2>/dev/null || echo "")
