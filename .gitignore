@@ -79,6 +79,13 @@ pip-log.txt
 # Ref-import failure log — written by /import-ref, machine-local
 Vault/Logs/ref-failures.md
 
+# Per-clone import state (plan 225)
+Resources/Git/IMPORT.local.md
+Resources/Git/INDEX.local.md
+Resources/Refs/IMPORT.local.md
+Resources/Refs/INDEX.local.md
+Vault/Logs/clone-failures.md
+
 # MemPalace per-project files
 mempalace.yaml
 entities.json
