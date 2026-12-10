@@ -11,7 +11,7 @@ upstream_commit: 49dd158d1076134a641b33efb035946536778336
 > do not dispatch the fact-finding sub-agent this skill mentions — look the fact up inline with
 > your own tools; if the exploration is too broad for that, or it needs a tool you do not hold
 > (web fetch is Orchestrator-mediated), return it as a fan-out spec to the Orchestrator
-> (AGENTS.md § Sub-Agent Depth).
+> (Vault/Rules/all-agents.md § Sub-Agent Depth).
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 

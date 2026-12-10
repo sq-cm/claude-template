@@ -22,7 +22,7 @@ Every project plan must include a QA Gate step explicitly. The step is positione
 
 - **The Orchestrator must not run QA inline.** This includes humaniser checks — @{QAComplianceReviewer} handles those as part of the review.
 - @{QAComplianceReviewer} is invoked via the `Agent` tool with `subagent_type: "QA Compliance Reviewer"`.
-- The Orchestrator supplies @{QAComplianceReviewer} with: file paths under review, applicable standards (AGENTS.md, relevant SOPs, project brief), the target locale (named in every QA dispatch per AGENTS.md § Output Locale; `en-AU` when nothing declares one), and what specifically to verify.
+- The Orchestrator supplies @{QAComplianceReviewer} with: file paths under review, applicable standards (AGENTS.md, relevant SOPs, project brief), the target locale (named in every QA dispatch per Vault/Rules/all-agents.md § Output Locale; `en-AU` when nothing declares one), and what specifically to verify.
 
 ## Humaniser rule (canonical)
 

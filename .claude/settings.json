@@ -70,7 +70,8 @@
     ],
     "ask": [
       "Edit(Vault/Scripts/**)",
-      "Edit(.githooks/**)"
+      "Edit(.githooks/**)",
+      "Edit(Vault/Rules/**)"
     ],
     "deny": [
       "Read(./.env)",
@@ -132,6 +133,10 @@
     "SessionStart": [
       {
         "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(if command -v cygpath >/dev/null 2>&1; then cygpath -u \"${CLAUDE_PROJECT_DIR:-.}\"; else echo \"${CLAUDE_PROJECT_DIR:-.}\"; fi)/.claude/hooks/load-orchestrator-rules.sh\""
+          },
           {
             "type": "command",
             "command": "bash \"$(if command -v cygpath >/dev/null 2>&1; then cygpath -u \"${CLAUDE_PROJECT_DIR:-.}\"; else echo \"${CLAUDE_PROJECT_DIR:-.}\"; fi)/.claude/hooks/session-start-onboarding.sh\""

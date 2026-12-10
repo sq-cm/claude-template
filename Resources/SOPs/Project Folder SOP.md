@@ -150,7 +150,7 @@ two extensions:
   <name>.html   ← render of approved MD content
 ```
 
-**In-scope deliverable types:** the six types named in AGENTS.md § HTML Deliverable Companion; `.claude/skills/html-deliverable/SKILL.md` carries the authoritative enumeration.
+**In-scope deliverable types:** the six types named in Vault/Rules/all-agents.md § HTML Deliverable Companion; `.claude/skills/html-deliverable/SKILL.md` carries the authoritative enumeration.
 
 **MD is canonical. HTML is a render.** Within a companion pair, the HTML file is never edited
 directly — when the MD changes, the HTML is rebuilt from the updated MD using the

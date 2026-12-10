@@ -25,7 +25,7 @@ Vault adaptation (plan 142): one sentence added to the Global Constraints templa
 its bracketed guidance, pointing steps that need a human approval moment at Sub-Agent
 Architecture SOP § Auto mode and permissions.
 Vault adaptation (plan 148): one sentence added to the Global Constraints template pointing
-time figures at AGENTS.md § Time Estimates & Status. The upstream "2-5 minutes" step line is
+time figures at Vault/Rules/all-agents.md § Time Estimates & Status. The upstream "2-5 minutes" step line is
 kept as step granularity, not a duration prediction.
 Re-sync rule: carry these adaptations over any future upstream replace.
 

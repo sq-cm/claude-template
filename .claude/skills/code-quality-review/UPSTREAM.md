@@ -54,7 +54,7 @@ change there, change them here.
 ## Vault adaptations (carry every one over any resync)
 
 1. **Two run modes.** Single-reviewer mode runs inline and never dispatches. Panel mode is
-   Orchestrator-only (AGENTS.md § Sub-Agent Depth and § Orchestrator-Only Operations). Upstream
+   Orchestrator-only (Vault/Rules/all-agents.md § Sub-Agent Depth and AGENTS.md § Orchestrator-Only Operations). Upstream
    mattpocock always dispatches two sub-agents, and pstack interrogate dispatches one per model.
 2. **Vault depth rule** block added near the top of SKILL.md, worded after `grill-me`'s.
 3. **Variety from axes and personas, not models.** Dropped pstack's per-model reviewer table, its
@@ -62,7 +62,7 @@ change there, change them here.
    Review Pattern. Each persona's model is pinned in its own file.
 4. **Over-engineering is routed to `code-minimalism-review`.** Dropped pstack's Complexity Budget
    lens and its `code-quality-review.md` lens (including "be ambitious" and "code judo", which
-   clash with AGENTS.md § Engineering Defaults, Surgical changes), agent-skills' "fewer lines" and
+   clash with Vault/Rules/all-agents.md § Engineering Defaults, Surgical changes), agent-skills' "fewer lines" and
    "abstractions earning their complexity" items and its Dead Code Hygiene section, and
    mattpocock's Speculative Generality and Middle Man smells.
 5. **Five axes only.** Spec, Correctness, Security, Tests, Design risk. Performance counts only
@@ -70,8 +70,8 @@ change there, change them here.
    Speed and Handling Disagreements sections: they govern the PR process, not the diff.
 6. **Spec source repointed.** Upstream's issue tracker and `/setup-matt-pocock-skills` became the
    `Vault/Plans/` plan, the dispatch brief, and the project brief and `CONTEXT.md`.
-7. **Standards sources repointed** to `Resources/Build Standards/`, AGENTS.md § Engineering
-   Defaults and the project `CONTEXT.md`, plus a client repo's own contributing docs.
+7. **Standards sources repointed** to `Resources/Build Standards/`, Vault/Rules/all-agents.md §
+   Engineering Defaults and the project `CONTEXT.md`, plus a client repo's own contributing docs.
 8. **Lists findings, applies nothing** (the `code-minimalism-review` house rule). The mutation probe
    is the only temporary edit, restored from a copy and checked with `cmp`. Throwaway proof scripts
    live outside the reviewed tree and are never committed. Both run in single-reviewer mode only:

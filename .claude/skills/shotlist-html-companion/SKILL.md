@@ -11,7 +11,7 @@ description: |
 
 # Shotlist HTML Companion
 
-> **Output Locale (vault rule):** root `AGENTS.md` § Output Locale applies — vault-internal prose is Australian English; deliverable prose follows the project's declared locale; prose only; preserve the document's existing locale.
+> **Output Locale (vault rule):** `Vault/Rules/all-agents.md` § Output Locale applies — vault-internal prose is Australian English; deliverable prose follows the project's declared locale; prose only; preserve the document's existing locale.
 
 ## Scope and distinction
 

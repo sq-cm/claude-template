@@ -33,7 +33,7 @@ Carry all of these over any future upstream resync of source 1:
    the persona carries on and lists it in the hand-back to the Orchestrator. MCP `browser_*` tools,
    not local browser scripts, are named as Orchestrator-mediated.
 2. **Glossary line repointed**: upstream's `GLOSSARY.md` and ADRs become the project's
-   `Projects/<name>/CONTEXT.md` and `HISTORY.md` (AGENTS.md § Memory).
+   `Projects/<name>/CONTEXT.md` and `HISTORY.md` (Vault/Rules/all-agents.md § Memory).
 3. **Loop option 4 (headless browser)**: local dev-server targets only; live web and MCP `browser_*`
    go through the Orchestrator (Sub-Agent Architecture SOP § Web Fetch & Visual Eval).
 4. **Loop option 10 (HITL script)**: the agent's shell has no interactive stdin, so the user runs the
@@ -49,9 +49,9 @@ Carry all of these over any future upstream resync of source 1:
    Phase 5 (source 3, fix-root-causes); § When fixes keep failing (source 3, attack-the-premise, the
    write-the-premise-down rule only; its census and rotation steps are left out). Fix-every-instance is
    limited to the same defect within the brief's scope (instances outside it are listed in the
-   hand-back), per AGENTS.md § Engineering Defaults (surgical changes). § Stop the line also defers to a brief's or
+   hand-back), per Vault/Rules/all-agents.md § Engineering Defaults (surgical changes). § Stop the line also defers to a brief's or
    plan's STOP conditions.
-8. **Spelling**: "artifact(s)" becomes "artefact(s)" (en-AU, AGENTS.md § Output Locale). Apart from
+8. **Spelling**: "artifact(s)" becomes "artefact(s)" (en-AU, Vault/Rules/all-agents.md § Output Locale). Apart from
    the adaptations above, the rest of upstream source 1 is already British spelling and is kept word
    for word.
 9. **Description**: rewritten from upstream's two sentences. Added: a one-sentence method summary;

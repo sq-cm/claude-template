@@ -73,8 +73,8 @@ A typical brief moves through five stages:
 ## 3. Tools and Methods in This Vault
 
 - **Tools:** Read, Write, Edit, Glob, Grep and Bash (`.claude/agents/senior-researcher.md` frontmatter).
-- **No live web access.** A dispatched persona never fetches web content. Ryan names the URL and what needs checking in a fan-out spec, and the Orchestrator supplies it (AGENTS.md § Sub-Agent Depth, "Web fetch & visual eval are Orchestrator-mediated").
-- **No fan-out.** Sub-agents are depth-1 only. When a brief covers several roles or evidence streams, Ryan returns a fan-out spec to the Orchestrator and synthesises what comes back (AGENTS.md § Sub-Agent Depth).
+- **No live web access.** A dispatched persona never fetches web content. Ryan names the URL and what needs checking in a fan-out spec, and the Orchestrator supplies it (Vault/Rules/all-agents.md § Sub-Agent Depth, "Web fetch & visual eval are Orchestrator-mediated").
+- **No fan-out.** Sub-agents are depth-1 only. When a brief covers several roles or evidence streams, Ryan returns a fan-out spec to the Orchestrator and synthesises what comes back (Vault/Rules/all-agents.md § Sub-Agent Depth).
 - **Advisor checkpoints.** Checkpoint A before drafting, Checkpoint B after the brief is saved and before handoff. Both are requested from the Orchestrator, which dispatches @{SeniorAdviser}. Short reactive tasks skip them (`.claude/agents/senior-researcher.md`, Workflow — Advisor Checkpoints; `Resources/SOPs/Advisor Checkpoints SOP.md` § Checkpoint-request contract).
 - **Evidence tables.** For audit-style work, one row per claim with its grade, source and proposed fix, as in plan 171.
 

@@ -15,7 +15,7 @@ A folder-tier `AGENTS.md` is a lazy-loaded enforcement backstop scoped to one fo
 Ask where the rule is true, then place it at the narrowest tier that still covers every case:
 
 - True everywhere → user-level `CLAUDE.md` (`~/.claude/CLAUDE.md`)
-- True for this project, not universally → root `AGENTS.md`
+- True for this project, not universally → `Vault/Rules/all-agents.md` if any persona or sub-agent needs it; root `AGENTS.md` only if it binds the main session alone (§ Root exception)
 - True for one folder only → folder-tier `AGENTS.md` in that folder
 
 ## Load semantics
@@ -27,11 +27,13 @@ Empirically verified 06/07/2026, the `.claude/` result re-tested 29/07/2026 and 
 - **Write of a new file and Edit do not trigger injection directly.** But Edit requires a prior Read in the same conversation, and that Read fires the injection — so the normal edit path is still covered.
 - **`.claude/` injects.** A 06/07/2026 test (two separate Reads of files in `.claude/agents/` in one session) recorded no injection; live tests on 29/07/2026 (main session plus two sub-agents) and on 06/09/2026 (clean session, first Read of `.claude/agents/senior-adviser.md`, Claude Code 2.1.263) each attached `.claude/agents/CLAUDE.md` to the tool result. The 06/07 result is superseded; its cause was not recorded (harness versions were not captured then) and is most likely a harness change, not a folder property. Confirmed for `.claude/`; other dotfolders are untested.
 
-**Consequence:** folder-tier files are read-path backstops. A rule that gates a decision made *before* the folder is touched (routing, QA Gate trigger, Fast-Path eligibility) or that must hold on a blind write-only path stays in root `AGENTS.md`. Folder-tier files carry rules the acting persona needs at the point they're already looking at a file in that folder.
+**Consequence:** folder-tier files are read-path backstops. A rule that gates a decision made *before* the folder is touched (routing, QA Gate trigger, Fast-Path eligibility) or that must hold on a blind write-only path stays at the root: `Vault/Rules/all-agents.md` when personas need it, root `AGENTS.md` when only the main session does. Folder-tier files carry rules the acting persona needs at the point they're already looking at a file in that folder.
 
 ## Canonical list
 
 Each folder below carries an `AGENTS.md` (the content) plus a one-line `CLAUDE.md` stub (`@AGENTS.md`). The stub exists because Claude Code reads `AGENTS.md` only when no `CLAUDE.md` exists, and not at all on older versions or some setups. The one exception is `.claude/agents/`, which keeps a full `CLAUDE.md` and no `AGENTS.md`, because only Claude reads that folder.
+
+**Root exception (plan 228).** The root `CLAUDE.md` is `@Vault/Rules/all-agents.md`, not `@AGENTS.md`. `CLAUDE.md` loads natively into every session, sub-agents included, so it carries only the rules every agent needs. The root `AGENTS.md` holds the Orchestrator-only rules and nothing imports it: the SessionStart hook `.claude/hooks/load-orchestrator-rules.sh` prints it to the main session only (sub-agents don't fire SessionStart), and re-prints it after `/compact`, resume and clear. This keeps about 7k characters of routing rules out of every sub-agent's context. `Vault/Scripts/validate.sh` Check 21 enforces the root stub, and a size check holds root `AGENTS.md` to 9,000 characters, under the hook output cap. Folder-tier pairs are unchanged.
 
 Folders shipping a folder-tier file today:
 

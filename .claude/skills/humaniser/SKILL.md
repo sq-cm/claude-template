@@ -21,7 +21,7 @@ allowed-tools:
 
 <!-- Upstream provenance and vault adaptations: see UPSTREAM.md in this folder. Read it before any resync. -->
 
-> **Output Locale (vault rule):** root `AGENTS.md` § Output Locale applies — vault-internal prose is Australian English; deliverable prose follows the project's declared locale; prose only; preserve the document's existing locale.
+> **Output Locale (vault rule):** `Vault/Rules/all-agents.md` § Output Locale applies — vault-internal prose is Australian English; deliverable prose follows the project's declared locale; prose only; preserve the document's existing locale.
 
 # Humanizer: remove AI writing patterns
 

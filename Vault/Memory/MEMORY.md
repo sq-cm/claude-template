@@ -11,7 +11,7 @@ session notes, the onboarding bootstrap entry, per-clone decisions) belongs in `
 
 Who edits this file: only the template maintainer, when shipping durable changes to the
 vault's operating knowledge (governance pointers, workflow rules, references). `/memory-reconcile`
-NEVER writes here — it targets `context.md`. See AGENTS.md § Memory and the Memory Protocol SOP.
+NEVER writes here — it targets `context.md`. See Vault/Rules/all-agents.md § Memory and the Memory Protocol SOP.
 
 Format: freeform markdown. Use H2 headings to separate topics.
 

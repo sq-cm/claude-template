@@ -222,7 +222,7 @@ If a destination file is malformed (rare — would require manual edit of a `Not
 
 ## Related
 
-- `AGENTS.md` → `## Memory` (canonical protocol summary)
+- `Vault/Rules/all-agents.md` → `## Memory` (canonical protocol summary)
 - `.claude/commands/memory-reconcile.md` (the slash command procedure, incl. `project:` routing detail)
 - `Vault/Memory/MEMORY.md` (shipped vault-operations index, maintainer-curated)
 - `Vault/Memory/context.md` (per-clone local memory, reconcile target; seed: `context.example.md`)

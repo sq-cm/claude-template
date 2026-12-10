@@ -6,9 +6,10 @@ Persistent internal storage for the studio. Everything in `Vault/` is durable an
 
 | Subfolder      | Purpose                                                                                  |
 | -------------- | ---------------------------------------------------------------------------------------- |
-| `Memory/`      | Orchestrator's persistent memory store. See AGENTS.md § Memory for the two-stage write protocol. |
+| `Memory/`      | Orchestrator's persistent memory store. See `Vault/Rules/all-agents.md` § Memory for the two-stage write protocol. |
 | `Memory/Sessions/` | Per-clone, gitignored. Stage-1 destination for new memories — pending `/memory-reconcile`. |
 | `Memory/Notes/<YYYY-MM>/` | Per-clone, gitignored (skeleton kept via `.gitkeep`). Stage-2 destination after reconcile; `context.md` points here. |
+| `Rules/`       | `all-agents.md`: rules for every agent (main session and sub-agents), loaded by the root `CLAUDE.md`. Governance artefact: Orchestrator-only edits, prompts before any edit. |
 | `Learning/`    | Personal `/teach` workspaces, one subfolder per topic. Git-ignored except `README.md` (data is personal, Drive-backed, never pushed). |
 | `Archive/`     | Retired projects, personas, briefs, artefacts. Preserves original folder structure.      |
 | `Logs/`        | Append-only operational logs. `Sessions/Captures/` holds the plain-text copy of every turn that the `capture-log.sh` Stop hook writes (git-ignored, kept 90 days); `Handoffs/` holds `/handoff-save` briefs (git-ignored). |
@@ -24,7 +25,7 @@ Persistent internal storage for the studio. Everything in `Vault/` is durable an
 
 ## Root-level layout
 
-Reference detail for AGENTS.md § Vault Structure. The operative rules (root reserved for named folders, no new root folders, the dotfolder exemption, and the `.claude/`-write boundary) live in AGENTS.md; the tables and rationale below are the lookup behind them.
+Reference detail for Vault/Rules/all-agents.md § Vault Structure. The operative rules (root reserved for named folders, no new root folders, the dotfolder exemption, and the `.claude/`-write boundary) live in `Vault/Rules/all-agents.md`; the tables and rationale below are the lookup behind them.
 
 ### Permitted root-level folders
 
@@ -43,8 +44,8 @@ Repo conventions, not storage folders:
 
 | File | Purpose |
 | ------------ | ----------------------------------------------------------- |
-| `AGENTS.md` | Project instructions (Orchestrator rules, read by Claude Code and other agents) |
-| `CLAUDE.md` | One-line stub (`@AGENTS.md`) so Claude Code always loads `AGENTS.md` |
+| `AGENTS.md` | Orchestrator rules, delivered to the main session only by the `load-orchestrator-rules.sh` SessionStart hook (≤ 9,000 characters) |
+| `CLAUDE.md` | One-line stub (`@Vault/Rules/all-agents.md`) so every agent loads the shared rules |
 | `README.md` | Human-readable repo overview |
 | `CHANGELOG.md` | Append-only log of shipped changes; upgrade reference for clones |
 | `install.sh` | Installer script (bash) for new team members |
