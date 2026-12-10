@@ -17,7 +17,7 @@ Assume they are a skilled developer, but know almost nothing about our toolset o
 
 **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
 
-> **Vault depth rule:** Only the Orchestrator dispatches sub-agents. If you are a routed persona, do not dispatch the reviewer sub-agents this skill mentions — return the reviewer prompt as a fan-out spec to the Orchestrator (AGENTS.md § Sub-Agent Depth).
+> **Vault depth rule:** Only the Orchestrator dispatches sub-agents. If you are a routed persona, do not dispatch the reviewer sub-agents this skill mentions — return the reviewer prompt as a fan-out spec to the Orchestrator (Vault/Rules/all-agents.md § Sub-Agent Depth).
 
 **Context:** If working in an isolated worktree, it should have been created by the Orchestrator at execution time.
 
@@ -85,7 +85,7 @@ include this section.]
 
 Any step that needs a human approval moment follows Sub-Agent Architecture SOP § Auto mode and permissions: name the action and why, and never write "exit auto mode" as a routine step.
 
-Agent-run steps carry routing, parallel vs sequential and dependencies, not wall-clock figures; any time figure follows AGENTS.md § Time Estimates & Status.
+Agent-run steps carry routing, parallel vs sequential and dependencies, not wall-clock figures; any time figure follows Vault/Rules/all-agents.md § Time Estimates & Status.
 
 ## Review Focus
 

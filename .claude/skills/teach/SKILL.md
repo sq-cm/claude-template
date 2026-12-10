@@ -16,7 +16,7 @@ upstream_commit: 49dd158d1076134a641b33efb035946536778336
 > loop. It is exempt from the QA gate, PM tracking, and advisor checkpoints: its output is personal
 > learning, never a client Deliverable.
 
-> **Output Locale (vault rule):** teach output is vault-internal — always Australian English, prose only, per root `AGENTS.md` § Output Locale.
+> **Output Locale (vault rule):** teach output is vault-internal — always Australian English, prose only, per `Vault/Rules/all-agents.md` § Output Locale.
 
 The user has asked you to teach them something. This is a stateful request - they intend to learn the topic over multiple sessions.
 

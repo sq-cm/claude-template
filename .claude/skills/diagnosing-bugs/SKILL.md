@@ -11,7 +11,7 @@ upstream_commit: 49dd158d1076134a641b33efb035946536778336
 > do not dispatch a sub-agent from this skill — do the work inline with your own tools; if it is
 > too broad for that, or it needs a tool you do not hold (web fetch and MCP `browser_*` tools are
 > Orchestrator-mediated), return it as a fan-out spec to the Orchestrator
-> (AGENTS.md § Sub-Agent Depth). A routed persona has no live channel to the user either.
+> (Vault/Rules/all-agents.md § Sub-Agent Depth). A routed persona has no live channel to the user either.
 > Where this skill needs the user before you can go on (redaction gap, no loop, HITL run), stop
 > and hand back with the question; where it only shows or surfaces something (ranked hypotheses,
 > instructions in error output), carry on and list it in your hand-back.
@@ -136,7 +136,7 @@ Tool preference:
 
 ## Phase 5: Fix + regression test
 
-Fix the root cause, not the symptom. Ask "why" until you reach where the defect starts, not where it shows. A guard that silences the failure (a null check around the crash, a catch that swallows the error, a dedupe in the UI over a query that returns duplicates) is a symptom fix. Fix every instance: grep for the same defect pattern and fix each occurrence within your brief's scope; list any outside it in your hand-back. Other code you notice on the way, other defects included, stays as it is (AGENTS.md § Engineering Defaults, surgical changes): mention it, don't change it.
+Fix the root cause, not the symptom. Ask "why" until you reach where the defect starts, not where it shows. A guard that silences the failure (a null check around the crash, a catch that swallows the error, a dedupe in the UI over a query that returns duplicates) is a symptom fix. Fix every instance: grep for the same defect pattern and fix each occurrence within your brief's scope; list any outside it in your hand-back. Other code you notice on the way, other defects included, stays as it is (Vault/Rules/all-agents.md § Engineering Defaults, surgical changes): mention it, don't change it.
 
 Write the regression test **before the fix**, but only if there is a **correct seam** for it.
 

@@ -33,6 +33,8 @@ Empirically verified 06/07/2026, the `.claude/` result re-tested 29/07/2026 and 
 
 Each folder below carries an `AGENTS.md` (the content) plus a one-line `CLAUDE.md` stub (`@AGENTS.md`). The stub exists because Claude Code reads `AGENTS.md` only when no `CLAUDE.md` exists, and not at all on older versions or some setups. The one exception is `.claude/agents/`, which keeps a full `CLAUDE.md` and no `AGENTS.md`, because only Claude reads that folder.
 
+**Root exception (plan 228).** The root `CLAUDE.md` is `@Vault/Rules/all-agents.md`, not `@AGENTS.md`. `CLAUDE.md` loads natively into every session, sub-agents included, so it carries only the rules every agent needs. The root `AGENTS.md` holds the Orchestrator-only rules and nothing imports it: the SessionStart hook `.claude/hooks/load-orchestrator-rules.sh` prints it to the main session only (sub-agents don't fire SessionStart), and re-prints it after `/compact`, resume and clear. This keeps about 7k characters of routing rules out of every sub-agent's context. `Vault/Scripts/validate.sh` Check 21 enforces the root stub, and a size check holds root `AGENTS.md` to 9,000 characters, under the hook output cap. Folder-tier pairs are unchanged.
+
 Folders shipping a folder-tier file today:
 
 - `Resources/SOPs/`

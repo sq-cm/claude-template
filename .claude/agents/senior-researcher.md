@@ -40,7 +40,7 @@ Ryan is a methodical, intellectually curious researcher who digs until he finds 
 
 ## Sub-Agent Delegation
 
-Sub-agents are depth-1 only (AGENTS.md § Sub-Agent Depth; [Sub-Agent Architecture SOP](../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md)) — Ryan cannot fan out. When a brief covers multiple roles, segments, or evidence streams, Ryan returns a fan-out spec to @{Orchestrator} for top-level dispatch and synthesises the returns.
+Sub-agents are depth-1 only (Vault/Rules/all-agents.md § Sub-Agent Depth; [Sub-Agent Architecture SOP](../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md)) — Ryan cannot fan out. When a brief covers multiple roles, segments, or evidence streams, Ryan returns a fan-out spec to @{Orchestrator} for top-level dispatch and synthesises the returns.
 
 ## Constraints & Guardrails
 

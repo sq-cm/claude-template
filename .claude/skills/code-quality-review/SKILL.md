@@ -21,7 +21,7 @@ Reviews a code diff for what can go wrong: does it do what was asked, does it wo
 > run the single-reviewer mode and never panel mode: look facts up inline with your own tools;
 > if the review needs a second reviewer or a tool you do not hold (web fetch is
 > Orchestrator-mediated), return it as a fan-out spec to the Orchestrator
-> (AGENTS.md § Sub-Agent Depth).
+> (Vault/Rules/all-agents.md § Sub-Agent Depth).
 
 ## Modes
 
@@ -64,7 +64,7 @@ Write one paragraph on what the change is meant to do, from the plan, the brief,
 3. The dispatch brief, or the project's brief and `CONTEXT.md` under `Projects/<name>/`.
 4. Nothing found: ask where the spec is. If there is none, the Spec axis reports "No spec available" and the other four axes still run.
 
-**Standards sources**: every file that says how code should be written here. In this vault that means the matching file in `Resources/Build Standards/`, AGENTS.md § Engineering Defaults (Surgical changes), and the project's `CONTEXT.md`; in a client repo, also its `CONTRIBUTING.md`, `CODING_STANDARDS.md` or equivalent. A documented standard always overrides the heuristics in this skill. Skip anything a linter or formatter already enforces.
+**Standards sources**: every file that says how code should be written here. In this vault that means the matching file in `Resources/Build Standards/`, Vault/Rules/all-agents.md § Engineering Defaults (Surgical changes), and the project's `CONTEXT.md`; in a client repo, also its `CONTRIBUTING.md`, `CODING_STANDARDS.md` or equivalent. A documented standard always overrides the heuristics in this skill. Skip anything a linter or formatter already enforces.
 
 ### Step 4: Review the tests first
 
@@ -89,7 +89,7 @@ Walk every changed file through the axes. Read beyond the diff where a question 
 
 **Spec**
 - Requirements the spec asked for that are missing or partial.
-- Behaviour the spec did not ask for (scope creep; AGENTS.md § Engineering Defaults, Surgical changes).
+- Behaviour the spec did not ask for (scope creep; Vault/Rules/all-agents.md § Engineering Defaults, Surgical changes).
 - Requirements that look implemented, but where the implementation looks wrong.
 - Quote the spec line for every Spec finding.
 
