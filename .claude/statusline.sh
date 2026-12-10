@@ -1,16 +1,12 @@
 #!/bin/bash
 input=$(cat)
 
-# ---------------------------------------------------------------------------
-# JSON parsing — prefer jq, fall back to Python, then use static defaults
-# ---------------------------------------------------------------------------
 
 _in=0
 _out=0
 COST_USD=0
 
 if command -v jq >/dev/null 2>&1; then
-    # --- jq path ---
     CONTEXT_WINDOW_USED_PERCENTAGE=$(printf '%s' "$input" | jq -r '.context_window.used_percentage // 0 | floor | tostring' 2>/dev/null || echo "0")
     MODEL_DISPLAY_NAME=$(printf '%s' "$input" | jq -r '.model.display_name // ""' 2>/dev/null || echo "")
     MODEL_ID=$(printf '%s' "$input" | jq -r '.model.id // ""' 2>/dev/null || echo "")
@@ -20,7 +16,6 @@ if command -v jq >/dev/null 2>&1; then
     COST_USD=$(printf '%s' "$input" | jq -r '.cost.total_cost_usd // 0' 2>/dev/null || echo "0")
 
 else
-    # --- Python path ---
     PYTHON_BIN=""
     if command -v python3 >/dev/null 2>&1; then
         PYTHON_BIN="python3"
@@ -29,7 +24,6 @@ else
     fi
 
     if [ -n "$PYTHON_BIN" ]; then
-        # Parse everything in one Python call to avoid repeat stdin reads
         _parsed=$(printf '%s' "$input" | "$PYTHON_BIN" -c "
 import sys, json, math, os
 try:
@@ -51,7 +45,6 @@ except Exception:
 " 2>/dev/null)
         IFS=$'\x1f' read -r CONTEXT_WINDOW_USED_PERCENTAGE MODEL_DISPLAY_NAME MODEL_ID WORKSPACE_PROJECT_DIR _in _out COST_USD <<< "$_parsed"
     else
-        # --- static fallback (neither jq nor Python available) ---
         CONTEXT_WINDOW_USED_PERCENTAGE="?"
         MODEL_DISPLAY_NAME="claude"
         MODEL_ID=""
@@ -60,9 +53,6 @@ except Exception:
     fi
 fi
 
-# ---------------------------------------------------------------------------
-# Git branch
-# ---------------------------------------------------------------------------
 
 GIT_BRANCH=""
 _raw_project_dir=$(printf '%s' "$input" | jq -r '.workspace.project_dir // ""' 2>/dev/null || echo "")
@@ -81,9 +71,6 @@ if [ -n "$_raw_project_dir" ]; then
     fi
 fi
 
-# ---------------------------------------------------------------------------
-# Format helper: 0–999 → "N", 1000+ → "N.Nk" (one decimal everywhere)
-# ---------------------------------------------------------------------------
 fmt_k() {
     local n=$1
     if [ "$n" -lt 1000 ] 2>/dev/null; then
@@ -96,19 +83,12 @@ fmt_k() {
 IN_FMT=$(fmt_k "$_in")
 OUT_FMT=$(fmt_k "$_out")
 
-# ---------------------------------------------------------------------------
-# Session cost — Claude Code's own estimate from the payload (matches /usage).
-# Hidden when zero/absent (older CC versions, static fallback).
-# ---------------------------------------------------------------------------
 COST_FMT=""
 case "$COST_USD" in
     ''|null|0|0.0) ;;
     *) COST_FMT=" | 💰 \$$(awk -v c="$COST_USD" 'BEGIN{printf "%.2f", c}')" ;;
 esac
 
-# ---------------------------------------------------------------------------
-# Threshold emoji based on raw input tokens (the ↑ count beside it)
-# ---------------------------------------------------------------------------
 BURN_WARN_TOKENS=200000
 BURN_ALERT_TOKENS=400000
 IN_NUM=$_in
@@ -123,9 +103,6 @@ else
     BURN_EMOJI="🔥"
 fi
 
-# ---------------------------------------------------------------------------
-# Model emoji — Fable 📖, Opus 👑, Sonnet 🎭, Haiku 🍃, fallback 🤖
-# ---------------------------------------------------------------------------
 _model_lc=$(printf '%s' "${MODEL_ID}${MODEL_DISPLAY_NAME}" | tr '[:upper:]' '[:lower:]')
 case "$_model_lc" in
     *fable*)  MODEL_EMOJI="📖" ;;
@@ -135,7 +112,4 @@ case "$_model_lc" in
     *)        MODEL_EMOJI="🤖" ;;
 esac
 
-# ---------------------------------------------------------------------------
-# Output
-# ---------------------------------------------------------------------------
 echo "🧠 ${CONTEXT_WINDOW_USED_PERCENTAGE}% | ${BURN_EMOJI} ${IN_FMT}↑ ${OUT_FMT}↓${COST_FMT} | ${MODEL_EMOJI} $MODEL_DISPLAY_NAME | 📁 $WORKSPACE_PROJECT_DIR${GIT_BRANCH}"

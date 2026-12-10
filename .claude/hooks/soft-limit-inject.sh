@@ -1,14 +1,6 @@
 #!/usr/bin/env bash
-# soft-limit-inject.sh — UserPromptSubmit (no matcher) and PostToolUse (matcher *)
-# hook. Plan 230 § 229 ruling.
-# While this session's soft-limit flag exists (written by
-# soft-limit-precompact.sh), adds the hand-off instruction as
-# hookSpecificOutput.additionalContext. UserPromptSubmit always emits.
-# PostToolUse is the only route into an autonomous run, throttled: it emits on
-# the first tool call after the flag, then every 10th (counter file
-# <session_id>.count beside the flag).
-# Sub-agents (`agent_id` present), no flag, malformed input or any error →
-# exit 0 with no output. Bash 3.2 / Git Bash safe. Cleared by soft-limit-clear.sh.
+# PostToolUse is the only route into an autonomous run.
+# Sub-agents (`agent_id` present) → exit 0. Bash 3.2 / Git Bash safe.
 
 INPUT=$(cat 2>/dev/null) || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
