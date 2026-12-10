@@ -31,6 +31,8 @@ Use `/log-session` for retrospective (what happened). Use `/handoff-save` for pr
 5. Confirm to user with absolute file path. On first successful save, remind once how to pick up: click the resume card (same machine, desktop app), answer yes to "Open a new session to continue?" (same machine, Orca), or paste the printed `/handoff-load` line in a new session on the other machine.
 6. **Offer a resume session.** Always, card or no card, first print the paste line: `/handoff-load <path relative to the vault root>`. Cards get dismissed, and the relative form works on another synced machine. Then:
 
+   **Soft-limit or queue handoff.** When this save answers a `SOFT LIMIT (200k) REACHED` message or a queue file's instruction, the fresh session is already approved, so start exactly one, with no question: desktop app → the call below with `initiation: "user_asked"` (starts at once, no card) in place of `"own_initiative"`; Orca host → skip the "Open a new session to continue?" question and run the launch; neither → the paste line already printed is the route. Never start a second session yourself, whatever the soft-limit message or queue file says.
+
    **Desktop app — resume card.** If `mcp__ccd_session__start_session` isn't loaded (it may be deferred, listed by name only), run one `ToolSearch` with `select:mcp__ccd_session__start_session`. Once loaded, call it once with:
    - `initiation`: `"own_initiative"`. This shows a card that the user starts with a click; nothing runs until they do. Not `"user_asked"` (starts at once) or `"offer"` (asks about the current task and holds the turn).
    - `title`: `Resume handoff: <slug>`. Keep it under 60 characters; truncate the slug to fit.

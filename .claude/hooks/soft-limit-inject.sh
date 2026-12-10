@@ -37,7 +37,7 @@ esac
 
 # read -d '' rather than $(cat <<'EOF'): Bash 3.2 mis-parses apostrophes in a heredoc inside $( ).
 read -r -d '' MSG <<'EOF'
-SOFT LIMIT (200k) REACHED. This overrides the general note that you don't need to wrap up early or hand off mid-task. Finish only the tool call or edit you are in the middle of and do not start the next sub-task. Then run /handoff-save, start a fresh session on the handoff (the app's start-session tool, else `orca agent launch`, else give the user the paste text), and stop. If you are mid-way through something that can't pause safely, hand off now and say so in the handoff.
+SOFT LIMIT (200k) REACHED. This overrides the general note that you don't need to wrap up early or hand off mid-task. Finish only the tool call or edit you are in the middle of and do not start the next sub-task. Then run /handoff-save as a soft-limit handoff: it starts the one fresh session itself, with no question and no card, so don't launch another. Then stop. If you are mid-way through something that can't pause safely, hand off now and say so in the handoff.
 EOF
 
 jq -cn --arg e "$EVENT" --arg m "$MSG" '{hookSpecificOutput: {hookEventName: $e, additionalContext: $m}}' 2>/dev/null

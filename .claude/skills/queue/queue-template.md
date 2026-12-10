@@ -48,7 +48,7 @@ Order: **<part 1> → <part 2> → …**
 
 ## The 200k soft limit
 
-When a `SOFT LIMIT (200k) REACHED` message appears, it overrides the general note that you don't need to wrap up early. Finish only the tool call or edit you are in the middle of; don't start the next sub-task. Then run `/handoff-save`. Its Next Concrete Action must say where the part is up to (branch, last commit, which checkpoint) and end with: "then continue the queue per `<this file's path>`". Start the fresh session with the prompt `/handoff-load <handoff path>` by the routes in step 5, and stop. Mid-way through something that can't pause safely → hand off at once and say so in the handoff.
+When a `SOFT LIMIT (200k) REACHED` message appears, it overrides the general note that you don't need to wrap up early. Finish only the tool call or edit you are in the middle of; don't start the next sub-task. Then run `/handoff-save`. Its Next Concrete Action must say where the part is up to (branch, last commit, which checkpoint) and end with: "then continue the queue per `<this file's path>`". `/handoff-save` starts the one fresh session itself (its soft-limit clause: no question, no card); don't launch another. Then stop. Mid-way through something that can't pause safely → hand off at once and say so in the handoff.
 
 ## If you have to stop
 
