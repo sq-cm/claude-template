@@ -13,6 +13,7 @@ case "$SID" in ''|*[!A-Za-z0-9._-]*|.|..) exit 0 ;; esac
 DIR="${CLAUDE_PROJECT_DIR:-.}"
 if command -v cygpath >/dev/null 2>&1; then DIR=$(cygpath -u "$DIR" 2>/dev/null || echo "$DIR"); fi
 FLAG="$DIR/Vault/Logs/.soft-limit/$SID"
+REMIND_EVERY=10
 [ -f "$FLAG" ] || exit 0
 
 case "$EVENT" in
@@ -22,7 +23,7 @@ case "$EVENT" in
     case "$N" in ''|*[!0-9]*) N=0 ;; esac
     N=$((N + 1))
     printf '%s\n' "$N" > "$FLAG.count" 2>/dev/null || exit 0
-    [ $(( (N - 1) % 10 )) -eq 0 ] || exit 0
+    [ $(( (N - 1) % REMIND_EVERY )) -eq 0 ] || exit 0
     ;;
   *) exit 0 ;;
 esac

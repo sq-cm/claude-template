@@ -109,7 +109,7 @@ fetch() {
   return 1
 }
 
-safe() { case "$1" in ''|*[!0-9A-Za-z.+-]*) return 1 ;; esac; [ "${#1}" -le 40 ]; }
+is_plain_version_or_sha() { case "$1" in ''|*[!0-9A-Za-z.+-]*) return 1 ;; esac; [ "${#1}" -le 40 ]; }
 
 BEHIND=""
 COMMANDS=""
@@ -137,12 +137,12 @@ while IFS='|' read -r NAME MKT REPO VER SHA SCOPE <&3; do
 $ENTRY
 EOF2
 
-  safe "$VER" || continue
+  is_plain_version_or_sha "$VER" || continue
   if [ -n "$SHA" ] && [ "$VER" = "${SHA:0:12}" ]; then
     # Unversioned: Claude Code records the short gitCommitSha as the
     # version. gitCommitSha is the marketplace HEAD at install time, so the
     # plugin is behind only if a file under its own path changed since then.
-    [ "$KIND" = path ] && safe "$SHA" || continue
+    [ "$KIND" = path ] && is_plain_version_or_sha "$SHA" || continue
     fetch "https://api.github.com/repos/$REPO/compare/$SHA...HEAD" "$TMPD/cmp.json" || continue
     STATUS="$(jq -r --arg p "$SRC" '(.files // []) as $f
       | if any($f[]; $p == "" or (.filename | startswith($p + "/"))) then "behind"
@@ -160,7 +160,7 @@ EOF2
         && UP="$(jq -r '.version // empty' "$TMPD/plugin.json" 2>/dev/null)"
     fi
     [ -n "$UP" ] || UP="$MVER"
-    safe "$UP" || continue
+    is_plain_version_or_sha "$UP" || continue
     [ "$(printf '%s\n%s\n' "$UP" "$VER" | sort -V | tail -1)" != "$VER" ] || continue
     LINE="$NAME $VER → $UP"
   fi

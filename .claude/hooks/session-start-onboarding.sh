@@ -394,11 +394,7 @@ STEPS="${STEPS# }"
 fmt_steps() {
   set -- $1
   [ "$#" -gt 0 ] || return 0
-  if [ "$#" -eq 1 ]; then
-    printf 'Step %s' "$1"
-  else
-    printf 'Steps %s' "$(printf '%s' "$*" | sed 's/ /, /g')"
-  fi
+  printf 'Step %s' "$1"
 }
 STEPS_PHRASE=$(fmt_steps "$STEPS")
 
