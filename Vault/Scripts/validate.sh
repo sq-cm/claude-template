@@ -21,7 +21,7 @@
 #   Check 3  — token-without-row or row-without-token (after carve-outs)
 #   Check 4  — unmapped @{Token} in governance files
 #   Check 4  — hardcoded excluded path (Resources/Onboarding/Demos/) is missing
-#   Check 5  — 'Agent' in persona frontmatter tools: / tool outside baseline without exception
+#   Check 5  — Agent/Task (any form) in persona frontmatter tools: / tool outside baseline without an Active exception row
 #   Check 6  — broken internal markdown link
 #   Check 7  — live agent/skill count does not match README assertion
 #   Check 8  — required seed file missing
@@ -29,7 +29,7 @@
 #   Check 9  — command file missing frontmatter or description:
 #   Check 10 — persona model: pin or effort: value missing or outside documented set/enum
 #   Check 11 — skill SKILL.md missing, malformed frontmatter, or description over the 1024-char loader cap
-#   Check 14 — REQUIRED_KEYS plugin flag maps to a disabled plugin (F21(f) coupling)
+#   Check 14 — REQUIRED_KEYS plugin flag maps to a disabled plugin (F21(f) coupling), or no tier2_plugin_* key extracted
 #   Check 16 — output-style missing name/description frontmatter, or duplicate style name
 #   Check 18 — shell script fails bash -n syntax parse
 #   Check 21 — tracked CLAUDE.md (bar .claude/agents/) not an @AGENTS.md stub, or no sibling AGENTS.md;
@@ -274,12 +274,16 @@ echo ""
 #
 # Odin correction 5: extract tools ONLY from YAML frontmatter (first ---…--- block).
 # Baseline = Read, Write, Edit, Glob, Grep, Bash
-# FAIL if 'Agent' appears (whole token match — not substring).
-# FAIL if extra tool not in tool-exceptions.md unless persona filename is listed there.
+# FAIL if Agent or Task appears in any form (bare or with arguments, e.g.
+# Agent(general-purpose)) — the registry cannot exempt it.
+# FAIL if an extra tool has no row in tool-exceptions.md's Active table naming
+# both the persona's file stem and the tool in backticks (Removed rows don't count).
 # ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 5: Persona frontmatter tools validation ---"
 check5_pass=true
 BASELINE="Read Write Edit Glob Grep Bash"
+# Active-table rows only, built once; header, separator and _(none)_ rows are harmless.
+active_rows=$(awk '/^## Active exceptions/{a=1;next} /^## /{a=0} a && /^\|/' "$EXCEPTIONS_FILE" 2>/dev/null)
 
 for fpath in "$AGENTS_DIR"/*.md; do
     fname=$(basename "$fpath")
@@ -335,26 +339,26 @@ for fpath in "$AGENTS_DIR"/*.md; do
     while IFS= read -r tool; do
         [[ -z "$tool" ]] && continue
 
-        # FAIL if Agent appears — whole-token match (Odin correction 5)
-        if echo "$tool" | grep -qxE 'Agent'; then
-            fail "$fname: 'Agent' found in frontmatter tools: (depth-1 invariant violation)"
+        # FAIL if Agent or Task appears in any form (Odin correction 5, plan 224)
+        if echo "$tool" | grep -qE '^["'\'']?(Agent|Task)([^A-Za-z0-9_]|$)'; then
+            fail "$fname: '$tool' found in frontmatter tools: (depth-1 invariant: no Agent/Task in any form)"
             check5_pass=false
             continue
         fi
 
-        # FAIL if tool is outside baseline and persona not in exceptions registry
+        # FAIL if tool is outside baseline with no Active row naming stem + tool
         if ! echo "$BASELINE" | grep -qw "$tool"; then
-            if grep -qF "$fname" "$EXCEPTIONS_FILE" 2>/dev/null; then
+            if echo "$active_rows" | awk -F'|' -v s="\`${fname%.md}\`" -v t="\`$tool\`" 'index($2,s)&&index($3,t){f=1} END{exit !f}'; then
                 : # exception registered — silent pass
             else
-                fail "$fname: non-baseline tool '$tool' not in tool-exceptions.md"
+                fail "$fname: non-baseline tool '$tool' has no Active row in tool-exceptions.md naming stem '${fname%.md}' and the tool"
                 check5_pass=false
             fi
         fi
     done < <(echo "$tool_list")
 done
 
-$check5_pass && pass "All persona frontmatter tools are within baseline (no Agent, no unregistered extras)"
+$check5_pass && pass "All persona frontmatter tools are within baseline (no Agent/Task, no unregistered extras)"
 echo ""
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -930,16 +934,19 @@ echo ""
 #
 # 30-commit lookback is deliberate: old unlogged pre-contract history must
 # never start warning. Revisit only if warn noise appears on a quiet vault.
+#
+# Every git call in validate.sh must use `git -C "$PROJECT_ROOT"`: the
+# validator never `cd`s, so a bare `git` asks whichever repo the shell is in.
 # ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 12: Merged PRs reconciled against CHANGELOG.md ---"
 
-if ! git rev-parse --git-dir >/dev/null 2>&1 || ! git log -1 >/dev/null 2>&1; then
+if ! git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1 || ! git -C "$PROJECT_ROOT" log -1 >/dev/null 2>&1; then
     warn "Check 12 skipped — not a usable git history"
 else
     check12_pass=true
     CHANGELOG_EXEMPT_PRS="82 100 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 205 222 228 234 253 257 269 290 310 331 379"
 
-    pr_numbers=$(git log --format=%s -30 | grep -oE '#[0-9]+' | tr -d '#' | sort -un)
+    pr_numbers=$(git -C "$PROJECT_ROOT" log --format=%s -30 | grep -oE '#[0-9]+' | tr -d '#' | sort -un)
 
     for n in $pr_numbers; do
         case " $CHANGELOG_EXEMPT_PRS " in
@@ -1052,21 +1059,36 @@ if ! command -v jq >/dev/null 2>&1 || [ ! -f "$HOOK_FILE" ] || [ ! -f "$SETTINGS
 else
     required_keys=$(grep -m1 '^REQUIRED_KEYS=' "$HOOK_FILE" | sed -E 's/^REQUIRED_KEYS="(.*)"$/\1/')
 
-    for key in $required_keys; do
-        case "$key" in
-            tier2_plugin_*)
-                name=$(echo "${key#tier2_plugin_}" | tr '_' '-')
-                enabled=$(jq -r --arg n "$name" '.enabledPlugins | to_entries[] | select(.key | startswith($n + "@")) | .value' "$SETTINGS_FILE")
-                if [ -z "$enabled" ]; then
-                    fail "REQUIRED_KEYS flag $key has no matching enabledPlugins entry (tried name '$name')"
-                    check14_pass=false
-                elif [ "$enabled" != "true" ]; then
-                    fail "REQUIRED_KEYS flag $key maps to a disabled plugin ($name@...) — this key can never become true and onboarding will re-fire every session"
-                    check14_pass=false
-                fi
-                ;;
-        esac
-    done
+    # Loud-fail: no tier2_plugin_* key, or a value sed couldn't strip, means
+    # the line moved, was renamed or was split — the loop below would then
+    # check nothing and pass. Same guard shape as Check 18's zero-files guard.
+    case "$required_keys" in
+        REQUIRED_KEYS=*) check14_keys_ok=false ;;
+        *) case " $required_keys " in
+               *" tier2_plugin_"*) check14_keys_ok=true ;;
+               *) check14_keys_ok=false ;;
+           esac ;;
+    esac
+    if ! $check14_keys_ok; then
+        fail "Check 14 found no tier2_plugin_* keys in REQUIRED_KEYS in ${HOOK_FILE#$PROJECT_ROOT/} — the line moved, was renamed or was split"
+        check14_pass=false
+    else
+        for key in $required_keys; do
+            case "$key" in
+                tier2_plugin_*)
+                    name=$(echo "${key#tier2_plugin_}" | tr '_' '-')
+                    enabled=$(jq -r --arg n "$name" '.enabledPlugins | to_entries[] | select(.key | startswith($n + "@")) | .value' "$SETTINGS_FILE")
+                    if [ -z "$enabled" ]; then
+                        fail "REQUIRED_KEYS flag $key has no matching enabledPlugins entry (tried name '$name')"
+                        check14_pass=false
+                    elif [ "$enabled" != "true" ]; then
+                        fail "REQUIRED_KEYS flag $key maps to a disabled plugin ($name@...) — this key can never become true and onboarding will re-fire every session"
+                        check14_pass=false
+                    fi
+                    ;;
+            esac
+        done
+    fi
 
     $check14_pass && pass "every REQUIRED_KEYS plugin flag maps to an enabled plugin"
 fi
@@ -1286,11 +1308,11 @@ else
 
     # LAST_SYNCED leg: the Learn page's stamp must track the file's own last
     # commit — same "skip the leg if git is unusable" guard as Check 12.
-    if ! git rev-parse --git-dir >/dev/null 2>&1 || ! git log -1 >/dev/null 2>&1; then
+    if ! git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1 || ! git -C "$PROJECT_ROOT" log -1 >/dev/null 2>&1; then
         warn "Check 17 LAST_SYNCED leg skipped — not a usable git history"
     else
         learn_last_synced=$(sed -n 's/^const LAST_SYNCED = "\([0-9-]*\)".*/\1/p' "$LEARN_FILE" | head -1)
-        learn_last_commit=$(git log -1 --format=%ad --date=short -- "$LEARN_FILE")
+        learn_last_commit=$(git -C "$PROJECT_ROOT" log -1 --format=%ad --date=short -- "$LEARN_FILE")
         if [ -z "$learn_last_synced" ]; then
             warn "Learn page LAST_SYNCED stamp not found — the 'const LAST_SYNCED = \"YYYY-MM-DD\"' anchor moved or was removed"
             check17_pass=false
@@ -1331,12 +1353,16 @@ echo ""
 # validate.sh never `cd`s, so every glob below is prefixed with
 # "$PROJECT_ROOT/" — a relative glob run from another cwd would silently
 # yield zero files and a false FAIL.
+#
+# Skill scripts (.claude/skills/*/scripts/*.sh) and test scripts
+# (Vault/Scripts/tests/*.sh) are in the set too: they run by hand or from a
+# skill, so a syntax error there would otherwise ship unnoticed.
 # ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 18: Shell scripts parse with bash -n ---"
 check18_pass=true
 check18_file_count=0
 
-for f in "$PROJECT_ROOT"/.claude/*.sh "$PROJECT_ROOT"/.claude/hooks/*.sh "$PROJECT_ROOT"/Vault/Scripts/*.sh "$PROJECT_ROOT"/Vault/Scripts/lib/*.sh "$PROJECT_ROOT"/.githooks/pre-commit "$PROJECT_ROOT"/.githooks/pre-push "$PROJECT_ROOT"/install.sh; do
+for f in "$PROJECT_ROOT"/.claude/*.sh "$PROJECT_ROOT"/.claude/hooks/*.sh "$PROJECT_ROOT"/Vault/Scripts/*.sh "$PROJECT_ROOT"/Vault/Scripts/lib/*.sh "$PROJECT_ROOT"/Vault/Scripts/tests/*.sh "$PROJECT_ROOT"/.claude/skills/*/scripts/*.sh "$PROJECT_ROOT"/.githooks/pre-commit "$PROJECT_ROOT"/.githooks/pre-push "$PROJECT_ROOT"/install.sh; do
     [ -e "$f" ] || continue
     check18_file_count=$((check18_file_count + 1))
     if ! syntax_err=$(bash -n "$f" 2>&1); then

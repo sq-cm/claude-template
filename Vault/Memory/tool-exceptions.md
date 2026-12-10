@@ -7,13 +7,15 @@ metadata:
 
 # Tool Exceptions Registry
 
-Canonical baseline (Persona Template SOP): `Read, Write, Edit, Glob, Grep, Bash`. `Agent` is forbidden in persona frontmatter — see [Sub-Agent Architecture SOP](../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md).
+Canonical baseline (Persona Template SOP): `Read, Write, Edit, Glob, Grep, Bash`. `Agent` (and its old name `Task`) is forbidden in persona frontmatter in any form, including `Agent(…)` — see [Sub-Agent Architecture SOP](../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md).
 
 Any persona frontmatter declaring a tool outside the baseline must be listed here, with the Orchestrator's approval recorded. Removal follows the same gate.
 
 ## Active exceptions
 
 > **Intentionally empty.** No persona currently exceeds the 6-tool canonical baseline (`Read, Write, Edit, Glob, Grep, Bash`). This empty state is by design, not an un-run audit — a diff-audit finding the table empty should treat it as "no active exceptions to register," not "audit found nothing." The two former entries (Casey/`WebFetch`, Lex/`WebFetch`) were removed on 2026-06-19 (plan 004) and recorded in the Removed / historical section below.
+
+Each row's Persona cell includes the persona's file stem in backticks, e.g. Casey (Webflow Developer, `webflow-developer`), and the Tool cell names the tool in backticks; `validate.sh` Check 5 matches the stem and the tool, and ignores the Removed table.
 
 | Persona | Tool | Scope | Rationale | Approved | Approver |
 |---|---|---|---|---|---|
@@ -32,7 +34,7 @@ Any persona frontmatter declaring a tool outside the baseline must be listed her
 
 1. Persona's Constraints & Guardrails section must declare the three required fields (tool name, use case, why canonical insufficient) — see `Resources/SOPs/Persona Template SOP.md` § Non-canonical tool exceptions.
 2. Orchestrator approves at hire time or edit time.
-3. Append row to the Active exceptions table above with date and approver.
+3. Append row to the Active exceptions table above with date and approver. The Persona cell carries the file stem in backticks and the Tool cell the tool in backticks, or `validate.sh` Check 5 fails.
 4. Persona frontmatter `tools:` list updated to include the granted tool.
 
 ## How to remove an entry
