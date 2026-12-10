@@ -22,6 +22,7 @@ Order: **<part 1> → <part 2> → …**
 
 ## What you do
 
+0. **Detach (desktop app only).** A session started with the app's start-session tool nests under the session that started it: that session is woken each time this one ends a turn, and archiving it archives this one. If `printenv CLAUDE_CODE_ENTRYPOINT` prints `claude-desktop`, load `mcp__ccd_session_mgmt__detach_session` (one `ToolSearch` with `select:mcp__ccd_session_mgmt__detach_session` if deferred) and call it once with `session_id` `"self"`. Already top-level → go on. Tool missing or refused → say so in one line and go on; never retry.
 1. **Pick your part.** Take the first row in the table whose status is `TODO`. None left → "Queue empty".
 2. **Re-test before acting.** `git status --short` is empty, the branch is `main`, `git pull` is current, there's no leftover branch for your part, and `gh pr list` shows no open PR for it. Run the part's own drift check if it has one. Anything off → "If you have to stop".
 3. **Run the part.**
