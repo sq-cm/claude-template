@@ -142,7 +142,9 @@ Vault/Categories/
 Vault/Exports/
 Vault/Logs/Handoffs/
 Vault/Logs/Sessions/
+Vault/Logs/.soft-limit/
 Vault/Plans/
+Vault/Queues/
 Vault/Specs/
 
 # Personal learning workspaces (teach skill) — local only, backed by Google Drive.
