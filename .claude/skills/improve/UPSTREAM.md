@@ -27,3 +27,11 @@ Re-apply on any resync:
 3. `reconcile` (`SKILL.md` bullet, `references/closing-the-loop.md`): grep the index's status rows; open only TODO, IN PROGRESS, BLOCKED and not-yet-reconcile-verified DONE plans (a section-level `reconcile-verified on <short SHA>` mark covers its rows; at most 10 unmarked DONE plans per run, newest first, the rest reported as unverified); any other status (MERGED, SHIPPED, PARKED, DEFERRED) is closed, skipped and counted; drift check per plan's own `Planned at` SHA and Scope paths.
 4. Locale, this vault: plan and report prose en-AU with DD/MM/YYYY (`SKILL.md` Phase 4; `references/plan-template.md` date placeholders); file-name prefixes unchanged.
 5. `Vault/Plans/` is git-ignored, so plans are the local record, not a backup, and this vault's plans are never published with `--issues` (`SKILL.md` Phase 4 and `--issues` bullet; `references/closing-the-loop.md` DONE bullet and `--issues` preflight).
+
+Vault adaptation (plan 221, 10/12/2026): the Git workflow commit bullet in
+`references/plan-template.md` (line 101) now depends on who dispatched the executor. One
+dispatched by this vault's Orchestrator runs no git command that writes, and the
+Orchestrator branches, stages by name and commits once per plan step (Sub-Agent
+Architecture SOP § Parallel writers). Any other executor still commits per step or per
+logical unit, so audits of external repos are unchanged. Upstream's line reads "Commit per
+step or per logical unit". Carry this over any future upstream replace.

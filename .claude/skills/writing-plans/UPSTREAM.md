@@ -32,3 +32,13 @@ Re-sync rule: carry these adaptations over any future upstream replace.
 Vault adaptation (plan 177, 13/11/2026): "(recommended)" removed from the
 Orchestrator-dispatched option under Execution Handoff, so neither option is
 presented as the default. Carry over any future upstream replace.
+
+Vault adaptation (plan 221, 10/12/2026): plans written with this skill no longer tell
+workers to commit, matching Sub-Agent Architecture SOP § Parallel writers. Four lines in
+`SKILL.md` changed. The Overview's line 12 now ends "No worker commits." instead of
+"Frequent commits.", and the last bullet under Bite-Sized Task Granularity (line 59) is a
+hand-back step rather than a "Commit" step. In the Task Structure template, Step 5
+(lines 146-148) is now "Hand back": a note to leave changes in the working tree for the
+Orchestrator replaces the upstream `git add` and commit block. The Remember bullet
+(line 165) reads "DRY, YAGNI, TDD; no worker commits". Upstream keeps its commit step,
+so re-apply all four after any future upstream replace.
