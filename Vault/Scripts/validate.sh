@@ -930,16 +930,19 @@ echo ""
 #
 # 30-commit lookback is deliberate: old unlogged pre-contract history must
 # never start warning. Revisit only if warn noise appears on a quiet vault.
+#
+# Every git call in validate.sh must use `git -C "$PROJECT_ROOT"`: the
+# validator never `cd`s, so a bare `git` asks whichever repo the shell is in.
 # ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 12: Merged PRs reconciled against CHANGELOG.md ---"
 
-if ! git rev-parse --git-dir >/dev/null 2>&1 || ! git log -1 >/dev/null 2>&1; then
+if ! git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1 || ! git -C "$PROJECT_ROOT" log -1 >/dev/null 2>&1; then
     warn "Check 12 skipped — not a usable git history"
 else
     check12_pass=true
     CHANGELOG_EXEMPT_PRS="82 100 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 205 222 228 234 253 257 269 290 310 331 379"
 
-    pr_numbers=$(git log --format=%s -30 | grep -oE '#[0-9]+' | tr -d '#' | sort -un)
+    pr_numbers=$(git -C "$PROJECT_ROOT" log --format=%s -30 | grep -oE '#[0-9]+' | tr -d '#' | sort -un)
 
     for n in $pr_numbers; do
         case " $CHANGELOG_EXEMPT_PRS " in
@@ -1286,11 +1289,11 @@ else
 
     # LAST_SYNCED leg: the Learn page's stamp must track the file's own last
     # commit — same "skip the leg if git is unusable" guard as Check 12.
-    if ! git rev-parse --git-dir >/dev/null 2>&1 || ! git log -1 >/dev/null 2>&1; then
+    if ! git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1 || ! git -C "$PROJECT_ROOT" log -1 >/dev/null 2>&1; then
         warn "Check 17 LAST_SYNCED leg skipped — not a usable git history"
     else
         learn_last_synced=$(sed -n 's/^const LAST_SYNCED = "\([0-9-]*\)".*/\1/p' "$LEARN_FILE" | head -1)
-        learn_last_commit=$(git log -1 --format=%ad --date=short -- "$LEARN_FILE")
+        learn_last_commit=$(git -C "$PROJECT_ROOT" log -1 --format=%ad --date=short -- "$LEARN_FILE")
         if [ -z "$learn_last_synced" ]; then
             warn "Learn page LAST_SYNCED stamp not found — the 'const LAST_SYNCED = \"YYYY-MM-DD\"' anchor moved or was removed"
             check17_pass=false
