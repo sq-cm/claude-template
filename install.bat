@@ -6,6 +6,21 @@
 
 setlocal
 
+:: Work in the vault this script lives in, whatever folder it was run from.
+cd /d "%~dp0" || exit /b 1
+if not exist "AGENTS.md" (
+  echo [FAIL] This doesn't look like the vault folder: "%CD%"
+  exit /b 1
+)
+if not exist ".githooks\" (
+  echo [FAIL] This doesn't look like the vault folder: "%CD%"
+  exit /b 1
+)
+if not exist ".git" (
+  echo [FAIL] This doesn't look like the vault folder: "%CD%"
+  exit /b 1
+)
+
 echo === Vault install ===
 
 if "%CLAUDE_TEMPLATE_MAINTAINER%"=="1" (
