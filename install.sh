@@ -6,6 +6,13 @@
 
 set -e
 
+# Work in the vault this script lives in, whatever folder it was run from.
+cd "$(dirname "$0")"
+if [ ! -f AGENTS.md ] || [ ! -d .githooks ] || [ ! -e .git ]; then
+  echo "✗ This doesn't look like the vault folder: $(pwd)"
+  exit 1
+fi
+
 echo "=== Vault install ==="
 
 if [ "${CLAUDE_TEMPLATE_MAINTAINER:-}" = "1" ]; then
