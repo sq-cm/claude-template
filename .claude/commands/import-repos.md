@@ -26,15 +26,22 @@ It succeeds on a **teammate clone**: a copy set up by `install.sh`, which can't 
 
 On a teammate clone, never write `IMPORT.md`, `INDEX.md` or `Resources/Git/README.md`. They're tracked, so editing them stops the clone's updates. The local files are git-ignored. Create them when absent:
 
-- `IMPORT.local.md`: the five header lines of `IMPORT.md` with the title changed to `# IMPORT.local.md — Repo import queue (this machine only)`, and no sample block.
+- `IMPORT.local.md`: these four lines, exactly:
+
+  ```
+  # IMPORT.local.md — Repo import queue (this machine only)
+
+  One URL per line, then run `/import-repos`. Blank lines and lines starting with `#` are ignored.
+  This file is git-ignored and stays on this machine. It is cleared after each import run.
+  ```
 - `INDEX.local.md`: the title line `# Resources/Git — Local Repo Index (this machine only)`, a blank line, `## Domain Index`, a blank line, then the two table-header lines of `INDEX.md`'s `## Domain Index` table.
 
 **Move rows staged in the tracked file (teammate clone only).** If `git status --porcelain -- Resources/Git/IMPORT.md` prints anything, the user staged URLs in the old place:
 
 1. Read `git diff HEAD -- Resources/Git/IMPORT.md`. A staged row is an added (`+`) line that isn't blank and doesn't start with `#`. Everything else is header. The sample URLs inside the `<!-- … -->` block are never staged rows unless the diff shows the user added them.
-2. If the diff changes anything other than added URL lines and removed lines, show it to the user and ask before going on. A removed `<!--` or `-->` line counts as a change to ask about.
+2. If the diff changes anything other than added URL lines and removed lines, show it to the user and ask before going on. If they say yes, move only the staged rows and restore the file; any other change is lost. If they say no, stop without changing anything. Sample URLs the user un-commented aren't added lines, so they never move: tell the user to copy the ones they want into `IMPORT.local.md`. A removed `<!--` or `-->` line counts as a change to ask about.
 3. Append the staged rows to `IMPORT.local.md` (create it first if absent). Never overwrite it, and skip a URL it already holds.
-4. Re-read `IMPORT.local.md` and confirm every row landed.
+4. Re-read `IMPORT.local.md` and confirm every row landed. If any is missing, stop here and don't restore.
 5. Restore the tracked file from HEAD (not from the index, so a `git add`-ed copy is cleaned too):
 
    ```bash
@@ -102,7 +109,7 @@ Tag reference:
 
 #### 2d. Append to README.md (maintainer copy only)
 
-On a maintainer copy, add a new row to the `## Cloned Repos` table in `Resources/Git/README.md`. Skip this step on a teammate clone.
+On a maintainer copy, add a new row to the `## Cloned Repos` table in `Resources/Git/README.md`, unless the table already lists the same URL. Skip this step on a teammate clone.
 
 ```
 | `[repo-name]/` | [url] | [description] |
@@ -110,7 +117,7 @@ On a maintainer copy, add a new row to the `## Cloned Repos` table in `Resources
 
 #### 2e. Append to the index
 
-Skip this step if the repo already has a row in `INDEX.md` or `INDEX.local.md`. Otherwise add a new row to the `## Domain Index` table of the index from Step 0 (`Resources/Git/INDEX.md` on a maintainer copy, `Resources/Git/INDEX.local.md` on a teammate clone):
+Skip this step if `INDEX.md` or `INDEX.local.md` already has a row with the same GitHub URL. Match on the URL, not the repo name: two owners can publish repos with the same name. Otherwise add a new row to the `## Domain Index` table of the index from Step 0 (`Resources/Git/INDEX.md` on a maintainer copy, `Resources/Git/INDEX.local.md` on a teammate clone):
 
 ```
 | [repo-name] | [description] | [tags as backtick-wrapped space-separated list] | [url] |
@@ -122,7 +129,7 @@ If the clone URL contains embedded credentials (`https://user:token@...`) or a q
 
 ### 3. Clear the queue
 
-After all URLs are processed (success or skipped), remove the URL lines it processed from the queue file from Step 0. Keep the header lines (and, in `IMPORT.md`, the sample block). Don't empty the file. This signals the queue is consumed.
+After all URLs are processed (success or skipped), the command removes the URL lines it processed from the queue file from Step 0. Keep the header lines and, in `IMPORT.md`, the commented-out sample block (restore its `<!--` and `-->` markers if a run removed them). Don't empty the file. This signals the queue is consumed.
 
 ### 4. Report
 

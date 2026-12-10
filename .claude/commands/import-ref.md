@@ -29,15 +29,22 @@ It succeeds on a **teammate clone**: a copy set up by `install.sh`, which can't 
 
 On a teammate clone, never write `IMPORT.md` or `INDEX.md`. They're tracked, so editing them stops the clone's updates. The local files are git-ignored. Create them when absent:
 
-- `IMPORT.local.md`: the header lines of `IMPORT.md` with the title changed to `# IMPORT.local.md — Doc-ref import queue (this machine only)`.
+- `IMPORT.local.md`: these four lines, exactly:
+
+  ```
+  # IMPORT.local.md — Doc-ref import queue (this machine only)
+
+  One URL per line, then run `/import-ref`. Blank lines and lines starting with `#` are ignored.
+  This file is git-ignored and stays on this machine. It is cleared after each import run.
+  ```
 - `INDEX.local.md`: the title line `# Resources/Refs — Local Reference Index (this machine only)`, a blank line, `## Reference Index`, a blank line, then the two table-header lines of `INDEX.md`'s `## Reference Index` table.
 
 **Move rows staged in the tracked file (teammate clone only).** If `git status --porcelain -- Resources/Refs/IMPORT.md` prints anything, the user staged URLs in the old place:
 
 1. Read `git diff HEAD -- Resources/Refs/IMPORT.md`. A staged row is an added (`+`) line that isn't blank and doesn't start with `#`. Everything else is header.
-2. If the diff changes anything other than added URL lines and removed lines, show it to the user and ask before going on.
+2. If the diff changes anything other than added URL lines and removed lines, show it to the user and ask before going on. If they say yes, move only the staged rows and restore the file; any other change is lost. If they say no, stop without changing anything.
 3. Append the staged rows to `IMPORT.local.md` (create it first if absent). Never overwrite it, and skip a URL it already holds.
-4. Re-read `IMPORT.local.md` and confirm every row landed.
+4. Re-read `IMPORT.local.md` and confirm every row landed. If any is missing, stop here and don't restore.
 5. Restore the tracked file from HEAD (not from the index, so a `git add`-ed copy is cleaned too):
 
    ```bash
@@ -91,7 +98,7 @@ If the URL contains embedded credentials or a query-string token (presigned link
 
 ### 3. Clear the queue
 
-After all URLs are processed (success, skipped, or already-indexed), remove the URL lines it processed from the queue file from Step 0. Keep the header lines. Don't empty the file. This signals the queue is consumed.
+After all URLs are processed (success, skipped, or already-indexed), the command removes the URL lines it processed from the queue file from Step 0. Keep the header lines. Don't empty the file. This signals the queue is consumed.
 
 ### 4. Report
 
@@ -126,12 +133,12 @@ Staged URLs must not contain embedded credentials or query-string tokens (presig
 
 Invoke as `/import-ref rehydrate` to repopulate an empty local KB from the durable registry on a fresh machine. **Rehydrate is not a refresh**: it never re-derives name, description, or tags, never removes a row, and never updates `Fetch Date`. It repopulates the local FTS5 index from an already-ingested registry entry — no newer-content promise is made.
 
-1. **Source (replaces Step 1)**: read every `Source URL` from `Resources/Refs/INDEX.md` and, when present, `Resources/Refs/INDEX.local.md`, instead of the queue. Step 0 still sets the paths, but the move step doesn't run in this mode.
+1. **Source (replaces Step 1)**: read every `Source URL` from `Resources/Refs/INDEX.md` and, when present, `Resources/Refs/INDEX.local.md`, instead of the queue. Step 0 still sets the paths, but in this mode it creates no file and the move step doesn't run.
 2. **Dedup (2a)**: bypassed — every URL is in an index by definition, so fetch all of them.
 3. **Fetch (2b)**: unchanged, including the **Egress compliance by construction** paragraph above and the 24h `ctx_fetch_and_index` disk cache — a same-machine re-run within the window serves cached content; harmless, no staleness claim either way.
 4. **On failure**: log to `Vault/Logs/ref-failures.md` exactly as in normal mode; leave the index row in place — pruning is a future registry-lifecycle decision, not this mode's concern.
 5. **Registry (2c, 2d, Step 3)**: both indexes are read-only in this mode — no row is added, changed, or removed. The queue files are untouched: not read, not cleared, not moved.
-6. **Report (Step 4)**: same format, with `Rehydrated: [n] refs` / `Skipped: [n] refs` in place of the normal-mode counters, and without the cross-machine note (rehydrate IS the cross-machine step).
+6. **Report (Step 4)**: same format, with `Rehydrated: [n] refs` / `Skipped: [n] refs` in place of the normal-mode counters, and without the cross-machine note or the teammate-clone line (rehydrate IS the cross-machine step).
 
 ## Open questions (not built — see Plan 039 Design record)
 

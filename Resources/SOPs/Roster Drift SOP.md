@@ -34,7 +34,7 @@ The `TEAM` JS array in `Resources/Learn/index.html` carries a row per team membe
 - Before applying or reverting a naming theme
 - Whenever a discrepancy is suspected
 
-The check itself only reads, so it runs anywhere. A hire, fire, archive or theme change, manual or by command, doesn't run on a teammate clone (push URL `no_push`): it edits tracked files the clone can't commit, and the clone's updates stop. Send it to the maintainer instead.
+The check itself only reads, so it runs anywhere. A hire, fire, archive or theme change, manual or by command, must not run on a teammate clone (push URL `no_push`): it edits tracked files the clone can't commit, and the clone's updates stop. Send it to the maintainer instead.
 
 ---
 

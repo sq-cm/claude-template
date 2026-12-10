@@ -101,7 +101,7 @@ The next three are the **AI-Cinema unit** — a narrative AI-film pipeline (char
 
 ## Removal procedure
 
-To remove personas from your maintainer copy (never a teammate clone whose push URL is `no_push`), follow [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md) — it covers agent file deletion, theme map updates, AGENTS.md cleanup, and git tracking. Do not delete manually.
+To remove personas from your maintainer copy (never from a teammate clone, which has the push URL `no_push`), follow [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md) — it covers agent file deletion, theme map updates, AGENTS.md cleanup, and git tracking. Do not delete manually.
 
 A trim also has to satisfy two validator constraints, or `Vault/Scripts/validate.sh` hard-fails:
 
