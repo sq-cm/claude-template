@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# read-guard-regression.sh — spec for .claude/hooks/read-guard.sh: secret-path classification (path vs glob mode), Bash allowlist, context-mode fields, Read line limit and media exemption, degraded no-jq path. Run from the repo root: bash Vault/Scripts/tests/read-guard-regression.sh (READ_GUARD_HOOK overrides the hook path).
 
 set -u
 

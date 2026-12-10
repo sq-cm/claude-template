@@ -1,63 +1,5 @@
 #!/usr/bin/env bash
 
-# validate.sh — Template Vault Consistency Checker
-#
-# Runs 24 read-only checks to verify the vault's structural invariants.
-# Call before committing template changes to surface drift early.
-#
-# Usage:
-#   bash Vault/Scripts/validate.sh
-#
-# Exit code:
-#   0  — all FAIL checks passed (warnings may still be present)
-#   1  — one or more FAIL checks did not pass
-#
-# ──────────────────────────────────────────────────────────────────────────────
-# EXIT-CODE CONTRACT (Odin correction 8)
-#
-# FAIL → exit 1:
-#   Check 1  — theme-map path-table file missing from .claude/agents/
-#   Check 2  — orphan agent file not in path table
-#   Check 3  — token-without-row or row-without-token (after carve-outs)
-#   Check 4  — unmapped @{Token} in governance files
-#   Check 4  — hardcoded excluded path (Resources/Onboarding/Demos/) is missing
-#   Check 5  — Agent/Task (any form) in persona frontmatter tools: / tool outside baseline without an Active exception row
-#   Check 6  — broken internal markdown link
-#   Check 7  — live agent/skill count does not match README assertion
-#   Check 8  — required seed file missing
-#   Check 9  — settings.json hook/statusLine script path does not exist
-#   Check 9  — command file missing frontmatter or description:
-#   Check 10 — persona model: pin or effort: value missing or outside documented set/enum
-#   Check 11 — skill SKILL.md missing, malformed frontmatter, or description over the 1024-char loader cap
-#   Check 14 — REQUIRED_KEYS plugin flag maps to a disabled plugin (F21(f) coupling), or no tier2_plugin_* key extracted
-#   Check 16 — output-style missing name/description frontmatter, or duplicate style name
-#   Check 18 — shell script fails bash -n syntax parse
-#   Check 21 — tracked folder-tier CLAUDE.md (bar .claude/agents/) not an @AGENTS.md stub, or no sibling AGENTS.md;
-#              root CLAUDE.md not exactly @Vault/Rules/all-agents.md, or that file untracked;
-#              tracked AGENTS.md with no tracked sibling CLAUDE.md stub
-#   Check 24 — AGENTS.md over 9,000 characters; load-orchestrator-rules.sh missing, untracked,
-#              or not registered under SessionStart in settings.json
-#   Check 25 — soft-limit hook (soft-limit-precompact/inject/clear.sh) missing, untracked, or not
-#              registered under its events and matchers; env CLAUDE_CODE_AUTO_COMPACT_WINDOW unset
-#
-# WARN → non-fatal, exit unaffected:
-#   Check 4  — unmapped @{Token} in Projects/ or Vault/Memory/Notes/ (minus known-benign allowlist)
-#   Check 9  — prose `/command` reference with no command file, skill, or built-in
-#   Check 10 — model-pin or effort-tier count differs from its tripwire constant
-#   Check 11 — skill description shorter than the 40-char routing floor
-#   Check 11 — skill body shorter than the 200-char stub floor
-#   Check 12 — merged PR (recent history) missing a CHANGELOG.md entry, not exempt
-#   Check 13 — settings.json marketplace and SETUP.md accepted-risk table disagree
-#   Check 15 — context.md injected size over the 3,072-byte budget
-#   Check 17 — Learn-page catalog entry unmatched on disk, or vice versa (minus LEARN_OMITTED)
-#   Check 17 — Learn page LAST_SYNCED stamp does not match the file's last commit date, or its anchor is missing
-#   Check 17 — Learn page summary count does not match the live SLASH_COMMANDS entry count, or its anchor is missing
-#   Check 19 — Learn cheat-sheet Markdown/HTML twin: a structural leg (slots, examples, lead-ins, checklist, template lines, sections) differs or extracts nothing
-#   Check 20 — locale-severity sites out of lockstep: owner heading/table shape changed, a summary lost the compliance-sensitive block carve-out, or a § pointer no longer names the owner
-#   Check 22 — .githooks/pre-commit or pre-push not executable (skipped on Windows or when core.hooksPath ≠ .githooks)
-#   Check 23 — settings.json marketplace key differs from the name Claude Code registered that repo under (skipped when no local registry)
-# ──────────────────────────────────────────────────────────────────────────────
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
@@ -65,11 +7,10 @@ MAP_FILE="$PROJECT_ROOT/Vault/Memory/theme-name-map.md"
 AGENTS_DIR="$PROJECT_ROOT/.claude/agents"
 EXCEPTIONS_FILE="$PROJECT_ROOT/Vault/Memory/tool-exceptions.md"
 
-# Colour output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
 fail_count=0
 warn_count=0
@@ -93,10 +34,6 @@ echo "=== Template Vault Validator ==="
 echo "    Project root: $PROJECT_ROOT"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Prerequisite: map file must exist (Check 8 handles seed files, but we need it
-# for checks 1-4 — abort early with a clear message if missing).
-# ──────────────────────────────────────────────────────────────────────────────
 if [ ! -f "$MAP_FILE" ]; then
     echo -e "${RED}FATAL: theme-name-map.md not found at $MAP_FILE — cannot run checks 1-4.${NC}"
     echo -e "${RED}       Run Check 8 result will also FAIL for this missing seed file.${NC}"
@@ -106,24 +43,15 @@ if [ ! -f "$MAP_FILE" ]; then
     exit 1
 fi
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Shared theme-map parser (also sourced by sync-theme.sh): load_yaml_lines,
-# get_yaml_tokens, get_path_table_files, get_path_table_tokens,
-# get_file_for_token. Schema changes edit lib/map-parse.sh once.
-# ──────────────────────────────────────────────────────────────────────────────
 source "$SCRIPT_DIR/lib/map-parse.sh"
 
-# All YAML token lines
 yaml_lines=$(load_yaml_lines "$MAP_FILE")
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 1 — every `filename.md` in the path table exists in .claude/agents/
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 1: Path-table files exist in .claude/agents/ ---"
 check1_pass=true
 while IFS= read -r fname; do
     if [ -f "$AGENTS_DIR/$fname" ]; then
-        : # exists — silent
+        :
     else
         fail "Path-table entry '$fname' not found at $AGENTS_DIR/$fname"
         check1_pass=false
@@ -133,17 +61,14 @@ done < <(get_path_table_files)
 $check1_pass && pass "All path-table files exist in .claude/agents/"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 2 — every .claude/agents/*.md appears in the path table (no orphans)
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 2: No orphan agent files ---"
 check2_pass=true
 path_table_files=$(get_path_table_files)
 for fpath in "$AGENTS_DIR"/*.md; do
     fname=$(basename "$fpath")
-    [[ "$fname" == "CLAUDE.md" || "$fname" == "AGENTS.md" ]] && continue  # folder-tier CLAUDE.md/AGENTS.md is not a persona (Folder-Tier CLAUDE.md SOP)
+    [[ "$fname" == "CLAUDE.md" || "$fname" == "AGENTS.md" ]] && continue
     if echo "$path_table_files" | grep -qxF "$fname"; then
-        : # found — silent
+        :
     else
         fail "Agent file '$fname' is not listed in the path table (orphan)"
         check2_pass=false
@@ -153,16 +78,11 @@ done
 $check2_pass && pass "All agent files appear in the path table"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 3 — YAML tokens ↔ path-table rows match 1:1
-#           (excluding Studio and Orchestrator, matching sync-theme.sh lines 84,87-90)
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 3: YAML tokens and path-table rows match 1:1 ---"
 check3_pass=true
 yaml_tokens=$(get_yaml_tokens)
 path_table_tokens=$(get_path_table_tokens)
 
-# Token in YAML but not in path table
 while IFS= read -r tok; do
     if ! echo "$path_table_tokens" | grep -qxF "$tok"; then
         fail "YAML token '$tok' has no corresponding path-table row"
@@ -170,7 +90,6 @@ while IFS= read -r tok; do
     fi
 done < <(echo "$yaml_tokens")
 
-# Token in path table but not in YAML
 while IFS= read -r tok; do
     if ! echo "$yaml_tokens" | grep -qxF "$tok"; then
         fail "Path-table token '$tok' has no corresponding YAML entry"
@@ -181,21 +100,9 @@ done < <(echo "$path_table_tokens")
 $check3_pass && pass "YAML tokens and path-table rows match 1:1"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 4 — @{Token} references resolve to known YAML tokens
-#
-# Odin correction 4: before excluding hardcoded paths, assert they EXIST.
-# A missing excluded path is a FAIL (silent skip = silent broken check).
-#
-# Two passes:
-#   (a) Governance files (.claude/, Resources/ excl. Demos, AGENTS.md root and
-#       folder-tier, Vault/Rules/all-agents.md, README.md) → FAIL
-#   (b) Projects/ and Vault/Memory/Notes/ → WARN
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 4: @{Token} references resolve to known YAML tokens ---"
 check4_pass=true
 
-# All known tokens (YAML block, including Studio and Orchestrator, drop RoleToken placeholder)
 all_known_tokens=$(echo "$yaml_lines" | while IFS= read -r line; do
     [[ -z "$line" || "$line" == \#* ]] && continue
     line="${line%%#*}"
@@ -203,19 +110,12 @@ all_known_tokens=$(echo "$yaml_lines" | while IFS= read -r line; do
     echo "$token"
 done)
 
-# Odin correction 4: assert excluded path exists before silently skipping it
 DEMOS_DIR="$PROJECT_ROOT/Resources/Onboarding/Demos"
 if [ ! -d "$DEMOS_DIR" ]; then
     fail "Hardcoded excluded path does not exist: $DEMOS_DIR — exclusion rule is broken (typo or directory moved)"
     check4_pass=false
 fi
 
-# Governance sources: .claude/, Resources/ (excluding Demos/), AGENTS.md (root and
-# folder-tier — Resources/SOPs/AGENTS.md is covered by the Resources/ grep),
-# Vault/Rules/all-agents.md (shared rules, plan 228), README.md.
-# Root CLAUDE.md imports Vault/Rules/all-agents.md; folder-tier CLAUDE.md files are
-# one-line @AGENTS.md stubs (Check 21).
-# Use -E regex only, never -P (Odin correction 7 applies here too: no GNU -P in Git Bash)
 governance_tokens=$(
     {
         grep -rEho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/.claude/" 2>/dev/null
@@ -231,7 +131,7 @@ governance_tokens=$(
 
 while IFS= read -r tok; do
     [[ -z "$tok" ]] && continue
-    [[ "$tok" == "RoleToken" ]] && continue  # literal placeholder — drop
+    [[ "$tok" == "RoleToken" ]] && continue
     if ! echo "$all_known_tokens" | grep -qxF "$tok"; then
         fail "Unmapped @{$tok} in governance files"
         check4_pass=false
@@ -240,24 +140,10 @@ done < <(echo "$governance_tokens")
 
 $check4_pass && pass "All @{Token} references in governance files are mapped"
 
-# WARN pass: Projects/ and Vault/Memory/Notes/
 warn_sources=()
 [ -d "$PROJECT_ROOT/Projects" ] && warn_sources+=("$PROJECT_ROOT/Projects")
 [ -d "$PROJECT_ROOT/Vault/Memory/Notes" ] && warn_sources+=("$PROJECT_ROOT/Vault/Memory/Notes")
 
-# Known-benign tokens: standing false positives in Projects/ and Vault/Memory/Notes/.
-# Exact whole-line match only (grep -qxF) — never substring: single-letter 'n' would
-# collide under a substring test.
-#   CopyWriter — historical quote of a fixed casing defect in 2026-06 audit records.
-#                NOTE residual risk: one case-flip from the live 'Copywriter' token, so a
-#                future @{CopyWriter} typo in Projects/Notes will not warn.
-#   n          — git stash syntax `stash@{n}` quoted in a memory note, not a token.
-#   PaidMediaSpecialist — the Velora hiring demo's made-up role
-#                (`02 Working/roster-announcement-template.md`), seen once the demo
-#                is copied into Projects/ to run. NOTE residual risk: a real, unmapped
-#                @{PaidMediaSpecialist} in Projects/Notes will not warn.
-#   Token      — deliberate "any token" placeholder in specs and notes.
-#   UXDesigner — historical quote of a fixed stale token in 2026-06 audit records.
 KNOWN_BENIGN_TOKENS=$'CopyWriter\nn\nPaidMediaSpecialist\nToken\nUXDesigner'
 
 if [ ${#warn_sources[@]} -gt 0 ]; then
@@ -269,7 +155,7 @@ if [ ${#warn_sources[@]} -gt 0 ]; then
     while IFS= read -r tok; do
         [[ -z "$tok" ]] && continue
         [[ "$tok" == "RoleToken" ]] && continue
-        echo "$KNOWN_BENIGN_TOKENS" | grep -qxF "$tok" && continue  # known-benign — drop
+        echo "$KNOWN_BENIGN_TOKENS" | grep -qxF "$tok" && continue
         if ! echo "$all_known_tokens" | grep -qxF "$tok"; then
             warn "Unmapped @{$tok} in Projects/Vault/Memory/Notes (non-fatal)"
         fi
@@ -277,38 +163,21 @@ if [ ${#warn_sources[@]} -gt 0 ]; then
 fi
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 5 — persona frontmatter tools: list validation
-#
-# Odin correction 5: extract tools ONLY from YAML frontmatter (first ---…--- block).
-# Baseline = Read, Write, Edit, Glob, Grep, Bash
-# FAIL if Agent or Task appears in any form (bare or with arguments, e.g.
-# Agent(general-purpose)) — the registry cannot exempt it.
-# FAIL if an extra tool has no row in tool-exceptions.md's Active table naming
-# both the persona's file stem and the tool in backticks (Removed rows don't count).
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 5: Persona frontmatter tools validation ---"
 check5_pass=true
 BASELINE="Read Write Edit Glob Grep Bash"
-# Active-table rows only, built once; header, separator and _(none)_ rows are harmless.
 active_rows=$(awk '/^## Active exceptions/{a=1;next} /^## /{a=0} a && /^\|/' "$EXCEPTIONS_FILE" 2>/dev/null)
 
 for fpath in "$AGENTS_DIR"/*.md; do
     fname=$(basename "$fpath")
-    [[ "$fname" == "CLAUDE.md" || "$fname" == "AGENTS.md" ]] && continue  # folder-tier CLAUDE.md/AGENTS.md is not a persona (Folder-Tier CLAUDE.md SOP)
+    [[ "$fname" == "CLAUDE.md" || "$fname" == "AGENTS.md" ]] && continue
 
-    # Extract YAML frontmatter: content between first and second ---
-    # Use awk to capture only the first ---…--- block (stops at second ---)
-    # Strip a trailing \r first so CRLF files match the fence and list markers
-    # identically to LF files — correctness must not depend on line endings.
     frontmatter=$(awk '
         { sub(/\r$/, "") }
         /^---$/ { count++; if (count == 2) exit; next }
         count == 1 { print }
     ' "$fpath")
 
-    # Extract only lines under the tools: key until next non-list line
-    # (handles both "tools: [A, B]" and list-form "  - Tool")
     tools_section=$(echo "$frontmatter" | awk '
         { sub(/\r$/, "") }
         /^tools:/ { in_tools=1; line=$0; sub(/^tools:[ \t]*/, "", line); gsub(/[\[\]]/, "", line); gsub(/,/, "\n", line); if (line != "") print line; next }
@@ -317,15 +186,11 @@ for fpath in "$AGENTS_DIR"/*.md; do
         in_tools && /^\[/ { gsub(/[\[\]]/, ""); gsub(/,/, "\n"); print; exit }
     ')
 
-    # Normalise: split comma-separated or newline-separated values.
     # POSIX [[:space:]] — NOT [ \t], which on BSD/macOS sed is the literal
     # character class {space, backslash, t} and strips a trailing 't'
     # (e.g. "Edit" -> "Edi").
     tool_list=$(echo "$tools_section" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$')
 
-    # Loud-fail (Odin/Checkpoint A corr #4): a persona whose frontmatter or
-    # tools: extraction comes back empty is a parser/file problem, not a
-    # clean pass. Silent success here is exactly what hid the CRLF bug.
     if [ -z "$frontmatter" ]; then
         fail "$fname: no YAML frontmatter block parsed — file malformed or missing --- fences"
         check5_pass=false
@@ -347,17 +212,15 @@ for fpath in "$AGENTS_DIR"/*.md; do
     while IFS= read -r tool; do
         [[ -z "$tool" ]] && continue
 
-        # FAIL if Agent or Task appears in any form (Odin correction 5, plan 224)
         if echo "$tool" | grep -qE '^["'\'']?(Agent|Task)([^A-Za-z0-9_]|$)'; then
             fail "$fname: '$tool' found in frontmatter tools: (depth-1 invariant: no Agent/Task in any form)"
             check5_pass=false
             continue
         fi
 
-        # FAIL if tool is outside baseline with no Active row naming stem + tool
         if ! echo "$BASELINE" | grep -qw "$tool"; then
             if echo "$active_rows" | awk -F'|' -v s="\`${fname%.md}\`" -v t="\`$tool\`" 'index($2,s)&&index($3,t){f=1} END{exit !f}'; then
-                : # exception registered — silent pass
+                :
             else
                 fail "$fname: non-baseline tool '$tool' has no Active row in tool-exceptions.md naming stem '${fname%.md}' and the tool"
                 check5_pass=false
@@ -369,25 +232,9 @@ done
 $check5_pass && pass "All persona frontmatter tools are within baseline (no Agent/Task, no unregistered extras)"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 6 — internal markdown links resolve to existing files
-#
-# Sources: AGENTS.md (root and folder-tier; Resources/SOPs/AGENTS.md via the SOP
-# glob), Vault/Rules/all-agents.md, README.md, CHANGELOG.md, Vault/README.md, Resources/SOPs/*.md,
-# .claude/skills/**/*.md, .claude/agents/*.md (top-level), Resources/Onboarding/**/*.md
-# Extract ](relative/path) links, URL-decode %20→space.
-# Skip http/https/mailto and pure-anchor (#…) links.
-# Lines inside fenced code blocks (``` or ~~~) are skipped before extraction —
-# illustrative markdown-template examples (e.g. write-a-skill's SKILL.md
-# template) are not real links and must not false-positive as broken.
-#
-# Odin correction 7: resolve by STRING manipulation only — no readlink -f / realpath.
-# Use -E regex only, never -P.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 6: Internal markdown links resolve ---"
 check6_pass=true
 
-# We need check6_pass to propagate — run the link check collecting failures
 link_failures=0
 
 check_links_file() {
@@ -414,7 +261,6 @@ check_links_file() {
             resolved="$source_dir/$target"
         fi
 
-        # Normalise double slashes
         while [[ "$resolved" == *//* ]]; do
             resolved="${resolved//\/\///}"
         done
@@ -434,23 +280,18 @@ link_check_sources=(
     "$PROJECT_ROOT/CHANGELOG.md"
     "$PROJECT_ROOT/Vault/README.md"
 )
-# Add all SOPs
 while IFS= read -r -d '' sop; do
     link_check_sources+=("$sop")
 done < <(find "$PROJECT_ROOT/Resources/SOPs" -name "*.md" -print0 2>/dev/null)
-# Add all skill files (any depth)
 while IFS= read -r -d '' skl; do
     link_check_sources+=("$skl")
 done < <(find "$PROJECT_ROOT/.claude/skills" -name "*.md" -print0 2>/dev/null)
-# Add top-level agent (persona) files
 while IFS= read -r -d '' agt; do
     link_check_sources+=("$agt")
 done < <(find "$PROJECT_ROOT/.claude/agents" -maxdepth 1 -name "*.md" -print0 2>/dev/null)
-# Add all onboarding files
 while IFS= read -r -d '' onb; do
     link_check_sources+=("$onb")
 done < <(find "$PROJECT_ROOT/Resources/Onboarding" -name "*.md" -print0 2>/dev/null)
-# Add slash-command files
 while IFS= read -r -d '' cmd; do
     link_check_sources+=("$cmd")
 done < <(find "$PROJECT_ROOT/.claude/commands" -name "*.md" -print0 2>/dev/null)
@@ -470,47 +311,25 @@ done
 $check6_pass && pass "All internal markdown links resolve"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 7 — doc counts match README assertions
-#
-# Live agent count: ls .claude/agents/*.md | wc -l → expect 28
-# Live skill count: find .claude/skills -maxdepth 1 -mindepth 1 -type d | wc -l → expect 35
-#
-# Odin correction 6: target ONLY the numeric assertion in README.md (the line with
-# "N reusable skill modules") — not the prose mention around line 58.
-# Count reconciled at 24 via #144/#145; 25 with prompt-review, 26 with review-claudemd (2026-07-06); 27 with fast-path (2026-07-09); 28 with story-bible-builder (2026-07-14); 29 with character-builder (2026-08-04); 30 with wait-what (2026-08-14); 31 with chat (2026-09-01); 32 with code-quality-review (2026-10-14); 33 with diagnosing-bugs (2026-10-14); 34 with writing-for-agents (2026-10-15).
-#
-# EXPECTED_* below are a deliberate tripwire, not redundancy: adding or removing
-# a skill or persona must consciously touch this file, README.md, and the docs
-# together. Do not replace with live-derived counts. (Audit 2026-07-05, Senior
-# Adviser ruling.)
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 7: Doc counts match README assertions ---"
 check7_pass=true
 
 EXPECTED_AGENT_COUNT=28
 EXPECTED_SKILL_COUNT=35
 
-# Live counts
 live_agent_count=$(ls "$AGENTS_DIR"/*.md 2>/dev/null | grep -Ecv '/(CLAUDE|AGENTS)\.md$' | tr -d ' ')
 live_skill_count=$(find "$PROJECT_ROOT/.claude/skills" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
 
-# Check agent count expectation
 if [ "$live_agent_count" -ne "$EXPECTED_AGENT_COUNT" ]; then
     fail "Live agent count is $live_agent_count, expected $EXPECTED_AGENT_COUNT"
     check7_pass=false
 fi
 
-# Check skill count expectation
 if [ "$live_skill_count" -ne "$EXPECTED_SKILL_COUNT" ]; then
     fail "Live skill count is $live_skill_count, expected $EXPECTED_SKILL_COUNT"
     check7_pass=false
 fi
 
-# README.md: grep the numeric skill-count assertion (repo-layout block, line ~165)
-# Odin correction 6: match only the specific line with a number + "reusable skill modules"
-# NOT the prose mention at line ~58.
-# Use grep without -n so the output is the raw line (no line-number prefix to confuse extraction).
 readme_skill_line=$(grep -E '[0-9]+ reusable skill modules' "$PROJECT_ROOT/README.md" 2>/dev/null | head -1)
 if [ -n "$readme_skill_line" ]; then
     readme_skill_num=$(echo "$readme_skill_line" | grep -Eo '[0-9]+' | head -1)
@@ -522,9 +341,6 @@ else
     warn "Could not find a numeric skill-count assertion ('N reusable skill modules') in README.md"
 fi
 
-# skills/README.md: no numeric assertion line present currently — skip gracefully.
-
-# README.md: grep the agent count assertion (the line with "N team members")
 readme_agent_line=$(grep -E '[0-9]+ team members' "$PROJECT_ROOT/README.md" 2>/dev/null | head -1)
 if [ -n "$readme_agent_line" ]; then
     readme_agent_num=$(echo "$readme_agent_line" | grep -Eo '[0-9]+' | head -1)
@@ -537,9 +353,6 @@ fi
 $check7_pass && pass "Doc counts match README assertions"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 8 — required seed files present
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 8: Required seed files present ---"
 check8_pass=true
 
@@ -551,12 +364,12 @@ seed_files=(
     "$PROJECT_ROOT/Projects/Template/HISTORY.md"
     "$PROJECT_ROOT/Projects/Template/CONTEXT.md"
     "$PROJECT_ROOT/Projects/Template/README.md"
-    "$PROJECT_ROOT/Chats/README.md"  # sole tracked file under Chats/ — its loss removes the directory from clones
+    "$PROJECT_ROOT/Chats/README.md"
 )
 
 for sf in "${seed_files[@]}"; do
     if [ -f "$sf" ]; then
-        : # present — silent
+        :
     else
         fail "Seed file missing: $sf"
         check8_pass=false
@@ -566,24 +379,6 @@ done
 $check8_pass && pass "All required seed files present"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 9 — reference integrity: settings.json script paths + command files
-#
-# (a) Every .claude/…/*.sh path embedded in .claude/settings.json "command"
-#     strings (hooks and statusLine alike) must exist relative to repo root.
-#     A renamed hook otherwise fails silently at session start — the same
-#     silent-failure class as the #98 CRLF bug. → FAIL
-# (b) Every `/name` prose reference in AGENTS.md, Vault/Rules/all-agents.md and .claude/hooks/*.sh should
-#     resolve to .claude/commands/<name>.md, a .claude/skills/<name>/ dir, or a
-#     known built-in. → WARN only (prose legitimately names plugin skills).
-# (c) Every .claude/commands/*.md must open with a YAML frontmatter block
-#     carrying a 'description:' key, or the command lands in the `/` picker with
-#     no hint of what it does — the same ERROR treatment Check 16 gives
-#     output-styles (plan 127). 'argument-hint:' is optional, so unchecked.
-#     → FAIL
-#
-# grep -o over the JSON matches repo style; -E only, never -P.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 9: Reference integrity (settings.json scripts + command files) ---"
 check9_pass=true
 SETTINGS_FILE="$PROJECT_ROOT/.claude/settings.json"
@@ -594,8 +389,6 @@ if [ ! -f "$SETTINGS_FILE" ]; then
 else
     settings_script_paths=$(grep -Eo '\.claude/[A-Za-z0-9_./-]+\.sh' "$SETTINGS_FILE" | sort -u)
 
-    # Loud-fail: zero extracted paths means the extraction pattern broke or the
-    # hooks were removed — either way, not a clean pass (cf. Check 5's guard).
     if [ -z "$settings_script_paths" ]; then
         fail "No .claude/*.sh script paths extracted from settings.json — extraction pattern broken or hooks removed"
         check9_pass=false
@@ -610,9 +403,6 @@ else
     done < <(echo "$settings_script_paths")
 fi
 
-# Leg (c): command-file frontmatter. The awk extraction below reads any `---`
-# pair as a frontmatter block, so guard on the first line being a fence first —
-# a body hrule pair would otherwise pass a frontmatter-less file.
 for cmd_md in "$PROJECT_ROOT/.claude/commands/"*.md; do
     [ -f "$cmd_md" ] || continue
     cmd_name=$(basename "$cmd_md" .md)
@@ -623,7 +413,6 @@ for cmd_md in "$PROJECT_ROOT/.claude/commands/"*.md; do
         continue
     fi
 
-    # Same CRLF-proof first-frontmatter-block extraction as Check 5/10/11
     cmd_frontmatter=$(awk '
         { sub(/\r$/, "") }
         /^---$/ { count++; if (count == 2) exit; next }
@@ -638,7 +427,6 @@ done
 
 $check9_pass && pass "All settings.json script references resolve and all command files carry description: frontmatter"
 
-# WARN pass: `/name` prose references in AGENTS.md, Vault/Rules/all-agents.md and hook scripts
 BUILTIN_COMMANDS="clear model config context usage fast"
 command_refs=$(grep -Eho '`/[a-z][a-z0-9-]+`' "$PROJECT_ROOT/AGENTS.md" \
     "$PROJECT_ROOT/Vault/Rules/all-agents.md" \
@@ -652,62 +440,15 @@ while IFS= read -r cmd; do
 done < <(echo "$command_refs")
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 10 — persona model: pins match documented tiers
-#
-# Allowed set per Persona Template SOP § Model assignment (post-plan-012).
-# Frontmatter extraction reuses Check 5's CRLF-proof awk idiom.
-#
-# FABLE_PIN_COUNT and OPUS55_PIN_COUNT are deliberate hire/revert tripwires
-# (same pattern as Check 7's EXPECTED_* constants): any Fable or Opus 5.5
-# promotion/revert must consciously update whichever constant's pin count
-# changed — one may move without the other, as the 13/08/2026 re-tier did.
-# See the tier table in the Persona Template SOP.
-# claude-opus-4-8 is retired from the roster (Fable 5 migration, 25/07/2026):
-# it is NOT in ALLOWED_MODELS, so any opus-4-8 pin fails as "undocumented".
-# claude-opus-5 is retired the same way (Opus 5.5 swap, 23/09/2026): it is NOT
-# in ALLOWED_MODELS either, so any opus-5 pin now fails as "undocumented".
-# 27 personas pin claude-opus-5-5: the Judgement six, the 20 Production
-# personas (moved from claude-sonnet-5 in the 13/08/2026 roster re-tier) and
-# Quinn (back from claude-fable-5-2 on 12/11/2026 by user ruling).
-# Both gatekeepers pinned claude-fable-5-2 from 10/11/2026 by user ruling, which
-# accepts that Team Standard seats need usage credits for Fable (reversing
-# Odin's 14/10/2026 move from claude-fable-5-1 to claude-opus-5-5; Quinn had
-# been on Opus since 13/08/2026). Since 12/11/2026 Odin is alone on
-# claude-fable-5-2. claude-sonnet-5 stays in ALLOWED_MODELS as the documented
-# revert target for the Opus tiers; claude-opus-5-5 at xhigh is the documented
-# revert target for Odin only.
-#
-# effort: is also validated here. The Gatekeeper tier is defined by gatekeeping
-# authority G=5 in the Persona Template SOP tier table, not by a pin; model and
-# effort are set per gatekeeper, and FABLE_PIN_COUNT is a tripwire for Fable
-# pins only. Among the Opus tiers, effort is the tier discriminator since the
-# 13/08/2026 re-tier (model: pins no longer differ by tier there), except that
-# Quinn shares the Judgement six's opus-5-5 + high frontmatter since 12/11/2026,
-# so only the tier table marks Quinn as a Gatekeeper. The
-# XHIGH_EFFORT_COUNT/HIGH_EFFORT_COUNT/MEDIUM_EFFORT_COUNT tripwires follow the
-# same FABLE_PIN_COUNT/OPUS55_PIN_COUNT WARN-not-FAIL pattern above.
-# Effort re-tune, 23/09/2026: the ladder was calibrated on Opus 5, and the Opus
-# 5.5 launch page (22/09/2026) reports that 5.5 defaults to medium effort and at
-# that setting beats Opus 5 at max on Terminal-Bench for roughly a fifth of the
-# cost — so Production dropped high → medium (20), the Judgement six dropped
-# xhigh → high (6), and Quinn held xhigh (1) while Odin stayed high on Fable.
-# Odin's move to Opus 5.5, 14/10/2026: Odin joins Quinn at xhigh (2), and high
-# is now the Judgement six alone (6).
-# Gatekeepers to claude-fable-5-2, 10/11/2026: Odin stays xhigh (1), Quinn
-# drops xhigh → medium by user ruling (medium 21), high unchanged (6).
-# Odin to high and Quinn to claude-opus-5-5 at high, 12/11/2026 by user ruling:
-# xhigh 0, high 8 (Judgement six + both gatekeepers), medium 20.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 10: Persona model pins match documented tiers ---"
 check10_pass=true
-ALLOWED_MODELS="claude-sonnet-5 claude-opus-5-5 claude-fable-5-2"  # claude-opus-5 → claude-opus-5-5 and Opus 5 retired (23/09/2026); claude-fable-5-2 replaced claude-fable-5-1 when both gatekeepers moved to it (10/11/2026)
-FABLE_PIN_COUNT=1  # Odin on claude-fable-5-2 (since 10/11/2026; Quinn back to claude-opus-5-5 12/11/2026); a clone reverting Odin to claude-opus-5-5 sets 0
-OPUS55_PIN_COUNT=27  # Judgement six + the 20 Production personas + Quinn (rejoined 12/11/2026)
-ALLOWED_EFFORTS="low medium high xhigh max"  # harness enum per Persona Template SOP § Model assignment
-XHIGH_EFFORT_COUNT=0   # none (Quinn moved to medium 10/11/2026, Odin to high 12/11/2026)
-HIGH_EFFORT_COUNT=8    # the Judgement six + Odin + Quinn (both 12/11/2026)
-MEDIUM_EFFORT_COUNT=20  # the 20 Production personas (23/09/2026 re-tune; Quinn left medium 12/11/2026)
+ALLOWED_MODELS="claude-sonnet-5 claude-opus-5-5 claude-fable-5-2"
+FABLE_PIN_COUNT=1
+OPUS55_PIN_COUNT=27
+ALLOWED_EFFORTS="low medium high xhigh max"
+XHIGH_EFFORT_COUNT=0
+HIGH_EFFORT_COUNT=8
+MEDIUM_EFFORT_COUNT=20
 xhigh_effort_live=0
 high_effort_live=0
 medium_effort_live=0
@@ -716,9 +457,8 @@ opus55_pin_live=0
 
 for fpath in "$AGENTS_DIR"/*.md; do
     fname=$(basename "$fpath")
-    [[ "$fname" == "CLAUDE.md" || "$fname" == "AGENTS.md" ]] && continue  # folder-tier CLAUDE.md/AGENTS.md is not a persona (Folder-Tier CLAUDE.md SOP)
+    [[ "$fname" == "CLAUDE.md" || "$fname" == "AGENTS.md" ]] && continue
 
-    # Same CRLF-proof first-frontmatter-block extraction as Check 5
     frontmatter=$(awk '
         { sub(/\r$/, "") }
         /^---$/ { count++; if (count == 2) exit; next }
@@ -733,7 +473,6 @@ for fpath in "$AGENTS_DIR"/*.md; do
         continue
     fi
 
-    # Exact whole-value match against the allowed set (no -w: pins contain hyphens)
     case " $ALLOWED_MODELS " in
         *" $model_pin "*) : ;;
         *)
@@ -789,24 +528,6 @@ fi
 $check10_pass && pass "All persona model pins and effort values match documented tiers"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 11 — skill manifest integrity
-#
-# Every .claude/skills/*/ dir must have a SKILL.md with 'name:' and
-# 'description:' frontmatter keys, and the description must be within the
-# 1024-char loader cap (plan 028 breached this once — cinema-worldbuilder-pro (now cinema-director)
-# at 1195 chars — with no error anywhere; this check makes that class loud).
-#
-# Description may span multiple lines (YAML block/folded scalar or plain
-# continuation) — continuation lines are joined with a single space before
-# measuring length.
-#
-# Two quality tripwires ride along, both WARN (plan 127): a description under
-# DESCRIPTION_MIN chars is too thin for the loader to route on, and a body under
-# BODY_MIN chars is a stub the loader will still advertise. Neither trips today.
-#
-# Frontmatter extraction reuses Check 5/10's CRLF-proof awk idiom.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 11: Skill manifest integrity ---"
 check11_pass=true
 SKILLS_DIR="$PROJECT_ROOT/.claude/skills"
@@ -824,7 +545,6 @@ for sdir in "$SKILLS_DIR"/*/; do
         continue
     fi
 
-    # Same CRLF-proof first-frontmatter-block extraction as Check 5/10
     frontmatter=$(awk '
         { sub(/\r$/, "") }
         /^---$/ { count++; if (count == 2) exit; next }
@@ -848,8 +568,6 @@ for sdir in "$SKILLS_DIR"/*/; do
         continue
     fi
 
-    # Join the description: line's value with any continuation lines (lines
-    # until the next top-level 'key:' or end of frontmatter) into one string.
     description=$(echo "$frontmatter" | awk '
         /^description:/ { in_desc=1; line=$0; sub(/^description:[ \t]*/, "", line); buf=line; next }
         in_desc && /^[A-Za-z_-]+:/ { exit }
@@ -867,8 +585,6 @@ for sdir in "$SKILLS_DIR"/*/; do
         warn "$sname: description $desc_len chars — too short to route on (< $DESCRIPTION_MIN)"
     fi
 
-    # Body = everything after the closing --- fence, CRLF-stripped. Body hrules
-    # are kept: the fence counter stops mattering once the frontmatter is past.
     body=$(awk '
         { sub(/\r$/, "") }
         fences >= 2 { print; next }
@@ -880,9 +596,6 @@ for sdir in "$SKILLS_DIR"/*/; do
         warn "$sname: body $body_len chars — looks like a stub (< $BODY_MIN)"
     fi
 
-    # Decision 4 (2026-09-03): a description that declares itself an
-    # explicit-invocation tool must carry disable-model-invocation: true.
-    # One-directional on purpose — the key without the phrase is legitimate.
     if echo "$description" | grep -qF "Explicit invocation tool" && ! echo "$frontmatter" | grep -qE '^disable-model-invocation:[[:space:]]*true'; then
         fail "$sname: description declares explicit-invocation-only but frontmatter lacks disable-model-invocation: true"
         check11_pass=false
@@ -892,15 +605,6 @@ done
 $check11_pass && pass "All $live_skill_count skills have SKILL.md, name/description frontmatter, descriptions within the 1024-char cap"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 12 — merged PRs (recent history) have a CHANGELOG.md entry
-#
-# CHANGELOG.md:3's own contract: "Each entry maps to a merged pull request."
-# Merge style is squash-only, so every merged PR's number lands in a commit
-# subject (conventional-commit style, e.g. "... (#209)"); this check reconciles
-# the last 30 subjects on the current branch against CHANGELOG.md and WARNs on
-# any non-exempt PR number that never made it in.
-#
 # CHANGELOG_EXEMPT_PRS is a maintained tripwire constant (same pattern as
 # Check 7's EXPECTED_* and Check 10's FABLE_PIN_COUNT) pointing at CHANGELOG.md:3's
 # own exemption clause — append to it deliberately, one PR at a time:
@@ -916,10 +620,9 @@ echo ""
 #   257         — stranded same-plan entry, NOT a backfill: plan 064's own CHANGELOG
 #                 entry (for #256) landed in a standalone PR because #256 (the code
 #                 change) was squash-merged before the entry could be added as a
-#                 second commit on #256's own branch. The timing rule below is
-#                 meant to prevent this, but a squash-merge landing between
-#                 approval and the entry commit can still produce the same result
-#                 with nobody ignoring anything — a race, not negligence. #257 is
+#                 second commit on #256's own branch. A squash-merge landing
+#                 between approval and the entry commit can produce this with
+#                 nobody ignoring anything — a race, not negligence. #257 is
 #                 exempted here so it doesn't masquerade as a genuine miss, not
 #                 because the pattern is routine; a repeat is a cue to check for
 #                 that race, not to widen this class.
@@ -928,26 +631,6 @@ echo ""
 #   310         — changelog backfill for #307; pure-backfill class (#82/#100/#205).
 #   331         — changelog backfill for #329; pure-backfill class (#82/#100/#205).
 #   379         — changelog backfill for #378; pure-backfill class (#82/#100/#205).
-#
-# Timing rule (the fix for #257's cause): a CHANGELOG entry must land on its own
-# PR's branch — as a commit added after the PR number exists but before the
-# squash-merge — never as a separate PR opened once the code PR has already
-# merged. A PR's number is fixed at creation, not at merge; what the merge
-# forecloses is further commits on that branch, which is what stranded #257's
-# entry.
-# The same timing applies to this constant: a pure-backfill PR must append its
-# OWN number to CHANGELOG_EXEMPT_PRS as a commit on its own branch before the
-# squash-merge — #269 and #290 each cost a follow-up edit because they did not.
-#
-# WARN, not FAIL: squash subject formats vary and the maintainer legitimately
-# batches entries; this is a commit-time tripwire, not a hard gate.
-#
-# 30-commit lookback is deliberate: old unlogged pre-contract history must
-# never start warning. Revisit only if warn noise appears on a quiet vault.
-#
-# Every git call in validate.sh must use `git -C "$PROJECT_ROOT"`: the
-# validator never `cd`s, so a bare `git` asks whichever repo the shell is in.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 12: Merged PRs reconciled against CHANGELOG.md ---"
 
 if ! git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1 || ! git -C "$PROJECT_ROOT" log -1 >/dev/null 2>&1; then
@@ -963,12 +646,6 @@ else
             *" $n "*) continue ;;
         esac
 
-        # Anchored on a real top-level entry line (^- ... (#NNN) at line end),
-        # not a bare substring match — a #NNN mention inside unrelated prose
-        # (e.g. another entry's own text, or CHANGELOG.md:3's contract
-        # sentence) must not satisfy this check. This is the exact defect
-        # that let #246 pass Check 12 silently before its backfill: the
-        # digits appeared inside #251's entry text with no entry of its own.
         # LC_ALL=C and the trailing [[:space:]]* are both load-bearing, and
         # they are COUPLED — do not remove one and keep the other:
         #   - [[:space:]]* tolerates an invisible trailing space after
@@ -994,26 +671,6 @@ else
 fi
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 13 — settings.json marketplaces reconciled against SETUP.md's
-# accepted-risk table
-#
-# Motivating incident: SETUP.md's "Accepted risk — unpinned GitHub-sourced
-# plugin marketplaces" section is the audit trail for third-party marketplace
-# code, naming every GitHub-sourced marketplace in .claude/settings.json
-# extraKnownMarketplaces plus its reviewed HEAD SHA. PR #230 removed the
-# `impeccable` marketplace registration but SETUP.md kept naming it, while
-# `higgsfield` (added by #172) was never added to SETUP.md at all — the doc
-# drifted in both directions at once (F10, 2026-07-17 deep panel audit).
-#
-# Named-set reconciliation, not a count: a count check would have stayed
-# green through this exact drift (one repo out, one in — count unchanged).
-# This check diffs the actual repo slugs in both directions.
-#
-# WARN, not FAIL: same rationale as Check 12 — commit-time tripwire, not a
-# hard gate; SETUP.md updates lag settings.json by design (maintainer review
-# of a newly added marketplace's HEAD SHA takes time).
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 13: settings.json marketplaces reconciled against SETUP.md ---"
 
 SETTINGS_FILE="$PROJECT_ROOT/.claude/settings.json"
@@ -1046,20 +703,6 @@ else
 fi
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 14 — REQUIRED_KEYS plugin flags are all satisfiable
-#
-# F21(f), 2026-07-29 independent review: a tier2_plugin_<name> entry in
-# session-start-onboarding.sh's REQUIRED_KEYS can never become true if the
-# matching plugin is disabled in .claude/settings.json enabledPlugins — the
-# onboarding block then re-fires every session forever. superpowers was
-# exactly that from 17/07/2026 until plan 060 removed its entry; this check
-# stops the next plugin disable from reintroducing the bug.
-#
-# Name mapping: tier2_plugin_<name> -> <name> with underscores turned to
-# hyphens, matched against the plugin-name portion (before @) of each
-# enabledPlugins key. Resolves every current entry cleanly.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 14: REQUIRED_KEYS plugin flags are all satisfiable ---"
 check14_pass=true
 HOOK_FILE="$PROJECT_ROOT/.claude/hooks/session-start-onboarding.sh"
@@ -1069,9 +712,6 @@ if ! command -v jq >/dev/null 2>&1 || [ ! -f "$HOOK_FILE" ] || [ ! -f "$SETTINGS
 else
     required_keys=$(grep -m1 '^REQUIRED_KEYS=' "$HOOK_FILE" | sed -E 's/^REQUIRED_KEYS="(.*)"$/\1/')
 
-    # Loud-fail: no tier2_plugin_* key, or a value sed couldn't strip, means
-    # the line moved, was renamed or was split — the loop below would then
-    # check nothing and pass. Same guard shape as Check 18's zero-files guard.
     case "$required_keys" in
         REQUIRED_KEYS=*) check14_keys_ok=false ;;
         *) case " $required_keys " in
@@ -1104,19 +744,6 @@ else
 fi
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 15 — context.md injected-size budget
-#
-# Vault/Memory/context.md is injected at every session start and carries a
-# hard budget of 3,072 bytes comment-stripped (Memory Protocol SOP § Context
-# budget & auto-archival; enforced at fold time by /memory-reconcile step 9).
-# This check is the safety net for folds that skip step 9. The measurement
-# below is the canonical one from memory-reconcile.md step 9 — do NOT swap in
-# load-context.sh's perl, which also squeezes blank lines and measures lower.
-# WARN, not FAIL: the file is git-ignored, machine-local state; a breach is a
-# per-session token tax on this clone, not a template defect. Absent file =
-# fresh clone before onboarding = normal, silently skipped.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 15: context.md injected-size budget ---"
 CONTEXT_FILE="$PROJECT_ROOT/Vault/Memory/context.md"
 CONTEXT_BUDGET_BYTES=3072
@@ -1135,15 +762,6 @@ else
 fi
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 16 — output-style manifest integrity
-#
-# Every .claude/output-styles/*.md must carry 'name:' and 'description:'
-# frontmatter, and names must be unique — same class of guarantee Check 11
-# gives skills. Mechanical only: no prose grading, no description-length cap
-# (the 1024-char cap in Check 11 is a skill-loader constraint that does not
-# transfer to styles).
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 16: Output-style manifest integrity ---"
 STYLES_DIR="$PROJECT_ROOT/.claude/output-styles"
 check16_pass=true
@@ -1189,52 +807,10 @@ else
 fi
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 17 — Learn-page catalog exact-set parity with disk (LEARN_OMITTED)
-#
-# Resources/Learn/index.html's SLASH_COMMANDS array is a hand-curated operator
-# catalog (.claude/skills/README.md § Learn page touchpoint) with no mechanical
-# backstop until now — it has already drifted twice (plan 100, plan 101). This
-# check compares three vault-local disk sets (skills, commands, output-styles)
-# against the catalog, admitting a LEARN_OMITTED exclusions list for deliberate
-# gaps — same pattern as Check 4's KNOWN_BENIGN_TOKENS (PR #297): every
-# exclusion carries a written reason so a curated gap is a recorded decision,
-# not silent drift.
-#
-# WARN-tier only: a curated catalog is not meant to exactly mirror disk (some
-# skills are internal/meta, not operator-facing), so an unrecorded gap is a
-# prompt to classify, not a build-breaking defect.
-#
-# Plugin-provided catalog entries (`plugin: true` in the array) have no
-# vault-local disk counterpart by design (plan 100 removed their disk-backed
-# siblings) and are excluded from the comparison entirely.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 17: Learn-page catalog exact-set parity (LEARN_OMITTED) ---"
 LEARN_FILE="$PROJECT_ROOT/Resources/Learn/index.html"
 COMMANDS_DIR="$PROJECT_ROOT/.claude/commands"
 
-# LEARN_OMITTED — deliberate catalog/disk gaps, one reason each. Exact
-# whole-line match only (grep -qxF against a newline list), same discipline as
-# Check 4's KNOWN_BENIGN_TOKENS. Classified per the touchpoint rule's own
-# standard: operator-facing belongs on the page, internal/meta is omitted.
-# This list is where real drift could be laundered into "curated" silently —
-# scrutinise additions here, don't just silence a WARN.
-#   skill:brainstorming                  — auto-invoked pre-creative-work gate; not a surface an
-#                                          operator types or asks for by name.
-#   skill:dispatching-parallel-agents    — internal fan-out decision guide for the Orchestrator,
-#                                          not operator-invoked.
-#   skill:handoff                        — imported generic handoff skill; the vault's own
-#                                          /handoff-save and /handoff-load commands (already
-#                                          catalogued) are the operator-facing surface for this.
-#   skill:hyperframes-cli                — support skill behind hyperframes' dev loop; the
-#                                          hyperframes catalog entry already names it directly.
-#   skill:hyperframes-media               — support skill behind hyperframes' asset preprocessing;
-#                                          same reasoning as hyperframes-cli.
-#   skill:using-superpowers               — session-start meta-skill that establishes skill
-#                                          discovery itself, not something invoked by name.
-#   skill:verification-before-completion — internal pre-completion discipline, not operator-invoked.
-#   skill:writing-plans                   — internal pre-implementation discipline, not
-#                                          operator-invoked.
 LEARN_OMITTED="skill:brainstorming
 skill:dispatching-parallel-agents
 skill:handoff
@@ -1248,22 +824,16 @@ skill:writing-plans"
 if [ ! -f "$LEARN_FILE" ]; then
     warn "Check 17 skipped — $LEARN_FILE missing (tracked file; investigate)"
 else
-    # Step 1: extract the catalog set (type:name pairs), excluding plugin-provided
-    # entries. The '/?' is load-bearing — many entries have slash-less names
-    # (e.g. find-skills, hyperframes, the AI-Cinema pipeline skills, both style
-    # names); a slash-requiring pattern silently drops them.
     learn_entries=$(sed -n '/^const SLASH_COMMANDS = \[/,/^\];/p' "$LEARN_FILE" \
         | grep -v 'plugin: true' \
         | grep -oE '\{ name: "/?[^"]*", type: "[^"]*"' \
         | sed -E 's|\{ name: "/?([^"]*)", type: "([^"]*)"|\2:\1|')
 
-    # Step 2: build the disk set (newline-separated, matching learn_entries'
-    # shape — no arrays, no mapfile, Bash 3.2 / Git Bash safe).
     disk_entries=""
     for sdir in "$SKILLS_DIR"/*/; do
         [ -d "$sdir" ] || continue
         sname=$(basename "$sdir")
-        [ -f "$sdir/SKILL.md" ] || continue  # defensive — no skill lacks one today
+        [ -f "$sdir/SKILL.md" ] || continue
         disk_entries="${disk_entries}skill:$sname"$'\n'
     done
     for fpath in "$COMMANDS_DIR"/*.md; do
@@ -1273,10 +843,6 @@ else
     done
     for fpath in "$STYLES_DIR"/*.md; do
         [ -e "$fpath" ] || continue
-        # The page names styles by their frontmatter 'name:' value verbatim
-        # (e.g. "ELI5", "ASD-STE100") — not the filename, not lowercased.
-        # Confirmed against the two live style entries before writing this.
-        # Reuses Check 16's frontmatter-extraction awk pattern.
         frontmatter=$(awk '
             { sub(/\r$/, "") }
             /^---$/ { count++; if (count == 2) exit; next }
@@ -1287,13 +853,12 @@ else
         disk_entries="${disk_entries}style:$style_name"$'\n'
     done
 
-    # Step 3: three-way comparison.
     check17_pass=true
 
     while IFS= read -r entry; do
         [ -n "$entry" ] || continue
-        echo "$learn_entries" | grep -qxF "$entry" && continue  # on the page — fine
-        echo "$LEARN_OMITTED" | grep -qxF "$entry" && continue  # deliberately omitted, with a reason above
+        echo "$learn_entries" | grep -qxF "$entry" && continue
+        echo "$LEARN_OMITTED" | grep -qxF "$entry" && continue
         warn "$entry exists on disk but is neither on the Learn page nor in LEARN_OMITTED"
         check17_pass=false
     done <<< "$disk_entries"
@@ -1317,8 +882,6 @@ else
         fi
     done <<< "$LEARN_OMITTED"
 
-    # LAST_SYNCED leg: the Learn page's stamp must track the file's own last
-    # commit — same "skip the leg if git is unusable" guard as Check 12.
     if ! git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1 || ! git -C "$PROJECT_ROOT" log -1 >/dev/null 2>&1; then
         warn "Check 17 LAST_SYNCED leg skipped — not a usable git history"
     else
@@ -1333,9 +896,6 @@ else
         fi
     fi
 
-    # Summary-count leg: the page's own "NN entries across N categories" line
-    # must match the live SLASH_COMMANDS array count (this INCLUDES
-    # plugin: true rows — the page's own number does).
     learn_summary_count=$(sed -n 's/.*<span>\([0-9]*\) entries across.*/\1/p' "$LEARN_FILE" | head -1)
     learn_live_count=$(sed -n '/^const SLASH_COMMANDS = \[/,/^\];/p' "$LEARN_FILE" | grep -c '{ name: "')
     if [ -z "$learn_summary_count" ]; then
@@ -1350,25 +910,6 @@ else
 fi
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 18 — shell script fails bash -n syntax parse
-#
-# Seven hooks run bash at session start; a syntax error in read-guard.sh exits 2
-# = PreToolUse block, killing every Read/Grep/Glob in every session, and the
-# other six fail open silently — yet until now no check parsed any shell
-# script (bash -n was re-run by hand each plan generation). FAIL-tier:
-# .githooks/pre-commit swallows the validator's exit in hook mode (WARN mode,
-# || true), but CLI/CI use exits 1, and a syntax-broken script is a
-# session-killing defect class, not an advisory one.
-#
-# validate.sh never `cd`s, so every glob below is prefixed with
-# "$PROJECT_ROOT/" — a relative glob run from another cwd would silently
-# yield zero files and a false FAIL.
-#
-# Skill scripts (.claude/skills/*/scripts/*.sh) and test scripts
-# (Vault/Scripts/tests/*.sh) are in the set too: they run by hand or from a
-# skill, so a syntax error there would otherwise ship unnoticed.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 18: Shell scripts parse with bash -n ---"
 check18_pass=true
 check18_file_count=0
@@ -1382,9 +923,6 @@ for f in "$PROJECT_ROOT"/.claude/*.sh "$PROJECT_ROOT"/.claude/hooks/*.sh "$PROJE
     fi
 done
 
-# Loud-fail: zero files scanned means the glob set broke (moved directory,
-# typo) or every entry point vanished — same guard shape as Check 9's
-# zero-extracted-paths guard.
 if [ "$check18_file_count" -eq 0 ]; then
     fail "No shell entry points found to syntax-check — glob set broken or scripts removed"
     check18_pass=false
@@ -1393,25 +931,6 @@ fi
 $check18_pass && pass "All $check18_file_count shell entry points parse cleanly with bash -n"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 19 — Learn cheat-sheet Markdown/HTML twin: a structural leg differs
-#
-# Resources/Learn/prompt-formula-cheat-sheet.md and its hand-maintained HTML
-# twin drifted silently from 06/07/2026 (#156 added tips to the Markdown that
-# the HTML's 12/07/2026 restyle, #188, never carried) until plan 124 re-synced
-# them by hand on 04/09/2026 (three missing tips, one missing checklist hint;
-# PR #322). Check 17 covers
-# Resources/Learn/index.html only. This check extracts six structural legs
-# from each side, normalises inline markup (backticks vs <code>, & vs &amp;),
-# and diffs them: slot names, example headers, bold lead-ins (effort bullets +
-# micro-tips), checklist questions, template line counts (Markdown blockquote,
-# HTML callout, TEMPLATE_TEXT), and section counts (## vs <h2>). Body prose is
-# not compared — that stays a review-time discipline; the lead-in list is the
-# cheap, exact signal that a tip was added, removed, or renamed on one side.
-#
-# WARN-tier: page content drift is a prompt to re-sync, not a session-killing
-# defect. Empty extraction on either side is also a WARN — an anchor moved.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 19: Learn cheat-sheet Markdown/HTML twin parity ---"
 CS_MD="$PROJECT_ROOT/Resources/Learn/prompt-formula-cheat-sheet.md"
 CS_HTML="$PROJECT_ROOT/Resources/Learn/prompt-formula-cheat-sheet.html"
@@ -1419,21 +938,15 @@ if [ ! -f "$CS_MD" ] || [ ! -f "$CS_HTML" ]; then
     warn "Check 19 skipped — twin file missing (${CS_MD#$PROJECT_ROOT/} / ${CS_HTML#$PROJECT_ROOT/}; tracked files, investigate)"
 else
     check19_pass=true
-    # Normalise inline markup so the two extractions compare as plain text:
-    # Markdown drops backticks; HTML drops <code></code> and decodes &amp;.
     cs_md_norm()   { sed 's/`//g'; }
     cs_html_norm() { sed -e 's/<\/\{0,1\}code>//g' -e 's/&amp;/\&/g'; }
 
-    # Leg 1: slot names (formula table, column 2)
     cs_md_slots=$(sed -n 's/^| [0-9] | \*\*\(.*\)\*\* |.*/\1/p' "$CS_MD" | cs_md_norm)
     cs_html_slots=$(sed -n 's/^ *<td><strong>\(.*\)<\/strong><\/td>$/\1/p' "$CS_HTML" | cs_html_norm)
-    # Leg 2: example card headers
     cs_md_examples=$(sed -n 's/^### \(.*\)$/\1/p' "$CS_MD")
     cs_html_examples=$(sed -n 's/.*cs-example-card__header">\(.*\)<\/div>.*/\1/p' "$CS_HTML")
-    # Leg 3: bold lead-ins (effort bullets + micro-tips, document order)
     cs_md_leadins=$(sed -n 's/^- \*\*\(.*\)\*\* .*/\1/p' "$CS_MD" | cs_md_norm)
     cs_html_leadins=$(sed -n 's/^ *<li><span><strong>\(.*\)<\/strong> .*/\1/p' "$CS_HTML" | cs_html_norm)
-    # Leg 4: checklist questions (text before the italic hint)
     cs_md_checks=$(sed -n 's/^- \[ \] \(.*\) \*(.*/\1/p' "$CS_MD" | cs_md_norm)
     cs_html_checks=$(sed -n 's/^ *<span>\(.*\)<span class="cs-checklist__hint">.*/\1/p' "$CS_HTML" | cs_html_norm)
 
@@ -1449,8 +962,6 @@ else
         fi
     done
 
-    # Leg 5: template line count — Markdown blockquote lines, HTML callout <p>
-    # lines, TEMPLATE_TEXT quoted lines (the "Copy template" payload).
     cs_md_tpl=$(awk '/^## Fill-in-the-Blank Template/{p=1;next} /^---/{if(p)exit} p&&/^> /' "$CS_MD" | grep -c .)
     cs_html_tpl=$(sed -n '/<div class="cs-template-callout">/,/<button/p' "$CS_HTML" | grep -c '^ *<p>')
     cs_js_tpl=$(sed -n '/var TEMPLATE_TEXT=\[/,/^ *\]/p' "$CS_HTML" | grep -c "^ *'")
@@ -1459,7 +970,6 @@ else
         check19_pass=false
     fi
 
-    # Leg 6: section count (Markdown H2 vs HTML <h2>)
     cs_md_h2=$(grep -c '^## ' "$CS_MD")
     cs_html_h2=$(grep -c '<h2>' "$CS_HTML")
     if [ "$cs_md_h2" -eq 0 ] || [ "$cs_md_h2" != "$cs_html_h2" ]; then
@@ -1471,23 +981,6 @@ else
 fi
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 20 — locale-severity sites out of lockstep
-#
-# Plan 120 (PR #323) put four files in lockstep on locale severity: the
-# Output Locale SOP § QA severity table owns the rule; Vault/Rules/all-agents.md
-# § Output Locale (moved from AGENTS.md by plan 228), QA Gate SOP § Locale check
-# and Quinn's persona each carry a one-line
-# summary and (the latter two) a "§ QA severity" pointer. Check 6 resolves
-# ](…) links, not § pointers, so a renamed heading or a trimmed summary would
-# pass every existing check. This pins: the owner heading exists once, the
-# table still has exactly one FLAG row and one BLOCK row, each summary still
-# says "compliance-sensitive" and a block word on its own line/section, and
-# both pointers still name the owner section.
-#
-# WARN-tier: a wording drift is a prompt to re-read the four sites together,
-# not a build-breaking defect.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 20: Locale-severity sites in lockstep ---"
 OL_SOP="$PROJECT_ROOT/Resources/SOPs/Output Locale SOP.md"
 QA_SOP="$PROJECT_ROOT/Resources/SOPs/QA Gate SOP.md"
@@ -1500,13 +993,11 @@ for f in "$OL_SOP" "$QA_SOP" "$QA_PERSONA" "$PROJECT_ROOT/Vault/Rules/all-agents
     fi
 done
 if $check20_pass; then
-    # Leg 1: the owner heading exists exactly once
     ol_heading_count=$(grep -c '^## QA severity' "$OL_SOP")
     if [ "$ol_heading_count" -ne 1 ]; then
         warn "Output Locale SOP '## QA severity' heading count is $ol_heading_count (expected 1) — the two '§ QA severity' pointers break"
         check20_pass=false
     fi
-    # Leg 2: the owner table carries exactly one FLAG row and one BLOCK row
     ol_section=$(awk '/^## QA severity/{p=1;next} /^## /{p=0} p' "$OL_SOP")
     ol_flag_rows=$(printf '%s\n' "$ol_section" | grep -c '^| Prose does not match the declared locale | \*\*FLAG\*\*')
     ol_block_rows=$(printf '%s\n' "$ol_section" | grep -c '^| Locale error inside a compliance-sensitive claim.*| \*\*BLOCK\*\* |')
@@ -1514,7 +1005,6 @@ if $check20_pass; then
         warn "Output Locale SOP § QA severity table shape changed (FLAG rows $ol_flag_rows, BLOCK rows $ol_block_rows; expected 1/1) — re-read the three summaries"
         check20_pass=false
     fi
-    # Leg 3: the three summaries each carry the carve-out AND a block word
     ls_claude_line=$(grep 'verifies against the declared locale' "$PROJECT_ROOT/Vault/Rules/all-agents.md")
     ls_qa_section=$(awk '/^## Locale check/{p=1;next} /^## /{p=0} p' "$QA_SOP")
     ls_persona_line=$(grep 'Locale check' "$QA_PERSONA")
@@ -1528,7 +1018,6 @@ if $check20_pass; then
             check20_pass=false
         fi
     done
-    # Leg 4: the two pointers still name the owner section
     for ls_site in "QA Gate SOP|$QA_SOP" "Quinn persona|$QA_PERSONA"; do
         ls_name=${ls_site%%|*}; ls_file=${ls_site#*|}
         if ! grep -q '§ QA severity' "$ls_file"; then
@@ -1540,28 +1029,15 @@ if $check20_pass; then
 fi
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 21 — CLAUDE.md files are @AGENTS.md import stubs
-#
-# Instructions live in AGENTS.md; each root/folder-tier CLAUDE.md is a one-line
-# `@AGENTS.md` import, because Claude Code only auto-reads AGENTS.md when no
-# CLAUDE.md exists. Content drifting back into a stub would be read by Claude
-# Code but missed by every AGENTS.md-reading check above (and by other agents).
-# Exception: .claude/agents/CLAUDE.md stays a real instructions file.
-# Root exception (plan 228): root CLAUDE.md is exactly `@Vault/Rules/all-agents.md`
-# (shared rules every agent loads) and that file must be tracked; root AGENTS.md
-# reaches the main session through .claude/hooks/load-orchestrator-rules.sh instead
-# (Check 24). Folder-tier stubs keep the `@AGENTS.md` rule.
-# Reverse leg: every tracked AGENTS.md has a tracked sibling CLAUDE.md stub.
-#
-# git ls-files, not find: Projects/ is git-ignored but Projects/Template/ is
-# tracked, and a user's own project folders must not be scanned. Trailing
-# newline and CR are ignored ($(…) strips the former, tr the latter).
-# ──────────────────────────────────────────────────────────────────────────────
+# Root CLAUDE.md is a one-line `@Vault/Rules/all-agents.md` import; each
+# folder-tier CLAUDE.md is a one-line `@AGENTS.md` import, because Claude Code
+# only auto-reads AGENTS.md when no CLAUDE.md exists. Content drifting back into
+# a stub would be read by Claude Code but missed by every AGENTS.md-reading
+# check above (and by other agents).
 echo "--- Check 21: CLAUDE.md files are @AGENTS.md stubs ---"
 check21_pass=true
 check21_file_count=0
-check21_stubs=$'\n'  # newline-delimited set of tracked stub paths, for the reverse leg
+check21_stubs=$'\n'
 
 while IFS= read -r -d '' stub_rel; do
     [ "$stub_rel" = ".claude/agents/CLAUDE.md" ] && continue
@@ -1602,8 +1078,6 @@ while IFS= read -r -d '' agents_rel; do
     fi
 done < <(git -C "$PROJECT_ROOT" ls-files -z -- 'AGENTS.md' '*/AGENTS.md' 2>/dev/null)
 
-# Loud-fail: the root stub is always tracked, so zero means git or the
-# pathspec broke — same guard shape as Check 18.
 if [ "$check21_file_count" -eq 0 ]; then
     fail "No tracked CLAUDE.md stubs found — git ls-files failed or pathspec broken"
     check21_pass=false
@@ -1612,17 +1086,12 @@ fi
 $check21_pass && pass "All $check21_file_count tracked CLAUDE.md stubs import their target (root: Vault/Rules/all-agents.md; folder-tier: sibling AGENTS.md), and every tracked AGENTS.md has one"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 22 — git hooks are executable (WARN)
-#
 # Google Drive for desktop drops POSIX mode bits on any file it downloads from
 # another device, so a hook can land as -rw------- and git skips it with "hook
 # was ignored" — pre-commit's guard is then silently off. The session hook and
 # update.sh restore the bit; this check surfaces a clone where neither has run.
 # Skipped (plain note, never a warning) on Windows, which has no exec bit, and
 # when core.hooksPath is not .githooks, because git is not reading these hooks.
-# git -C, because this validator never cds into PROJECT_ROOT.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 22: git hooks are executable ---"
 check22_pass=true
 check22_hooks_path=$(git -C "$PROJECT_ROOT" config --get core.hooksPath 2>/dev/null)
@@ -1651,31 +1120,15 @@ esac
 $check22_pass && pass "Both git hooks in .githooks/ are executable"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 23 — settings.json marketplace keys match their registered names (WARN)
-#
-# Motivating incident: #154 added the claude-mem marketplace to
-# .claude/settings.json under the key `claude-mem`, but Claude Code registers a
-# marketplace under its manifest `name` — `thedotmack` — so every
-# `claude-mem@claude-mem` plugin ID failed to resolve. Nothing caught it; a user
-# hit the "not found" prompt, and #332 renamed the key and plugin ID by hand.
-#
 # Source of truth is Claude Code's own registry, known_marketplaces.json, matched
 # by source repo — not marketplaces/<settings-key>/.claude-plugin/marketplace.json.
 # Claude Code installs each marketplace under its registered name, so a
-# mis-keyed entry has no directory at its settings key: the per-key lookup
-# would have read #154 as "not installed" and passed. installLocation is never
+# mis-keyed entry has no directory at its settings key: a per-key lookup
+# would read it as "not installed" and pass. installLocation is never
 # read (backslashed on Windows).
-#
-# WARN, not FAIL: the registry is machine-local state outside the repo. CI and
-# fresh clones have none, so a FAIL would make the same tree pass in CI and
-# fail locally. Absent registry = pass-skip (as Check 15); keys whose repo is
-# not registered on this machine get a plain note (as Check 22), not a warning.
-#
 # Base dir: CLAUDE_CONFIG_DIR, else the user home Claude Code itself resolves.
 # On Windows that is USERPROFILE (Node's os.homedir()), not a custom Git Bash
 # HOME — reading HOME there would silently skip the check.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 23: Marketplace keys match their registered names ---"
 case "$(uname -s 2>/dev/null)" in
     MINGW*|MSYS*|CYGWIN*) check23_home="${USERPROFILE:-$HOME}" ;;
@@ -1718,21 +1171,11 @@ else
 fi
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 24 — Orchestrator rules hook: AGENTS.md size, hook tracked and registered
-#
-# Plan 228: root CLAUDE.md imports only Vault/Rules/all-agents.md, so the
-# Orchestrator's rules (root AGENTS.md) reach the main session solely through
-# .claude/hooks/load-orchestrator-rules.sh on SessionStart. Three legs, all FAIL:
-#   (a) AGENTS.md is 9,000 characters or fewer — counted as characters, not
-#       bytes (Claude Code counts characters). The hook itself refuses anything
-#       over 10,000 bytes, so this leaves headroom for the header line and for
-#       multi-byte characters. No python3 → falls back to bytes (bytes ≥
-#       characters, so the fallback can only over-report, never miss).
-#   (b) the hook file exists and is tracked (an untracked hook never ships);
-#   (c) settings.json registers it under hooks.SessionStart (jq; grep fallback).
-# Syntax is Check 18's job (bash -n), so no executable check here.
-# ──────────────────────────────────────────────────────────────────────────────
+# AGENTS.md must be 9,000 characters or fewer — counted as characters, not
+# bytes (Claude Code counts characters). The hook itself refuses anything over
+# 10,000 bytes, so this leaves headroom for the header line and for multi-byte
+# characters. No python3 → falls back to bytes (bytes ≥ characters, so the
+# fallback can only over-report, never miss).
 echo "--- Check 24: Orchestrator rules hook (AGENTS.md size, hook tracked and registered) ---"
 check24_pass=true
 CHECK24_AGENTS="$PROJECT_ROOT/AGENTS.md"
@@ -1781,20 +1224,10 @@ fi
 $check24_pass && pass "AGENTS.md is $check24_chars $check24_unit (limit $CHECK24_MAX_CHARS); $CHECK24_HOOK_REL is tracked and registered under SessionStart"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Check 25 — 200k soft-limit hooks: present, tracked, registered; window set
-#
-# Plan 230: the soft limit is three hooks plus the auto-compact window. All FAIL:
-#   (a) each hook file exists and is tracked (an untracked hook never ships);
-#   (b) settings.json registers each under every event (and matcher) it needs:
-#       PreCompact `auto` → precompact (a matcher-less entry would also block
+# Registration: PreCompact `auto` → precompact (a matcher-less entry would also block
 #       `manual`); UserPromptSubmit and PostToolUse `*` → inject; PostCompact,
 #       SessionStart `compact` and SessionEnd → clear (SessionStart without the
 #       `compact` matcher would clear on `resume`);
-#   (c) env CLAUDE_CODE_AUTO_COMPACT_WINDOW is a positive integer.
-# Needs jq for (b) and (c); without it a loose grep confirms each hook name
-# appears in settings.json. Syntax is Check 18's job.
-# ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 25: 200k soft-limit hooks (tracked, registered) and auto-compact window ---"
 check25_pass=true
 CHECK25_REGS="PreCompact|auto|soft-limit-precompact.sh
@@ -1820,7 +1253,6 @@ if [ ! -f "$SETTINGS_FILE" ]; then
     check25_pass=false
 elif command -v jq >/dev/null 2>&1; then
     while IFS='|' read -r check25_event check25_matcher check25_hook; do
-        # Matcher-less events: the entry must have no matcher (or "" / "*"); others must match exactly.
         if [ -z "$(jq -r --arg e "$check25_event" --arg m "$check25_matcher" '
               .hooks[$e][]? | select(if $m == "" then ((.matcher // "") | (. == "" or . == "*")) else .matcher == $m end)
               | .hooks[]?.command // empty' "$SETTINGS_FILE" 2>/dev/null | grep -F "$check25_hook")" ]; then
@@ -1846,9 +1278,34 @@ fi
 $check25_pass && pass "soft-limit hooks tracked and registered; CLAUDE_CODE_AUTO_COMPACT_WINDOW=${check25_window:-set}"
 echo ""
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Summary
-# ──────────────────────────────────────────────────────────────────────────────
+# Runs every regression test, so a broken test shows as a FAIL whenever
+# validate.sh runs. VALIDATE_RUNNING_TESTS stops a test that calls validate.sh
+# from recursing.
+echo "--- Check 26: Regression tests in Vault/Scripts/tests/ pass ---"
+if [ -n "${VALIDATE_RUNNING_TESTS:-}" ]; then
+    pass "Check 26 skipped — already running inside a regression test"
+else
+    export VALIDATE_RUNNING_TESTS=1
+    check26_pass=true
+    check26_count=0
+    for check26_test in "$PROJECT_ROOT"/Vault/Scripts/tests/*.sh; do
+        if [ ! -f "$check26_test" ]; then
+            fail "no regression tests found in Vault/Scripts/tests/"
+            check26_pass=false
+            break
+        fi
+        check26_count=$((check26_count + 1))
+        if ! check26_out=$( (cd "$PROJECT_ROOT" && bash "$check26_test") 2>&1 ); then
+            check26_last=$(printf '%s\n' "$check26_out" | sed '/^[[:space:]]*$/d' | tail -n 1)
+            fail "${check26_test#"$PROJECT_ROOT"/} failed: ${check26_last:-no output}"
+            check26_pass=false
+        fi
+    done
+    unset VALIDATE_RUNNING_TESTS
+    $check26_pass && pass "All $check26_count regression test(s) pass"
+fi
+echo ""
+
 echo "==================================="
 if [ "$fail_count" -gt 0 ] && [ "$warn_count" -gt 0 ]; then
     echo -e "${RED}RESULT: FAIL${NC} ($fail_count failure(s), ${YELLOW}$warn_count warning(s)${NC})"

@@ -1,22 +1,14 @@
 #!/bin/bash
 
-# Sync Theme Script
-# Synchronizes theme-name-map.md with persona file H1 headers in .claude/agents/.
-# Run after editing Vault/Memory/theme-name-map.md to keep map and persona files in sync.
-#
-# Scope: replaces only the Name portion of each persona's H1 line ("Name — Role Label").
-# The Role Label portion is preserved exactly as-is.
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 MAP_FILE="$PROJECT_ROOT/Vault/Memory/theme-name-map.md"
 AGENTS_DIR="$PROJECT_ROOT/.claude/agents"
 
-# Color output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
 if [ ! -f "$MAP_FILE" ]; then
     echo -e "${RED}✗ Error: Map file not found at $MAP_FILE${NC}"
@@ -35,19 +27,12 @@ synced_count=0
 already_synced=0
 error_count=0
 
-# Shared theme-map parser: get_file_for_token, load_yaml_lines, etc.
-# Schema changes edit lib/map-parse.sh once (validate.sh sources it too).
 source "$SCRIPT_DIR/lib/map-parse.sh"
 
-# Replace the Name portion of an H1 line. Preserves the " — Role Label" tail verbatim.
-# Returns 0 on success and writes the new header to stdout; returns 1 if the header
-# does not match the expected "# Name — Role Label" shape.
 rewrite_h1() {
     local existing="$1"
     local new_name="$2"
-    # Strip the leading "# " for parsing
     local body="${existing#\# }"
-    # Find the " — " separator (em-dash with spaces)
     if [[ "$body" != *" — "* ]]; then
         return 1
     fi
@@ -56,30 +41,23 @@ rewrite_h1() {
     return 0
 }
 
-# Extract YAML mappings (lines between ```yaml and ```)
 yaml_lines=$(load_yaml_lines "$MAP_FILE")
 
 while IFS= read -r line; do
-    # Skip empty lines and comments
     [[ -z "$line" || "$line" == \#* ]] && continue
 
-    # Strip inline comments
     line="${line%%#*}"
 
-    # Parse role_token and role_name
     role_token=$(trim "${line%%:*}")
     role_name=$(trim "${line#*:}")
 
-    # Skip the Studio variable — it's not a role
     [[ "$role_token" == "Studio" ]] && continue
 
-    # The Orchestrator token has no agent file by design
     if [[ "$role_token" == "Orchestrator" ]]; then
         echo -e "${GREEN}✓ Skipped: Orchestrator (no agent file by design)${NC}"
         continue
     fi
 
-    # Refuse an empty name - rewriting the H1 to "#  - Role Label" is never intended
     if [ -z "$role_name" ]; then
         echo -e "${YELLOW}⚠ Warning: Empty name for role token '$role_token' in map — H1 not rewritten${NC}"
         ((error_count++))
@@ -102,7 +80,6 @@ while IFS= read -r line; do
         continue
     fi
 
-    # Find the first H1 line and parse it
     current_h1=$(grep -m1 '^# ' "$found_file")
     if [ -z "$current_h1" ]; then
         echo -e "${YELLOW}⚠ Warning: No H1 found in $agent_filename${NC}"
@@ -117,7 +94,6 @@ while IFS= read -r line; do
     }
 
     if [ "$current_h1" != "$expected_h1" ]; then
-        # Update the first H1 line. Use a python one-liner for portable in-place rewrite.
         python3 - "$found_file" "$current_h1" "$expected_h1" <<'PY'
 import sys, pathlib
 path = pathlib.Path(sys.argv[1])
