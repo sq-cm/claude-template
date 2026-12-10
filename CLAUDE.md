@@ -1,1 +1,1 @@
-@AGENTS.md
+@Vault/Rules/all-agents.md
