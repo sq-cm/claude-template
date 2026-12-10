@@ -29,7 +29,7 @@
 #   Check 9  — command file missing frontmatter or description:
 #   Check 10 — persona model: pin or effort: value missing or outside documented set/enum
 #   Check 11 — skill SKILL.md missing, malformed frontmatter, or description over the 1024-char loader cap
-#   Check 14 — REQUIRED_KEYS plugin flag maps to a disabled plugin (F21(f) coupling)
+#   Check 14 — REQUIRED_KEYS plugin flag maps to a disabled plugin (F21(f) coupling), or no tier2_plugin_* key extracted
 #   Check 16 — output-style missing name/description frontmatter, or duplicate style name
 #   Check 18 — shell script fails bash -n syntax parse
 #   Check 21 — tracked CLAUDE.md (bar .claude/agents/) not an @AGENTS.md stub, or no sibling AGENTS.md;
@@ -340,7 +340,7 @@ for fpath in "$AGENTS_DIR"/*.md; do
         [[ -z "$tool" ]] && continue
 
         # FAIL if Agent or Task appears in any form (Odin correction 5, plan 224)
-        if echo "$tool" | grep -qE '^(Agent|Task)(\(|$)'; then
+        if echo "$tool" | grep -qE '^["'\'']?(Agent|Task)([^A-Za-z0-9_]|$)'; then
             fail "$fname: '$tool' found in frontmatter tools: (depth-1 invariant: no Agent/Task in any form)"
             check5_pass=false
             continue
@@ -358,7 +358,7 @@ for fpath in "$AGENTS_DIR"/*.md; do
     done < <(echo "$tool_list")
 done
 
-$check5_pass && pass "All persona frontmatter tools are within baseline (no Agent, no unregistered extras)"
+$check5_pass && pass "All persona frontmatter tools are within baseline (no Agent/Task, no unregistered extras)"
 echo ""
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -1072,23 +1072,23 @@ else
     if ! $check14_keys_ok; then
         fail "Check 14 found no tier2_plugin_* keys in REQUIRED_KEYS in ${HOOK_FILE#$PROJECT_ROOT/} — the line moved, was renamed or was split"
         check14_pass=false
+    else
+        for key in $required_keys; do
+            case "$key" in
+                tier2_plugin_*)
+                    name=$(echo "${key#tier2_plugin_}" | tr '_' '-')
+                    enabled=$(jq -r --arg n "$name" '.enabledPlugins | to_entries[] | select(.key | startswith($n + "@")) | .value' "$SETTINGS_FILE")
+                    if [ -z "$enabled" ]; then
+                        fail "REQUIRED_KEYS flag $key has no matching enabledPlugins entry (tried name '$name')"
+                        check14_pass=false
+                    elif [ "$enabled" != "true" ]; then
+                        fail "REQUIRED_KEYS flag $key maps to a disabled plugin ($name@...) — this key can never become true and onboarding will re-fire every session"
+                        check14_pass=false
+                    fi
+                    ;;
+            esac
+        done
     fi
-
-    for key in $required_keys; do
-        case "$key" in
-            tier2_plugin_*)
-                name=$(echo "${key#tier2_plugin_}" | tr '_' '-')
-                enabled=$(jq -r --arg n "$name" '.enabledPlugins | to_entries[] | select(.key | startswith($n + "@")) | .value' "$SETTINGS_FILE")
-                if [ -z "$enabled" ]; then
-                    fail "REQUIRED_KEYS flag $key has no matching enabledPlugins entry (tried name '$name')"
-                    check14_pass=false
-                elif [ "$enabled" != "true" ]; then
-                    fail "REQUIRED_KEYS flag $key maps to a disabled plugin ($name@...) — this key can never become true and onboarding will re-fire every session"
-                    check14_pass=false
-                fi
-                ;;
-        esac
-    done
 
     $check14_pass && pass "every REQUIRED_KEYS plugin flag maps to an enabled plugin"
 fi
