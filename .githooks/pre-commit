@@ -21,7 +21,7 @@ if [ "$CLAUDE_TEMPLATE_MAINTAINER" = "1" ]; then
   exit 0
 fi
 
-STAGED=$(git diff --cached --name-only --diff-filter=ACMRTD)
+STAGED=$(git -c core.quotePath=false diff --cached --name-only --no-renames --diff-filter=ACMRTD)
 
 if [ -z "$STAGED" ]; then
   exit 0
