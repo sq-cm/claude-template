@@ -21,7 +21,7 @@
 #   Check 3  — token-without-row or row-without-token (after carve-outs)
 #   Check 4  — unmapped @{Token} in governance files
 #   Check 4  — hardcoded excluded path (Resources/Onboarding/Demos/) is missing
-#   Check 5  — 'Agent' in persona frontmatter tools: / tool outside baseline without exception
+#   Check 5  — Agent/Task (any form) in persona frontmatter tools: / tool outside baseline without an Active exception row
 #   Check 6  — broken internal markdown link
 #   Check 7  — live agent/skill count does not match README assertion
 #   Check 8  — required seed file missing
@@ -274,12 +274,16 @@ echo ""
 #
 # Odin correction 5: extract tools ONLY from YAML frontmatter (first ---…--- block).
 # Baseline = Read, Write, Edit, Glob, Grep, Bash
-# FAIL if 'Agent' appears (whole token match — not substring).
-# FAIL if extra tool not in tool-exceptions.md unless persona filename is listed there.
+# FAIL if Agent or Task appears in any form (bare or with arguments, e.g.
+# Agent(general-purpose)) — the registry cannot exempt it.
+# FAIL if an extra tool has no row in tool-exceptions.md's Active table naming
+# both the persona's file stem and the tool in backticks (Removed rows don't count).
 # ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 5: Persona frontmatter tools validation ---"
 check5_pass=true
 BASELINE="Read Write Edit Glob Grep Bash"
+# Active-table rows only, built once; header, separator and _(none)_ rows are harmless.
+active_rows=$(awk '/^## Active exceptions/{a=1;next} /^## /{a=0} a && /^\|/' "$EXCEPTIONS_FILE" 2>/dev/null)
 
 for fpath in "$AGENTS_DIR"/*.md; do
     fname=$(basename "$fpath")
@@ -335,19 +339,19 @@ for fpath in "$AGENTS_DIR"/*.md; do
     while IFS= read -r tool; do
         [[ -z "$tool" ]] && continue
 
-        # FAIL if Agent appears — whole-token match (Odin correction 5)
-        if echo "$tool" | grep -qxE 'Agent'; then
-            fail "$fname: 'Agent' found in frontmatter tools: (depth-1 invariant violation)"
+        # FAIL if Agent or Task appears in any form (Odin correction 5, plan 224)
+        if echo "$tool" | grep -qE '^(Agent|Task)(\(|$)'; then
+            fail "$fname: '$tool' found in frontmatter tools: (depth-1 invariant: no Agent/Task in any form)"
             check5_pass=false
             continue
         fi
 
-        # FAIL if tool is outside baseline and persona not in exceptions registry
+        # FAIL if tool is outside baseline with no Active row naming stem + tool
         if ! echo "$BASELINE" | grep -qw "$tool"; then
-            if grep -qF "$fname" "$EXCEPTIONS_FILE" 2>/dev/null; then
+            if echo "$active_rows" | awk -F'|' -v s="\`${fname%.md}\`" -v t="\`$tool\`" 'index($2,s)&&index($3,t){f=1} END{exit !f}'; then
                 : # exception registered — silent pass
             else
-                fail "$fname: non-baseline tool '$tool' not in tool-exceptions.md"
+                fail "$fname: non-baseline tool '$tool' has no Active row in tool-exceptions.md naming stem '${fname%.md}' and the tool"
                 check5_pass=false
             fi
         fi
