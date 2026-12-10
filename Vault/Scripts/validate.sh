@@ -1278,9 +1278,9 @@ fi
 $check25_pass && pass "soft-limit hooks tracked and registered; CLAUDE_CODE_AUTO_COMPACT_WINDOW=${check25_window:-set}"
 echo ""
 
-# Runs every regression test, so a change to redact(), the read guard or a hook
-# cannot land without its test passing. VALIDATE_RUNNING_TESTS stops a test that
-# calls validate.sh from recursing.
+# Runs every regression test, so a broken test shows as a FAIL whenever
+# validate.sh runs. VALIDATE_RUNNING_TESTS stops a test that calls validate.sh
+# from recursing.
 echo "--- Check 26: Regression tests in Vault/Scripts/tests/ pass ---"
 if [ -n "${VALIDATE_RUNNING_TESTS:-}" ]; then
     pass "Check 26 skipped — already running inside a regression test"
