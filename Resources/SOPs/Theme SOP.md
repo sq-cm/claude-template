@@ -33,6 +33,7 @@ Covers every name-related operation: apply a theme, swap one member, revert to d
 
 Before any mutation, the Orchestrator must:
 
+0. **Stop on a teammate clone.** Run `[ "$(git remote get-url --push origin 2>/dev/null)" = "no_push" ]`. If it succeeds, stop before any change and tell the user: "Theme changes edit shared template files, which a teammate copy can't commit. If it ran here, your updates would stop. Ask the maintainer to apply the theme in the studio's maintainer copy." This covers Workflows A–D. A maintainer copy is any copy whose push URL isn't `no_push`.
 1. **Verify name map exists.** If `Vault/Memory/theme-name-map.md` is missing, halt and ask the user to confirm current team names before proceeding.
 2. **Check for drift.** Scan `# [Name]` headings in `.claude/agents/` files against the YAML block in the map. If any mismatch, flag to user and resolve before proceeding. Running `bash Vault/Scripts/sync-theme.sh` first will report and repair header drift. *Workflow C exception:* one-line swaps may skip the drift scan for non-target roles — drift in unrelated roles must not block a single-member swap. The Orchestrator should still check the target role's H1 before mutating.
 3. **Check for collisions.** Confirm no new name already appears as a name heading in `.claude/agents/`. Compare case-insensitively and strip Unicode diacritics ("Björn" and "bjorn" are equivalent). If a collision is detected, route to @{SeniorResearcher} for an alternative.

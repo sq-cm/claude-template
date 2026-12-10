@@ -1,6 +1,6 @@
 # SOP — Repo Setup
 
-**Purpose:** Govern how repos listed in `Resources/Git/INDEX.md` are cloned when setting up a new vault instance from the template.
+**Purpose:** Govern how repos listed in `Resources/Git/INDEX.md` (plus `Resources/Git/INDEX.local.md` on a teammate clone) are cloned when setting up a new vault instance from the template.
 **Audience:** Anyone initialising a vault from this template. Trigger: first vault setup, or when a repo needs to be added or refreshed. Owned by the Orchestrator.
 **Status:** Active.
 **See also:** [Repo Consultation SOP.md](Repo%20Consultation%20SOP.md)
@@ -12,7 +12,7 @@
 Repo setup applies in these situations:
 
 - First-time vault setup from the template
-- Adding a new repo to `INDEX.md` for the first time
+- Adding a new repo to the index for the first time
 - Refreshing a stale local clone
 
 Does **not** apply to: routine repo consultation (see Repo Consultation SOP), meta-operations the Orchestrator handles directly, or single-step lookups.
@@ -21,9 +21,9 @@ Does **not** apply to: routine repo consultation (see Repo Consultation SOP), me
 
 ## Core set vs. on-demand
 
-Repos in `Resources/Git/INDEX.md` fall into two tiers:
+Repos in `Resources/Git/INDEX.md` (plus `INDEX.local.md` when present) fall into two tiers:
 
-- **Core set** — repos tagged `best-practices` or `claude-code` in `INDEX.md`. Clone these during initial vault setup.
+- **Core set** — repos tagged `best-practices` or `claude-code` in either index. Clone these during initial vault setup.
 - **On-demand** — all other repos. Clone only when first needed, as directed by the Repo Consultation SOP.
 
 ---
@@ -71,9 +71,9 @@ Log format for `Vault/Logs/clone-failures.md`:
 
 ---
 
-## Adding a new repo to INDEX.md
+## Adding a new repo to the index
 
-1. The Senior Researcher adds the row (Repo, Description, Tags, GitHub URL) to `Resources/Git/INDEX.md`.
+1. Stage the GitHub URL and run `/import-repos`. On a maintainer copy it writes `Resources/Git/INDEX.md`. On a teammate clone (push URL `no_push`) it writes `Resources/Git/INDEX.local.md` on that machine only. The Senior Researcher can also add a row (Repo, Description, Tags, GitHub URL) to `Resources/Git/INDEX.md` by hand on a maintainer copy.
 2. If the repo is core-set (`best-practices` or `claude-code` tag), the Orchestrator clones it immediately using the clone procedure above.
 3. If on-demand, no clone is needed until first use.
 4. If GitHub URL is unknown, mark the URL cell `⚠️ verify` — the Senior Researcher resolves before the repo can be cloned.
@@ -89,4 +89,4 @@ Log format for `Vault/Logs/clone-failures.md`:
 ## Vault hygiene
 
 - `Resources/Git/*/` is excluded from version control via `.gitignore`. Cloned repos are **never** committed to the vault.
-- Only `Resources/Git/INDEX.md` is committed.
+- Only `Resources/Git/INDEX.md`, `README.md`, `IMPORT.md` and `ai-cinema-manifest.md` are committed. `IMPORT.local.md` and `INDEX.local.md` are git-ignored.

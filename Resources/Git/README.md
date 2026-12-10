@@ -26,11 +26,11 @@ Cloned repos are excluded from version control via the root `.gitignore` wildcar
 Resources/Git/*/
 ```
 
-Only `INDEX.md`, `README.md`, and `IMPORT.md` are committed. No per-repo entries needed.
+Only `INDEX.md`, `README.md`, `IMPORT.md` and `ai-cinema-manifest.md` are committed. On a teammate clone, `IMPORT.local.md` and `INDEX.local.md` hold that machine's own imports and are git-ignored. No per-repo entries needed.
 
 ## Adding repos
 
-Drop GitHub URLs into `IMPORT.md` (one per line) and run `/import-repos`. The Orchestrator will clone each repo, append it to this table, and update `INDEX.md`.
+On a maintainer copy, drop GitHub URLs into `IMPORT.md` (one per line) and run `/import-repos`. The Orchestrator will clone each repo, append it to this table, and update `INDEX.md`. On a teammate clone (push URL `no_push`), stage them in `IMPORT.local.md` instead. The command then writes `INDEX.local.md` on that machine only and leaves this table alone.
 
 ## Cloned Repos
 

@@ -123,7 +123,8 @@ The vault ships with placeholder role names. You have two options:
 **Option A — Keep default (no action needed)**
 Default names are already set in `Vault/Memory/theme-name-map.md`. Skip to Step 4.
 
-**Option B — Apply a naming theme**
+**Option B — Apply a naming theme (maintainer copy only)**
+A theme edits shared template files, which a teammate clone can't commit, and its updates would stop. Teammates keep the theme their maintainer chose.
 Ask Sam: `apply a [theme] naming theme to the team` — e.g. Norse mythology, Greek gods, Pokémon.
 Sam will route to Ryan (research) → Sam (execution).
 See `Resources/SOPs/Theme SOP.md` for the full workflow.
@@ -155,11 +156,11 @@ This anchors your local memory for future sessions.
 
 ## Step 5 — Populate the repo index (optional but recommended)
 
-If you plan to use repo-backed best practices (Repo Consultation SOP), add repos to `Resources/Git/INDEX.md`.
+If you plan to use repo-backed best practices (Repo Consultation SOP), stage GitHub URLs and run `/import-repos`. On a teammate clone, stage them in `Resources/Git/IMPORT.local.md`; maintainers keep using `Resources/Git/IMPORT.md`.
 
-See `Resources/SOPs/Repo Setup SOP.md` for how to clone repos and add index entries.
+See `Resources/SOPs/Repo Setup SOP.md` for how the import works and which files it writes.
 
-If you plan to use doc-URL references instead (or as well), drop documentation URLs into `Resources/Refs/IMPORT.md` and run `/import-ref` — see `Resources/Refs/IMPORT.md`'s header for the expected format.
+If you plan to use doc-URL references instead (or as well), drop documentation URLs into `Resources/Refs/IMPORT.local.md` on a teammate clone (maintainers keep using `Resources/Refs/IMPORT.md`) and run `/import-ref` — see `Resources/Refs/IMPORT.md`'s header for the expected format.
 
 ---
 
