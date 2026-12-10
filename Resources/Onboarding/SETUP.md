@@ -155,11 +155,11 @@ This anchors your local memory for future sessions.
 
 ## Step 5 — Populate the repo index (optional but recommended)
 
-If you plan to use repo-backed best practices (Repo Consultation SOP), add repos to `Resources/Git/INDEX.md`.
+If you plan to use repo-backed best practices (Repo Consultation SOP), stage GitHub URLs and run `/import-repos`. On a teammate clone, stage them in `Resources/Git/IMPORT.local.md`; maintainers keep using `Resources/Git/IMPORT.md`.
 
-See `Resources/SOPs/Repo Setup SOP.md` for how to clone repos and add index entries.
+See `Resources/SOPs/Repo Setup SOP.md` for how the import works and which files it writes.
 
-If you plan to use doc-URL references instead (or as well), drop documentation URLs into `Resources/Refs/IMPORT.md` and run `/import-ref` — see `Resources/Refs/IMPORT.md`'s header for the expected format.
+If you plan to use doc-URL references instead (or as well), drop documentation URLs into `Resources/Refs/IMPORT.local.md` on a teammate clone (maintainers keep using `Resources/Refs/IMPORT.md`) and run `/import-ref` — see `Resources/Refs/IMPORT.md`'s header for the expected format.
 
 ---
 

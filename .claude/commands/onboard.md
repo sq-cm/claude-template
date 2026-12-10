@@ -256,8 +256,9 @@ Read the team roster from `Vault/Memory/theme-name-map.md` (the role → name ma
 Then print:
 
 > **Workspace ready.**
-> Drop GitHub repo URLs into `Resources/Git/IMPORT.md` and run `/import-repos` to set up your reference library.
-> Drop documentation URLs into `Resources/Refs/IMPORT.md` and run `/import-ref` to index reference docs.
+> Drop GitHub repo URLs into `Resources/Git/IMPORT.local.md` and run `/import-repos` to set up your reference library.
+> Drop documentation URLs into `Resources/Refs/IMPORT.local.md` and run `/import-ref` to index reference docs.
+> (Maintainers use `IMPORT.md` in the same folders.)
 > Send any message to begin — the Orchestrator will route it.
 
 ---
