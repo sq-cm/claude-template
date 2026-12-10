@@ -620,10 +620,9 @@ echo ""
 #   257         — stranded same-plan entry, NOT a backfill: plan 064's own CHANGELOG
 #                 entry (for #256) landed in a standalone PR because #256 (the code
 #                 change) was squash-merged before the entry could be added as a
-#                 second commit on #256's own branch. The timing rule below is
-#                 meant to prevent this, but a squash-merge landing between
-#                 approval and the entry commit can still produce the same result
-#                 with nobody ignoring anything — a race, not negligence. #257 is
+#                 second commit on #256's own branch. A squash-merge landing
+#                 between approval and the entry commit can produce this with
+#                 nobody ignoring anything — a race, not negligence. #257 is
 #                 exempted here so it doesn't masquerade as a genuine miss, not
 #                 because the pattern is routine; a repeat is a cue to check for
 #                 that race, not to widen this class.
@@ -1030,10 +1029,11 @@ if $check20_pass; then
 fi
 echo ""
 
-# Instructions live in AGENTS.md; each root/folder-tier CLAUDE.md is a one-line
-# `@AGENTS.md` import, because Claude Code only auto-reads AGENTS.md when no
-# CLAUDE.md exists. Content drifting back into a stub would be read by Claude
-# Code but missed by every AGENTS.md-reading check above (and by other agents).
+# Root CLAUDE.md is a one-line `@Vault/Rules/all-agents.md` import; each
+# folder-tier CLAUDE.md is a one-line `@AGENTS.md` import, because Claude Code
+# only auto-reads AGENTS.md when no CLAUDE.md exists. Content drifting back into
+# a stub would be read by Claude Code but missed by every AGENTS.md-reading
+# check above (and by other agents).
 echo "--- Check 21: CLAUDE.md files are @AGENTS.md stubs ---"
 check21_pass=true
 check21_file_count=0
@@ -1123,8 +1123,8 @@ echo ""
 # Source of truth is Claude Code's own registry, known_marketplaces.json, matched
 # by source repo — not marketplaces/<settings-key>/.claude-plugin/marketplace.json.
 # Claude Code installs each marketplace under its registered name, so a
-# mis-keyed entry has no directory at its settings key: the per-key lookup
-# would have read #154 as "not installed" and passed. installLocation is never
+# mis-keyed entry has no directory at its settings key: a per-key lookup
+# would read it as "not installed" and pass. installLocation is never
 # read (backslashed on Windows).
 # Base dir: CLAUDE_CONFIG_DIR, else the user home Claude Code itself resolves.
 # On Windows that is USERPROFILE (Node's os.homedir()), not a custom Git Bash
@@ -1171,11 +1171,11 @@ else
 fi
 echo ""
 
-#   (a) AGENTS.md is 9,000 characters or fewer — counted as characters, not
-#       bytes (Claude Code counts characters). The hook itself refuses anything
-#       over 10,000 bytes, so this leaves headroom for the header line and for
-#       multi-byte characters. No python3 → falls back to bytes (bytes ≥
-#       characters, so the fallback can only over-report, never miss).
+# AGENTS.md must be 9,000 characters or fewer — counted as characters, not
+# bytes (Claude Code counts characters). The hook itself refuses anything over
+# 10,000 bytes, so this leaves headroom for the header line and for multi-byte
+# characters. No python3 → falls back to bytes (bytes ≥ characters, so the
+# fallback can only over-report, never miss).
 echo "--- Check 24: Orchestrator rules hook (AGENTS.md size, hook tracked and registered) ---"
 check24_pass=true
 CHECK24_AGENTS="$PROJECT_ROOT/AGENTS.md"
@@ -1224,7 +1224,7 @@ fi
 $check24_pass && pass "AGENTS.md is $check24_chars $check24_unit (limit $CHECK24_MAX_CHARS); $CHECK24_HOOK_REL is tracked and registered under SessionStart"
 echo ""
 
-#       PreCompact `auto` → precompact (a matcher-less entry would also block
+# Registration: PreCompact `auto` → precompact (a matcher-less entry would also block
 #       `manual`); UserPromptSubmit and PostToolUse `*` → inject; PostCompact,
 #       SessionStart `compact` and SessionEnd → clear (SessionStart without the
 #       `compact` matcher would clear on `resume`);
@@ -1276,6 +1276,34 @@ else
 fi
 
 $check25_pass && pass "soft-limit hooks tracked and registered; CLAUDE_CODE_AUTO_COMPACT_WINDOW=${check25_window:-set}"
+echo ""
+
+# Runs every regression test, so a change to redact(), the read guard or a hook
+# cannot land without its test passing. VALIDATE_RUNNING_TESTS stops a test that
+# calls validate.sh from recursing.
+echo "--- Check 26: Regression tests in Vault/Scripts/tests/ pass ---"
+if [ -n "${VALIDATE_RUNNING_TESTS:-}" ]; then
+    pass "Check 26 skipped — already running inside a regression test"
+else
+    export VALIDATE_RUNNING_TESTS=1
+    check26_pass=true
+    check26_count=0
+    for check26_test in "$PROJECT_ROOT"/Vault/Scripts/tests/*.sh; do
+        if [ ! -f "$check26_test" ]; then
+            fail "no regression tests found in Vault/Scripts/tests/"
+            check26_pass=false
+            break
+        fi
+        check26_count=$((check26_count + 1))
+        if ! check26_out=$( (cd "$PROJECT_ROOT" && bash "$check26_test") 2>&1 ); then
+            check26_last=$(printf '%s\n' "$check26_out" | sed '/^[[:space:]]*$/d' | tail -n 1)
+            fail "${check26_test#"$PROJECT_ROOT"/} failed: ${check26_last:-no output}"
+            check26_pass=false
+        fi
+    done
+    unset VALIDATE_RUNNING_TESTS
+    $check26_pass && pass "All $check26_count regression test(s) pass"
+fi
 echo ""
 
 echo "==================================="

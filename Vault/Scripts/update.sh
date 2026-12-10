@@ -74,7 +74,7 @@ fi
 # Bounded-hang fetch — same speed floor the SessionStart hook uses, so an
 # unreachable origin fails in seconds instead of stalling a session start.
 # The fetch also refuses to prompt, because /update is run by the agent
-# without a terminal as well as by the hook (plan 188). GIT_TERMINAL_PROMPT=0
+# without a terminal as well as by the hook. GIT_TERMINAL_PROMPT=0
 # makes git fail instead of asking, GCM_INTERACTIVE does the same for Git
 # Credential Manager on Windows, and an empty GIT_ASKPASS stops git calling
 # any askpass pop-up helper (GIT_ASKPASS, core.askPass or SSH_ASKPASS); saved-
@@ -173,7 +173,7 @@ else
   fi
 fi
 
-# Unattended only: skip the checkout. The exit-10 guard at Step 3b already
+# Unattended only: skip the checkout. The exit-10 guard near the top already
 # proved HEAD is on local/main, and nothing between there and here moves
 # HEAD — so the checkout is redundant, and worse, it acquires index.lock
 # even when HEAD is already on the target branch. With index.lock held by a
