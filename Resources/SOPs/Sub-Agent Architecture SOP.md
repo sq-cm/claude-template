@@ -130,7 +130,7 @@ AGENTS.md § Parallel Fan-Out sends independent steps out together; this section
 
 **When a todo fails.** Re-dispatch only that todo, with the failure in its Inputs. Its dependents stay `blocked: T<n>`; todos that don't depend on it carry on.
 - The re-dispatch brief states the current state of each path in the todo's Files written: untouched, partly written, or left as the failed run wrote it.
-- Only the Orchestrator resets those paths, with `git restore <path>` (back to the staged state), never to `HEAD`; a file with no staged version is deleted instead. Workers still run no git command that writes.
+- Only the Orchestrator resets those paths, and only paths git doesn't ignore (`git check-ignore -q <path>` fails): `git restore <path>` takes a file back to its staged state, never to `HEAD`, and an untracked file the failed run created is deleted. A git-ignored path (most of `Projects/` and `Chats/`, for example) is never reset or deleted: it has no staged state to go back to, and it may hold work from before the todo ran. The Orchestrator reads the file and the failed worker's reply to state where it stands in the re-dispatch brief, and the re-run worker repairs it from there. If the failed run overwrote earlier work that can't be rebuilt, that goes to the user. Workers still run no git command that writes.
 - If the fault traces to an upstream todo, reopen that todo (status back to `todo`) and re-run it first; everything downstream of it waits again.
 - A second failure of the same todo goes to the user, not to a third dispatch.
 
