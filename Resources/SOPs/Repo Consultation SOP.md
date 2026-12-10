@@ -17,8 +17,8 @@ An empty `INDEX.md` on a fresh clone makes consultation a narrated no-op — nar
 
 ## How to consult
 
-1. **Identify relevant repos** — read `Resources/Git/INDEX.md`. Match the task's domain to tags in the index. Select **max 3 repos**.
-   Doc refs are found via `Resources/Refs/INDEX.md` (same max-3 budget shared across both indexes; match task domain to tags). Git = cloned repositories (code/patterns to read locally); Refs = indexed documentation URLs (retrieved via `ctx_search`; if the local knowledge base is empty on this machine, ask the Orchestrator/user to run `/import-ref` to re-fetch).
+1. **Identify relevant repos** — read `Resources/Git/INDEX.md` (plus `INDEX.local.md` when present). Match the task's domain to tags in the index. Select **max 3 repos**.
+   Doc refs are found via `Resources/Refs/INDEX.md` (plus `INDEX.local.md` when present) (same max-3 budget shared across both indexes; match task domain to tags). Git = cloned repositories (code/patterns to read locally); Refs = indexed documentation URLs (retrieved via `ctx_search`; if the local knowledge base is empty on this machine, ask the Orchestrator/user to run `/import-ref` to re-fetch).
 2. **Read the relevant content** — README and any directly applicable reference files in the selected repos.
 3. **Apply findings** — integrate best-practice guidance into your approach before drafting.
 4. **Narrate the consultation** — state which repos were checked and what was applied (e.g., "Checked `claude-code-best-practice` and `everything-claude-code` — following their hook structure pattern.").
@@ -53,6 +53,6 @@ The same escalation path applies verbatim to `Resources/Refs/` doc-ref guidance;
 
 ## Index location
 
-`Resources/Git/INDEX.md` — maintained by the Senior Researcher when new repos are added.
+`Resources/Git/INDEX.md` — maintained by the Senior Researcher when new repos are added. `Resources/Git/INDEX.local.md`, present only on a teammate clone, holds that machine's own imports and is curated by the clone's own user.
 
-`Resources/Refs/INDEX.md` — maintained by the Senior Researcher when new doc refs are imported (`/import-ref` appends rows; the Senior Researcher curates).
+`Resources/Refs/INDEX.md` — maintained by the Senior Researcher when new doc refs are imported (`/import-ref` appends rows; the Senior Researcher curates). `Resources/Refs/INDEX.local.md`, present only on a teammate clone, holds that machine's own imports and is curated by the clone's own user.
