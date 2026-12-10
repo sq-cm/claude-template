@@ -1,24 +1,9 @@
 #!/usr/bin/env node
-/**
- * extract.mjs — transcript extraction for the review-claudemd skill.
- *
- * Reads Claude Code session transcripts (~/.claude/projects/<project-slug>/*.jsonl),
- * keeps only the behavioural signal (user text, assistant text, tool-call digests),
- * strips hook noise / tool results / thinking mechanically, redacts secret-shaped
- * strings, and writes one plain-text file per session to --out.
- *
- * Zero dependencies. Node 18+.
- *
- * Usage:
- *   node extract.mjs --out <dir> [--count 20] [--min-size 20480]
- *                    [--since YYYY-MM-DD] [--exclude <sessionId>] [--project-dir <path>]
- */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 
-// ---------- args ----------
 const args = process.argv.slice(2);
 function argVal(name, fallback) {
   const i = args.indexOf(name);
@@ -27,8 +12,8 @@ function argVal(name, fallback) {
 const OUT = argVal('--out');
 const COUNT = parseInt(argVal('--count', '20'), 10);
 const MIN_SIZE = parseInt(argVal('--min-size', '20480'), 10);
-const SINCE = argVal('--since', null); // YYYY-MM-DD, filters on file mtime
-const EXCLUDE = argVal('--exclude', null); // current session id (filename stem)
+const SINCE = argVal('--since', null);
+const EXCLUDE = argVal('--exclude', null);
 const PROJECT_DIR = path.resolve(argVal('--project-dir', process.cwd()));
 
 if (!OUT) {
@@ -44,7 +29,6 @@ if (Number.isNaN(MIN_SIZE) || MIN_SIZE < 0) {
   process.exit(1);
 }
 
-// ---------- locate transcript dir ----------
 // Claude Code stores transcripts under ~/.claude/projects/<slug>/ where <slug>
 // is the project path with every non-alphanumeric character replaced by '-'.
 const slug = PROJECT_DIR.replace(/[^a-zA-Z0-9]/g, '-');
@@ -55,7 +39,6 @@ if (!fs.existsSync(convoDir)) {
   process.exit(1);
 }
 
-// ---------- select sessions ----------
 const sinceMs = SINCE ? Date.parse(SINCE) : null;
 if (SINCE && Number.isNaN(sinceMs)) {
   console.error(`error: --since must be YYYY-MM-DD, got: ${SINCE}`);
@@ -79,8 +62,6 @@ if (sessions.length === 0) {
   process.exit(1);
 }
 
-// ---------- redaction ----------
-// Order matters: PEM first (multi-line-ish), then specific token shapes, then generic assignments.
 const REDACTIONS = [
   [/-----BEGIN [A-Z ]+-----[\s\S]*?-----END [A-Z ]+-----/g, '[REDACTED:pem]'],
   [/\bsk-[A-Za-z0-9_-]{10,}\b/g, '[REDACTED:api-key]'],
@@ -90,8 +71,7 @@ const REDACTIONS = [
   [/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9._-]{10,}\b/g, '[REDACTED:jwt]'],
   [/\b(bearer)\s+[A-Za-z0-9._~+/=-]{15,}/gi, '$1 [REDACTED:token]'],
   [/\b((?:api[_-]?key|access[_-]?token|auth[_-]?token|secret|password|passwd|token)\s*[=:]\s*)["']?[^\s"']{8,}/gi, '$1[REDACTED:credential]'],
-  [/\b[A-Fa-f0-9]{48,}\b/g, '[REDACTED:hex]'], // 48+ so 40-char git SHAs survive
-  // Require a '+' or trailing '=' so long paths / URL segments don't false-positive.
+  [/\b[A-Fa-f0-9]{48,}\b/g, '[REDACTED:hex]'],
   [/\b(?=[A-Za-z0-9/]*[+=])[A-Za-z0-9+/]{64,}={0,2}(?![A-Za-z0-9+/=])/g, '[REDACTED:base64]'],
 ];
 function redact(text) {
@@ -100,7 +80,6 @@ function redact(text) {
   return out;
 }
 
-// ---------- noise stripping ----------
 function stripNoise(text) {
   return text
     .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '')
@@ -109,7 +88,6 @@ function stripNoise(text) {
     .trim();
 }
 
-// ---------- tool-call digests ----------
 const TRUNC = 200;
 function firstLine(s) {
   return String(s ?? '').split('\n')[0].slice(0, TRUNC);
@@ -145,17 +123,15 @@ function toolDigest(name, input = {}) {
   }
 }
 
-// ---------- per-session extraction ----------
 fs.mkdirSync(OUT, { recursive: true });
 const manifest = [];
 
 const extracted = [];
 
 for (const s of sessions) {
-  // Whole-file read is fine at observed transcript sizes (≤ a few MB per session).
   const lines = fs.readFileSync(s.file, 'utf8').split('\n').filter(Boolean);
   const out = [];
-  const toolNames = new Map(); // tool_use id → tool name, for digesting user answers
+  const toolNames = new Map();
   for (const raw of lines) {
     let o;
     try {
@@ -182,7 +158,6 @@ for (const s of sessions) {
             const text = stripNoise(b.text ?? '');
             if (text) out.push(`USER: ${text}`);
           } else if (b.type === 'tool_result' && toolNames.get(b.tool_use_id) === 'AskUserQuestion') {
-            // User decisions/answers are prime Missing-lens signal — keep, digested.
             const rc = b.content;
             const text = stripNoise(
               typeof rc === 'string'
@@ -193,7 +168,6 @@ for (const s of sessions) {
             );
             if (text) out.push(`USER (answer): ${text.slice(0, 500)}`);
           }
-          // all other tool_result blocks: dropped
         }
       }
     } else if (o.type === 'assistant') {
@@ -207,33 +181,23 @@ for (const s of sessions) {
           toolNames.set(b.id, b.name);
           out.push(`TOOL: ${b.name} — ${toolDigest(b.name, b.input)}`);
         }
-        // thinking blocks: dropped
       }
     }
-    // every other line type (attachment, system, mode, snapshots, ...): dropped
   }
 
   extracted.push({ session: s, body: redact(out.join('\n\n')) + '\n' });
 }
 
-// ---------- sparse-session filter ----------
-// A raw file can pass --min-size yet extract to almost nothing (tool_result- or
-// sidechain-heavy sessions). Near-empty bodies carry no analytical signal and would
-// also poison prefix-dedupe (a lone "/clear" line prefix-matches everything).
 const MIN_EXTRACTED = 500;
 const sparse = extracted.filter((a) => a.body.length < MIN_EXTRACTED).map((a) => a.session.id);
 const substantive = extracted.filter((a) => a.body.length >= MIN_EXTRACTED);
 
-// ---------- fork/resume dedupe ----------
-// Session forks and resumes duplicate whole histories into new .jsonl files. If one
-// extracted body is a prefix of another (or identical), keep the longer and drop the
-// shorter so the same conversation isn't counted twice as evidence.
+// Session forks and resumes duplicate whole histories into new .jsonl files.
 const dropped = [];
 const kept = substantive.filter((a, ai) => {
   const dup = substantive.some((b, bi) => {
     if (b === a) return false;
-    if (b.body === a.body) return bi < ai; // identical: keep the first (most recent)
-    // slice(0,-1): ignore the trailing newline when prefix-matching
+    if (b.body === a.body) return bi < ai;
     return b.body.length > a.body.length && b.body.startsWith(a.body.slice(0, -1));
   });
   if (dup) dropped.push(a.session.id);
@@ -252,7 +216,6 @@ for (const { session: s, body } of kept) {
   });
 }
 
-// ---------- manifest ----------
 console.log(
   JSON.stringify(
     { transcriptDir: convoDir, sessions: manifest.length, skippedSparse: sparse, droppedForkDuplicates: dropped, files: manifest },
