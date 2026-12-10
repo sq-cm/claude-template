@@ -1,14 +1,6 @@
 #!/usr/bin/env bash
-# soft-limit-inject.sh — UserPromptSubmit (no matcher) and PostToolUse (matcher *)
-# hook. Plan 230 § 229 ruling.
-# While this session's soft-limit flag exists (written by
-# soft-limit-precompact.sh), adds the hand-off instruction as
-# hookSpecificOutput.additionalContext. UserPromptSubmit always emits.
-# PostToolUse is the only route into an autonomous run, throttled: it emits on
-# the first tool call after the flag, then every 10th (counter file
-# <session_id>.count beside the flag).
-# Sub-agents (`agent_id` present), no flag, malformed input or any error →
-# exit 0 with no output. Bash 3.2 / Git Bash safe. Cleared by soft-limit-clear.sh.
+# PostToolUse is the only route into an autonomous run.
+# Sub-agents (`agent_id` present) → exit 0. Bash 3.2 / Git Bash safe.
 
 INPUT=$(cat 2>/dev/null) || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
@@ -21,6 +13,7 @@ case "$SID" in ''|*[!A-Za-z0-9._-]*|.|..) exit 0 ;; esac
 DIR="${CLAUDE_PROJECT_DIR:-.}"
 if command -v cygpath >/dev/null 2>&1; then DIR=$(cygpath -u "$DIR" 2>/dev/null || echo "$DIR"); fi
 FLAG="$DIR/Vault/Logs/.soft-limit/$SID"
+REMIND_EVERY=10
 [ -f "$FLAG" ] || exit 0
 
 case "$EVENT" in
@@ -30,7 +23,7 @@ case "$EVENT" in
     case "$N" in ''|*[!0-9]*) N=0 ;; esac
     N=$((N + 1))
     printf '%s\n' "$N" > "$FLAG.count" 2>/dev/null || exit 0
-    [ $(( (N - 1) % 10 )) -eq 0 ] || exit 0
+    [ $(( (N - 1) % REMIND_EVERY )) -eq 0 ] || exit 0
     ;;
   *) exit 0 ;;
 esac

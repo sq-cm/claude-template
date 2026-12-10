@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
-# load-orchestrator-rules.sh — prints root AGENTS.md (the Orchestrator's rules) into the main session (plan 228).
-# Sub-agents load only CLAUDE.md -> Vault/Rules/all-agents.md; this hook is how the main session gets AGENTS.md.
-# SessionStart re-fires on startup/resume/clear/compact, so the rules survive /compact. Unfenced and unmodified on purpose:
-# the block is binding instruction, not reference data. Prints only if the file reads, is non-empty, contains
-# "## Identity" and header+body is 10,000 bytes or fewer; otherwise prints one loud line telling the session to Read it.
+# SessionStart re-fires on startup/resume/clear/compact, so the rules survive /compact.
 # Must ALWAYS exit 0 — a failing SessionStart hook breaks session startup context loading.
 
 set -u

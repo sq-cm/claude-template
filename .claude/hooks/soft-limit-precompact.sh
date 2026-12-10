@@ -1,16 +1,9 @@
 #!/usr/bin/env bash
-# soft-limit-precompact.sh — PreCompact hook (matcher: auto). Plan 230 § 229 ruling.
-# Blocks proactive auto-compaction once the main session's context sits in the
-# soft-limit band, so nothing is cut off mid-task; soft-limit-inject.sh then
-# tells the session to hand off. Context size = the last real assistant
-# message's usage (input + cache creation + cache read) in the transcript.
-#   In band [SOFT_LIMIT_BLOCK_MIN, SOFT_LIMIT_BLOCK_MAX] (defaults 180000 and
-#   300000) → write Vault/Logs/.soft-limit/<session_id> and exit 2 (block).
-#   Below the band (200k models compact there) or above it (the hard-wall
-#   safeguard on 1M models) → exit 0 and compaction runs.
-# `manual` is never blocked. Sub-agents (`agent_id` present), malformed input,
-# an unreadable transcript or any other error → exit 0: never block by accident.
-# Bash 3.2 / Git Bash safe. Cleared by soft-limit-clear.sh.
+# PreCompact exit 2 blocks auto-compaction.
+# Below MIN (200k models compact there) or above MAX (the hard-wall safeguard
+# on 1M models) compaction runs.
+# Sub-agents (`agent_id` present) → exit 0.
+# Bash 3.2 / Git Bash safe.
 
 INPUT=$(cat 2>/dev/null) || exit 0
 command -v jq >/dev/null 2>&1 || exit 0

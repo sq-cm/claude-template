@@ -1,16 +1,8 @@
 #!/usr/bin/env bash
-# SessionStart hook — report risky or rotting rules in .claude/settings.local.json.
 # MUST always exit 0 (non-zero blocks the session).
-#
-# Report only: never writes to settings.local.json or anywhere else. Silent
-# (fail open) when the file is missing, empty or invalid JSON, when jq is
-# missing, or when nothing is flagged. The only stdout is one top-level
-# {"systemMessage": ...} object: SessionStart's non-JSON stdout becomes model
-# context, so everything else goes to /dev/null. Rule text is never printed.
+# SessionStart's non-JSON stdout becomes model context, so the only stdout is
+# one {"systemMessage": ...} object and everything else goes to /dev/null.
 # bash 3.2 safe (macOS): no mapfile, associative arrays or ${var,,}.
-# Opt-out: CLAUDE_PERMISSION_HYGIENE=quiet silences every category except
-# the maintainer-bypass check. Guidance: Resources/SOPs/Sub-Agent
-# Architecture SOP.md § Auto mode and permissions. Plan 142.
 
 set -u
 
@@ -31,12 +23,6 @@ case "$(uname -s 2>/dev/null)" in
   *) OS=posix ;;
 esac
 
-# One jq program classifies every rule. Line 1: total, mid-command wildcards,
-# broad interpreter/VCS, maintainer bypass, foreign paths, duplicates. Each
-# further line is a native `//` path candidate with one leading slash
-# stripped (`//c/...` becomes `/c/...` on Windows), cut to the directory
-# before the first glob character, for bash to test with [ -e ].
-# Regexes use \A and \z so a multi-line rule cannot match on an inner line.
 PROG='
 def inner: if startswith("Bash(") and endswith(")") then .[5:-1] else null end;
 def strip_tail:
@@ -119,7 +105,6 @@ fi
 
 FLAGGED=""
 add() {
-  # add <count> <singular> <plural>
   [ "$1" -gt 0 ] || return 0
   if [ "$1" -eq 1 ]; then ITEM="1 $2"; else ITEM="$1 $3"; fi
   if [ -z "$FLAGGED" ]; then FLAGGED="$ITEM"; else FLAGGED="$FLAGGED, $ITEM"; fi
