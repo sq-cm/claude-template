@@ -2,7 +2,7 @@
 
 # validate.sh — Template Vault Consistency Checker
 #
-# Runs 23 read-only checks to verify the vault's structural invariants.
+# Runs 24 read-only checks to verify the vault's structural invariants.
 # Call before committing template changes to surface drift early.
 #
 # Usage:
@@ -32,8 +32,11 @@
 #   Check 14 — REQUIRED_KEYS plugin flag maps to a disabled plugin (F21(f) coupling), or no tier2_plugin_* key extracted
 #   Check 16 — output-style missing name/description frontmatter, or duplicate style name
 #   Check 18 — shell script fails bash -n syntax parse
-#   Check 21 — tracked CLAUDE.md (bar .claude/agents/) not an @AGENTS.md stub, or no sibling AGENTS.md;
+#   Check 21 — tracked folder-tier CLAUDE.md (bar .claude/agents/) not an @AGENTS.md stub, or no sibling AGENTS.md;
+#              root CLAUDE.md not exactly @Vault/Rules/all-agents.md, or that file untracked;
 #              tracked AGENTS.md with no tracked sibling CLAUDE.md stub
+#   Check 24 — AGENTS.md over 9,000 characters; load-orchestrator-rules.sh missing, untracked,
+#              or not registered under SessionStart in settings.json
 #
 # WARN → non-fatal, exit unaffected:
 #   Check 4  — unmapped @{Token} in Projects/ or Vault/Memory/Notes/ (minus known-benign allowlist)
@@ -184,7 +187,7 @@ echo ""
 #
 # Two passes:
 #   (a) Governance files (.claude/, Resources/ excl. Demos, AGENTS.md root and
-#       folder-tier, README.md) → FAIL
+#       folder-tier, Vault/Rules/all-agents.md, README.md) → FAIL
 #   (b) Projects/ and Vault/Memory/Notes/ → WARN
 # ──────────────────────────────────────────────────────────────────────────────
 echo "--- Check 4: @{Token} references resolve to known YAML tokens ---"
@@ -206,8 +209,10 @@ if [ ! -d "$DEMOS_DIR" ]; then
 fi
 
 # Governance sources: .claude/, Resources/ (excluding Demos/), AGENTS.md (root and
-# folder-tier — Resources/SOPs/AGENTS.md is covered by the Resources/ grep), README.md.
-# Root/folder-tier CLAUDE.md files are one-line @AGENTS.md stubs (Check 21).
+# folder-tier — Resources/SOPs/AGENTS.md is covered by the Resources/ grep),
+# Vault/Rules/all-agents.md (shared rules, plan 228), README.md.
+# Root CLAUDE.md imports Vault/Rules/all-agents.md; folder-tier CLAUDE.md files are
+# one-line @AGENTS.md stubs (Check 21).
 # Use -E regex only, never -P (Odin correction 7 applies here too: no GNU -P in Git Bash)
 governance_tokens=$(
     {
@@ -215,6 +220,7 @@ governance_tokens=$(
         grep -rEho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/Resources/" \
             --exclude-dir="$(basename "$DEMOS_DIR")" 2>/dev/null
         grep -Eho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/AGENTS.md" \
+            "$PROJECT_ROOT/Vault/Rules/all-agents.md" \
             "$PROJECT_ROOT/Vault/Memory/AGENTS.md" \
             "$PROJECT_ROOT/Projects/Template/03 Deliverables/AGENTS.md" 2>/dev/null
         grep -Eho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/README.md" 2>/dev/null
@@ -365,7 +371,7 @@ echo ""
 # Check 6 — internal markdown links resolve to existing files
 #
 # Sources: AGENTS.md (root and folder-tier; Resources/SOPs/AGENTS.md via the SOP
-# glob), README.md, CHANGELOG.md, Vault/README.md, Resources/SOPs/*.md,
+# glob), Vault/Rules/all-agents.md, README.md, CHANGELOG.md, Vault/README.md, Resources/SOPs/*.md,
 # .claude/skills/**/*.md, .claude/agents/*.md (top-level), Resources/Onboarding/**/*.md
 # Extract ](relative/path) links, URL-decode %20→space.
 # Skip http/https/mailto and pure-anchor (#…) links.
@@ -419,6 +425,7 @@ check_links_file() {
 
 link_check_sources=(
     "$PROJECT_ROOT/AGENTS.md"
+    "$PROJECT_ROOT/Vault/Rules/all-agents.md"
     "$PROJECT_ROOT/Vault/Memory/AGENTS.md"
     "$PROJECT_ROOT/Projects/Template/03 Deliverables/AGENTS.md"
     "$PROJECT_ROOT/README.md"
@@ -564,7 +571,7 @@ echo ""
 #     strings (hooks and statusLine alike) must exist relative to repo root.
 #     A renamed hook otherwise fails silently at session start — the same
 #     silent-failure class as the #98 CRLF bug. → FAIL
-# (b) Every `/name` prose reference in AGENTS.md and .claude/hooks/*.sh should
+# (b) Every `/name` prose reference in AGENTS.md, Vault/Rules/all-agents.md and .claude/hooks/*.sh should
 #     resolve to .claude/commands/<name>.md, a .claude/skills/<name>/ dir, or a
 #     known built-in. → WARN only (prose legitimately names plugin skills).
 # (c) Every .claude/commands/*.md must open with a YAML frontmatter block
@@ -629,9 +636,10 @@ done
 
 $check9_pass && pass "All settings.json script references resolve and all command files carry description: frontmatter"
 
-# WARN pass: `/name` prose references in AGENTS.md and hook scripts
+# WARN pass: `/name` prose references in AGENTS.md, Vault/Rules/all-agents.md and hook scripts
 BUILTIN_COMMANDS="clear model config context usage fast"
 command_refs=$(grep -Eho '`/[a-z][a-z0-9-]+`' "$PROJECT_ROOT/AGENTS.md" \
+    "$PROJECT_ROOT/Vault/Rules/all-agents.md" \
     "$PROJECT_ROOT/.claude/hooks/"*.sh 2>/dev/null | sed 's/`//g; s|^/||' | sort -u)
 while IFS= read -r cmd; do
     [ -z "$cmd" ] && continue
@@ -1464,8 +1472,9 @@ echo ""
 # Check 20 — locale-severity sites out of lockstep
 #
 # Plan 120 (PR #323) put four files in lockstep on locale severity: the
-# Output Locale SOP § QA severity table owns the rule; AGENTS.md § Output
-# Locale, QA Gate SOP § Locale check and Quinn's persona each carry a one-line
+# Output Locale SOP § QA severity table owns the rule; Vault/Rules/all-agents.md
+# § Output Locale (moved from AGENTS.md by plan 228), QA Gate SOP § Locale check
+# and Quinn's persona each carry a one-line
 # summary and (the latter two) a "§ QA severity" pointer. Check 6 resolves
 # ](…) links, not § pointers, so a renamed heading or a trimmed summary would
 # pass every existing check. This pins: the owner heading exists once, the
@@ -1481,7 +1490,7 @@ OL_SOP="$PROJECT_ROOT/Resources/SOPs/Output Locale SOP.md"
 QA_SOP="$PROJECT_ROOT/Resources/SOPs/QA Gate SOP.md"
 QA_PERSONA="$PROJECT_ROOT/.claude/agents/qa-compliance-reviewer.md"
 check20_pass=true
-for f in "$OL_SOP" "$QA_SOP" "$QA_PERSONA" "$PROJECT_ROOT/AGENTS.md"; do
+for f in "$OL_SOP" "$QA_SOP" "$QA_PERSONA" "$PROJECT_ROOT/Vault/Rules/all-agents.md"; do
     if [ ! -f "$f" ]; then
         warn "Check 20 skipped — ${f#$PROJECT_ROOT/} missing (tracked file; investigate)"
         check20_pass=false
@@ -1503,10 +1512,10 @@ if $check20_pass; then
         check20_pass=false
     fi
     # Leg 3: the three summaries each carry the carve-out AND a block word
-    ls_claude_line=$(grep 'verifies against the declared locale' "$PROJECT_ROOT/AGENTS.md")
+    ls_claude_line=$(grep 'verifies against the declared locale' "$PROJECT_ROOT/Vault/Rules/all-agents.md")
     ls_qa_section=$(awk '/^## Locale check/{p=1;next} /^## /{p=0} p' "$QA_SOP")
     ls_persona_line=$(grep 'Locale check' "$QA_PERSONA")
-    for ls_site in "AGENTS.md § Output Locale|$ls_claude_line" "QA Gate SOP § Locale check|$ls_qa_section" "Quinn persona Locale check|$ls_persona_line"; do
+    for ls_site in "all-agents.md § Output Locale|$ls_claude_line" "QA Gate SOP § Locale check|$ls_qa_section" "Quinn persona Locale check|$ls_persona_line"; do
         ls_name=${ls_site%%|*}; ls_text=${ls_site#*|}
         if [ -z "$ls_text" ]; then
             warn "Check 20: $ls_name anchor not found — the summary moved or its anchor wording changed"
@@ -1536,6 +1545,10 @@ echo ""
 # CLAUDE.md exists. Content drifting back into a stub would be read by Claude
 # Code but missed by every AGENTS.md-reading check above (and by other agents).
 # Exception: .claude/agents/CLAUDE.md stays a real instructions file.
+# Root exception (plan 228): root CLAUDE.md is exactly `@Vault/Rules/all-agents.md`
+# (shared rules every agent loads) and that file must be tracked; root AGENTS.md
+# reaches the main session through .claude/hooks/load-orchestrator-rules.sh instead
+# (Check 24). Folder-tier stubs keep the `@AGENTS.md` rule.
 # Reverse leg: every tracked AGENTS.md has a tracked sibling CLAUDE.md stub.
 #
 # git ls-files, not find: Projects/ is git-ignored but Projects/Template/ is
@@ -1552,6 +1565,17 @@ while IFS= read -r -d '' stub_rel; do
     check21_file_count=$((check21_file_count + 1))
     check21_stubs+="$stub_rel"$'\n'
     stub_dir=$(dirname "$stub_rel")
+    if [ "$stub_rel" = "CLAUDE.md" ]; then
+        if [ "$(tr -d '\r' < "$PROJECT_ROOT/CLAUDE.md")" != "@Vault/Rules/all-agents.md" ]; then
+            fail "CLAUDE.md (root) is not exactly '@Vault/Rules/all-agents.md' — shared rules go in Vault/Rules/all-agents.md"
+            check21_pass=false
+        fi
+        if [ -z "$(git -C "$PROJECT_ROOT" ls-files -- 'Vault/Rules/all-agents.md' 2>/dev/null)" ]; then
+            fail "Vault/Rules/all-agents.md is not tracked — root CLAUDE.md imports nothing"
+            check21_pass=false
+        fi
+        continue
+    fi
     if [ "$(tr -d '\r' < "$PROJECT_ROOT/$stub_rel")" != "@AGENTS.md" ]; then
         fail "$stub_rel is not a one-line '@AGENTS.md' stub — move its content into $stub_dir/AGENTS.md"
         check21_pass=false
@@ -1582,7 +1606,7 @@ if [ "$check21_file_count" -eq 0 ]; then
     check21_pass=false
 fi
 
-$check21_pass && pass "All $check21_file_count tracked CLAUDE.md stubs import a sibling AGENTS.md, and every tracked AGENTS.md has one"
+$check21_pass && pass "All $check21_file_count tracked CLAUDE.md stubs import their target (root: Vault/Rules/all-agents.md; folder-tier: sibling AGENTS.md), and every tracked AGENTS.md has one"
 echo ""
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -1689,6 +1713,69 @@ else
     [ -n "$check23_unregistered" ] && echo "  Check 23 note — not registered on this machine, not checked:$check23_unregistered"
     $check23_pass && [ "$check23_checked" -gt 0 ] && pass "All $check23_checked registered marketplace key(s) in settings.json match their registered names"
 fi
+echo ""
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Check 24 — Orchestrator rules hook: AGENTS.md size, hook tracked and registered
+#
+# Plan 228: root CLAUDE.md imports only Vault/Rules/all-agents.md, so the
+# Orchestrator's rules (root AGENTS.md) reach the main session solely through
+# .claude/hooks/load-orchestrator-rules.sh on SessionStart. Three legs, all FAIL:
+#   (a) AGENTS.md is 9,000 characters or fewer — counted as characters, not
+#       bytes (Claude Code counts characters). The hook itself refuses anything
+#       over 10,000 bytes, so this leaves headroom for the header line and for
+#       multi-byte characters. No python3 → falls back to bytes (bytes ≥
+#       characters, so the fallback can only over-report, never miss).
+#   (b) the hook file exists and is tracked (an untracked hook never ships);
+#   (c) settings.json registers it under hooks.SessionStart (jq; grep fallback).
+# Syntax is Check 18's job (bash -n), so no executable check here.
+# ──────────────────────────────────────────────────────────────────────────────
+echo "--- Check 24: Orchestrator rules hook (AGENTS.md size, hook tracked and registered) ---"
+check24_pass=true
+CHECK24_AGENTS="$PROJECT_ROOT/AGENTS.md"
+CHECK24_HOOK_REL=".claude/hooks/load-orchestrator-rules.sh"
+CHECK24_MAX_CHARS=9000
+
+if [ ! -f "$CHECK24_AGENTS" ]; then
+    fail "AGENTS.md missing — the Orchestrator rules hook has nothing to load"
+    check24_pass=false
+else
+    if command -v python3 >/dev/null 2>&1; then
+        check24_chars=$(python3 -c 'import sys; print(len(open(sys.argv[1], encoding="utf-8", newline="").read()))' "$CHECK24_AGENTS" 2>/dev/null)
+        check24_unit="characters"
+    fi
+    if [ -z "${check24_chars:-}" ]; then
+        check24_chars=$(wc -c < "$CHECK24_AGENTS" | tr -d ' ')
+        check24_unit="bytes (python3 unavailable)"
+    fi
+    if [ "$check24_chars" -gt "$CHECK24_MAX_CHARS" ]; then
+        fail "AGENTS.md is $check24_chars $check24_unit, over the $CHECK24_MAX_CHARS limit — move shared rules to Vault/Rules/all-agents.md"
+        check24_pass=false
+    fi
+fi
+
+if [ ! -f "$PROJECT_ROOT/$CHECK24_HOOK_REL" ]; then
+    fail "$CHECK24_HOOK_REL missing — the main session never receives AGENTS.md"
+    check24_pass=false
+elif [ -z "$(git -C "$PROJECT_ROOT" ls-files -- "$CHECK24_HOOK_REL" 2>/dev/null)" ]; then
+    fail "$CHECK24_HOOK_REL is not tracked — it will not ship"
+    check24_pass=false
+fi
+
+if [ ! -f "$SETTINGS_FILE" ]; then
+    fail "settings.json missing — cannot confirm $CHECK24_HOOK_REL is registered"
+    check24_pass=false
+elif command -v jq >/dev/null 2>&1; then
+    if [ -z "$(jq -r '.hooks.SessionStart[]?.hooks[]?.command // empty' "$SETTINGS_FILE" 2>/dev/null | grep -F 'load-orchestrator-rules.sh')" ]; then
+        fail "settings.json does not register $CHECK24_HOOK_REL under hooks.SessionStart"
+        check24_pass=false
+    fi
+elif ! awk '/"SessionStart"/{p=1} p && /load-orchestrator-rules\.sh/{f=1} END{exit !f}' "$SETTINGS_FILE"; then
+    fail "settings.json does not register $CHECK24_HOOK_REL under SessionStart (grep fallback; jq unavailable)"
+    check24_pass=false
+fi
+
+$check24_pass && pass "AGENTS.md is $check24_chars $check24_unit (limit $CHECK24_MAX_CHARS); $CHECK24_HOOK_REL is tracked and registered under SessionStart"
 echo ""
 
 # ──────────────────────────────────────────────────────────────────────────────

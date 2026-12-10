@@ -48,7 +48,7 @@ Every request goes to the Orchestrator first, who hands it to the right speciali
 - `AGENTS.md` — the orchestrator's brain; defines the Orchestrator's rules, the hiring pipeline, checkpoint protocol, and the active team roster
 - `.claude/agents/[role].md` — each team member's persona: identity, expertise, constraints, relationships
 - `Resources/SOPs/` — standard operating procedures for checkpoints, repo consultation, project folder structure, theming
-- `Vault/Scripts/validate.sh` — 23 read-only consistency checks (roster ↔ theme map, persona pins, links, CHANGELOG ↔ PRs); run before every template PR
+- `Vault/Scripts/validate.sh` — 24 read-only consistency checks (roster ↔ theme map, persona pins, links, CHANGELOG ↔ PRs); run before every template PR
 - `Vault/Memory/` — persistent memory: `context.md` (this clone, git-ignored) and `MEMORY.md` (shipped index); each project also carries its own `CONTEXT.md` and `HISTORY.md`
 - `.claude/skills/` — reusable skill modules: brainstorming, html-deliverable, HyperFrames video rendering, the /teach tutor, cinema prompt skills, and more; see `.claude/skills/README.md` for the full catalog
 - `.claude/output-styles/` — optional reply styles (ELI5, ASD-STE100) switched with the built-in `/output-style` command; a style reshapes how replies read but yields to skills and project rules, and wins over the caveman plugin's register
@@ -193,7 +193,7 @@ Claude - TEMPLATE/
 │   ├── Plans/                         ← /improve audit plans (git-ignored)
 │   └── Scripts/                       ← validate.sh — the consistency checker
 ├── AGENTS.md                          ← orchestrator rules (roster: Vault/Memory/theme-name-map.md)
-├── CLAUDE.md                          ← stub (@AGENTS.md) so Claude Code loads it
+├── CLAUDE.md                          ← stub (@Vault/Rules/all-agents.md): rules for every agent
 ├── README.md                          ← this file
 ├── CHANGELOG.md                       ← shipped-change log (upgrade reference)
 ├── install.sh / install.bat           ← installer scripts for new team members
