@@ -20,7 +20,7 @@ Ask where the rule is true, then place it at the narrowest tier that still cover
 
 ## Load semantics
 
-Last verified 06/09/2026 (Claude Code 2.1.263):
+Verified 06/07/2026; the `.claude/` result last re-tested 06/09/2026 (Claude Code 2.1.263):
 
 - **Not injected at session start.** Zero per-session cost while the folder is untouched.
 - **Injected on Read.** The first Read of any file in the folder attaches the folder's `CLAUDE.md` (a stub whose `@AGENTS.md` import carries the content) to that tool result — in the main session and identically for a dispatched sub-agent on its own Read.
