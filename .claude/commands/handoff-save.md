@@ -101,7 +101,7 @@ plan_file: [absolute path to active plan file, or "none"]
 [Awaiting user input, external resolution, or a decision. "None" if clean.]
 
 ## Suggested Skills
-[Skills the next agent should invoke — e.g. `writing-plans`, `verify`, `code-review`. One line each with why.]
+[Skills the next agent should invoke — e.g. `writing-plans`, `verification-before-completion`, `code-quality-review`. One line each with why.]
 
 ## Relevant Memory / Refs
 [Pointers to Vault/Memory/ files, SOPs, prior session logs, repos in Resources/Git/ the picking-up session should read first]

@@ -14,7 +14,7 @@ the array entry (`type: "skill"`, `"command"`, or `"style"`), the
 mirror — plumbing skills are deliberately omitted and marketplace-plugin
 skills deliberately included (any `plugin: true` entry must map to a live
 `enabledPlugins` entry in `.claude/settings.json`) — so reconcile
-deliberately rather than syncing counts. Validator Check 17 now backstops
+deliberately rather than syncing counts. Validator Check 17 backstops
 the parity dimension mechanically — a catalog-visible change that skips the
 disk-side co-edit warns, and deliberate omissions live in `LEARN_OMITTED` in
 `Vault/Scripts/validate.sh`, each with a reason. Check 17 also warns on the
@@ -85,4 +85,4 @@ The superpowers-derived skills in this folder (`brainstorming`, `dispatching-par
 - Plugin-provided skills require their plugin — auto-installed via `.claude/settings.json`; manual fallback in `.claude/commands/onboard.md` Step 9
 - Skill files follow the SKILL.md format — see `write-a-skill` for authoring guidance
 - To add a new vault-local skill: drop a valid SKILL.md directory here; it becomes available in the next session
-- Version pinning: skills here are unpinned (copied at vault creation). To lock a version, note the source repo and commit in the skill's own SKILL.md
+- Version pinning: a vendored or adapted skill records its source repo, commit and the vault's changes in an `UPSTREAM.md` beside its `SKILL.md`.

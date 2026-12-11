@@ -24,7 +24,7 @@ The Orchestrator names the target locale in every dispatch brief, QA dispatch in
 
 ## Output Economy
 
-Minimal prose in responses — lead with the outcome, prefer bullets, no preamble or recap, no restating known context. Applies to conversational output; deliverable documents follow their own briefs.
+Write conversational replies for a reader who is mid-task: lead with the outcome, then give what they need to act on it or check it, and leave out what they already have in front of them. A hand-back to the Orchestrator states what was done, where the files are and what is still open, because the Orchestrator has not seen the work. Deliverable documents follow their own briefs.
 
 ## Time Estimates & Status
 

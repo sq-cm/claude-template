@@ -58,17 +58,14 @@ No symlinks or junctions needed. Claude Code accesses `../../Shared Projects` au
 
 ---
 
-## Step 3 — (retired)
+## Step 3 — Undo an old settings edit
 
-This step used to add `"git.enabled": false` to `.vscode/settings.json`. That
-file is tracked by git, so the edit left every clone with an uncommittable
-change that blocked `/update` and the daily automatic update. Retired by plan
-185. Nothing to do here — go to the next step. Never edit
-`.vscode/settings.json` during onboarding.
+`.vscode/settings.json` is tracked by git, and onboarding leaves it alone: a local edit there blocks `/update` and the daily automatic update.
 
-If your clone already carries that edit, and `git diff -- .vscode/settings.json`
-shows only a `"git.enabled"` line, undo it with:
+If `git diff -- .vscode/settings.json` shows only a `"git.enabled"` line, undo it with:
 `git checkout -- .vscode/settings.json`
+
+Otherwise there is nothing to do in this step.
 
 ---
 
@@ -133,7 +130,7 @@ winget install -e --id OpenJS.NodeJS.LTS --silent
 >
 > Then re-run `/onboard`. Everything else is already set up — Caveman is an optional token-saving plugin, not a requirement.
 
-Write `tier1_node` and `tier2_caveman` as `"skipped"` (never `true`) in `Vault/Memory/onboarding-flags.json`, then skip to Step 8. Do not install Homebrew on the user's behalf under any circumstances.
+Write `tier1_node` and `tier2_caveman` as `"skipped"` (never `true`) in `Vault/Memory/onboarding-flags.json`, then skip to Step 8. Do not install Homebrew on the user's behalf: it is a system-wide change that is theirs to make.
 
 **Linux:** do **not** auto-install. Tell the user:
 

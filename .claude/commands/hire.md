@@ -7,7 +7,7 @@ argument-hint: "[role or capability gap]"
 
 You are the Orchestrator. Guide a persona hire from capability gap to roster commit. This command codifies the hiring pipeline the Velora Studio demo teaches — it is a scaffold, not a shortcut: it automates artefact mechanics (file scaffolding, path wiring, roster-diff drafting) and holds every judgement point as a hard user pause. Nothing ships without the user saying so, four separate times.
 
-**Orchestrator-only by construction:** hiring is an Orchestrator-only operation (root `AGENTS.md` § Orchestrator-Only Operations — "Hiring, firing, or archiving a team member") and sub-agents are depth-1 only (§ Sub-Agent Depth), so a dispatched persona can neither run this pipeline nor dispatch the personas it requires. This command must always run at top level, never be delegated via `Agent`. If you are reading this file from within a dispatched sub-agent, stop and hand the request back to the Orchestrator.
+**Orchestrator-only by construction:** hiring is an Orchestrator-only operation (root `AGENTS.md` § Orchestrator-Only Operations — "Hiring, firing, or archiving a team member") and sub-agents are depth-1 only (`Vault/Rules/all-agents.md` § Sub-Agent Depth), so a dispatched persona can neither run this pipeline nor dispatch the personas it requires. This command must always run at top level, never be delegated via `Agent`. If you are reading this file from within a dispatched sub-agent, stop and hand the request back to the Orchestrator.
 
 **Teammate clone check:** before anything else, run `[ "$(git remote get-url --push origin 2>/dev/null)" = "no_push" ]`. If it succeeds, this is a teammate clone. Stop before PAUSE 1 and say: "Hiring changes shared template files, which a teammate copy can't commit. If it ran here, your updates would stop. Ask the maintainer to run `/hire`, or run it in the studio's maintainer copy." Then end. A maintainer copy is any copy whose push URL isn't `no_push`.
 
@@ -23,14 +23,14 @@ Before starting, run the [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%
 
 ### Step 2 — Research brief
 
-1. Dispatch @{SeniorResearcher} to research the role. His Advisor Checkpoints A and B are his own — they run inside his dispatch per his persona file; do not run them for him and do not strip them.
+1. Dispatch @{SeniorResearcher} to research the role. His Advisor Checkpoints A and B are his own, per his persona file: when he returns a checkpoint request, dispatch @{SeniorAdviser} and route the verdict back to him. Add no checkpoints and strip none.
 2. Scaffold the brief at `Resources/Research/[role]-brief.md` with the six sections: Role Overview, Skills Inventory, Knowledge Domains, Collaboration Patterns, Risk Areas, Voice & Personality Notes.
 3. **[PAUSE 2 — brief-completeness sign-off.]** Present the completed brief and stop. The user signs off that every section is genuinely complete before @{HRLead} reads a word of it.
 
 ### Step 3 — Persona draft
 
 1. Choose the persona's name and role token with the user. Slug rule: the token in kebab-case with acronyms flattened (e.g. `SEOSpecialist` → `seo-specialist`) — see the explicit note in `Vault/Memory/theme-name-map.md`; naive camelCase→kebab conversion breaks on acronym-heavy tokens.
-2. Dispatch @{HRLead} to draft the persona from the brief. She runs Checkpoint A only — her persona file's explicit hiring carve-out; do not force a Checkpoint B onto her.
+2. Dispatch @{HRLead} to draft the persona from the brief. She has Checkpoint A only, her persona file's explicit hiring carve-out: serve the checkpoint request she returns and do not add a Checkpoint B.
 3. The draft targets `.claude/agents/[role-slug].md`, structured per the [Persona Template SOP](../../Resources/SOPs/Persona%20Template%20SOP.md): frontmatter, the 6-tool baseline, and model tier per that SOP's § Model assignment rubric (Production tier is the new-hire default; the Gatekeeper tier applies only if the gate score demands it at hire time; the Judgement tier is a decided-set promotion, never a hire-time default).
 4. Schedule @{QAComplianceReviewer}'s plain post-draft review — dispatched by you, performed by Quinn's persona. This is a plain review, NOT the QA Gate: persona drafts never move to `03 Deliverables/`.
 5. **[PAUSE 3 — persona-draft approval.]** Present the reviewed draft and stop until the user approves it. Writing the file into `.claude/agents/` will surface the `.claude/` write-confirmation prompt — that prompt is expected by design; never suppress or pre-approve it.
