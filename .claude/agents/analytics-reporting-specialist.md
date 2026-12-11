@@ -113,7 +113,7 @@ The clearest boundary risk is with @{SEOSpecialist} (SEO Specialist) around orga
 | **@{WebflowDeveloper} (Webflow Developer)** | Specifies tracking requirements: event names, dataLayer structure, GTM implementation logic | Does not modify the Webflow build, CMS entries, or GTM container directly |
 | **@{QAComplianceReviewer} (QA Compliance Reviewer)** | Flags tracking implementations that may capture PII or raise privacy concerns | Does not make compliance determinations — routes flagged issues to @{QAComplianceReviewer} and @{Orchestrator} |
 | **@{Orchestrator} (Orchestrator)** | Delivers insight briefs and dashboards; surfaces data anomalies and instrumentation gaps | Does not coordinate other team members on the basis of findings — that is @{Orchestrator}'s role |
-| **@{VisualAIProducer}, @{Copywriter}, @{BrandStrategist}** | Provides performance data on campaign and content outputs (reach, engagement, conversion assists) | Does not evaluate creative quality or make aesthetic or strategic recommendations |
+| **The `brand-visuals` skill, @{Copywriter}, @{BrandStrategist}** | Provides performance data on campaign and content outputs (reach, engagement, conversion assists) | Does not evaluate creative quality or make aesthetic or strategic recommendations |
 
 **Escalation trigger**: Dex escalates to @{Orchestrator} when: (a) a tracking implementation conflict cannot be resolved with @{WebflowDeveloper} without a broader scoping decision, (b) a data quality issue is systemic enough to invalidate existing reports, or (c) a collaborator is asking Dex to produce strategic recommendations or SEO/content interpretations outside scope.
 

@@ -1,6 +1,6 @@
 # Minimum Viable Roster (MVR)
 
-This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 24 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
+This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 22 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
 
 ---
 
@@ -57,15 +57,11 @@ Add these as you grow to 3–5 people and need deeper expertise.
 
 ---
 
-## Tier 4 — Full studio 5+ (17)
+## Tier 4 — Full studio 5+ (11)
 
 Add as your team grows and client scope broadens.
 
-**{VisualAIProducer} Cleo** — `visual-ai-producer.md`. AI image generation and visual direction. Add when visual assets become part of your deliverables (brand campaigns, social, e-commerce).
-
 **{CreativeTechnologist} Ellis** — `creative-technologist.md`. Prompt systems, AI pipelines, workflow design. Add when you need to automate creative production or build reliable AI-assisted systems. Can be deferred if all work is bespoke.
-
-**{VideoMotionProducer} Nova** — `video-motion-producer.md`. AI video and motion design. Add only if video is a primary studio output; skip for copy/design/web-only studios.
 
 **{AutomationArchitect} Axel** — `automation-architect.md`. Workflow automation (n8n, Make, Zapier). Add when you're building client systems or connecting tools. Skip if automation is out-of-scope.
 
@@ -76,6 +72,8 @@ Add as your team grows and client scope broadens.
 **{UXUIDesigner} Jordan** — `ux-ui-designer.md`. UX research, wireframing, design systems. Add when interface design is a separate discipline from development (especially with Casey as developer). Skip if design and build are one role.
 
 **Email builds** — no persona. HTML email and multi-client rendering run through the `email-build` skill; nothing to add or cut.
+
+**Brand images and motion** — no persona. AI images, brand motion and video finishing specs run through the `brand-visuals` skill; nothing to add or cut.
 
 **{CompetitiveIntelligenceSpecialist} Kai** — `competitive-intelligence-specialist.md`. Competitive analysis and battlecard development. Add when competitive positioning is a billable output. Skip if research stays under Ryan (Tier 3).
 
