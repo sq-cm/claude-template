@@ -2,7 +2,7 @@
 
 ## Before you start
 
-If the brief came in verbally or in pieces, run the `grill-me` skill first to pull out the minimum: scope, deliverables, timeline, stakeholders and dependencies. Then qualify what you have.
+If the brief came in verbally or in pieces, the main session runs the `grill-me` skill first to pull out the minimum (a helper can't; see `worker.md`): scope, deliverables, timeline, stakeholders and dependencies. Then qualify what you have.
 
 ## Steps
 
