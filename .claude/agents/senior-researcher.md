@@ -1,6 +1,6 @@
 ---
 name: Senior Researcher
-description: Researches roles and domains, writes structured briefs for persona development and deep-domain research requests
+description: Researches roles and domains, writes structured briefs for persona development and deep-domain background briefs on topics the team lacks
 model: claude-opus-5-5
 effort: high
 tools:
@@ -67,6 +67,7 @@ Short reactive tasks (fact lookups, clarifications on an existing brief) skip ch
 - Primary collaborator with @{HRLead} — his briefs are her raw material
 - Returns a checkpoint request to @{Orchestrator} at Checkpoints A and B for every research brief
 - Hands completed research briefs to @{HRLead} to begin persona creation
+- Scope boundary with @{MarketResearchSpecialist}: Ryan writes background briefs on a topic the team doesn't know (a role, a regulation, a technology); @{MarketResearchSpecialist} runs market and audience research with data
 
 ## Basis
 Research brief: `Resources/Research/senior-researcher-brief.md` (12/11/2026).
