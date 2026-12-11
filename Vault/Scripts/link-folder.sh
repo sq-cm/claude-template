@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Link outside folders into Work/ (plan 240-2). Backs the /link-folder skill.
+# Link outside folders into Workspace/ (plans 240-2, 241). Backs the /link-folder skill.
 #   bash Vault/Scripts/link-folder.sh add <path> <name>
 #   bash Vault/Scripts/link-folder.sh list
 #   bash Vault/Scripts/link-folder.sh remove <name>
 # Safety: the target must be an existing folder outside the repo; a name that
-# already exists in Work/ is never reused; remove deletes only a link, never a
+# already exists in Workspace/ is never reused; remove deletes only a link, never a
 # real folder and never anything inside the linked folder.
 # macOS/Linux use symlinks. Windows (Git Bash) uses junctions; that path is
 # untested.
@@ -13,7 +13,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd -P)"
-WORK="$PROJECT_ROOT/Work"
+WORKSPACE="$PROJECT_ROOT/Workspace"
 
 case "$(uname -s 2>/dev/null)" in
   MINGW*|MSYS*|CYGWIN*) OS=win ;;
@@ -42,7 +42,7 @@ fold() {
 # is_link PATH: a symlink, or (Windows) a junction that resolves elsewhere.
 is_link() {
   [ -L "$1" ] && return 0
-  [ "$OS" = win ] && [ -d "$1" ] && [ "$(cd "$1" && pwd -P)" != "$(cd "$WORK" && pwd -P)/${1##*/}" ] && return 0
+  [ "$OS" = win ] && [ -d "$1" ] && [ "$(cd "$1" && pwd -P)" != "$(cd "$WORKSPACE" && pwd -P)/${1##*/}" ] && return 0
   return 1
 }
 
@@ -58,8 +58,9 @@ check_name() {
     -*) refuse "A name can't start with \"-\". Please pick another name." ;;
     */*|*\\*) refuse "A name can't contain a slash (/ or \\). Please pick a single name, for example \"Shared Projects\"." ;;
   esac
-  [ "$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')" = projects ] \
-    && refuse "\"$name\" is reserved for the vault's own Projects folder. Please pick another name."
+  case "$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')" in
+    projects|chats|inbox) refuse "\"$name\" is reserved for the vault's own Projects, Chats and Inbox folders. Please pick another name." ;;
+  esac
   return 0
 }
 
@@ -77,7 +78,7 @@ cmd_add() {
       '\\'*|//*)
         say "\"$path\" is a network folder. Windows can only link it with a command that needs admin rights or Developer Mode turned on."
         say "To do it yourself, open Command Prompt as administrator and run:"
-        say "  mklink /D \"$(winpath "$WORK")\\$name\" \"$path\""
+        say "  mklink /D \"$(winpath "$WORKSPACE")\\$name\" \"$path\""
         exit 1 ;;
     esac
   fi
@@ -95,29 +96,29 @@ cmd_add() {
     "$t/"*) refuse "\"$path\" contains this vault. Linking it would loop back on itself, so please pick a folder outside the vault." ;;
   esac
 
-  mkdir -p "$WORK" || refuse "I couldn't create the Work folder."
-  if [ -e "$WORK/$name" ] || [ -L "$WORK/$name" ]; then
-    refuse "Work/ already has something called \"$name\". Nothing was changed. Please pick another name, or remove the old link first."
+  mkdir -p "$WORKSPACE" || refuse "I couldn't create the Workspace folder."
+  if [ -e "$WORKSPACE/$name" ] || [ -L "$WORKSPACE/$name" ]; then
+    refuse "Workspace/ already has something called \"$name\". Nothing was changed. Please pick another name, or remove the old link first."
   fi
 
   if [ "$OS" = win ]; then
-    cmd //c mklink //J "$(winpath "$WORK/$name")" "$(winpath "$target")" >/dev/null \
+    cmd //c mklink //J "$(winpath "$WORKSPACE/$name")" "$(winpath "$target")" >/dev/null \
       || refuse "Windows couldn't create the link. Nothing else was changed."
   else
-    ln -s "$target" "$WORK/$name" || refuse "I couldn't create the link. Nothing else was changed."
+    ln -s "$target" "$WORKSPACE/$name" || refuse "I couldn't create the link. Nothing else was changed."
   fi
 
-  say "Linked: Work/$name → $target"
-  say "Edits made through Work/$name change the real folder. The link stays on this computer only and git ignores it."
+  say "Linked: Workspace/$name → $target"
+  say "Edits made through Workspace/$name change the real folder. The link stays on this computer only and git ignores it."
 }
 
 cmd_list() {
   local entry name found=0
-  [ -d "$WORK" ] || { say "No linked folders in Work/ yet."; return 0; }
+  [ -d "$WORKSPACE" ] || { say "No linked folders in Workspace/ yet."; return 0; }
   shopt -s nullglob dotglob
-  for entry in "$WORK"/*; do
+  for entry in "$WORKSPACE"/*; do
     name="${entry##*/}"
-    [ "$name" = Projects ] && continue
+    case "$name" in Projects|Chats|Inbox) continue ;; esac
     is_link "$entry" || continue
     found=1
     if [ -e "$entry" ]; then
@@ -126,25 +127,25 @@ cmd_list() {
       say "  $name → $(link_target "$entry")  (broken: that folder can't be found)"
     fi
   done
-  [ "$found" = 1 ] || say "No linked folders in Work/ yet."
+  [ "$found" = 1 ] || say "No linked folders in Workspace/ yet."
   return 0
 }
 
 cmd_remove() {
   local name="$1" link
   check_name "$name"
-  link="$WORK/$name"
+  link="$WORKSPACE/$name"
   if [ ! -e "$link" ] && [ ! -L "$link" ]; then
-    refuse "There's nothing called \"$name\" in Work/. Run list to see your links."
+    refuse "There's nothing called \"$name\" in Workspace/. Run list to see your links."
   fi
-  is_link "$link" || refuse "Work/$name is a real folder, not a link, so I left it alone. Nothing was changed."
+  is_link "$link" || refuse "Workspace/$name is a real folder, not a link, so I left it alone. Nothing was changed."
 
   if [ "$OS" = win ]; then
     cmd //c rmdir "$(winpath "$link")" >/dev/null || refuse "Windows couldn't remove the link. Nothing else was changed."
   else
     rm -- "$link" || refuse "I couldn't remove the link. Nothing else was changed."
   fi
-  say "Removed the link Work/$name. The folder it pointed to hasn't been touched."
+  say "Removed the link Workspace/$name. The folder it pointed to hasn't been touched."
 }
 
 case "${1:-}" in

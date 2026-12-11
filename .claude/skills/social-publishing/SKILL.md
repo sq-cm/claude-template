@@ -62,7 +62,7 @@ Before starting, get these. If any are missing, ask for them first: publishing w
 - **Follow the brand.** Voice comes from @{BrandStrategist}; visual direction from @{CreativeDirector}. Flag drift; don't redefine either.
 - **Scheduling tools:** if you override a tool's suggested time, write down when and why.
 - **Don't hold a post for perfect conditions.** Flag the blocker clearly and move.
-- **Where files go.** Inside a project, packages and calendars go to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Inbox/`. Nothing goes to `03 Deliverables/` before the QA Gate.
+- **Where files go.** Inside a project, packages and calendars go to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Workspace/Inbox/`. Nothing goes to `03 Deliverables/` before the QA Gate.
 - **Locale.** Prose follows the project's `locale:` in its `CONTEXT.md` (absent → `en-AU`). The main session looks it up and names it in a helper's kickoff. Approved copy stays exactly as supplied except for platform truncation.
 
 ## When to hand off

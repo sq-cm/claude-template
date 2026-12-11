@@ -42,7 +42,7 @@ Maintainers/ops: see [Resources/Onboarding/SETUP.md](Resources/Onboarding/SETUP.
 
 ![How a request moves through the team: message → Orchestrator → specialist → checkpoints → QA Gate → deliverable](Resources/Assets/how-it-works.svg)
 
-Every request goes to the Orchestrator first, who hands it to the right specialist. Durable work then passes Senior Adviser checkpoints and a QA Gate (PASS, FLAGGED or BLOCKED) before it lands in `03 Deliverables/`, while small, reversible work is done by the main session itself and lands in `02 Working/` — or, when a `/chat` workspace is active, into that chat's `outputs/`.
+Every request goes to the Orchestrator first, who hands it to the right specialist. Durable work then passes Senior Adviser checkpoints and a QA Gate (PASS, FLAGGED or BLOCKED) before it lands in `03 Deliverables/`, while small, reversible work is done by the main session itself and lands in `02 Working/` — or, when a `/chat` folder is active, into that chat's `outputs/`.
 
 **Key files:**
 - `AGENTS.md` — the orchestrator's brain; defines the Orchestrator's rules, the hiring pipeline, checkpoint protocol, and the active team roster
@@ -157,12 +157,12 @@ Claude - TEMPLATE/
 │   ├── output-styles/                 ← reply styles (ELI5, ASD-STE100); switch with /output-style
 │   ├── skills/                        ← 42 reusable skill modules (see its README.md)
 │   └── settings.json                  ← permissions, hooks, enabledPlugins
-├── Chats/                             ← per-conversation workspaces, created via /chat (git-ignored)
-├── Inbox/                             ← Personal/ and Team/ scratch, staging for unrouted material (git-ignored)
-├── Work/                              ← your work (git-ignored except Projects/Template/)
+├── Workspace/                         ← your work, notes and chats (git-ignored except the Template and READMEs)
 │   ├── Projects/
 │   │   ├── YYYY-MM-DD-<name>/         ← one folder per piece of work; CONTEXT.md + HISTORY.md travel with it
 │   │   └── Template/                  ← blank project scaffold (copy when starting new work)
+│   ├── Chats/                         ← per-conversation folders, created via /chat
+│   ├── Inbox/                         ← your scratchpad (Notes.md) and staging for unrouted material
 │   └── <linked folder>                ← optional links to outside folders, made with /link-folder
 ├── Resources/
 │   ├── Assets/                        ← shared images and demo assets

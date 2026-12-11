@@ -1,6 +1,6 @@
 # Chats
 
-Lightweight per-conversation workspaces — one folder per intentional conversation, sitting between a full project and a loose note.
+Lightweight per-conversation folders — one folder per intentional conversation, sitting between a full project and a loose note.
 
 ## What goes here
 
@@ -23,6 +23,6 @@ Flat. Chat folders are siblings; there are no subfolders beyond each chat's own 
 ## Notes
 
 - Chat folders are created only via `/chat` — never by hand, never automatically
-- Git-ignored and local to your clone, like `Work/Projects/`; this README is the only tracked file here
+- Git-ignored and local to your clone, like `Workspace/Projects/`; this README is the only tracked file here
 - Chats never become projects — they spawn them through the normal approval flow and keep a pointer line
 - Full rules: [Chats SOP](../Resources/SOPs/Chats%20SOP.md)

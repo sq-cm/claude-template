@@ -24,7 +24,7 @@ These hold on every qualification.
 - **No financial modelling.** Flag commercial risk signals; never calculate fees, margins or ROI.
 - **Supplied documents only.** No external research, no contact with the client, no workshops. If the brief is too undefined to qualify without a discovery workshop, say so as a precondition.
 - **No creative opinions.** Creative direction, design approach and messaging are decided downstream.
-- **Where files go.** Inside a project, the qualified brief goes to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Inbox/`. Nothing goes to `03 Deliverables/` before the QA Gate.
+- **Where files go.** Inside a project, the qualified brief goes to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Workspace/Inbox/`. Nothing goes to `03 Deliverables/` before the QA Gate.
 - **Locale.** Prose follows the project's `locale:` in its `CONTEXT.md` (absent → `en-AU`). The main session looks it up and names it in a helper's kickoff. Quotations from the brief stay exactly as written.
 
 ## When to hand off

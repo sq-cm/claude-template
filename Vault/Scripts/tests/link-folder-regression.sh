@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Regression test for Vault/Scripts/link-folder.sh (plan 240-2).
+# Regression test for Vault/Scripts/link-folder.sh (plans 240-2, 241).
 # Runs a copy of the script inside a throwaway temp repo, with throwaway
-# target folders; the real repo's Work/ is never touched. POSIX only: the
+# target folders; the real repo's Workspace/ is never touched. POSIX only: the
 # Windows junction path is not exercised here.
 
 set -u
@@ -15,8 +15,8 @@ T="$(cd "$T" && pwd -P)"
 trap 'rm -rf "$T"' EXIT
 
 D="$T/repo"
-W="$D/Work"
-mkdir -p "$D/Vault/Scripts" "$W/Projects" "$W/Real Folder" "$T/home/Drive Folder" \
+W="$D/Workspace"
+mkdir -p "$D/Vault/Scripts" "$W/Projects" "$W/Chats" "$W/Inbox" "$W/Real Folder" "$T/home/Drive Folder" \
   "$T/targets/Shared Projects/Client A" "$T/targets/rel" "$T/targets/gone"
 cp "$SRC_SCRIPT" "$D/Vault/Scripts/"
 echo keep > "$W/Real Folder/note.md"
@@ -44,16 +44,17 @@ check() { if eval "$2"; then ok "$1"; else bad "$1" "failed: $2"; fi; }
 
 # add: happy paths.
 run add "$T/targets/Shared Projects" "Shared Projects"
-expect "add: absolute path with spaces" 0 "Linked: Work/Shared Projects"
+expect "add: absolute path with spaces" 0 "Linked: Workspace/Shared Projects"
 check "add: link points at the target" '[ -L "$W/Shared Projects" ] && [ "$(readlink "$W/Shared Projects")" = "$T/targets/Shared Projects" ]'
 check "add: contents visible through link" '[ -f "$W/Shared Projects/Client A/brief.md" ]'
+check "add: nothing created in an old Work/ folder" '[ ! -e "$D/Work" ]'
 
 run add "~/Drive Folder" Drive
-expect "add: ~ expanded" 0 "Linked: Work/Drive"
+expect "add: ~ expanded" 0 "Linked: Workspace/Drive"
 check "add: ~ link resolves to home folder" '[ "$(readlink "$W/Drive")" = "$T/home/Drive Folder" ]'
 
 run add targets/rel Rel
-expect "add: relative path" 0 "Linked: Work/Rel"
+expect "add: relative path" 0 "Linked: Workspace/Rel"
 check "add: relative path stored absolute" '[ "$(readlink "$W/Rel")" = "$T/targets/rel" ]'
 
 # add: bad targets.
@@ -83,6 +84,15 @@ run add "$T/targets/rel" Projects
 expect "name: Projects refused" 1 "reserved"
 run add "$T/targets/rel" projects
 expect "name: projects (any case) refused" 1 "reserved"
+run add "$T/targets/rel" Chats
+expect "name: Chats refused" 1 "reserved"
+run add "$T/targets/rel" cHaTs
+expect "name: chats (any case) refused" 1 "reserved"
+run add "$T/targets/rel" Inbox
+expect "name: Inbox refused" 1 "reserved"
+run add "$T/targets/rel" INBOX
+expect "name: inbox (any case) refused" 1 "reserved"
+check "name: reserved folders untouched" '[ ! -L "$W/Chats" ] && [ ! -L "$W/Inbox" ] && [ ! -e "$W/Chats/rel" ] && [ ! -e "$W/Inbox/rel" ]'
 run add "$T/targets/rel" .
 expect "name: . refused" 1 "can't be used as a name"
 run add "$T/targets/rel" ..
@@ -93,7 +103,7 @@ run add "$T/targets/rel" 'a\b'
 expect "name: backslash refused" 1 "can't contain a slash"
 run add "$T/targets/rel" -rf
 expect "name: leading dash refused" 1 "can't start with"
-check "name: no stray entries in Work/" '[ "$(ls -A "$W" | wc -l | tr -d " ")" = 5 ]'
+check "name: no stray entries in Workspace/" '[ "$(ls -A "$W" | wc -l | tr -d " ")" = 7 ]'
 
 # list, including a broken link.
 ln -s "$T/targets/gone" "$W/Gone"
@@ -103,6 +113,7 @@ expect "list: shows a link and its target" 0 "Shared Projects → $T/targets/Sha
 expect "list: marks a broken link" 0 "Gone → $T/targets/gone  (broken"
 case "$OUT" in *"Real Folder"*) bad "list: skips real folders" "$OUT" ;; *) ok "list: skips real folders" ;; esac
 case "$OUT" in *"  Projects"*) bad "list: skips Projects" "$OUT" ;; *) ok "list: skips Projects" ;; esac
+case "$OUT" in *"  Chats"*|*"  Inbox"*) bad "list: skips Chats and Inbox" "$OUT" ;; *) ok "list: skips Chats and Inbox" ;; esac
 
 # remove.
 run remove "Shared Projects"
@@ -120,6 +131,9 @@ expect "remove: missing name refused" 1 "nothing called"
 run remove Projects
 expect "remove: Projects refused" 1 "reserved"
 check "remove: Projects untouched" '[ -d "$W/Projects" ] && [ ! -L "$W/Projects" ]'
+run remove inbox
+expect "remove: Inbox (any case) refused" 1 "reserved"
+check "remove: Inbox untouched" '[ -d "$W/Inbox" ] && [ ! -L "$W/Inbox" ]'
 
 run remove Drive
 run remove Rel

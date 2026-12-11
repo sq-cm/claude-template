@@ -74,7 +74,7 @@ This role sits at the intersection of business operations and AI capability. The
 
 Concrete outputs this role produces:
 
-- **Workflow JSON exports** — n8n and Make scenario exports as `.json` files, version-controlled and stored in `Work/Projects/[project]/automations/`
+- **Workflow JSON exports** — n8n and Make scenario exports as `.json` files, version-controlled and stored in `Workspace/Projects/[project]/automations/`
 - **Pipeline architecture diagrams** — visual flow maps (Mermaid, Whimsical, or draw.io) showing triggers, nodes, data flow, and failure paths
 - **Integration maps** — a living document listing all active integrations: platform, trigger type, destination, data fields passed, owner, last verified date
 - **Runbooks** — per-automation documentation: what it does, what triggers it, what it produces, how to manually invoke or recover it if it fails

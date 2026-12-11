@@ -30,7 +30,7 @@ A full production runs them in that order: bible, characters, locations, continu
 These hold on every AI-film job, on top of whatever the upstream skill says.
 
 - **Prompts only.** The output is text. A person pastes it into Higgsfield with the references attached. Never run a generation, upload a reference or call a Higgsfield tool.
-- **Where files go.** Inside a project, every file is saved to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Inbox/`. A save path an upstream skill names (such as `/mnt/user-data/outputs/`) is replaced by this rule. Nothing goes to `03 Deliverables/` before the QA Gate.
+- **Where files go.** Inside a project, every file is saved to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Workspace/Inbox/`. A save path an upstream skill names (such as `/mnt/user-data/outputs/`) is replaced by this rule. Nothing goes to `03 Deliverables/` before the QA Gate.
 - **Locale.** Documents and chat prose follow the project's `locale:` in its `CONTEXT.md` (absent → `en-AU`). The main session looks it up and names it in each helper kickoff; a helper never looks it up itself. Text inside a prompt's code block stays exactly as the upstream skill writes it.
 - **Brand names.** Describe garments, products and vehicles by what is visible. A real brand name goes into a prompt only when the user supplies it and either confirms the rights or accepts the risk.
 - **Names.** A character's name carries no identity in a prompt, so describe the character instead. The exception is a saved Higgsfield asset: use an Element handle or a trained character's name exactly as the user gives it.

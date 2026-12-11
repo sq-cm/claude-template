@@ -211,8 +211,8 @@ if git rebase main >/dev/null 2>&1; then
   if [ -f "Vault/Scripts/migrate-notes-to-inbox.sh" ]; then
     bash Vault/Scripts/migrate-notes-to-inbox.sh --hook
   fi
-  if [ -f "Vault/Scripts/migrate-projects-to-work.sh" ]; then
-    bash Vault/Scripts/migrate-projects-to-work.sh --hook
+  if [ -f "Vault/Scripts/migrate-to-workspace.sh" ]; then
+    bash Vault/Scripts/migrate-to-workspace.sh --hook
   fi
 
   exit 0

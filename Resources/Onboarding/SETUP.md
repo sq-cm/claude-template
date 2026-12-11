@@ -66,7 +66,7 @@ This automatically blocks push to the upstream template repo (your instance is y
 
 The template flows one direction: maintainer → upstream → your clone. Your clone is read-only for template files.
 
-- **Editable** — `Chats/`, `Inbox/`, `Work/Projects/` (all gitignored — your work lives here), plus any folders you link into `Work/` with `/link-folder` (an edit there changes the linked folder itself)
+- **Editable** — `Workspace/` (gitignored — your projects, chats and inbox live here), including any folders you link into it with `/link-folder` (an edit there changes the linked folder itself)
 - **Not editable for commit** — everything else (AGENTS.md, CLAUDE.md, `.claude/agents/`, SOPs, settings, etc.)
 
 `.githooks/pre-commit` blocks any commit touching paths outside the editable zone. `.githooks/pre-push` blocks all pushes. If you genuinely need a template change, propose it to the maintainer.
@@ -146,7 +146,7 @@ See `Resources/SOPs/Theme SOP.md` for the full workflow.
 
 This anchors your local memory for future sessions.
 
-`Inbox/Personal/Notes.md` was created the same way, from the tracked sample (`Resources/Onboarding/Notes.example.md`), by whichever ran first on your clone — the SessionStart onboarding hook (which also backfills it on an already-onboarded clone), `install.sh` / `install.bat`, or `/onboard` — and it is your personal scratchpad, git-ignored, yours to edit freely, and never overwritten once it exists.
+`Workspace/Inbox/Notes.md` was created the same way, from the tracked sample (`Resources/Onboarding/Notes.example.md`), by whichever ran first on your clone — the SessionStart onboarding hook (which also backfills it on an already-onboarded clone), `install.sh` / `install.bat`, or `/onboard` — and it is your personal scratchpad, git-ignored, yours to edit freely, and never overwritten once it exists.
 
 > **`context.md` vs `MEMORY.md`.** `context.md` is your clone's **local** team memory — git-ignored, the write target for the bootstrap entry above and for `/memory-reconcile`. `MEMORY.md` is the shipped, git-tracked **vault-operations index**, maintainer-curated and the same for every install. Never hand-edit `MEMORY.md` for local facts — doing so causes rebase conflicts on `/update`. Both files load into context every prompt.
 

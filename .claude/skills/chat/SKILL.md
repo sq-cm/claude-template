@@ -1,6 +1,6 @@
 ---
 name: chat
-description: Start, resume, list, or save a per-conversation chat workspace under Chats/ — a dated folder holding a CHAT.md running log, plus an outputs/ directory created lazily the first time a file is actually produced. Handles /chat (start new), /chat NAME (resume by name), /chat load (resume the most recent), /chat list (one line per chat), and /chat save (rewrite the pickup brief before clearing context). Use when the user invokes /chat. Explicit invocation tool — do not fire automatically on ordinary requests. Not a shortcut past grill-me or plan mode; a chat changes only where files land.
+description: Start, resume, list, or save a per-conversation chat folder under Workspace/Chats/ — a dated folder holding a CHAT.md running log, plus an outputs/ directory created lazily the first time a file is actually produced. Handles /chat (start new), /chat NAME (resume by name), /chat load (resume the most recent), /chat list (one line per chat), and /chat save (rewrite the pickup brief before clearing context). Use when the user invokes /chat. Explicit invocation tool — do not fire automatically on ordinary requests. Not a shortcut past grill-me or plan mode; a chat changes only where files land.
 disable-model-invocation: true
 argument-hint: "list | load | save | <chat name> | (empty = start new)"
 ---
@@ -18,12 +18,12 @@ run `load`. Empty argument means start a new chat. Any other argument is a resum
 
 ## 2. Start new — `/chat`
 
-If `Chats/` already holds chat folders, list them first, one line each (name + status), and ask once
+If `Workspace/Chats/` already holds chat folders, list them first, one line each (name + status), and ask once
 whether to create a new chat or resume an existing one. This is an anti-duplicate reminder, not a
 gate — ask once, then act on the answer.
 
 On create: take a short chat name from the user, or derive one from the request and confirm it in the
-same breath. Create `Chats/[YYMMDD] [Chat Name]/CHAT.md` from the template below. Do **not** create
+same breath. Create `Workspace/Chats/[YYMMDD] [Chat Name]/CHAT.md` from the template below. Do **not** create
 `outputs/` — it is made lazily, the first time a file actually lands. Mark the chat active for this
 session.
 
@@ -43,7 +43,7 @@ acting on it. Then mark the chat active.
 
 ## 4. Resume most recent — `/chat load`
 
-Resolve to the chat whose `CHAT.md` has the newest modification time (`ls -t` equivalent). If `Chats/`
+Resolve to the chat whose `CHAT.md` has the newest modification time (`ls -t` equivalent). If `Workspace/Chats/`
 is missing or empty, say so and stop. Same read-whole, confirm, and re-test rules as step 3.
 
 ## 5. List — `/chat list`
@@ -71,7 +71,7 @@ context and that `/chat load` brings them back.
 A chat stays active from invocation until the session ends. While it is:
 
 - Standalone small-work file output (AGENTS.md § Default Mode) lands in the chat's `outputs/`, not
-  `Inbox/`, and a one-line note of it is appended to `CHAT.md § Log`. In-project work is unaffected — it still goes
+  `Workspace/Inbox/`, and a one-line note of it is appended to `CHAT.md § Log`. In-project work is unaffected — it still goes
   to that project's `02 Working/`.
 - Log entries are appended as work happens: what was asked, what was decided, what was produced,
   with file paths.
@@ -93,7 +93,7 @@ status: active
 # [Chat Name]
 
 ## Projects spawned
-<!-- Pointer lines to Work/Projects/ folders this chat spawned. "None yet." until one exists. -->
+<!-- Pointer lines to Workspace/Projects/ folders this chat spawned. "None yet." until one exists. -->
 None yet.
 
 ## Pickup

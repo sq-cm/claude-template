@@ -36,7 +36,7 @@ A hiring pipeline exercise. Velora Studio has a paid media campaign to run — a
 ## How to start
 Tell the Orchestrator: *"I want to run the Velora Studio hiring demo for a paid media specialist."*
 
-**Work in a copy.** Before any work, the Orchestrator copies this folder into `Work/Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - Velora Studio - Hire Paid Media Specialist" Work/Projects/`, skipped if `Work/Projects/Demo - Velora Studio - Hire Paid Media Specialist/` already exists). Every path in "What you need to complete" means the copy, not this folder.
+**Work in a copy.** Before any work, the Orchestrator copies this folder into `Workspace/Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - Velora Studio - Hire Paid Media Specialist" Workspace/Projects/`, skipped if `Workspace/Projects/Demo - Velora Studio - Hire Paid Media Specialist/` already exists). Every path in "What you need to complete" means the copy, not this folder.
 
 The Orchestrator will confirm the gap and route to the Senior Researcher first, then the HR Lead.
 

@@ -1,6 +1,6 @@
 # SOP — Project Folder Creation
 
-**Purpose:** Define when and how a project folder is created under `Work/Projects/`.
+**Purpose:** Define when and how a project folder is created under `Workspace/Projects/`.
 **Audience:** The Orchestrator (routing), all working personas.
 **Status:** Active. Owned by the Orchestrator.
 
@@ -45,14 +45,14 @@ Before routing work into an existing foldered project, the Orchestrator reads th
 Client or campaign work uses:
 
 ```
-Work/Projects/[YYMMDD] [Client or Campaign Name] - [Deliverable Type]/
+Workspace/Projects/[YYMMDD] [Client or Campaign Name] - [Deliverable Type]/
 ```
 
 Examples:
 ```
-Work/Projects/260417 WellJoy - SEO Audit/
-Work/Projects/260417 AISA - CyberCon Countdown Embed/
-Work/Projects/260417 Su-Bridge - Hero Banner/
+Workspace/Projects/260417 WellJoy - SEO Audit/
+Workspace/Projects/260417 AISA - CyberCon Countdown Embed/
+Workspace/Projects/260417 Su-Bridge - Hero Banner/
 ```
 
 - Use the date the project folder is created (YYMMDD)
@@ -64,13 +64,13 @@ Work/Projects/260417 Su-Bridge - Hero Banner/
 Work on the vault/template itself or studio operations (audits, infrastructure, SOP/persona work, tooling) — anything with no external client or campaign — uses:
 
 ```
-Work/Projects/YYYY-MM-DD-kebab-slug/
+Workspace/Projects/YYYY-MM-DD-kebab-slug/
 ```
 
 Examples:
 ```
-Work/Projects/2026-07-05-vault-audit/
-Work/Projects/2026-07-06-context-creep-audit/
+Workspace/Projects/2026-07-05-vault-audit/
+Workspace/Projects/2026-07-06-context-creep-audit/
 ```
 
 - ISO date (folder creation date) + short kebab-case slug, matching the `Vault/Memory/Notes/` convention.
@@ -82,17 +82,17 @@ Work/Projects/2026-07-06-context-creep-audit/
 
 ### Grandfather clause — HISTORY.md
 
-Project folders created before `HISTORY.md` shipped carry no `HISTORY.md` — no proactive backfill. Seed the skeleton (from `Work/Projects/Template/HISTORY.md`) on first touch: the first project-tagged `/memory-reconcile` for that project, or — seeded by the Orchestrator before routing — the first work dispatched into it, whichever comes first.
+Project folders created before `HISTORY.md` shipped carry no `HISTORY.md` — no proactive backfill. Seed the skeleton (from `Workspace/Projects/Template/HISTORY.md`) on first touch: the first project-tagged `/memory-reconcile` for that project, or — seeded by the Orchestrator before routing — the first work dispatched into it, whichever comes first.
 
 ### Grandfather clause — CONTEXT.md
 
-Project folders created before `CONTEXT.md` shipped carry none — no proactive backfill. Seed the skeleton (from `Work/Projects/Template/CONTEXT.md`) on first touch: the first project-tagged `/memory-reconcile` for that project, or the Orchestrator before routing the first work into it, whichever comes first. Both arms follow the same procedure.
+Project folders created before `CONTEXT.md` shipped carry none — no proactive backfill. Seed the skeleton (from `Workspace/Projects/Template/CONTEXT.md`) on first touch: the first project-tagged `/memory-reconcile` for that project, or the Orchestrator before routing the first work into it, whichever comes first. Both arms follow the same procedure.
 
 The seed is atomic with the **carve** of the old-shape `HISTORY.md`: snapshot the file, copy its `## Live state` content and its surviving operative gotchas (including obvious heading variants such as `## Gotchas carried in`) into the fresh `CONTEXT.md`, then delete those zones from `HISTORY.md` — copy first, delete last, so an interrupted carve leaves two copies rather than none. Zones holding only skeleton comments are deleted without copying; sections outside the two carve zones stay in `HISTORY.md` untouched. Full mechanics — zone matching, dedup, snapshot path, post-delete verification — live in [Memory Protocol SOP](Memory%20Protocol%20SOP.md) § Project-scoped memory.
 
 ### Grandfather clause — README.md
 
-Project folders created before the project `README.md` shipped carry no `README.md` — no proactive backfill. Seed the skeleton (from `Work/Projects/Template/README.md`) on first touch: the Orchestrator seeds it before routing the first work dispatched into that folder.
+Project folders created before the project `README.md` shipped carry no `README.md` — no proactive backfill. Seed the skeleton (from `Workspace/Projects/Template/README.md`) on first touch: the Orchestrator seeds it before routing the first work dispatched into that folder.
 
 ---
 
@@ -101,7 +101,7 @@ Project folders created before the project `README.md` shipped carry no `README.
 The Orchestrator creates the minimum structure needed. A typical project folder:
 
 ```
-Work/Projects/[project name]/
+Workspace/Projects/[project name]/
 ├── README.md           ← living snapshot (what this project is now)
 ├── CONTEXT.md          ← current truths (locale, vocabulary, live state, operative gotchas)
 ├── HISTORY.md          ← project-scoped memory (append-only decision log)
@@ -114,11 +114,11 @@ Numeric prefixes enforce workflow order in alphabetical file listings — Briefs
 
 Not every project needs all three. The Orchestrator creates only what the task requires; gaps are fine (e.g., a copy-only project may have just `02 Working/`). Numbers stay fixed — they signal pipeline position, not presence.
 
-`03 Deliverables/` also carries a folder-tier `AGENTS.md` plus its `CLAUDE.md` stub — both ship with `Work/Projects/Template/`, so every new project folder inherits them. See [Folder-Tier CLAUDE.md SOP](Folder-Tier%20CLAUDE.md%20SOP.md) for load semantics and governance. Where `03 Deliverables/` is added to an existing project folder later, copy both files in from `Work/Projects/Template/03 Deliverables/`.
+`03 Deliverables/` also carries a folder-tier `AGENTS.md` plus its `CLAUDE.md` stub — both ship with `Workspace/Projects/Template/`, so every new project folder inherits them. See [Folder-Tier CLAUDE.md SOP](Folder-Tier%20CLAUDE.md%20SOP.md) for load semantics and governance. Where `03 Deliverables/` is added to an existing project folder later, copy both files in from `Workspace/Projects/Template/03 Deliverables/`.
 
-`CONTEXT.md` and `HISTORY.md` ship with `Work/Projects/Template/` as blank skeletons, copied into every new project folder at creation. Together they are project-scoped memory, self-contained and written in place by `/memory-reconcile` — see [Memory Protocol SOP](Memory%20Protocol%20SOP.md) § Project-scoped memory for the write mechanics; this SOP governs only the folder-lifecycle side.
+`CONTEXT.md` and `HISTORY.md` ship with `Workspace/Projects/Template/` as blank skeletons, copied into every new project folder at creation. Together they are project-scoped memory, self-contained and written in place by `/memory-reconcile` — see [Memory Protocol SOP](Memory%20Protocol%20SOP.md) § Project-scoped memory for the write mechanics; this SOP governs only the folder-lifecycle side.
 
-`README.md` also ships with `Work/Projects/Template/` as a blank skeleton, copied in alongside the pair at creation. It is authored by a human or persona at kickoff and edited as the project evolves.
+`README.md` also ships with `Workspace/Projects/Template/` as a blank skeleton, copied in alongside the pair at creation. It is authored by a human or persona at kickoff and edited as the project evolves.
 
 ### README vs CONTEXT vs HISTORY boundary
 
@@ -143,11 +143,11 @@ One word up top; the detail in the current-truths file.
 
 ## Template subfolder
 
-`Work/Projects/Template/` is reserved as a blank scaffold for reference. The Orchestrator never uses it as a working project folder — always create a new named folder. It also carries the blank `README.md`, `HISTORY.md` and `CONTEXT.md` skeletons that seed every new project folder.
+`Workspace/Projects/Template/` is reserved as a blank scaffold for reference. The Orchestrator never uses it as a working project folder — always create a new named folder. It also carries the blank `README.md`, `HISTORY.md` and `CONTEXT.md` skeletons that seed every new project folder.
 
 ## Demo projects
 
-The template originals of the demo projects (for learning the system) live under `Resources/Onboarding/Demos/`. Before any work on a demo, the Orchestrator copies its folder into `Work/Projects/`, so the originals stay untouched. The index is in [Resources/Onboarding/Demos/README.md](../Onboarding/Demos/README.md).
+The template originals of the demo projects (for learning the system) live under `Resources/Onboarding/Demos/`. Before any work on a demo, the Orchestrator copies its folder into `Workspace/Projects/`, so the originals stay untouched. The index is in [Resources/Onboarding/Demos/README.md](../Onboarding/Demos/README.md).
 
 ---
 
@@ -163,7 +163,7 @@ When retiring any project, document, persona, brief, or other artefact, move it 
 
 Rules:
 
-- Preserve original folder structure inside `Vault/Archive/`. A retired project at `Work/Projects/Foo/` moves to `Vault/Archive/Projects/Foo/`. A retired persona at `.claude/agents/foo.md` moves to `Vault/Archive/.claude/agents/foo.md`. Numeric prefixes on subfolders (`01 Briefs/` etc.) are preserved on archive — do not strip.
+- Preserve original folder structure inside `Vault/Archive/`. A retired project at `Workspace/Projects/Foo/` moves to `Vault/Archive/Projects/Foo/`. A retired persona at `.claude/agents/foo.md` moves to `Vault/Archive/.claude/agents/foo.md`. Numeric prefixes on subfolders (`01 Briefs/` etc.) are preserved on archive — do not strip.
 - `README.md` travels inside the folder automatically — no separate handling needed.
 - `CONTEXT.md` and `HISTORY.md` travel inside the folder automatically — no separate handling needed. The project's one-line pointer in `Vault/Memory/context.md` (which targets `CONTEXT.md`) demotes (is removed) at the next `/memory-reconcile` once the project is no longer active.
 - `Vault/Archive/` must exist before first use. The repo ships with a `.keep` file.
