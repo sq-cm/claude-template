@@ -1307,6 +1307,39 @@ else
 fi
 echo ""
 
+# The sub-agent guard is the hook backstop for depth 1: it must be tracked and
+# registered under PreToolUse for each tool it blocks (matcher split on `|`).
+echo "--- Check 27: Sub-agent guard hook (tracked, registered for Agent, Task and session tools) ---"
+check27_pass=true
+check27_rel=".claude/hooks/subagent-session-guard.sh"
+if [ ! -f "$PROJECT_ROOT/$check27_rel" ]; then
+    fail "$check27_rel missing — sub-agents can dispatch and start sessions unchecked"
+    check27_pass=false
+elif [ -z "$(git -C "$PROJECT_ROOT" ls-files -- "$check27_rel" 2>/dev/null)" ]; then
+    fail "$check27_rel is not tracked — it will not ship"
+    check27_pass=false
+fi
+
+if [ ! -f "$SETTINGS_FILE" ]; then
+    fail "settings.json missing — cannot confirm the sub-agent guard is registered"
+    check27_pass=false
+elif command -v jq >/dev/null 2>&1; then
+    for check27_tool in Agent Task mcp__ccd_session__start_session mcp__ccd_session__hand_off_to_session; do
+        if [ -z "$(jq -r --arg t "$check27_tool" '
+              .hooks.PreToolUse[]? | select((.matcher // "") | split("|") | index($t))
+              | .hooks[]?.command // empty' "$SETTINGS_FILE" 2>/dev/null | grep -F "subagent-session-guard.sh")" ]; then
+            fail "settings.json does not register subagent-session-guard.sh under hooks.PreToolUse for $check27_tool"
+            check27_pass=false
+        fi
+    done
+elif ! grep -qF "subagent-session-guard.sh" "$SETTINGS_FILE"; then
+    fail "settings.json does not mention subagent-session-guard.sh (grep fallback; jq unavailable)"
+    check27_pass=false
+fi
+
+$check27_pass && pass "sub-agent guard tracked and registered for Agent, Task and the session tools"
+echo ""
+
 echo "==================================="
 if [ "$fail_count" -gt 0 ] && [ "$warn_count" -gt 0 ]; then
     echo -e "${RED}RESULT: FAIL${NC} ($fail_count failure(s), ${YELLOW}$warn_count warning(s)${NC})"
