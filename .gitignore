@@ -86,6 +86,9 @@ Resources/Refs/IMPORT.local.md
 Resources/Refs/INDEX.local.md
 Vault/Logs/clone-failures.md
 
+# Problem log for unattended sessions (plan 233)
+Vault/Logs/problems.md
+
 # MemPalace per-project files
 mempalace.yaml
 entities.json

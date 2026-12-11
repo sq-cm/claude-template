@@ -200,6 +200,7 @@ Applies when the Orchestrator runs work nobody is watching: background `Agent` d
 3. **Nudge on open items.** If a turn ends with items still open and no blocker stated, send a short message naming them.
 4. **Cap the nudges.** Stop after two or three automatic continuations on the same task and report to the user, rather than repeating indefinitely.
 5. **Wait for running work.** If a background command or sub-agent is still running, the task is not done. Wait for it to finish before judging the result.
+6. **Log broken surroundings.** When unattended work hits a problem in its surroundings (a missing file, a login that fails, a tool that fails without an error), the Orchestrator adds one line to `Vault/Logs/problems.md` (git-ignored), because nobody is watching and the line is how the user finds out: `- DD/MM/YYYY HH:MM | <queue file name, or "no queue"> | <part or session> | <what broke, exact error text> | continued: <what was done>` or `stopped: <why>`. Carry on when the work can still be finished correctly without the broken thing; stop when it can't. Queue sessions follow the same rule from their queue file. Personas don't write to the file: the Orchestrator logs what a hand-back reports. A session the user is watching doesn't log; it tells the user.
 
 ### Session queues and the 200k soft limit
 
@@ -263,6 +264,7 @@ Adapted from [cursor/plugins/pstack](https://github.com/cursor/plugins/blob/8370
 
 ## Change Log
 
+- **2026-12-11** — § Long unattended runs gains item 6: unattended work logs broken surroundings to git-ignored `Vault/Logs/problems.md`, one line each, and carries on or stops depending on whether the work can still be finished correctly; personas don't write the file; a watched session tells the user instead. The queue template gains § Reporting problems, and its "Queue empty" step shows the queue's lines (plan 233).
 - **2026-12-10** — § Long unattended runs gains § Session queues and the 200k soft limit: what a queue is, the multi-session marker, the `/queue` skill, launch routes (app start-session tool, Orca, paste text), the soft-limit hooks and the hard-wall fallback (plan 230).
 - **2026-12-10** — § Breaking work into todos (When a todo fails): the Orchestrator's reset covers only paths git doesn't ignore, so a failed todo can no longer delete project or chat work. A twice-failed todo the user skips is marked `failed: skipped by user` and its changes are cleared before the next step; § Parallel writers rule 3 points there (plan 218).
 - **2026-12-08** — § Parallel writers rule 3 and § Breaking work into todos agree on commit timing: one commit per plan step, from a clean tree at the step's start; Files written maps to the brief's Scope; the Orchestrator stages each checked todo's paths by name; a failed todo's paths reset to the staged state, never `HEAD` (plan 216, Checkpoint B follow-ups on plan 215).

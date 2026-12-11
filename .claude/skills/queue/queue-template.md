@@ -50,6 +50,14 @@ Order: **<part 1> → <part 2> → …**
 
 When a `SOFT LIMIT (200k) REACHED` message appears, it overrides the general note that you don't need to wrap up early. Finish only the tool call or edit you are in the middle of; don't start the next sub-task. Then run `/handoff-save`. Its Next Concrete Action must say where the part is up to (branch, last commit, which checkpoint) and end with: "then continue the queue per `<this file's path>`". `/handoff-save` starts the one fresh session itself (its soft-limit clause: no question, no card); don't launch another. Then stop. Mid-way through something that can't pause safely → hand off at once and say so in the handoff.
 
+## Reporting problems
+
+Nobody is watching this session, so a line in `Vault/Logs/problems.md` (git-ignored) is how the user finds out that something around it was broken: a missing file, a login that fails, a tool that fails without an error. Add one line per problem, at the end of the file (create it if it isn't there):
+
+`- DD/MM/YYYY HH:MM | <this file's name> | <part> | <what broke, exact error text> | continued: <what you did>` or `stopped: <why>`
+
+Log and carry on when the part can still be finished correctly without the broken thing. Log and stop (next section) when it can't.
+
 ## If you have to stop
 
 A STOP condition, a refusal, a premise that fails the re-test, or a decision only the user can make:
@@ -58,4 +66,4 @@ A STOP condition, a refusal, a premise that fails the re-test, or a decision onl
 
 ## Queue empty
 
-No row is `TODO`: close the mirror list if there is one, tell the user the queue is finished with one line per part (PR number, output, or blocked reason), delete this file, and don't launch anything.
+No row is `TODO`: close the mirror list if there is one, tell the user the queue is finished with one line per part (PR number, output, or blocked reason), show the lines in `Vault/Logs/problems.md` that carry this file's name (or say there were none), delete this file, and don't launch anything.
