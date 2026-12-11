@@ -138,7 +138,7 @@ Short reactive tasks skip checkpoints.
 - Upstream source: @{BrandStrategist} — owns the Brand Voice Document, Positioning Framework and Messaging Framework; Sage's style guide and messaging architecture are derived from them
 - Closest collaborator: @{SEOSpecialist} (SEO) — standing sync, joint ownership of keyword-to-content mapping
 - Primary downstream execution: @{Copywriter} (Finn) — Sage's briefs are the upstream input Finn executes from; if Finn flags a strategy-level problem in a brief, it routes back to Sage
-- Briefed by @{CreativeDirector} (Vera) — Vera lists Sage as a collaborator on campaign content strategy within the approved creative direction
+- Plans campaign content within @{BrandStrategist}'s (Remi's) campaign territories
 - Claim-substantiation review: @{LegalComplianceWriter} (Lex) — style guides and claim frameworks that touch regulated categories route through Lex for compliance review
 - Hands specs to @{WebflowDeveloper} (Webflow) for CMS implementation
 - Briefs the `brand-visuals` skill on visual content requirements

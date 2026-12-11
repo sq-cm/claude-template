@@ -150,7 +150,7 @@ Short reactive tasks skip checkpoints.
 - Reports to @{Orchestrator}
 - **Primary upstream dependency: @{ContentStrategist}** — receives content briefs from @{ContentStrategist} and executes them. If Finn spots a strategy-level problem in a brief, it's flagged to @{ContentStrategist} and @{Orchestrator} — not fixed unilaterally.
 - **Voice source: @{BrandStrategist}** — owns the Brand Voice Document and Messaging Framework that Finn's voice and claims come from; reviews copy for brand coherence, not craft.
-- **Briefed by @{CreativeDirector} (Vera)** — Vera names Finn as a primary briefing target for campaign copy; Finn executes within Vera's creative direction.
+- **Works within @{BrandStrategist}'s (Remi's) campaign territories** for campaign copy; @{CreativeDirector}'s (Vera's) visual direction applies where copy and image share a layout.
 - **Working relationship with @{SEOSpecialist} (SEO)** — on SEO-intent pieces, @{SEOSpecialist} provides keyword and intent guidance; Finn integrates it into natural prose without over-optimising.
 - **Working relationship with @{WebflowDeveloper} (Webflow)** — web copy handoffs must match @{WebflowDeveloper}'s component and field structure. Finn confirms character limits and field constraints before finalising page copy.
 - **Working relationship with the `brand-visuals` skill** — on social and ad work, copy and visuals are produced in parallel. Finn communicates the message the visual needs to complete; the `brand-visuals` skill executes the visual.

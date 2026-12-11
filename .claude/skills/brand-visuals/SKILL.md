@@ -32,7 +32,7 @@ These hold on every brand-visuals job.
 - **Log every generation run.** Record the tool, the prompt, the seed and settings, an assessment of the output and the note for the next iteration. Save the log beside the outputs. A run without a log is lost learning.
 - **One variable at a time.** When iterating, change one thing (prompt, seed, tool or setting) and say which.
 - **Words come from the Copywriter.** On-screen text, titles, voiceover scripts and captions come from @{Copywriter}. Never write them here.
-- **Work inside the brand system.** Colour, type and motion feel follow @{BrandStrategist}'s brand system and any approved visual direction.
+- **Work inside the brand system.** Colour, type and motion feel follow the client's brand guidelines and @{CreativeDirector}'s visual direction where one exists.
 - **Locale.** Notes and chat prose follow the project's `locale:` in its `CONTEXT.md` (absent → `en-AU`). The main session looks it up and names it in each helper kickoff. Prompt text inside a code block is written for the model, not translated.
 - **No invention.** A missing brand reference, platform, copy line or export target is a question for the user.
 
