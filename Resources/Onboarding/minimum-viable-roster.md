@@ -75,7 +75,7 @@ Add as your team grows and client scope broadens.
 
 **{UXUIDesigner} Jordan** — `ux-ui-designer.md`. UX research, wireframing, design systems. Add when interface design is a separate discipline from development (especially with Casey as developer). Skip if design and build are one role.
 
-**Email builds** — no persona. HTML email and multi-client rendering run through the `email-build` skill (plan 238-2); nothing to add or cut.
+**Email builds** — no persona. HTML email and multi-client rendering run through the `email-build` skill; nothing to add or cut.
 
 **{CompetitiveIntelligenceSpecialist} Kai** — `competitive-intelligence-specialist.md`. Competitive analysis and battlecard development. Add when competitive positioning is a billable output. Skip if research stays under Ryan (Tier 3).
 

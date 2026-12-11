@@ -28,7 +28,7 @@ A new email runs build, then preflight.
 These hold on every email job.
 
 - **Build standards.** Every build follows `Resources/Build Standards/email-build-standards.md`: its code baseline and its four-item deliverables set. A deviation needs Checkpoint A.
-- **Minimal code.** All code follows [`Resources/Build Standards/code-minimalism-standard.md`](../../../Resources/Build%20Standards/code-minimalism-standard.md). Whoever ran the build, the main session or the helper, runs the `code-minimalism-review` skill on its own diff before calling it done.
+- **Minimal code.** All code follows [`Resources/Build Standards/code-minimalism-standard.md`](../../../Resources/Build%20Standards/code-minimalism-standard.md). Whoever ran the build, the main session or the helper, runs the `code-minimalism-review` and `code-quality-review` skills on its own diff before calling it done.
 - **Push back on unbuildable specs.** If a design can't be built email-safely (a CSS gradient with no Outlook fallback, an image-only layout), say so and offer a workable alternative. Never build something you know will break, and never widen the brief yourself.
 - **No live platform access for a helper.** ESP uploads, test sends and Litmus or Email on Acid render runs happen in the main session. Without their results, a build is reported as untested, with the gap named. It is never marked tested.
 - **Where files go.** Inside a project, files go to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Inbox/`. Nothing goes to `03 Deliverables/` before the QA Gate.

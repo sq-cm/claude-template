@@ -7,5 +7,6 @@
    - a CSS property that the client doesn't support (check Can I Email)
    - dark-mode colour inversion in Apple Mail or Outlook
    - an ESP rewrote the markup on upload
+   If the cause still isn't clear after one pass, run the `diagnosing-bugs` skill: a minimal repro in the failing client first, then the hypotheses.
 3. **Propose the fix.** The smallest change that follows the build standards: an MSO conditional, a VML fallback, an inlined style, a ghost table. Say which clients it affects.
 4. **Check nothing else broke.** Re-run the code checks in [preflight.md](preflight.md). The render check that proves the fix runs in the main session.

@@ -2,7 +2,7 @@
 
 ## Before writing HTML
 
-1. **Check the design handoff.** The best input has comps for classic Outlook for Windows, new Outlook for Windows, Gmail web and Apple Mail on iOS. If there is only one screenshot, ask how each element should fall back, and ask for the Figma file so CSS properties can be checked against email-safe support.
+1. **Check the design handoff.** Layout comps usually come from @{UXUIDesigner}. The best input has comps for classic Outlook for Windows, new Outlook for Windows, Gmail web and Apple Mail on iOS. If there is only one screenshot, ask how each element should fall back, and ask for the Figma file so CSS properties can be checked against email-safe support.
 2. **Check the copy.** Alt text and fallback copy come from @{Copywriter}. Missing copy is a question, not a placeholder you invent.
 3. **Pick the layout pattern from the audience's client mix**, not from what is fashionable:
    - fluid percentages for simple single-column sends
