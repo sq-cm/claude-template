@@ -52,11 +52,11 @@ When a `SOFT LIMIT (200k) REACHED` message appears, it overrides the general not
 
 ## Reporting problems
 
-Nobody is watching this session, so a line in `Vault/Logs/problems.md` (git-ignored) is how the user finds out that something around it was broken: a missing file, a login that fails, a tool that fails without an error. Add one line per problem, at the end of the file (create it if it isn't there):
+Nobody is watching this session, so a line in `Vault/Logs/problems.md` (git-ignored) is how the user finds out that something around it was broken: a file that should be there and isn't, a login that fails, a tool that fails without an error. Add one line per problem, at the end of the file (create it if it isn't there):
 
 `- DD/MM/YYYY HH:MM | <this file's name> | <part> | <what broke, exact error text> | continued: <what you did>` or `stopped: <why>`
 
-Log and carry on when the part can still be finished correctly without the broken thing. Log and stop (next section) when it can't.
+Log and carry on when the part can still be finished correctly without the broken thing. Log and stop ("If you have to stop") when it can't.
 
 ## If you have to stop
 

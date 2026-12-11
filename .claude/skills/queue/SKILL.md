@@ -28,7 +28,7 @@ Inside one session, helpers still run side by side when they edit separate files
    - the pipeline per part type (keep only the branches the queue uses);
    - where status lives: the queue file's own part list; for plans, the README rows too; the claude-mem list only if `work_state_write` exists in this session;
    - the stop rules.
-   Delete template guidance lines that don't apply. Don't leave a `<…>` placeholder.
+   Delete template guidance lines that don't apply. Don't leave a `<…>` placeholder, apart from the fields a session fills in later (the problem-log line, the `BLOCKED` row).
 3. **Start the first session** with the prompt `Read <queue file path> and follow it.` Try the routes in this order and stop at the first that works:
    1. **Claude app.** If `mcp__ccd_session__start_session` is deferred, load it with one `ToolSearch` (`select:mcp__ccd_session__start_session`). Call it with `initiation: "user_asked"` (the user approved the queue, so it starts at once with no card), `context: "fresh"`, `use_worktree: false`, a title `Queue: <slug> part 1`, and the prompt. The new session nests under this one; the template's step 0 has it detach itself, so a long queue doesn't become a chain of nested sessions waking each other.
    2. **Orca.** `orca agent launch --agent claude --worktree "path:<vault root>" --prompt "<prompt>" --json`. Check `result.prompt.outcome` is `journaled` or `handed-to-terminal`. Orca only launches into folders it already knows (`selector_not_found` otherwise). Reply lost → re-issue with `--retry-launch <operationId>`; never a second fresh launch.
