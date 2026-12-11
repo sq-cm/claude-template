@@ -2,7 +2,7 @@
 
 **Status:** Active
 **Owner:** @{Orchestrator}
-**Last verified:** 2026-10-16
+**Last verified:** 2026-12-11
 
 ## Constraint
 
@@ -248,6 +248,8 @@ Expected: `Agent` is missing from the tool list, which shows the setting works. 
 
 To test the backstop on its own, run the same prompt headless with the setting raised for that one run only: `claude -p --settings '{"env":{"CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH":"3"}}' "<prompt that dispatches the probe above>"`. It counts only if `Agent` appears in the helper's tool list; the call must then be blocked by the hook.
 
+Last run 11/12/2026 on Claude Code 2.1.345 (plan 239): with the project setting, the `general-purpose` helper had no `Agent` or `Task` tool, and `select:Agent,Task` found nothing; with the setting raised to 3, the helper listed `Agent` and its call failed with `PreToolUse:Agent hook error: [...]: Blocked: sub-agents do not dispatch other agents.` `Task` was absent from both tool lists, so the regression test covers it.
+
 The session guard is re-tested the same way, in a fresh session:
 
 ```
@@ -265,6 +267,7 @@ Adapted from [cursor/plugins/pstack](https://github.com/cursor/plugins/blob/8370
 
 ## Change Log
 
+- **2026-12-11** — § Constraint rests on three guards, not two: the `PreToolUse` hook `.claude/hooks/subagent-session-guard.sh` now also blocks `Agent` and `Task` inside any sub-agent, as a backstop for issue #84974 (the depth setting leaking). Validator Check 27 and `Vault/Scripts/tests/subagent-guard-regression.sh` cover it; § Verification Procedure gains a backstop probe and the 11/12/2026 results on 2.1.345 (plan 239).
 - **2026-12-11** — The main session now does small work itself (plan 236): the waves exception covers small work done inline instead of Fast-Path work, and the `/teach` note in § `improve` no longer calls it a carve-out.
 - **2026-12-11** — § Long unattended runs gains item 6: unattended work logs broken surroundings to git-ignored `Vault/Logs/problems.md`, one line each, and carries on or stops depending on whether the work can still be finished correctly; personas don't write the file; a watched session tells the user instead. The queue template gains § Reporting problems, and its "Queue empty" step shows the queue's lines (plan 233).
 - **2026-12-10** — § Long unattended runs gains § Session queues and the 200k soft limit: what a queue is, the multi-session marker, the `/queue` skill, launch routes (app start-session tool, Orca, paste text), the soft-limit hooks and the hard-wall fallback (plan 230).
