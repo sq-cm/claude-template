@@ -15,7 +15,7 @@ All in `references/`: `WORLD-BIBLE-TEMPLATE.md`, `CHARACTER-BIBLE-TEMPLATE.md`, 
 Run this first on a new production. Character work can start before it is complete, but the register and the palette grade must be filled before any plate or video prompt is written.
 
 1. Fill `WORLD-BIBLE-TEMPLATE.md` from the brief.
-2. Pick the register from `scenecraft-v1` § REGISTERS. Every plate and video prompt uses it unless a shot notes a deliberate change.
+2. Pick the register from `scenecraft` § REGISTERS. Every plate and video prompt uses it unless a shot notes a deliberate change.
 3. Lock the palette grade: dominant tones, colour temperature, grade style.
 4. List the recurring locations and flag each one that needs a plate (`playbooks/locations.md`).
 5. List the characters who need a character bible.
@@ -26,7 +26,7 @@ Run this for every named character before any outfit, plate or video prompt is w
 
 1. Collect the character brief and any reference images.
 2. Fill `CHARACTER-BIBLE-TEMPLATE.md`: identity, voice register, wardrobe states, identity markers, locked references.
-3. Mark each reference still to be built as PENDING: face lock (`castkit-v1` station 0), outfit images (station 2), character sheet (station 4), and a `voicesheet-v1` reference if the character speaks.
+3. Mark each reference still to be built as PENDING: face lock (`castkit` station 0), outfit images (station 2), character sheet (station 4), and a `voicesheet` reference if the character speaks.
 4. Show the spec back to the user. Mark nothing LOCKED until they confirm it.
 5. Add the character's entries to the reference library index (workflow 3).
 6. Once the wardrobe states are confirmed, fill `OUTFIT-BIBLE-TEMPLATE.md` for any character whose palette, silhouette or identity markers must hold across outfits. The character bible wins any conflict.
@@ -34,7 +34,7 @@ Run this for every named character before any outfit, plate or video prompt is w
 Rules for the bible:
 
 - Describe identity by what is visible: build, bone structure, hair, skin, eye shape, and markers such as piercings, scars, beauty marks, tattoos and signature jewellery. No ages. Names and brand names follow the studio rules in `SKILL.md`.
-- The voice register (timbre, cadence, phrasing) is not visual. It carries into `shotcaller-v2` § 15 — AUDIO and into `voicesheet-v1`.
+- The voice register (timbre, cadence, phrasing) is not visual. It carries into `shotcaller` § 15 — AUDIO and into `voicesheet`.
 - Each wardrobe state gets a slug (`ZARA-OUTFIT-A`, `ZARA-OUTFIT-A-RAINY`) so a shot spec can name it exactly.
 - When a character or a wardrobe state counts as LOCKED: `playbooks/characters.md`, step 5.
 
@@ -52,14 +52,14 @@ Each entry records:
 - the Element handle, if the user saved one;
 - notes: wardrobe state, conditions, which character it belongs to.
 
-Record an Element handle only as the user gives it, character for character. Never make one up from a slug or a name (`shotcaller-v2` § REFERENCE TAGS — ELEMENTS FIRST). A reference with no handle is attached as a plain image.
+Record an Element handle only as the user gives it, character for character. Never make one up from a slug or a name (`shotcaller` § REFERENCE TAGS — ELEMENTS FIRST). A reference with no handle is attached as a plain image.
 
 ## Workflow 4: shot spec
 
 A shot spec is the brief a prompt skill writes from. It is not a prompt. Fill `SHOT-SPEC-TEMPLATE.md` with:
 
 - the shot ID and its place in the sequence;
-- the destination skill: `scenecraft-v1` for a still, or for video the skill `playbooks/video-prompt.md` picks;
+- the destination skill: `scenecraft` for a still, or for video the skill `playbooks/video-prompt.md` picks;
 - the dramatic moment, in one or two sentences, with no camera grammar;
 - the characters in frame, each with their bible slug and wardrobe slug;
 - the references to attach, from the index: characters first, then plates, then vehicles and props. On Seedance the cap is 9 image references on 2.0 and 50 on 2.5, so ask the target version first;
@@ -69,7 +69,7 @@ A shot spec is the brief a prompt skill writes from. It is not a prompt. Fill `S
 - what the shot must match from the shots next to it;
 - wardrobe changes the reference image can't show (damp, dirty, torn).
 
-The spec leaves out prompt grammar, slot structure and handles written into prose. The destination skill places those (for `shotcaller-v2`, § 5 — ASSETS).
+The spec leaves out prompt grammar, slot structure and handles written into prose. The destination skill places those (for `shotcaller`, § 5 — ASSETS).
 
 Before a video shot spec goes to its skill, run `playbooks/continuity-check.md`.
 
@@ -83,7 +83,7 @@ Build one for any location where a prop's or a person's position must repeat acr
 4. Take the locked facts from the diagram into `SCHEMATIC-MAP-TEMPLATE.md`: where each prop sits, its size against a human figure, and the clearances.
 5. Link the map from the world bible's entry for the location and from every shot spec set there.
 
-The map records where things sit in the place. `shotcaller-v2` § 6 — GEOMETRY MAP records where they sit in one frame: left, middle or right, and the depth plane. Use the map to decide each subject's position in frame, and write only those frame positions into the Geometry Map, not the map's measurements. `shotcaller-v2` § 16 — LOCKS then holds the staging across cuts.
+The map records where things sit in the place. `shotcaller` § 6 — GEOMETRY MAP records where they sit in one frame: left, middle or right, and the depth plane. Use the map to decide each subject's position in frame, and write only those frame positions into the Geometry Map, not the map's measurements. `shotcaller` § 16 — LOCKS then holds the staging across cuts.
 
 ## Batches
 

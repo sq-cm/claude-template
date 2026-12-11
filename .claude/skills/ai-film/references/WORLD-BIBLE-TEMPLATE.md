@@ -1,7 +1,7 @@
 <!-- Template contents: Project overview · Register · Palette and grade · World setting · Recurring locations · Audio world · Characters in this project · Continuity rules (project-wide) · Change log. Delete on fill. -->
 # World Bible — [PROJECT NAME]
 
-> Fill every section before building environment plates or scene plates. The register and palette grade are required before any scenecraft-v1 or Seedance prompt runs.
+> Fill every section before building environment plates or scene plates. The register and palette grade are required before any scenecraft or Seedance prompt runs.
 
 ---
 
@@ -19,7 +19,7 @@
 
 ## Register
 
-The register that governs the visual grammar of this project (the names come from scenecraft-v1 § REGISTERS). Every scene plate and every video prompt uses it unless a deliberate deviation is noted per shot.
+The register that governs the visual grammar of this project (the names come from scenecraft § REGISTERS). Every scene plate and every video prompt uses it unless a deliberate deviation is noted per shot.
 
 **Primary register:** [ ] Narrative / [ ] Editorial / [ ] Action / [ ] Performance / [ ] Empty / [ ] Night exterior / [ ] Night lit interior or urban
 
@@ -42,9 +42,9 @@ The register that governs the visual grammar of this project (the names come fro
 
 **Atmosphere / haze density:** (e.g., thin for clean interiors / light for most exteriors / heavy for night or mood shots)
 
-**Grade notes for scenecraft-v1 scene plates:**
+**Grade notes for scenecraft scene plates:**
 
-**Grade notes for shotcaller-v2 Seedance prompts:**
+**Grade notes for shotcaller Seedance prompts:**
 
 ---
 
@@ -78,9 +78,9 @@ List every location that appears in more than one shot. Each recurring location 
 
 **Diegetic sound signature:** (the ambient sounds that define this world — city hum, rain, engine note, stage crowd, wind, etc.)
 
-**Audio defaults for Seedance:** (what to include in the audio block of every prompt set in this world by default — shotcaller-v2 slot 15, Audio)
+**Audio defaults for Seedance:** (what to include in the audio block of every prompt set in this world by default — shotcaller slot 15, Audio)
 
-**Music policy:** Seedance audio is diegetic only by default: no music, no lyrics, no song references. Music is added in post via the Higgsfield UI. The exception is a lipsync or music-video shot, which follows shotcaller-v2 § THE LIPSYNC PROTOCOL.
+**Music policy:** Seedance audio is diegetic only by default: no music, no lyrics, no song references. Music is added in post via the Higgsfield UI. The exception is a lipsync or music-video shot, which follows shotcaller § THE LIPSYNC PROTOCOL.
 
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: "voicesheet-v1"
+name: "voicesheet"
 description: "Voicesheet v1 — walks users through building a speaking video character reference for Seedance: language pangram, emotion tags, ElevenLabs voice clip, black-frame video, two-panel Shotcaller prompt."
 ---
 

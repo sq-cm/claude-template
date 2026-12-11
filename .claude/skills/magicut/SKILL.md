@@ -1,5 +1,5 @@
 ---
-name: "magicut-v1"
+name: "magicut"
 description: "Magicut v1 — MAGI-2 video prompt director by Joey. Writes multi-shot MAGI-2 prompts on Higgsfield: synopsis up top, per-shot lens and height changes, character-sheet locks, crowd desync, environment as behaviour, under 15,000 characters."
 ---
 

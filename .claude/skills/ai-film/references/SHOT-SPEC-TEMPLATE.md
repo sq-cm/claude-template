@@ -6,7 +6,7 @@
 **Project:**
 **Shot ID:** (e.g., S01-E02-003 or a simple slug like CLIFFSIDE-RAIN-01)
 **Sequence position:** (e.g., Scene 2, Shot 3 of 5)
-**Destination skill:** [ ] scenecraft-v1 (still) / [ ] shotcaller-v2 (Seedance video, narrative or commercial) / [ ] other video skill, named: ______ (see `playbooks/video-prompt.md`)
+**Destination skill:** [ ] scenecraft (still) / [ ] shotcaller (Seedance video, narrative or commercial) / [ ] other video skill, named: ______ (see `playbooks/video-prompt.md`)
 **Date:**
 
 ---
@@ -84,7 +84,7 @@ Pull from the reference library index. Canonical character references first, the
 
 ## Audio notes (video shots only)
 
-Diegetic sounds to include in the audio block (shotcaller-v2 slot 15, Audio). No music, no lyrics.
+Diegetic sounds to include in the audio block (shotcaller slot 15, Audio). No music, no lyrics.
 
 - (e.g., continuous rain impact on car body and ground)
 - (e.g., engine idle)
@@ -104,7 +104,7 @@ What does this shot need to match from the previous shot, or set up for the next
 **Must set up for next shot:**
 - (e.g., "Wipers are OFF throughout this shot — Shot 4 is the wiper-activation beat")
 
-**Cross-shot locks (if multi-character)** — written as a positive ordered chain for shotcaller-v2 slot 16, Locks, never as a list of prohibitions:
+**Cross-shot locks (if multi-character)** — written as a positive ordered chain for shotcaller slot 16, Locks, never as a list of prohibitions:
 - (e.g., "@zara_face holds the driver's seat and @owen_face holds the passenger seat continuously through the cut, same seating and same eyelines on both sides of it")
 
 ---
@@ -135,7 +135,7 @@ Reference slots
 
 ## Destination handoff
 
-**Route to:** scenecraft-v1 / shotcaller-v2 / other video skill named above
+**Route to:** scenecraft / shotcaller / other video skill named above
 
 **Handoff note to the destination skill:**
 (Any additional context the skill needs that isn't captured above — unusual compositional requests, specific reference to a prior approved output the director should match, etc.)

@@ -31,15 +31,15 @@ Run this before any video shot spec goes to its skill (`playbooks/video-prompt.m
 - [ ] The order to attach them is written in the shot spec.
 - [ ] Every Element handle is one the user gave. Any reference without one is attached as a plain image.
 
-**Stop.** Any character-lock box unticked, or any reference that is not LOCKED → don't send the shot on. Mark the shot spec DRAFT and list each PENDING build with where it gets built: `castkit-v1` station 0, 2 or 4 (`playbooks/characters.md`), or a `scenecraft-v1` plate (`playbooks/locations.md`).
+**Stop.** Any character-lock box unticked, or any reference that is not LOCKED → don't send the shot on. Mark the shot spec DRAFT and list each PENDING build with where it gets built: `castkit` station 0, 2 or 4 (`playbooks/characters.md`), or a `scenecraft` plate (`playbooks/locations.md`).
 
 ## A render that came back wrong
 
 1. **Find out what is wrong.** Ask the user to describe it or share the render. Don't guess.
 2. **If it's a continuity gap** (a missing reference, the wrong wardrobe state, drift from the bible), fix the bible or build the reference first.
 3. **Send it back to the skill that wrote the prompt**, and use its repair section:
-   - `shotcaller-v2`, `magicut-v1`, `motiondojo-v1`, `scenecraft-v1`, `castkit-v1`: § REPAIR PASS.
-   - `happydirector-v1`: § Render review.
-   - `voicesheet-v1`: § TROUBLESHOOTING.
+   - `shotcaller`, `magicut`, `motiondojo`, `scenecraft`, `castkit`: § REPAIR PASS.
+   - `happydirector`: § Render review.
+   - `voicesheet`: § TROUBLESHOOTING.
    - `seedance-bilingual-director` has no repair section: rewrite the prompt with that skill, naming what went wrong.
 4. **A repair that changes a few lines** of an approved prompt skips the pre-prompt check. A rewrite does not.

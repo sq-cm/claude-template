@@ -1,5 +1,5 @@
 ---
-name: motiondojo-v1
+name: motiondojo
 description: "Motiondojo v1 — motion transfer prompt director for Higgsfield Genjutsu. A skill made by Joey. Writes lean Genjutsu prompts that take the movement from an attached motion transfer video and put it on new characters in a new world, with true gravity and bodyweight on every move. Three forms: body copy (characters match the exact motion and the camera matches the video), camera copy (only the video's camera path carries onto a new scene), and body copy with a new camera (exact motion, with a rebuilt handheld camera that moves naturally all around it). Opens every prompt with a hard mouth lock: characters speak only the exact words spoken in the motion video, and mouths stay closed when there is no speech. Covers role assignment, individuality, population locks, and surface-aware physics. Use this skill whenever the user mentions Genjutsu, motion transfer, copying choreography, dance or camera movement from a reference video, or putting characters into someone else's moves."
 ---
 

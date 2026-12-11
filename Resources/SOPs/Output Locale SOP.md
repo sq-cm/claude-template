@@ -147,7 +147,7 @@ The vault's editor spell-check is configured vault-wide as `"cSpell.language": "
 
 ## Vendored-US skill carve-outs
 
-Joey's Higgsfield skills (`castkit-v1`, `scenecraft-v1`, `shotcaller-v2`, `magicut-v1`, `happydirector-v1`, `motiondojo-v1`, `voicesheet-v1`, `story-bible-builder`) are kept byte-identical to upstream, so they keep upstream's spelling; each one's `UPSTREAM.md` says so. Nothing in the two-tier rule reopens that. The studio's rules for them live in the `ai-film` skill, which follows the two-tier rule like any other vault file.
+Joey's Higgsfield skills (`castkit`, `scenecraft`, `shotcaller`, `magicut`, `happydirector`, `motiondojo`, `voicesheet`, `story-bible-builder`) are kept byte-identical to upstream, so they keep upstream's spelling; each one's `UPSTREAM.md` says so. Nothing in the two-tier rule reopens that. The studio's rules for them live in the `ai-film` skill, which follows the two-tier rule like any other vault file.
 
 ---
 

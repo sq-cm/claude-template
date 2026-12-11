@@ -1,5 +1,5 @@
 ---
-name: "shotcaller-v2"
+name: "shotcaller"
 description: "Shotcaller v2 — Seedance 2.0/2.5 cinema director by Joey; use instead of v1. Adds Element-handle-first tagging, video character reference sheets that lock look, voice and emotion, and lyric-driven music video lipsync."
 ---
 

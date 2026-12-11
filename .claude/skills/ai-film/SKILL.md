@@ -1,6 +1,6 @@
 ---
 name: ai-film
-description: Studio rules and job menu for AI-film work on Higgsfield — world and character bibles, character and location reference stills, video prompts (Seedance, MAGI-2, Happy Wan, Genjutsu), and continuity checks. Use for any AI-film, AI-cinema or Higgsfield prompt request — "lock a character", "world bible", "scene plate", "shot list", "Seedance prompt", "continuity check" — before loading castkit-v1, scenecraft-v1, shotcaller-v2, magicut-v1, happydirector-v1, motiondojo-v1, voicesheet-v1 or story-bible-builder. Not for filmed or edited video, or commercial brand images that feed a marketing channel.
+description: Studio rules and job menu for AI-film work on Higgsfield — world and character bibles, character and location reference stills, video prompts (Seedance, MAGI-2, Happy Wan, Genjutsu), and continuity checks. Use for any AI-film, AI-cinema or Higgsfield prompt request — "lock a character", "world bible", "scene plate", "shot list", "Seedance prompt", "continuity check" — before loading castkit, scenecraft, shotcaller, magicut, happydirector, motiondojo, voicesheet or story-bible-builder. Not for filmed or edited video, or commercial brand images that feed a marketing channel.
 ---
 
 # AI film
@@ -18,9 +18,9 @@ This skill holds the studio's own rules for AI-film work and says which skill do
 | The request | Playbook | Skills it uses |
 |---|---|---|
 | A story or canon document before any production exists; a world bible, character bible, reference index, shot spec or schematic map for a live production | [playbooks/world-bible.md](playbooks/world-bible.md) | `story-bible-builder`, templates in `references/` |
-| A character: face, hair or markings, outfit, character sheet, speaking voice reference | [playbooks/characters.md](playbooks/characters.md) | `castkit-v1`, then `voicesheet-v1` |
-| A location, scene plate, coverage set, or first frame for a video shot | [playbooks/locations.md](playbooks/locations.md) | `scenecraft-v1` |
-| A video prompt | [playbooks/video-prompt.md](playbooks/video-prompt.md) | `shotcaller-v2`, `magicut-v1`, `happydirector-v1`, `motiondojo-v1`, `seedance-bilingual-director` |
+| A character: face, hair or markings, outfit, character sheet, speaking voice reference | [playbooks/characters.md](playbooks/characters.md) | `castkit`, then `voicesheet` |
+| A location, scene plate, coverage set, or first frame for a video shot | [playbooks/locations.md](playbooks/locations.md) | `scenecraft` |
+| A video prompt | [playbooks/video-prompt.md](playbooks/video-prompt.md) | `shotcaller`, `magicut`, `happydirector`, `motiondojo`, `seedance-bilingual-director` |
 | A check before stills go to video, or a render that came back wrong | [playbooks/continuity-check.md](playbooks/continuity-check.md) | the skill that wrote the prompt |
 
 A full production runs them in that order: bible, characters, locations, continuity check, video prompts.

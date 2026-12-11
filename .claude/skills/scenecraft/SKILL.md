@@ -1,5 +1,5 @@
 ---
-name: scenecraft-v1
+name: scenecraft
 description: "Scenecraft v1 — scene plate builder. A skill made by Joey. Writes photoreal environment plates, location plates, set and world plates, coverage angles, and people-in-scene stills for Nano Banana Pro, Seedream 5.0 Pro, and any other image model. Plans composition silently with thirds placement and a resolution-aware detail filter, then writes the prompt as confident five-paragraph cinematographer prose closed by a film-capture finish. Covers day, night exterior, lit night interior, action, performance, editorial and empty registers, full-frame atmosphere without fog, light by direction, quality and temperature, and prompt-guided edits to an existing plate. Use this skill whenever the user wants a scene plate, an environment, a location, a background, a world or set reference, an establishing still, reverse or matching angles of a place, a character placed into a scene, or a first frame for video generation, even if they never say the word plate."
 ---
 
