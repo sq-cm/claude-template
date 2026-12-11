@@ -15,13 +15,11 @@ QAComplianceReviewer: Quinn
 Copywriter: Finn
 BrandStrategist: Remi
 CreativeTechnologist: Ellis
-SocialMediaManager: Juno
 AnalyticsReportingSpecialist: Dex
 UXUIDesigner: Jordan
 ProjectManager: Tate
 CreativeDirector: Vera
 MarketResearchSpecialist: Reid
-MetaAdsSpecialist: Luca
 MobileDeveloper: Milo
 LegalComplianceWriter: Lex
 ```
@@ -51,13 +49,11 @@ Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map belo
 | Copywriter | `copywriter.md` |
 | BrandStrategist | `brand-strategist.md` |
 | CreativeTechnologist | `creative-technologist.md` |
-| SocialMediaManager | `social-media-manager.md` |
 | AnalyticsReportingSpecialist | `analytics-reporting-specialist.md` |
 | UXUIDesigner | `ux-ui-designer.md` |
 | ProjectManager | `project-manager.md` |
 | CreativeDirector | `creative-director.md` |
 | MarketResearchSpecialist | `market-research-specialist.md` |
-| MetaAdsSpecialist | `meta-ads-specialist.md` |
 | MobileDeveloper | `mobile-developer.md` |
 | LegalComplianceWriter | `legal-compliance-writer.md` |
 

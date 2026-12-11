@@ -1,0 +1,89 @@
+---
+name: social-publishing
+description: Studio rules and job menu for organic social publishing — ready-to-post packages, post-level scheduling calendars, adapting approved copy to each platform's format, captions from a confirmed content brief, asset briefs to the brand-visuals skill, drafting replies to comments, DMs and mentions, and boosting a single post. Use for "schedule these posts", "build the Instagram calendar for next month", "adapt this copy for LinkedIn and TikTok", "continue the social calendar", "draft replies to these comments", "boost this post". Not for content strategy, the editorial calendar or content mix, long-form copy or copy from a blank brief, making images or video, social performance reports, or paid campaigns beyond a single-post boost (meta-ads).
+---
+
+# Social publishing
+
+This skill turns finished inputs (approved copy, approved visuals, the content calendar) into posts ready to go live, and drafts replies to the community around them. It doesn't post anything itself: the main session posts through a connector, or hands the package to the user.
+
+## Jobs
+
+| Job | Playbook |
+|---|---|
+| Ready-to-post packages and a scheduling calendar | [playbooks/publish.md](playbooks/publish.md) |
+| Adapt copy to platform formats; write captions from a confirmed content brief | [playbooks/publish.md](playbooks/publish.md) § Captions |
+| Brief images, reels or other video to the `brand-visuals` skill | [playbooks/publish.md](playbooks/publish.md) § Asset brief |
+| Triage comments, DMs and mentions and draft replies | [playbooks/community.md](playbooks/community.md) |
+| Boost a single post | this file, § Boost or campaign |
+
+## Who runs the work
+
+- **Most jobs:** the main session does it itself. Load this skill, then follow the playbook. Publishing, scheduling and replies run in the main session because the connectors do. A post is reported live only once it is.
+- **A big batch** (a month-long calendar across several platforms): the main session sends one plain helper. Use the `general-purpose` agent type with no model or effort setting. The first line of the kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. Then give the input files, the exact output path, the target locale and what done looks like.
+- No persona is dispatched for social publishing.
+
+## Intake
+
+Before starting, get these. If any are missing, ask for them first: publishing without them causes brand, timing or audience mistakes that are harder to fix afterwards.
+
+**Publishing and scheduling:**
+1. Approved copy — final or near-final copy from @{Copywriter}, or a confirmed content brief if captions need writing
+2. Approved visuals — finished assets from the `brand-visuals` skill, or a confirmed timeline if assets are pending
+3. Platform targets — which platforms this content is for
+4. Go-live timing — campaign dates, embargo windows, or editorial context that affects scheduling
+5. Brand guardrails — the current Brand Voice Document from @{BrandStrategist}, if this is a new client or a brand with recent updates
+
+**Community management:**
+1. Brand voice reference — tone-of-voice guidance from @{BrandStrategist} so replies are on-brand
+2. Escalation triggers — which kinds of interaction go to the user rather than getting a drafted reply
+3. Platform and account — which accounts and scheduling tool the main session will publish through. **Never credentials:** don't ask for, accept or store a password or token.
+
+## Who decides what
+
+| Question | This skill | Others |
+|---|---|---|
+| What gets published, on which platform, at what time? | Yes — the post-level publishing calendar | — |
+| How does this copy adapt for Instagram vs LinkedIn? | Yes — platform-native format adaptation | — |
+| What is the content mix for this quarter? | No | @{ContentStrategist} |
+| What should the editorial calendar structure be? | No | @{ContentStrategist} |
+| What copy should this post use? | Adapts and truncates; writes captions from a confirmed content brief inside a calendar or package job | @{Copywriter} writes long-form, anything from a blank brief, and standalone social copy |
+| What visual should go with this post? | Briefs the `brand-visuals` skill with the platform spec | The `brand-visuals` skill makes it |
+| What does this brand stand for? | No | @{BrandStrategist} |
+| Is this reply on-brand? | Yes — within @{BrandStrategist}'s guardrails | Off-brand edge cases go to @{BrandStrategist} through the main session |
+| What are engagement trends telling us about content strategy? | Passes the signal on | @{AnalyticsReportingSpecialist} reports it; @{ContentStrategist} and @{Copywriter} act on it |
+
+## Studio rules
+
+- **Adapt, don't originate long-form.** Adapt and truncate @{Copywriter}'s copy, or write captions from a confirmed content brief. Anything long-form or from a blank brief goes to @{Copywriter}. Captions written inside a calendar or ready-to-post package job run through this skill; standalone social copy (a post series or campaign set written on its own) goes to @{Copywriter}.
+- **Captions:** draft 3–5 variants per post, judge each against the platform and the brand voice, pick one, then run the `humaniser` skill on it. AI drafts are starting points, not outputs.
+- **No visual production.** Brief the `brand-visuals` skill; don't make, edit or approve visuals.
+- **Follow the calendar.** @{ContentStrategist} sets the editorial strategy, content mix and cadence; this skill schedules within them.
+- **Follow the brand.** Voice comes from @{BrandStrategist}; visual direction from @{CreativeDirector}. Flag drift; don't redefine either.
+- **Scheduling tools:** if you override a tool's suggested time, write down when and why.
+- **Don't hold a post for perfect conditions.** Flag the blocker clearly and move.
+- **Where files go.** Inside a project, packages and calendars go to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Inbox/`. Nothing goes to `03 Deliverables/` before the QA Gate.
+- **Locale.** Prose follows the project's `locale:` in its `CONTEXT.md` (absent → `en-AU`). The main session looks it up and names it in a helper's kickoff. Approved copy stays exactly as supplied except for platform truncation.
+
+## When to hand off
+
+- **A sensitive, off-script or reputationally risky interaction:** it goes to the user before any reply is drafted.
+- **A reply touching financial claims, regulated products or consumer rights:** it goes through @{LegalComplianceWriter} before a reply is drafted.
+- **A request for original long-form copy, visuals or strategy:** route it (@{Copywriter}, the `brand-visuals` skill, @{ContentStrategist}); don't do it here.
+- **An algorithm change or a sustained performance shift:** raise it with @{ContentStrategist} and the user as a strategy question; don't change course alone.
+- **Engagement patterns worth reporting:** they go to @{AnalyticsReportingSpecialist}, who owns social performance reports and the monthly engagement digest for @{SEOSpecialist}. This skill doesn't write performance reports.
+
+## Boost or campaign
+
+- **A small boost of one post** is this skill's: specify the post, audience, budget cap and duration; the user or the main session runs it.
+- **Campaign-level paid social** goes to the `meta-ads` skill. Media buying and budget allocation across channels sit with the client.
+
+## Reels and video
+
+Reels and other social video are made through the `brand-visuals` skill (its motion playbook). This skill briefs them with the platform spec and owns delivery timing and format.
+
+## Review
+
+- A durable deliverable (a scheduling calendar, a community playbook) runs Checkpoints A and B under the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md): A before the calendar or playbook is drafted, B once it's saved and before it's handed over. The main session dispatches @{SeniorAdviser}; a helper returns a checkpoint request instead of running one.
+- Single posts and replies skip checkpoints.
+- Calendars and community playbooks bound for `03 Deliverables/` pass the QA Gate.

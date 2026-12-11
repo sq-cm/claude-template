@@ -10,7 +10,7 @@ A client (Velora Studio) wants to run paid advertising across Google and Meta to
 
 **Current roster check:**
 - the SEO Specialist covers organic search — not paid
-- the Social Media Manager manages organic social — not paid campaigns
+- organic social runs through the `social-publishing` skill — not paid campaigns
 - the Analytics Specialist can report on ad performance but cannot run campaigns
 - **Paid Media Specialist — does not exist on the team yet**
 

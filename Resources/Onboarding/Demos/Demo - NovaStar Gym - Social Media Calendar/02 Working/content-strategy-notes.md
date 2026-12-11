@@ -34,6 +34,6 @@
 **Instagram:** Prioritise Reels for education content. Static images for member stories. Carousel for multi-tip education.
 **Facebook:** Repurpose Instagram content same day. Add 1–2 sentences of context (FB audience skews older, more context-seeking).
 
-## Handoff to Social Media Manager
+## Handoff to the `social-publishing` skill
 
-Social Media Manager: use this doc as your creative brief. Each post needs: platform, pillar tag, caption (Instagram version), hashtags, and a handoff note to the `brand-visuals` skill for the visual prompt. See Week 1 in the calendar for the format.
+For the `social-publishing` skill: this doc is the confirmed content brief. Each post needs: platform, pillar tag, caption (Instagram version), hashtags, and a handoff note to the `brand-visuals` skill for the visual prompt. See Week 1 in the calendar for the format.

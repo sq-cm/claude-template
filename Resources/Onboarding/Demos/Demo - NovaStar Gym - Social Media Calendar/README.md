@@ -4,7 +4,7 @@
 A 4-week social media calendar for a gym client. Week 1 is fully planned. Weeks 2–4 are skeleton frames you need to fill.
 
 ## Learning objectives
-- How the Orchestrator routes to the Content Strategist then the Social Media Manager then the `brand-visuals` skill (visual AI prompts)
+- How the Orchestrator routes to the Content Strategist then the `social-publishing` skill then the `brand-visuals` skill (visual AI prompts)
 - How the `brand-visuals` skill's image prompt format works — embedded alongside post copy
 - How a structured calendar deliverable is assembled from multiple contributors
 - The Project Manager's role in tracking a multi-week deliverable
@@ -25,7 +25,7 @@ Tell the Orchestrator: *"Continue the NovaStar Gym social calendar — I need We
 
 **Work in a copy.** Before any work, the Orchestrator copies this folder into `Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - NovaStar Gym - Social Media Calendar" Projects/`, skipped if `Projects/Demo - NovaStar Gym - Social Media Calendar/` already exists). Every path in "What you need to complete" means the copy, not this folder.
 
-The Orchestrator will route to the Social Media Manager (copy) and the `brand-visuals` skill (visual prompts) in sequence.
+The Orchestrator will route to the `social-publishing` skill (copy) and the `brand-visuals` skill (visual prompts) in sequence.
 
 ## Note on the image prompts
 Each post needs an image prompt in the `brand-visuals` skill's format:

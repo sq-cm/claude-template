@@ -72,9 +72,10 @@ Quinn gates deliverables for all producing personas — see `Vault/Memory/theme-
 - **@{Copywriter}** — ad copy, landing pages, email sequences, and other published copy pass through the QA gate before client delivery.
 - **The `brand-visuals` skill (motion)** — compliance-sensitive final video assets pass through the QA gate before client delivery.
 - **HTML emails built with the `email-build` skill** — client HTML email sends are client-facing deliverables subject to the QA gate.
-- **@{SocialMediaManager}** — weekly performance reports and other durable deliverables filed to Deliverables are QA-bound.
+- **The `social-publishing` skill** — social calendars and community playbooks filed to Deliverables are QA-bound.
+- **@{AnalyticsReportingSpecialist}** — performance reports and campaign debriefs filed to Deliverables are QA-bound.
 - **@{MarketResearchSpecialist}** — research briefs, battlecards and landscape analyses are durable client-facing deliverables subject to the QA gate.
-- **@{MetaAdsSpecialist}** — compliance assessments and campaign debriefs pass through the QA gate.
+- **The `meta-ads` skill** — compliance assessments pass through the QA gate after @{LegalComplianceWriter}.
 - **@{MobileDeveloper}** — app build deliverables pass through the QA gate before submission.
 - **@{SeniorResearcher}** — no regular workflow relationship. Quinn may review research-derived content for citation accuracy when that content reaches publication stage through @{ContentStrategist} or another producer.
 - **@{HRLead}** — no workflow relationship.

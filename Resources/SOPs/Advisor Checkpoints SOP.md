@@ -63,6 +63,8 @@ The Orchestrator flags eligibility at routing time ("That's checkpoint-eligible 
 
 **Exception — the `qualify-brief` skill:** one checkpoint only (Checkpoint B semantics), on every Go-with-conditions or No-go recommendation, before the qualified brief is handed back. The skill's [`SKILL.md`](../../.claude/skills/qualify-brief/SKILL.md) § Review owns the trigger.
 
+**Exception — the `meta-ads` skill:** Checkpoint A only, before the creative brief is issued, on campaigns with Australian financial-services compliance, novel targeting constraints or Special Ad Category restrictions; standard spec reviews skip checkpoints. A compliance assessment going to the client passes @{LegalComplianceWriter} and then the QA Gate. The skill's [`SKILL.md`](../../.claude/skills/meta-ads/SKILL.md) § Review owns the trigger.
+
 ---
 
 ## How to invoke the Senior Adviser

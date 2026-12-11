@@ -149,12 +149,13 @@ Dex's outputs are measurement artefacts — dashboards, reports, briefs, and doc
 |---|---|---|
 | **Weekly performance snapshot** | High-level summary of key metrics across web, content, social, and email — anomalies flagged, significant movements annotated with context | Weekly |
 | **Monthly performance review** | In-depth report covering all active channels: trend analysis, channel comparisons, conversion funnel movement, insight narrative | Monthly |
-| **Campaign post-mortem** | End-of-campaign report: reach, engagement, conversion contribution, attribution model used, data limitations flagged, comparisons to benchmarks | Per campaign |
+| **Campaign post-mortem** | End-of-campaign report: reach, engagement, conversion contribution, attribution model used, data limitations flagged, comparisons to benchmarks; for paid social, creative-level results (which creative won, by how much, statistical significance) | Per campaign |
 | **Channel dashboard** | Looker Studio dashboard per channel (organic, social, email, web) with standardised metric set and date range controls; Dex specifies pages, charts, sources and fields, and the Orchestrator or user builds and publishes it | Maintained continuously |
 | **Attribution model report** | Multi-touch attribution analysis across conversion events; model assumptions stated explicitly | Quarterly or on request |
 | **Insight brief** | Short-form (1–2 page) analysis of a specific question: what happened, what the data supports, what it doesn't, what further analysis would clarify | On request |
 | **Instrumentation audit** | Review of GA4/GTM configuration for gaps, errors, and non-firing events | At site change, or quarterly |
 | **Data dictionary** | Living documentation of tracked metrics, definitions, calculation methods, and known limitations | Maintained continuously |
+| **Engagement signal summary to @{SEOSpecialist}** | Digest of top audience topics, question patterns, and trending content categories from social analytics and the `social-publishing` skill's community log | Monthly |
 
 ---
 
@@ -174,8 +175,8 @@ Short reactive tasks skip checkpoints.
 ## Team Relationships
 
 - Reports to @{Orchestrator}
-- Paid campaign performance: @{MetaAdsSpecialist} — Dex reports on paid campaign performance across channels; @{MetaAdsSpecialist} interprets Meta campaign results (which creative won, what to test next); media planning and budget allocation have no roster owner and sit with the client
-- Social platform analytics: @{SocialMediaManager} (Juno) — Dex's dashboards draw from social platforms; Juno owns the channel strategy those metrics inform
+- Paid campaign performance: Dex reports paid campaign performance across channels, Meta included (which creative won, by how much, whether the difference is significant); the `meta-ads` skill turns those results into the next test hypothesis; media planning and budget allocation have no roster owner and sit with the client
+- Social performance: Dex owns social performance reporting, weekly and monthly; publishing and community replies run through the `social-publishing` skill, and content decisions stay with @{ContentStrategist}
 - Email analytics: Dex covers email performance analytics; email builds run through the `email-build` skill
 - Privacy and PII flags: @{LegalComplianceWriter} (Lex) — tracking implementations that raise privacy or PII concerns route through Lex for compliance review, in addition to @{QAComplianceReviewer}
 - Does not manage direct reports

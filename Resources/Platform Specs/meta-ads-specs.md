@@ -1,6 +1,6 @@
 # Meta Ads Platform Specs
 
-**Owner:** Luca — Meta Ads Specialist
+**Owner:** the `meta-ads` skill; maintained by the Orchestrator
 **Last full review:** 2026-11-13 (AFSL overlay excluded)
 **Verify against:** [Meta Ads Guide (Facebook Feed image page)](https://www.facebook.com/business/ads-guide/update/image/facebook-feed) (placement-level specs) and [Meta Business Help Centre](https://www.facebook.com/business/help) before every new campaign goes into production. Specs change without notice.
 
@@ -282,4 +282,4 @@ Append new entries at the bottom. Do not edit previous entries.
 
 ---
 
-*Meta Ads Specialist — Luca / Studio internal use only / Last full review: 2026-11-13 (AFSL overlay excluded)*
+*The `meta-ads` skill; maintained by the Orchestrator / Studio internal use only / Last full review: 2026-11-13 (AFSL overlay excluded)*
