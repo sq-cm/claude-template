@@ -71,7 +71,7 @@ Quinn gates deliverables for all producing personas — see `Vault/Memory/theme-
 - **@{VisualAIProducer}** — Quinn reviews @{VisualAIProducer}'s visual outputs for brand compliance, usage rights documentation, platform-appropriateness, and AI-generated imagery disclosure obligations. Quinn does not assess aesthetic quality.
 - **@{Copywriter}** — ad copy, landing pages, email sequences, and other published copy pass through the QA gate before client delivery.
 - **@{VideoMotionProducer}** — compliance-sensitive final video assets pass through the QA gate before client delivery.
-- **@{EmailDeveloper}** — client HTML email sends are client-facing deliverables subject to the QA gate.
+- **HTML emails built with the `email-build` skill** — client HTML email sends are client-facing deliverables subject to the QA gate.
 - **@{SocialMediaManager}** — weekly performance reports and other durable deliverables filed to Deliverables are QA-bound.
 - **@{CompetitiveIntelligenceSpecialist}** — battlecards and landscape analyses are durable client-facing deliverables subject to the QA gate.
 - **@{MetaAdsSpecialist}** — compliance assessments and campaign debriefs pass through the QA gate.
