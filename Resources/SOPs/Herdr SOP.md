@@ -37,7 +37,7 @@ Docs: https://herdr.dev/docs/concepts/
 
 ## Install & update
 
-herdr is an optional tool. This vault does not install it and does not check its version — onboarding once did both, and no longer does. Install it yourself from https://herdr.dev/docs/install/ on whatever channel that page recommends for your platform.
+herdr is an optional tool. This vault does not install it and does not check its version. Install it yourself from https://herdr.dev/docs/install/ on whatever channel that page recommends for your platform.
 
 Once installed:
 

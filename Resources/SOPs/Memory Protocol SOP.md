@@ -3,14 +3,14 @@ title: Memory Protocol SOP
 type: SOP
 status: active
 date: 2026-05-25
-supersedes: (none — new SOP for P0.1 from 2026-05-24 strategic audit)
+supersedes: (none)
 ---
 
 # Memory Protocol SOP
 
 **Audience.** All personas who write to `Vault/Memory/`, plus @{Orchestrator}, who reconciles.
 
-**Why this exists.** Direct concurrent writes to the memory index corrupt the file that the prompt-submit hook loads as context. Three failure modes — parallel sub-agents in one session racing on the same anchor, multi-clone git merge conflicts, and two concurrent sessions on one clone both running `/memory-reconcile` against `context.md` — each corrupts the loaded context in its own way: the first two produce `<<<<<<< HEAD` markers, the third produces duplicated or interleaved append lines from an unsequenced write race. In every case, every subsequent agent prompt loads a broken file.
+**Why this exists.** Direct concurrent writes to the memory index corrupt the file that the session-start hook loads as context. Three failure modes — parallel sub-agents in one session racing on the same anchor, multi-clone git merge conflicts, and two concurrent sessions on one clone both running `/memory-reconcile` against `context.md` — each corrupts the loaded context in its own way: the first two produce `<<<<<<< HEAD` markers, the third produces duplicated or interleaved append lines from an unsequenced write race. In every case, every later session loads a broken file.
 
 Three safeguards eliminate all three races:
 
@@ -23,9 +23,9 @@ Three safeguards eliminate all three races:
 | `MEMORY.md` | Tracked | Template maintainer only | Shipped vault-operations index — same for every install |
 | `context.md` | Git-ignored (seed: `context.example.md`) | `/memory-reconcile` + onboarding bootstrap | This clone's local team memory |
 
-Both files load into context on every prompt.
+Both files load into context at session start, and again on compact, clear or resume.
 
-`Projects/<name>/CONTEXT.md` and `Projects/<name>/HISTORY.md` (§ Project-scoped memory, below) are further distinct reconcile-written surfaces — deliberately different filenames so the "never write `MEMORY.md`" rule stays unambiguous. Neither is injected into every prompt (both are read on demand, `CONTEXT.md` before routing), so they carry none of `context.md`'s budget pressure.
+`Projects/<name>/CONTEXT.md` and `Projects/<name>/HISTORY.md` (§ Project-scoped memory, below) are further distinct reconcile-written surfaces — deliberately different filenames so the "never write `MEMORY.md`" rule stays unambiguous. Neither is injected at session start (both are read on demand, `CONTEXT.md` before routing), so they carry none of `context.md`'s budget pressure.
 
 ---
 
@@ -55,7 +55,7 @@ When you (any persona) surface something worth remembering mid-task:
 
 3. **Body** is freeform markdown. Link related memories with `[[name]]` where `name` matches another note's filename without extension.
 
-4. **Do not edit `context.md` or `MEMORY.md` directly** mid-task. Ever. @{Orchestrator} will reconcile your note into `context.md` in batch via `/memory-reconcile`.
+4. **Do not edit `context.md` or `MEMORY.md` directly** mid-task: concurrent direct writes are what corrupt the loaded index. @{Orchestrator} will reconcile your note into `context.md` in batch via `/memory-reconcile`.
 
 `Vault/Memory/Sessions/` is gitignored. Session notes are ephemeral until reconciled.
 
@@ -88,7 +88,7 @@ The slash command at `.claude/commands/memory-reconcile.md` performs Stage 2 det
 
 The command validates each note (frontmatter handling per Stage 1, point 2), moves it to `Vault/Memory/Notes/<YYYY-MM>/` (per-clone, git-ignored), and appends pointer lines to `context.md` — never `MEMORY.md`, creating `context.md` from `context.example.md` first if absent. Two properties are load-bearing here: it **never merges prose** on conflict (see Conflict rules below), and it is **idempotent** — re-running on a partial state skips already-moved files and already-added pointers. The full procedure lives in the command file, not here.
 
-**Deterministic trigger.** In addition to @{Orchestrator}'s end-of-turn prompt, the reconcile nudge now fires deterministically: `.claude/hooks/memory-pending.sh` is wired to the `PreCompact` and `SessionEnd` hook events in `.claude/settings.json`. When a session compacts or ends with unreconciled notes in `Vault/Memory/Sessions/`, the hook emits a one-line reminder to run `/memory-reconcile` — regardless of whether the model remembered to prompt. The hook is read-only (it counts top-level `.md` notes and echoes; it never writes into `Vault/Memory/`), and it does not run the reconcile itself — the fold step still needs model judgement.
+**Deterministic trigger.** In addition to @{Orchestrator}'s end-of-turn prompt, the reconcile nudge also fires from a hook: `.claude/hooks/memory-pending.sh` is wired to the `PreCompact` and `SessionEnd` hook events in `.claude/settings.json`. When a session compacts or ends with unreconciled notes in `Vault/Memory/Sessions/`, the hook emits a one-line reminder to run `/memory-reconcile` — regardless of whether the model remembered to prompt. The hook is read-only (it counts top-level `.md` notes and echoes; it never writes into `Vault/Memory/`), and it does not run the reconcile itself — the fold step still needs model judgement.
 
 ---
 
@@ -105,7 +105,7 @@ Both survive folder handoffs, carry no size budget of their own, and take the pr
 
 **The `project:` field.** Optional Stage-1 frontmatter (see above). Set it to the exact `Projects/<name>/` folder name a note is about. `/memory-reconcile` validates it against a listing of `Projects/` and rejects to `Sessions/_rejected/` (logged, reported inline) when there is no exact match, the same treatment as any other unresolvable required field. `project: Template` is rejected — the scaffold is reserved, and it is the seed source for every new pair.
 
-**Routing summary.** Full mechanics live in `.claude/commands/memory-reconcile.md` (step 2 validation, step 5.2 routing). A note with a valid `project:` field lands in that project's pair and leaves a one-line `context.md` pointer at its `CONTEXT.md` (deduped by project folder within `## Project context`, not by exact path); a note without `project:` behaves exactly as before this section existed.
+**Routing summary.** Full mechanics live in `.claude/commands/memory-reconcile.md` (step 2 validation, step 5.2 routing). A note with a valid `project:` field lands in that project's pair and leaves a one-line `context.md` pointer at its `CONTEXT.md` (deduped by project folder within `## Project context`, not by exact path); a note without `project:` goes to `context.md` and `Vault/Memory/Notes/<YYYY-MM>/` only.
 
 **Self-contained entry style.** Decision-log entries must read standalone for a handoff recipient — no "see `Vault/Memory/...`" pointers, since `HISTORY.md` travels with the folder and the recipient may not have (or need) access to the rest of the vault's memory. Each entry: a `### YYYY-MM-DD — <topic>` heading, 3–6 lines of what/why/outcome, and a trailing `<!-- src: <session-note-filename> -->` anchor comment.
 
@@ -173,15 +173,15 @@ Running multiple Claude Code terminal sessions against one vault clone is a supp
 
 **Expect double nudges.** The deterministic trigger described under Stage 2 (`.claude/hooks/memory-pending.sh` on `PreCompact`/`SessionEnd`) fires per session, so multiple concurrent sessions can each surface the "run `/memory-reconcile`" reminder independently. Treat that as one job, not several — act in one session and disregard the rest.
 
-**Staleness resolves at the next prompt.** Both memory files load into context on every prompt, so once a sibling session's reconcile lands in `context.md`, other sessions pick it up at their very next prompt. Any lag is one prompt long — cosmetic, not a data-integrity problem.
+**Staleness lasts until the next load.** Both memory files load at session start, and again on compact, clear or resume. When a sibling session's reconcile lands in `context.md`, another open session sees it only after its next compact, clear, resume or restart; until then it works from the copy it loaded. The files on disk stay current throughout, so only an open session's loaded copy lags. If a sibling's latest ruling matters to the task in hand, read `context.md` directly.
 
 ---
 
-## Migration policy
+## Existing flat files
 
 Existing flat files at `Vault/Memory/*.md` **stay in place**. They are singletons referenced by name from hooks, SOPs, and other memory files; migrating them would break links across the vault.
 
-The new protocol applies only to **memories created after this SOP shipped (2026-05-25)**.
+The session-note protocol applies only to memories created from 25/05/2026 on.
 
 ### Existing patterns that keep their own pattern
 

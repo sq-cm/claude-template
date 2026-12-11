@@ -51,7 +51,7 @@ Any `/chat` invocation makes that chat active for the rest of the session. While
 - Standalone small-work file output lands in that chat's `outputs/` instead of `Inbox/`.
 - A one-line note of the small work is appended to `CHAT.md § Log`, so the audit trail follows the work.
 
-That is the entire hookup. It diverts chat-scoped standalone small-work files while a chat is active and nothing else — in-project small-work output still goes to `02 Working/`, and `Inbox/` keeps every other staging role it has today. With no active chat, behaviour is unchanged.
+That is the entire hookup. It diverts chat-scoped standalone small-work files while a chat is active and nothing else — in-project small-work output still goes to `02 Working/`, and `Inbox/` keeps every other staging role. With no active chat, standalone small-work files go to an inline reply or `Inbox/`.
 
 ## Spawning projects
 
@@ -65,6 +65,6 @@ Manual only. Set `status` to `dormant` or `closed` when a chat goes quiet, and a
 
 ## What chats do not change
 
-Destination only. `grill-me`, plan mode, the small-work test and the QA Gate all fire exactly as they do today — a chat changes where a file lands, never whether the work was governed.
+Destination only. `grill-me`, plan mode, the small-work test and the QA Gate all fire the same with or without an active chat — a chat changes where a file lands, never whether the work was governed.
 
 The memory protocol is untouched. `CHAT.md` is the chat's own history: chats write no session notes, are not folded by `/memory-reconcile`, and take no pointer line in `context.md`.

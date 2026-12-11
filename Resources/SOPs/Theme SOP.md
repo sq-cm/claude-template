@@ -8,9 +8,9 @@
 
 ## Overview
 
-Covers every name-related operation: apply a theme, swap one member, revert to defaults, archive a retired member. Source of truth is `Vault/Memory/theme-name-map.md`. Supersedes the earlier `Theme Setup SOP.md` and `Theme-Swap SOP.md` (now removed).
+Covers every name-related operation: apply a theme, swap one member, revert to defaults, archive a retired member. Source of truth is `Vault/Memory/theme-name-map.md`.
 
-**Scope.** Names and file paths only. Persona file *contents* (Identity, Personality Traits, Expertise Areas, Constraints) are not modified — only the name header, `@Name` address tag, cross-references to other team members, and file/folder paths.
+**Scope.** Names and file paths only. Persona file *contents* (Identity, Personality Traits, Expertise Areas, Constraints) are not modified — only the name header, `@Name` cross-references to other team members, and file/folder paths.
 
 **Name map.** `Vault/Memory/theme-name-map.md` holds the canonical YAML block (`RoleToken: CurrentName`) and an explicit role-token-to-file-path table. The Orchestrator fails loudly if this file is missing or out of sync with the filesystem.
 
@@ -112,7 +112,7 @@ On confirmation, the Orchestrator performs the following in order:
 
 **3c. Cross-file find-replace (manual).** The script only covers persona H1 headers. The Orchestrator must perform a manual sweep across the following for any name references:
 1. `AGENTS.md` — name references (file paths are role-token-based and need no rename).
-2. All persona files in `.claude/agents/` — `@Name` addressing, cross-references to other team members. (The H1 is already handled by the script.)
+2. All persona files in `.claude/agents/` — `@Name` cross-references to other team members. (The H1 is already handled by the script.)
 3. SOPs in `Resources/SOPs/` — most use `@{RoleToken}`, but several carry display names directly. Don't rely on a fixed list: grep the folder for each current display name (the vault-wide grep in the final check below catches stragglers).
 4. `Resources/Onboarding/SETUP.md`, `Resources/Onboarding/team-onboarding-guide.md` — directory tree and any prose name references.
 5. `Resources/Learn/index.html` and any sibling JS/data files in `Resources/Learn/` — `TEAM` array name fields and the `LAST_SYNCED` constant.
@@ -239,14 +239,14 @@ It does not update:
 - The change log
 - Backups of the map
 
-Those are manual sweep responsibilities — see Workflow A Step 3c. A follow-up may expand the script to handle the sweep. Until then, treat it as a header-sync helper, not a complete sync tool.
+Those are manual sweep responsibilities — see Workflow A Step 3c. Treat the script as a header-sync helper, not a complete sync tool.
 
 ---
 
 ## Constraints (all workflows)
 
 - Roles never change — only names.
-- `@Name` syntax must be updated in every persona's "How to Address" section during a sweep.
+- `@Name` cross-references in persona bodies must be updated during a sweep.
 - Role tokens (YAML keys) in the name map are immutable across all re-themes; only names (values) change.
 - Wikilinks are out of scope.
 - Windows path length limit (260 chars) — if a new name would push a path over this limit, @{SeniorResearcher} must propose a shorter alternative.
