@@ -139,40 +139,6 @@ One word up top; the detail in the current-truths file.
 
 **Tooling note:** any script or glob matching project subfolders should match by suffix (`*Briefs`, `*Working`, `*Deliverables`), not exact name, to survive future prefix changes.
 
-### Sibling pair convention for HTML companions
-
-For six deliverable types, `03 Deliverables/` holds a matched file pair — same stem name,
-two extensions:
-
-```
-03 Deliverables/
-  <name>.md     ← canonical source of truth
-  <name>.html   ← render of approved MD content
-```
-
-**In-scope deliverable types:** the six types named in Vault/Rules/all-agents.md § HTML Deliverable Companion; `.claude/skills/html-deliverable/SKILL.md` carries the authoritative enumeration.
-
-**MD is canonical. HTML is a render.** Within a companion pair, the HTML file is never edited
-directly — when the MD changes, the HTML is rebuilt from the updated MD using the
-`html-deliverable` skill.
-
-This rule applies **only** to MD↔HTML companion pairs in the six in-scope types.
-Standalone HTML — prototypes via the `prototype` skill, Webflow embeds, one-off interactive
-artefacts, anything not paired with an MD source of truth — is unaffected and edited directly
-as normal.
-
-**Rebuild trigger (summary):** rebuild when sections move, findings change, data is corrected,
-numbers or recommendations change. Skip rebuild for typo fixes, humaniser tweaks, and
-prose-only edits with no semantic shift. The authoritative drift checklist is in
-`.claude/skills/html-deliverable/SKILL.md` — that file governs ambiguous calls (when
-ambiguous, rebuild).
-
-**Cross-references:**
-
-- Skill (drift checklist, footer spec, full workflow): `.claude/skills/html-deliverable/SKILL.md`
-- Build standards (technical constraints): `Resources/Build Standards/html-deliverable-standards.md`
-- QA checklist (HTML QA pass): `Resources/SOPs/QA Gate SOP.md` — HTML Deliverable QA Checklist section
-
 ---
 
 ## Template subfolder
