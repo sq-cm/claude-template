@@ -1,14 +1,14 @@
-<!-- Template contents: Project overview · Cinema-mode register · Palette and grade · World setting · Recurring locations · Audio world · Characters in this project · Continuity rules (project-wide) · Change log. Delete on fill. -->
+<!-- Template contents: Project overview · Register · Palette and grade · World setting · Recurring locations · Audio world · Characters in this project · Continuity rules (project-wide) · Change log. Delete on fill. -->
 # World Bible — [PROJECT NAME]
 
-> Fill every section before building environment plates or scene plates. The cinema-mode register and palette grade are required before any banana-pro Mode 3 or Seedance prompt runs.
+> Fill every section before building environment plates or scene plates. The register and palette grade are required before any scenecraft-v1 or Seedance prompt runs.
 
 ---
 
 ## Project overview
 
 **Project name:**
-**Showrunner:**
+**Production lead:**
 **Status:** [ ] Development / [ ] Pre-production / [ ] Active production
 
 **One-line premise:**
@@ -17,16 +17,16 @@
 
 ---
 
-## Cinema-mode register
+## Register
 
-The M-mode that governs the visual grammar of this project. Every banana-pro scene plate and every Seedance prompt should use this mode unless a deliberate deviation is noted per-shot.
+The register that governs the visual grammar of this project (the names come from scenecraft-v1 § REGISTERS). Every scene plate and every video prompt uses it unless a deliberate deviation is noted per shot.
 
-**Primary mode:** [ ] M1 Narrative / [ ] M2 Studio-Editorial / [ ] M3 Action-Combat / [ ] M4 Performance-Concert / [ ] M5 Atmospheric-Empty
+**Primary register:** [ ] Narrative / [ ] Editorial / [ ] Action / [ ] Performance / [ ] Empty / [ ] Night exterior / [ ] Night lit interior or urban
 
-**Mode rationale:** (why this mode fits the project's world)
+**Register rationale:** (why this register fits the project's world)
 
 **Permitted deviations:**
-- (e.g., "M3 for chase sequences; M1 for all interior drama scenes")
+- (e.g., "Action for chase sequences; Narrative for all interior drama scenes")
 
 ---
 
@@ -42,9 +42,9 @@ The M-mode that governs the visual grammar of this project. Every banana-pro sce
 
 **Atmosphere / haze density:** (e.g., thin for clean interiors / light for most exteriors / heavy for night or mood shots)
 
-**Grade notes for banana-pro Mode 3 scene plates:**
+**Grade notes for scenecraft-v1 scene plates:**
 
-**Grade notes for cinema-director Seedance prompts:**
+**Grade notes for shotcaller-v2 Seedance prompts:**
 
 ---
 
@@ -78,9 +78,9 @@ List every location that appears in more than one shot. Each recurring location 
 
 **Diegetic sound signature:** (the ambient sounds that define this world — city hum, rain, engine note, stage crowd, wind, etc.)
 
-**Audio defaults for Seedance:** (what to include in the audio block of every prompt set in this world by default — cinema-director SLOT 15 AUDIO)
+**Audio defaults for Seedance:** (what to include in the audio block of every prompt set in this world by default — shotcaller-v2 slot 15, Audio)
 
-**No music policy:** All Seedance audio blocks are diegetic only — no music, no lyrics, no song references, closed with `NO BGM` per cinema-director's convention. Music is added in post via the Higgsfield UI.
+**Music policy:** Seedance audio is diegetic only by default: no music, no lyrics, no song references. Music is added in post via the Higgsfield UI. The exception is a lipsync or music-video shot, which follows shotcaller-v2 § THE LIPSYNC PROTOCOL.
 
 ---
 

@@ -1,7 +1,7 @@
 <!-- Template contents: Identity spec (locked visual descriptor) · Voice register · Locked reference images · Wardrobe states (one block per outfit slug) · Character continuity rules · Change log. Delete on fill. -->
 # Character Bible — [CHARACTER-SLUG]
 
-> This is the canonical source for this character's visual identity. Every character-builder or banana-pro prompt and every Seedance character asset line points back here — in the narrative lane the old Subject Lock vocabulary now lives in cinema-director SLOT 5 ASSETS, one merged line per character. Do not write character names or real ages into any prompt output — use visual descriptors only. Real brand names appear only where the production has confirmed authorisation (client's own brand or user-accepted risk); otherwise use generic descriptors.
+> This is the canonical source for this character's visual identity. Every castkit-v1 or scenecraft-v1 prompt and every Seedance character line (shotcaller-v2 slot 5, Assets — one line per character) points back here. Do not write character names or real ages into any prompt output — use visual descriptors only. Real brand names appear only where the production has confirmed authorisation (client's own brand or user-accepted risk); otherwise use generic descriptors.
 
 **Project:**
 **Character slug:** `[CHAR-SLUG]`
@@ -12,7 +12,7 @@
 
 ## Identity spec (locked visual descriptor)
 
-This is the text spec that character-builder uses at Mode 0 (canonical face-lock) and carries into every downstream prompt. Fill it from reference images or from the character brief. Confirm with the Showrunner before marking LOCKED.
+This is the text spec that castkit-v1 uses at Station 0 (Face lock) and carries into every downstream prompt. Fill it from reference images or from the character brief. Confirm with the user before marking LOCKED.
 
 **Build:**
 (e.g., slim with refined proportions / athletic / full / slight — described by silhouette and proportion, never by size numbers)
@@ -77,16 +77,16 @@ The reference images that carry this character's identity. Mark each as PENDING 
 
 | Ref type | Library slug | Status | Notes |
 |---|---|---|---|
-| Face lock (character-builder Mode 0) | `[CHAR-SLUG]-FACE-LOCK` | PENDING / BUILT / LOCKED | Banana Pro or GPT Image 2 path |
-| 3-panel character sheet (character-builder Mode 4) | `[CHAR-SLUG]-SHEET-[OUTFIT]` | PENDING / BUILT / LOCKED | Built after the outfit reference |
+| Face lock (castkit-v1 Station 0) | `[CHAR-SLUG]-FACE-LOCK` | PENDING / BUILT / LOCKED | Tool chosen at castkit-v1's tool fork |
+| 3-panel character sheet (castkit-v1 Station 4) | `[CHAR-SLUG]-SHEET-[OUTFIT]` | PENDING / BUILT / LOCKED | Built after the outfit reference |
 
-> The face lock reference is the canonical identity anchor. No outfit work (character-builder Mode 2), no scene plates (banana-pro-director Mode 3), and no Seedance prompts should be built for this character until the face lock is LOCKED.
+> The face lock reference is the canonical identity anchor. No outfit work (castkit-v1 Station 2), no scene plates (scenecraft-v1), and no Seedance prompts should be built for this character until the face lock is LOCKED.
 
 ---
 
 ## Wardrobe states
 
-Each outfit or wardrobe condition that this character wears across the project. A wardrobe state is not locked until a character-builder outfit base reference exists.
+Each outfit or wardrobe condition that this character wears across the project. A wardrobe state is not locked until a castkit-v1 outfit base reference exists.
 
 ### [OUTFIT-SLUG] — [Short outfit description]
 
@@ -116,8 +116,8 @@ List any condition-specific versions of this outfit that need separate reference
 
 | Ref type | Library slug | Status |
 |---|---|---|
-| Outfit reference (character-builder Mode 2) | `[CHAR-SLUG]-OUTFIT-[SLUG]` | PENDING / BUILT / LOCKED |
-| 3-panel sheet (character-builder Mode 4) | `[CHAR-SLUG]-SHEET-[SLUG]` | PENDING / BUILT / LOCKED |
+| Outfit reference (castkit-v1 Station 2) | `[CHAR-SLUG]-OUTFIT-[SLUG]` | PENDING / BUILT / LOCKED |
+| 3-panel sheet (castkit-v1 Station 4) | `[CHAR-SLUG]-SHEET-[SLUG]` | PENDING / BUILT / LOCKED |
 
 **Prompt notes for this wardrobe state:**
 (anything that does not appear in the reference images and must be written into prompts — e.g., "jacket removed in cabin scenes — reference shows jacket on; note in shot spec as state-change delta")

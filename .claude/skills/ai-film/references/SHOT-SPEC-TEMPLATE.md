@@ -1,12 +1,12 @@
-<!-- Template contents: Dramatic moment · Characters in frame · Reference-image assignments · Cinema-mode · Framing notes · Runtime (video shots only) · Audio notes (video shots only) · Continuity with adjacent shots · Pre-handoff continuity checklist · Destination handoff. Delete on fill. -->
+<!-- Template contents: Dramatic moment · Characters in frame · Reference-image assignments · Register · Framing notes · Runtime (video shots only) · Audio notes (video shots only) · Continuity with adjacent shots · Pre-handoff continuity checklist · Destination handoff. Delete on fill. -->
 # Shot Spec — [SHOT-ID]
 
-> This is a spec, not a prompt. It tells banana-pro-director, cinema-director, or seedance-commercial-director what the shot needs. Those skills write the prompt from it. Do not include Banana Pro prompt grammar or Seedance block structure here.
+> This is a spec, not a prompt. It tells the destination skill what the shot needs. That skill writes the prompt from it. Do not include image-prompt grammar or video-prompt slot structure here.
 
 **Project:**
 **Shot ID:** (e.g., S01-E02-003 or a simple slug like CLIFFSIDE-RAIN-01)
 **Sequence position:** (e.g., Scene 2, Shot 3 of 5)
-**Destination skill:** [ ] banana-pro-director (still) / [ ] cinema-director (video) / [ ] seedance-commercial-director (commercial)
+**Destination skill:** [ ] scenecraft-v1 (still) / [ ] shotcaller-v2 (Seedance video, narrative or commercial) / [ ] other video skill, named: ______ (see `playbooks/video-prompt.md`)
 **Date:**
 
 ---
@@ -34,7 +34,7 @@ What is happening in this shot? Describe the moment, not the camera — one or t
 
 ## Reference-image assignments
 
-Pull from the reference library index. Canonical character references first, then environment plates, then vehicles and props. Hard cap: 9 total for Seedance.
+Pull from the reference library index. Canonical character references first, then environment plates, then vehicles and props. Cap for Seedance: 9 image references on 2.0, 50 on 2.5. Confirm the target version first.
 
 | Priority | Element tag | Library slug | Reference type | Notes |
 |---|---|---|---|---|
@@ -49,9 +49,9 @@ Pull from the reference library index. Canonical character references first, the
 
 ---
 
-## Cinema-mode
+## Register
 
-**Mode:** [ ] M1 Narrative / [ ] M2 Studio-Editorial / [ ] M3 Action-Combat / [ ] M4 Performance-Concert / [ ] M5 Atmospheric-Empty
+**Register:** [ ] Narrative / [ ] Editorial / [ ] Action / [ ] Performance / [ ] Empty / [ ] Night exterior / [ ] Night lit interior or urban
 
 **Deviation from world bible default?** [ ] No / [ ] Yes — reason:
 
@@ -72,7 +72,7 @@ Pull from the reference library index. Canonical character references first, the
 
 **Requested runtime:** [N] seconds
 
-> Never assume a default. If not specified by the Showrunner, ask before writing the spec.
+> Never assume a default. If the brief does not give it, ask before writing the spec.
 
 **Shot count inside this Seedance prompt:** [ ] Single shot / [ ] Multi-shot sequence ([N] shots)
 
@@ -84,7 +84,7 @@ Pull from the reference library index. Canonical character references first, the
 
 ## Audio notes (video shots only)
 
-Diegetic sounds to include in the audio block (cinema-director SLOT 15 AUDIO). No music, no lyrics.
+Diegetic sounds to include in the audio block (shotcaller-v2 slot 15, Audio). No music, no lyrics.
 
 - (e.g., continuous rain impact on car body and ground)
 - (e.g., engine idle)
@@ -104,7 +104,7 @@ What does this shot need to match from the previous shot, or set up for the next
 **Must set up for next shot:**
 - (e.g., "Wipers are OFF throughout this shot — Shot 4 is the wiper-activation beat")
 
-**Cross-shot locks (if multi-character)** — written as a positive ordered chain for cinema-director SLOT 16 LOCKS, never as a list of prohibitions:
+**Cross-shot locks (if multi-character)** — written as a positive ordered chain for shotcaller-v2 slot 16, Locks, never as a list of prohibitions:
 - (e.g., "@zara_face holds the driver's seat and @owen_face holds the passenger seat continuously through the cut, same seating and same eyelines on both sides of it")
 
 ---
@@ -122,20 +122,20 @@ Environment locks
 - [ ] Environment plate is LOCKED (or PENDING and flagged as a library gap)
 - [ ] Canonical-over-plate rule applied: canonical references in dedicated slots, plate does not substitute for any canonical reference
 
-Cinema-mode alignment
-- [ ] M-mode matches world bible (or deviation is noted and approved)
-- [ ] M-mode matches the banana-pro scene plate mode if a scene plate is being used
+Register alignment
+- [ ] Register matches the world bible (or the deviation is noted and approved)
+- [ ] Register matches the scene plate's register if a scene plate is being used
 
 Reference slots
 - [ ] All element-tag assignments are pulled from the library index and recorded above
-- [ ] Total reference count is 9 or fewer
+- [ ] Total reference count is within the target version's cap (9 on Seedance 2.0, 50 on 2.5)
 - [ ] Priority order is documented
 
 ---
 
 ## Destination handoff
 
-**Route to:** banana-pro-director / cinema-director / seedance-commercial-director
+**Route to:** scenecraft-v1 / shotcaller-v2 / other video skill named above
 
 **Handoff note to the destination skill:**
 (Any additional context the skill needs that isn't captured above — unusual compositional requests, specific reference to a prior approved output the director should match, etc.)
