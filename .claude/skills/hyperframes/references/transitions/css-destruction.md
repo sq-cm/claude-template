@@ -2,7 +2,7 @@
 
 ### Page Burn
 
-The outgoing scene literally burns away from a corner. A fire front expands with noise-based irregular edges, a canvas draws the scorched char line at the burn boundary, and individual text characters/elements chip off and fall with gravity as the fire reaches them. The incoming scene reveals behind the burn.
+The outgoing scene literally burns away from a corner. A fire front expands with noise-based irregular edges, a canvas draws the scorched char line at the burn boundary, and the content is consumed with the page. The incoming scene reveals behind the burn.
 
 This transition has three systems working together:
 

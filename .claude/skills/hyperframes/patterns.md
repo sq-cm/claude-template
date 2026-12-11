@@ -86,10 +86,6 @@ tl.to("#cf-headline", { clipPath: "inset(0 0 0% 0)", duration: 0.6, ease: "expo.
 // punches through the headline.
 tl.set(".cutout-wrap", { opacity: 1 }, CUT);
 
-// Sentinel: extend timeline to the composition's full duration so the
-// renderer doesn't bail past the last meaningful tween.
-tl.set({}, {}, 6);
-
 window.__timelines["cover-flip"] = tl;
 ```
 
