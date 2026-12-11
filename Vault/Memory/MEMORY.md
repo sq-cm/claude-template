@@ -2,7 +2,7 @@
 
 <!--
 This file is the SHIPPED, git-tracked vault-operations index — maintainer-curated and the
-same for every install. It is loaded into context on every prompt.
+same for every install. It is loaded into context at session start.
 
 READ-ONLY for downstream clones. Do NOT write local facts here — local memory (reconciled
 session notes, the onboarding bootstrap entry, per-clone decisions) belongs in `context.md`

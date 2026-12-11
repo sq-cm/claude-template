@@ -11,7 +11,7 @@ It is the write target for:
 Why this file exists (and why NOT to write local facts into MEMORY.md):
 `MEMORY.md` is the shipped, git-tracked vault-operations index — maintainer-curated, the
 same for every install. Writing local facts there causes rebase conflicts on `/update`
-(conflict markers land in a file that is cat'd into context every prompt, corrupting it).
+(conflict markers land in a file that is cat'd into context at session start, corrupting it).
 This file is git-ignored, so it never participates in template updates. Write here freely.
 
 Format: freeform markdown. Use the H2 headings below so `/memory-reconcile` always finds a
