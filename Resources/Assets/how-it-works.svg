@@ -47,7 +47,7 @@
 
   <rect x="914" y="80" width="254" height="92" rx="12" fill="#313b4f" stroke="#4c5872"/>
   <text class="t" x="1041" y="122" text-anchor="middle">Specialist persona</text>
-  <text class="s" x="1041" y="146" text-anchor="middle">.claude/agents/ — 22 roles</text>
+  <text class="s" x="1041" y="146" text-anchor="middle">.claude/agents/ — 21 roles</text>
   <circle cx="936" cy="80" r="13" fill="#4c5872"/>
   <text class="n" x="936" y="85" text-anchor="middle">4</text>
 

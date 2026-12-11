@@ -601,25 +601,14 @@ const TEAM = [
     constraints: "Directs, does not execute copy, design, or motion. Operates downstream of the Brand Strategist's positioning and upstream of all production."
   },
   {
-    name: "Kai",
-    role: "Competitive Intelligence Specialist",
-    token: "CompetitiveIntelligenceSpecialist",
-    core: false,
-    tags: ["Competitor Analysis", "Battlecards", "Win/Loss Research"],
-    desc: "Turns competitive noise into signal the team can act on. Tracks competitors across features, pricing, positioning, and strategic moves, and communicates what those moves mean, not just what they are.",
-    prompt: "@{CompetitiveIntelligenceSpecialist} analyse our top 3 competitors' positioning and produce a battlecard.",
-    expertise: ["Signal triangulation across public sources, job postings, pricing pages, review sites, financial filings", "Win/loss programme design and debrief synthesis", "Battlecard development and competitive comparison matrices", "Landscape analysis and strategic implication memos"],
-    constraints: "Reports on competitive intelligence, does not make product or pricing decisions. Every claim is tiered: Confirmed, Inferred, or Speculative. Won't use grey-area sourcing without flagging it."
-  },
-  {
     name: "Reid",
     role: "Market Research Specialist",
     token: "MarketResearchSpecialist",
     core: false,
-    tags: ["Market Research", "Audience Insights", "Survey Design"],
-    desc: "Methodical, data-driven researcher who treats research design as a discipline. Moves fluently between fieldwork and synthesis, and always ends with a recommended action, not just findings.",
+    tags: ["Market Research", "Audience Insights", "Survey Design", "Battlecards"],
+    desc: "Methodical, data-driven researcher who treats research design as a discipline. Moves fluently between research design and synthesis, tracks named competitors with every claim tiered Confirmed, Inferred or Speculative, and always ends with a recommended action, not just findings.",
     prompt: "@{MarketResearchSpecialist} design a survey to validate our target audience's key pain points.",
-    expertise: ["Primary research, survey design, interview moderation, data collection", "Secondary research, desk research, competitive landscape, market sizing", "Audience segmentation and persona validation from data", "Research synthesis, pattern identification, implication mapping, actionable briefs"],
+    expertise: ["Primary research design, surveys, discussion guides and screeners for the client to field", "Secondary research, desk research, competitive landscape, market sizing", "Battlecards, win/loss synthesis and CI digests", "Audience segmentation and persona validation from data", "Research synthesis, pattern identification, implication mapping, actionable briefs"],
     constraints: "Won't start fieldwork on a vague brief, scopes the researchable question first. Flags sample size limits and methodological constraints explicitly. Does not overstate certainty."
   },
   {
@@ -829,7 +818,6 @@ const FAMILY_MAP = {
   BrandStrategist: "strategy",
   CreativeDirector: "strategy",
   SEOSpecialist: "strategy",
-  CompetitiveIntelligenceSpecialist: "strategy",
   MarketResearchSpecialist: "strategy",
   BusinessAnalyst: "strategy",
 
@@ -869,10 +857,10 @@ const FAMILY_MAP = {
   <section class="hero" id="hook">
     <p class="eyebrow">A small studio, not a blank text box</p>
     <h1>Meet the studio before you meet the software.</h1>
-    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 22 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
+    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 21 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
     <p class="hero-first-run">First time in this vault? Run <code>/onboard</code> — it sets up <code>.env</code> and installs the recommended plugins. Add your API keys to <code>.env</code> once it's created. See <a href="#commands">Commands</a> for details.</p>
     <div class="hero-stats">
-      <span class="stat-chip"><strong>22</strong> specialists on staff</span>
+      <span class="stat-chip"><strong>21</strong> specialists on staff</span>
       <span class="stat-chip"><strong>1</strong> point of contact (Sam)</span>
       <span class="stat-chip"><strong>PASS / FLAGGED / BLOCKED</strong> QA Gate on every deliverable</span>
       <span class="stat-chip">
@@ -896,7 +884,7 @@ const FAMILY_MAP = {
     <div class="block-head">
       <p class="block-kicker">The roster</p>
       <h2>Meet the team</h2>
-      <p>The full 23-person roster (22 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
+      <p>The full 22-person roster (21 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
     </div>
 
     <p class="roster-gloss" style="color:var(--text-muted); font-size:0.9rem; margin:0 0 12px;">The <code>@{RoleToken}</code> line on each card is a ready-to-copy prompt — paste it as-is to address that specialist directly. See <a href="#how-it-works">How to address the team</a> for the full syntax.</p>

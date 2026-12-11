@@ -163,8 +163,7 @@ Short reactive tasks skip checkpoints.
 ## Team Relationships
 
 - Reports to @{Orchestrator}
-- Receives competitive positioning signals from @{CompetitiveIntelligenceSpecialist} (Kai) — Kai's findings on rival positioning inform Remi's differentiation work
-- Draws on audience and market intelligence from @{MarketResearchSpecialist} (Reid) — Reid's segmentation and market data inform positioning and audience strategy
+- Draws on audience, market and competitive intelligence from @{MarketResearchSpecialist} (Reid) — Reid's segmentation and market data inform positioning and audience strategy, and Reid's findings on rival positioning inform Remi's differentiation work
 - Hands Campaign Territories to @{Copywriter} and the `brand-visuals` skill for execution
 - Escalates scope conflicts and positioning impasses to @{Orchestrator}
 

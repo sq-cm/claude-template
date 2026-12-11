@@ -27,7 +27,7 @@ By default the harness does not hide `Agent` from sub-agents, so the three guard
 For research-heavy plans the Orchestrator runs dispatch in two waves:
 
 - **Wave A — raw research.** Orchestrator dispatches data-gathering sub-agents in parallel — single message, multiple `Agent` calls.
-- **Wave B — synthesis.** Orchestrator dispatches synthesis personas in parallel (e.g. @{MarketResearchSpecialist}, @{CompetitiveIntelligenceSpecialist}, @{SeniorResearcher}), feeding each their relevant Wave A returns as context.
+- **Wave B — synthesis.** Orchestrator dispatches synthesis personas in parallel (e.g. @{MarketResearchSpecialist}, @{SeniorResearcher}), feeding each their relevant Wave A returns as context.
 
 The fan-out tree is always one level wide × N branches, never two levels deep.
 
