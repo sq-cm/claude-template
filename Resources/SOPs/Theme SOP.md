@@ -70,7 +70,6 @@ Illustrative archetypes for the canonical core roles. For any role not listed (l
 | HR Lead | Diplomat, mediator, people-person |
 | Senior Researcher | Scholar, sage, lore-keeper, wise elder |
 | SEO Specialist | Scout, messenger, networker |
-| Webflow Developer | Builder, craftsperson, engineer |
 | Senior Adviser | Elder advisor, oracle, strategist |
 | Content Strategist | Storyteller, bard, communicator |
 | QA Compliance Reviewer | Judge, guardian, rule-keeper |
@@ -256,7 +255,7 @@ If a rename, find-replace, or script step fails mid-batch, the Orchestrator halt
 
 ### Missing baseline (legacy vaults)
 
-If `Vault/Memory/theme-change-log.md` has no baseline entry on a revert attempt, the Orchestrator halts and asks the user to confirm the original default names. For reference, the factory defaults at last SOP update were: Sam, Harper, Ryan, Alex, Casey, Odin, Sage, Quinn, Finn, Remi, Ellis, Dex, Jordan, Tate, Vera, Reid, Milo, Lex. Check `Vault/Memory/theme-name-map.md` for any roles added since.
+If `Vault/Memory/theme-change-log.md` has no baseline entry on a revert attempt, the Orchestrator halts and asks the user to confirm the original default names. For reference, the factory defaults at last SOP update were: Sam, Harper, Ryan, Alex, Odin, Sage, Quinn, Finn, Remi, Ellis, Dex, Jordan, Tate, Vera, Reid, Milo, Lex. Check `Vault/Memory/theme-name-map.md` for any roles added since.
 
 ---
 
