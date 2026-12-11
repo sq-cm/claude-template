@@ -57,7 +57,7 @@ Add these as you grow to 3–5 people and need deeper expertise.
 
 ---
 
-## Tier 4 — Full studio 5+ (11)
+## Tier 4 — Full studio 5+ (10)
 
 Add as your team grows and client scope broadens.
 

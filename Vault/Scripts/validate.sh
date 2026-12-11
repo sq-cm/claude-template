@@ -145,7 +145,7 @@ warn_sources=()
 [ -d "$PROJECT_ROOT/Vault/Memory/Notes" ] && warn_sources+=("$PROJECT_ROOT/Vault/Memory/Notes")
 [ -d "$PROJECT_ROOT/Resources/Research" ] && warn_sources+=("$PROJECT_ROOT/Resources/Research")
 
-KNOWN_BENIGN_TOKENS=$'CinemaShowrunner\nCopyWriter\nn\nPaidMediaSpecialist\nSeedanceDirector\nStillsDirector\nToken\nUXDesigner\nVideoMotionProducer\nVisualAIProducer'
+KNOWN_BENIGN_TOKENS=$'CinemaShowrunner\nCompetitiveIntelligenceSpecialist\nCopyWriter\nn\nPaidMediaSpecialist\nSeedanceDirector\nStillsDirector\nToken\nUXDesigner\nVideoMotionProducer\nVisualAIProducer'
 
 if [ ${#warn_sources[@]} -gt 0 ]; then
     warn_tokens=$(
