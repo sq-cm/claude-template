@@ -37,7 +37,7 @@ Relay its stdout to the user verbatim.
   > ```bash
   > git rebase --abort
   > ```
-  > Your personal files (Projects/, Vault/Memory/, Inbox/) are never affected by template updates — conflicts only appear when both you and the template edited the same core file.
+  > Your personal files (Work/Projects/, Vault/Memory/, Inbox/) are never affected by template updates — conflicts only appear when both you and the template edited the same core file.
   > If `CLAUDE.md` or `AGENTS.md` is among the conflicts, the template has moved its instructions: rules for every agent live in `Vault/Rules/all-agents.md`, and Orchestrator-only rules in `AGENTS.md`. Move each of your own edits into the file that matches who it is for, keep `CLAUDE.md` as the one-line `@Vault/Rules/all-agents.md` stub, then `git add` the files and continue the rebase.
 
 - **1** — unexpected failure. Report it plainly and show the script's output; do not guess at a fix.

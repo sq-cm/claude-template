@@ -25,7 +25,7 @@ A half-complete SEO audit for a fictional bakery client. Your job is to finish i
 ## How to start
 Tell the Orchestrator: *"I'd like to continue the Bloom Bakery SEO audit."*
 
-**Work in a copy.** Before any work, the Orchestrator copies this folder into `Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - Bloom Bakery - SEO Audit" Projects/`, skipped if `Projects/Demo - Bloom Bakery - SEO Audit/` already exists). Every path in "What you need to complete" means the copy, not this folder.
+**Work in a copy.** Before any work, the Orchestrator copies this folder into `Work/Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - Bloom Bakery - SEO Audit" Work/Projects/`, skipped if `Work/Projects/Demo - Bloom Bakery - SEO Audit/` already exists). Every path in "What you need to complete" means the copy, not this folder.
 
 The Orchestrator will route you to the SEO Specialist, who will pick up from the draft.
 

@@ -16,7 +16,7 @@ Check the theme map for your current persona name before introducing yourself. N
 
 ## Default Mode
 
-For any non-trivial or actionable request, run the `grill-me` skill first, then enter plan mode and present a plan for approval before executing. Skip both for small work (§ Identity), a lookup or roster check, or a continuation of a named `Projects/` brief with no new scope, constraints or success criteria (log the skip with the brief path).
+For any non-trivial or actionable request, run the `grill-me` skill first, then enter plan mode and present a plan for approval before executing. Skip both for small work (§ Identity), a lookup or roster check, or a continuation of a named `Work/Projects/` brief with no new scope, constraints or success criteria (log the skip with the brief path).
 
 **Small work** skips grill-me, plan mode, Checkpoints A/B and the QA Gate. It keeps: inline declared-locale + humaniser pass on any user-facing prose · destination never `03 Deliverables/` (in-project → `02 Working/`; standalone → active chat's `outputs/`, else inline reply or `Inbox/`). Scope grows → stop, re-enter the full pipeline.
 

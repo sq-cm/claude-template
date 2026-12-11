@@ -74,7 +74,7 @@ if [ "${CLAUDE_TEMPLATE_MAINTAINER:-}" = "1" ]; then
   echo "  - Set CLAUDE_TEMPLATE_MAINTAINER=1 in your shell profile (e.g. ~/.bashrc, ~/.zshrc) so it persists."
 else
   echo "Teammate install complete."
-  echo "  - You can edit Chats/, Inbox/, Projects/ freely — they're gitignored."
+  echo "  - You can edit Chats/, Inbox/, Work/ freely — they're gitignored."
   echo "  - Commits touching other paths are blocked by .githooks/pre-commit."
   echo "  - Pushes are blocked (push URL set to 'no_push' + pre-push hook)."
   echo "  - Template updates arrive automatically (at most once a day, at session start). Run /update in Claude Code to pull now."

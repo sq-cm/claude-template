@@ -18,7 +18,7 @@ The two tiers can differ inside one project and that is the normal case, not a c
 
 ## Declaring a locale
 
-- **Where.** A `locale:` field in the project's `CONTEXT.md` (see `Projects/Template/CONTEXT.md` for placement). One line, one value.
+- **Where.** A `locale:` field in the project's `CONTEXT.md` (see `Work/Projects/Template/CONTEXT.md` for placement). One line, one value.
 - **What.** A BCP-47 language tag — `en-AU`, `en-US`, `en-GB`, `en-CA`, `en-NZ`, `en-IE`. Region subtag required; a bare `en` is not a declaration and resolves to the default.
 - **Default.** No `locale:` field, or an empty one, means `en-AU`. Absence is a valid state — most projects never declare.
 - **Per-deliverable override.** A deliverable's brief may name a different locale for that artefact alone. The brief beats the project declaration; the project declaration beats the default. The override applies to the one deliverable, never to the project.
@@ -152,4 +152,4 @@ Joey's Higgsfield skills (`castkit`, `scenecraft`, `shotcaller`, `magicut`, `hap
 - Operative rule: `Vault/Rules/all-agents.md` § Output Locale
 - Small-work inline pass: root `AGENTS.md` § Default Mode
 - Gate mechanics and verdicts: [QA Gate SOP](QA%20Gate%20SOP.md)
-- Where the declaration lives: `Projects/Template/CONTEXT.md` § Locale — the tracked skeleton every project folder copies at creation. Its place beside the other sections is described in [Project Folder SOP](Project%20Folder%20SOP.md) § README vs CONTEXT vs HISTORY boundary; [Memory Protocol SOP](Memory%20Protocol%20SOP.md) § Project-scoped memory records that `/memory-reconcile` never sets or folds it (it only copies the skeleton when the file is missing or restores a missing header (header only, no `locale:` line))
+- Where the declaration lives: `Work/Projects/Template/CONTEXT.md` § Locale — the tracked skeleton every project folder copies at creation. Its place beside the other sections is described in [Project Folder SOP](Project%20Folder%20SOP.md) § README vs CONTEXT vs HISTORY boundary; [Memory Protocol SOP](Memory%20Protocol%20SOP.md) § Project-scoped memory records that `/memory-reconcile` never sets or folds it (it only copies the skeleton when the file is missing or restores a missing header (header only, no `locale:` line))
