@@ -2,7 +2,7 @@
 
 React is allowed only inside the `webflow library share` Code Components workflow: no SPAs, no client-side routing, no standalone bundlers, no state libraries beyond component-local state.
 
-A helper writes the local files. Deploying (`webflow library share`, `webflow cloud deploy`) runs in the main session, after the user confirms.
+A helper writes the local files. Deploying (`webflow library share`, `webflow cloud deploy`) runs in the main session, and only after the user types the confirmation word (SKILL.md § Hard rules).
 
 ## Code components
 

@@ -27,13 +27,13 @@ A build that goes live runs build, then the publish half of audit-publish.
 
 These hold on every Webflow job.
 
-- **Confirm before mutating.** Any operation that publishes, bulk-updates CMS, deletes items or changes site-level code needs the user to type an explicit confirmation word (for example "publish" or "confirm"). "Yes" or "ok" is not enough. Show what will change before asking.
+- **Confirm before mutating.** Any operation that publishes, deploys (`webflow library share`, `webflow cloud deploy`), bulk-updates CMS, deletes items or changes site-level code needs the user to type an explicit confirmation word (for example "publish" or "confirm"). "Yes" or "ok" is not enough. Show what will change before asking.
 - **Test on published or staging only.** Never use the Designer preview to check custom code; JS doesn't run there.
 - **Namespace everything.** Every custom CSS class and JS variable is scoped so it can't collide with Webflow-generated names. Scripts are wrapped in an IIFE.
 
 ## Studio rules
 
-- **MCP failure.** If the Webflow MCP is unavailable, scope-limited or returns an error you can't resolve, stop and tell the user. Never fall back to manual click-through steps in the Webflow UI as a substitute.
+- **MCP failure.** If the Webflow MCP is unavailable, scope-limited or returns an error you can't resolve, stop and tell the user. Never fall back to manual click-through steps in the Webflow UI as a substitute. Writing code in local files doesn't need the MCP: a code-only job (an embed, a script, a code component) can go ahead and be handed over with placement steps, with each assumption about the site that couldn't be read stated in the hand-over.
 - **Live link crawl.** When a link check needs live data, the main session crawls the static and CMS URLs with `ctx_fetch_and_index` and categorises the results (broken, insecure, redirect) into a fix plan for confirmation. With no crawl data, the result is "links could not be verified — no crawl data provided". Never report a clean link result on no data.
 - **Visual checks.** A built or live page is checked in the main session, by fetch or a Playwright screenshot, per the [Sub-Agent Architecture SOP](../../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Web Fetch & Visual Eval for Sub-Agents. A helper may run a headless browser script against a local dev server only.
 - **Implement, don't design.** Work from the spec, wireframe and visual direction supplied. Where they leave styling unstated and no brand or design-system direction covers it, avoid the looks banned in [Frontend Design Defaults](../../../Resources/Build%20Standards/frontend-design-defaults.md). That list is a fallback only; brand, design system and house style always win.

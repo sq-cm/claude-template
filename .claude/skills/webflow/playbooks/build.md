@@ -4,7 +4,7 @@ For embeds, CSS, JS interactions, Designer changes, CMS collections and bulk CMS
 
 ## 1. Inspect
 
-- Read the site through the MCP (pages, classes, collections and field schemas, existing custom code) before planning any change. Note the plan's limits.
+- Read the site through the MCP (pages, classes, collections and field schemas, existing custom code) before planning any change. Note the plan's limits. With the MCP down, only a code-only job goes ahead (SKILL.md § Studio rules, MCP failure); state what couldn't be read.
 - Confirm the requirement against the spec or wireframe. A gap is a question to the user, not a guess.
 - A durable build runs Checkpoint A here, before any code or MCP change.
 
