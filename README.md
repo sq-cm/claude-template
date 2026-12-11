@@ -8,7 +8,7 @@
 
 Most AI setups give you one assistant with no governance layer. This gives you a structured pipeline — routing, specialist roles, and checkpoints — modelled as a team so you can address it naturally.
 
-The **Orchestrator** is the single point of contact for every request. They never do the work themselves. Instead, they route each task to the right specialist: SEO audits go to the SEO Specialist, brand copy goes to Finn, UX reviews go to Jordan. Each team member has a detailed persona file defining their expertise, voice, constraints, and relationships.
+The **Orchestrator** is the single point of contact for every request. They do small work themselves and route the rest to the right specialist: SEO audits go to the SEO Specialist, brand copy goes to Finn, UX reviews go to Jordan. Each team member has a detailed persona file defining their expertise, voice, constraints, and relationships.
 
 The team grows with you. When you hit a capability gap, a built-in **hiring pipeline** kicks in: the Senior Researcher researches the role, the HR Lead builds the persona, the Orchestrator announces the new hire and updates the roster. No new infrastructure needed — just new files.
 
@@ -62,7 +62,7 @@ See ["Who this is for"](Resources/Learn/index.html) on the Learn page for who th
 
 | Role | Description |
 |------|------|
-| [Orchestrator](AGENTS.md) | Routes all requests, manages the roster, never does task work |
+| [Orchestrator](AGENTS.md) | Routes requests, manages the roster, does small work itself |
 | [HR Lead](.claude/agents/hr-lead.md) | Builds new team member personas from the Senior Researcher's briefs |
 | [Senior Researcher](.claude/agents/senior-researcher.md) | Researches roles before any new hire; writes role briefs |
 | [SEO Specialist](.claude/agents/seo-specialist.md) | Audits, keyword strategy, technical SEO, Search Console analysis |

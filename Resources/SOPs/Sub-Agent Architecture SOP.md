@@ -264,6 +264,7 @@ Adapted from [cursor/plugins/pstack](https://github.com/cursor/plugins/blob/8370
 
 ## Change Log
 
+- **2026-12-11** — The main session now does small work itself (plan 236): the waves exception covers small work done inline instead of Fast-Path work, and the `/teach` note in § `improve` no longer calls it a carve-out.
 - **2026-12-11** — § Long unattended runs gains item 6: unattended work logs broken surroundings to git-ignored `Vault/Logs/problems.md`, one line each, and carries on or stops depending on whether the work can still be finished correctly; personas don't write the file; a watched session tells the user instead. The queue template gains § Reporting problems, and its "Queue empty" step shows the queue's lines (plan 233).
 - **2026-12-10** — § Long unattended runs gains § Session queues and the 200k soft limit: what a queue is, the multi-session marker, the `/queue` skill, launch routes (app start-session tool, Orca, paste text), the soft-limit hooks and the hard-wall fallback (plan 230).
 - **2026-12-10** — § Breaking work into todos (When a todo fails): the Orchestrator's reset covers only paths git doesn't ignore, so a failed todo can no longer delete project or chat work. A twice-failed todo the user skips is marked `failed: skipped by user` and its changes are cleared before the next step; § Parallel writers rule 3 points there (plan 218).
