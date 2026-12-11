@@ -48,7 +48,7 @@ Human-effort estimates don't predict sub-agent run times. Applies to plans, stat
 
 ## Vault Structure
 
-Root holds only `.claude/` · `Chats/` · `Inbox/` · `Work/` · `Resources/` · `Vault/`, plus tool/VCS dotfolders, dotfiles and permitted root files. **Never create a new root folder** — new persistent storage goes under `Vault/`; enforce this on any folder-creation request. `.claude/` writes prompt for confirmation by design — no auto-approve grant without a maintainer decision. Detail: [Vault/README.md](../../Vault/README.md) § Root-level layout.
+Root holds only `.claude/` · `Chats/` · `Inbox/` · `Work/` · `Resources/` · `Vault/`, plus tool/VCS dotfolders, dotfiles and permitted root files. **Never create a new root folder** — new persistent storage goes under `Vault/`; enforce this on any folder-creation request. `.claude/` writes prompt for confirmation by design — no auto-approve grant without a maintainer decision. `Work/` may also hold per-clone links to outside folders, made with `/link-folder`; they are git-ignored, and an edit through one changes the linked folder. Detail: [Vault/README.md](../../Vault/README.md) § Root-level layout.
 
 ## Repo Consultation
 

@@ -34,27 +34,16 @@ If not a git repo (no `.git/` folder), skip silently.
 
 ---
 
-## Step 2 — Verify Shared Projects folder
+## Step 2 — Link extra folders into `Work/` (optional)
 
-Check if `../../Shared Projects` exists relative to the vault root:
+Ask once: "Link any extra folders into `Work/`? For example, your team's shared projects folder. (y/n)"
 
-**macOS / Linux:**
-```bash
-test -d "../../Shared Projects" && echo "FOUND" || echo "NOT FOUND"
-```
+- **No:** report "No folders linked. Run `/link-folder` any time to add one." and go on to Step 3.
+- **Yes:** read `.claude/skills/link-folder/SKILL.md` and follow its § add (the skill is user-invoked only, so read it rather than calling it). The person types the folder path; never search for it. After each link, ask "Link another? (y/n)" and repeat until they say no.
 
-**Windows:**
-```powershell
-if (Test-Path "..\..\Shared Projects") { "FOUND" } else { "NOT FOUND" }
-```
+A Google Drive shared folder on a Mac usually looks like `~/Library/CloudStorage/GoogleDrive-<your-email>/Shared drives/Team/Shared Projects`. Show this as an example only. Never fill in or store the person's email address.
 
-**If found:** Report: "Shared Projects folder detected — accessible via Claude Code ✓"
-
-**If not found:** Print:
-
-> ⚠️ Shared Projects folder not found at `../../Shared Projects`. Make sure your vault is inside the Team shared drive (`Team/[Name]/Claude-[Name]/`). Claude Code will not have access to shared work until this is resolved.
-
-No symlinks or junctions needed. Claude Code accesses `../../Shared Projects` automatically once it exists at that path relative to the vault root. If it's not found, check your vault's location against the warning above.
+Links are per-clone and git-ignored. If your editor misbehaves after linking, run `/link-folder remove <name>`.
 
 ---
 
