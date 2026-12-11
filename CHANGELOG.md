@@ -6,6 +6,7 @@ This log tracks the **template itself** — structural changes clones inherit on
 
 ## 2026-12-11
 
+- feat: the depth-1 rule gets a third guard (plan 239). Claude Code still lets sub-agents nest three deep by default, and a bug report (anthropics/claude-code#84974) showed `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` leaking, so `.claude/hooks/subagent-session-guard.sh` now also blocks `Agent` and `Task` inside any sub-agent. New regression test `Vault/Scripts/tests/subagent-guard-regression.sh` and validator Check 27; the Sub-Agent Architecture and Persona Template SOPs say three guards, and live probes on 2.1.345 confirm both the setting and the hook. (#448)
 - chore(settings): `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in `.claude/settings.json` raised from 240000 to 400000, so sessions compact later. (#447)
 - fix(memory): `Vault/Memory/MEMORY.md` and `context.example.md` now say the shipped memory index loads at session start, not on every prompt; the last plan 233 audit fix left over from 237a. (#446)
 - fix: plan 233 audit fixes in skills (plan 237b). The hyperframes references now match `SKILL.md` on exits, transitions and Whisper model names, and keep the `animate-text` catalog as an effect-name vocabulary only; nine upstream skills lose stale dispatch, reviewer-loop and fixed-count wording, and `find-skills` no longer installs with `-y`. Each upstream-text edit is recorded in that skill's `UPSTREAM.md`. (#445)
