@@ -1,9 +1,7 @@
 ---
 name: story-bible-builder
-description: Interview-driven builder for a PORTABLE, standalone story canon document — one dense installable SKILL.md covering premise, thesis, timeline, factions, locations, character voice/movement/stillness locks, ensemble dynamics, and production rules. Use for "build a bible," "story bible," "canon doc," "turn my story into a skill," or character/world work with no production underway yet. Feeds cinema-director, banana-pro-director, and character-builder with voice, movement, and aesthetic-era locks once prompting starts. Not for an active production's continuity tracking, reference-image index, or shot specs — that's cinema-world-bible; hand off there once shots begin.
+description: "Interview-driven skill that helps AI filmmakers, worldbuilders, and storytellers turn their story into a single dense canon document — the story's bible. Output is a ready-to-install SKILL.md the user drops into Claude as their own custom skill, so every future prompt (image, video, music, dialogue, scene) automatically knows the world, characters, voices, tone, plot, and production rules without eating into the user's 30 memory slots. Covers premise, thesis, timeline, factions, locations, characters with voice and movement locks, ensemble dynamics, plot engines, and production rules. Use whenever a user wants to build a story bible, lock in character consistency, capture their world, define character personality and voice, stop prompt drift, or turn a loose idea into an installable canon skill. Trigger on 'build a bible', 'story bible', 'lock my characters', 'character bible', 'canon doc', 'turn my story into a skill', or any close variant."
 ---
-
-<!-- Upstream provenance and vault adaptations: see UPSTREAM.md in this folder. Read it before any resync. -->
 
 # Story Bible Builder
 
@@ -23,17 +21,6 @@ Users bring a story world they're building — a film, a series, a game, an albu
 
 ---
 
-## NOT TO BE CONFUSED WITH `cinema-world-bible`
-
-Both skills respond to "character bible" and "lock characters" language. They are not the same job:
-
-- **`story-bible-builder` (this skill)** produces a **portable, standalone canon document** — who the characters are, why the world works the way it does, what every scene is really about. It has no dependency on an active production, no reference images, no shot list. It is written once (and revised), then installed as its own skill.
-- **`cinema-world-bible`** is the **continuity tracker for an active production** — the reference-image library index, wardrobe-state locks, shot specs, and pre-handoff checklists that keep a live shoot consistent. It assumes shots are being planned or built.
-
-**When to hand off:** if the user has no production underway — they're still building the world, the characters, the voice — this skill is correct. Once they start locking face references, building shot specs, or assigning element tags for Seedance prompts, route to `cinema-world-bible`. The bible this skill produces becomes an input to that continuity work: its character voice/movement/stillness locks and aesthetic-era descriptors feed the character bible and world bible fields `cinema-world-bible` maintains — it does not replace them.
-
----
-
 ## TWO WAYS THE BIBLE GETS USED
 
 Every bible this skill produces is engineered to work in **both** modes below. Design every output to serve both.
@@ -46,20 +33,18 @@ For this mode, the bible needs to be **dense, opinionated, and self-contained** 
 
 ### Mode 2 — Context source for a video prompt director skill
 
-Many users pair the bible with a video prompt director skill — `cinema-director` for Seedance video, `banana-pro-director` for Banana Pro stills. In this pairing, the director skill handles the cinematography grammar, mode selection, frame composition, and prompt syntax. The bible provides the identity, voice, movement, aesthetic era locks, and canon that the director skill can't get from a reference image alone.
+Many users pair the bible with a video prompt director skill (like `cinema-worldbuilder-pro-20` or similar). In this pairing, the director skill handles the cinematography grammar, mode selection, frame composition, and prompt syntax. The bible provides the identity, voice, movement, aesthetic era locks, and canon that the director skill can't get from a reference image alone.
 
 The director skill reads uploaded reference images for wardrobe, hair, and identity. It cannot read *voice*, *movement quality*, *stillness*, *what era's aesthetic applies*, or *what production rules are locked for this world*. Those come from the bible.
 
 **When both skills are active in the same session**, the director skill should pull directly from the bible for:
-- **Character voice descriptors** (goes into SLOT 15 AUDIO — the spoken-dialogue line and dialogue direction)
-- **Character movement and stillness descriptors** (goes into the character's SLOT 5 ASSETS line, inside its THIS SCENE clause)
-- **Aesthetic era differentiation** (goes into the SLOT 5 ASSETS location asset line, and into grade selection at SLOT 10 LIGHT & COLOUR)
+- **Character voice descriptors** (goes into Sound Bed / dialogue direction)
+- **Character movement and stillness descriptors** (goes into Subject Lock block)
+- **Aesthetic era differentiation** (goes into World Plate / grade selection)
 - **Production rules** (locked visual traits that must appear in every render — piercings, scars, permanent hair features, "never" clauses)
-- **Ensemble dynamics** (informs SLOT 16 LOCKS — the positive ordered chain — when multiple canonical characters share a shot)
+- **Ensemble dynamics** (informs Cross-Frame Rules when multiple canonical characters share a shot)
 
-The bible's job is to make every one of those descriptors **copy-paste-ready** — quoted, tight, prompt-facing. If a descriptor in the bible can't be pasted verbatim into a Seedance SLOT 15 AUDIO line or SLOT 5 ASSETS line, it's written wrong.
-
-If the user is running a full production (not just occasional prompts), `cinema-world-bible` is the layer that turns this bible's canon into a reference-image library index and shot specs — see the disambiguation note above.
+The bible's job is to make every one of those descriptors **copy-paste-ready** — quoted, tight, prompt-facing. If a descriptor in the bible can't be pasted verbatim into a Seedance Sound Bed or Subject Lock block, it's written wrong.
 
 ---
 
@@ -171,14 +156,14 @@ Assistant now assembles the full SKILL.md. The final section — "When this skil
 4. Use the quoted Speech/Movement/Stillness descriptors verbatim when writing prompts
 
 **Paired-with-director-skill mode:**
-1. If a video prompt director skill is also active in the session (`cinema-director` for video, `banana-pro-director` for stills), the director skill handles cinematography, mode selection, frame composition, and prompt syntax
-2. The bible feeds the director skill: character voice → SLOT 15 AUDIO; movement/stillness → the character's SLOT 5 ASSETS line; aesthetic era locks → the SLOT 5 ASSETS location asset line and the SLOT 10 grade; production rules → SLOT 16 LOCKS and locked traits
+1. If a video prompt director skill is also active in the session (e.g., `cinema-worldbuilder-pro-20` or similar), the director skill handles cinematography, mode selection, frame composition, and prompt syntax
+2. The bible feeds the director skill: character voice → Sound Bed; movement/stillness → Subject Lock; aesthetic era locks → World Plate / grade; production rules → cross-frame rules and locked traits
 3. When the user asks for a video prompt in this world, pull the relevant character's voice, movement, and stillness lines and the correct aesthetic era block, and hand them to the director skill's prompt structure
-4. Named canonical character references (uploaded reference images the user always attaches) get called out here so the director skill knows to expect them. If the user's production is far enough along to have a `cinema-world-bible` reference-image library index, reference images are attached by their semantic element tag (e.g. `@zara_face`, `@rain_plate`) — cite the tag here rather than re-describing the image.
+4. Named canonical character references (uploaded reference images the user always attaches) get called out here so the director skill knows to expect them
 
 Ask the user what production companion skills they use (if any) and name them explicitly in this closing section so future Claude knows the paired workflow.
 
-Ship the file with the YAML frontmatter (name + pushy description) and the full canon body. Save to `[working-title-slug].md` in the active chat's `outputs/` folder, else `Inbox/`, or the project's `02 Working/` folder when the user names a project — never `03 Deliverables/` (AGENTS.md § Fast-Path Lane destinations) — and present.
+Ship the file with the YAML frontmatter (name + pushy description) and the full canon body. Save to `/mnt/user-data/outputs/[working-title-slug].md` and present.
 
 Offer to zip it as an installable `.skill` file if the user wants that packaging.
 
