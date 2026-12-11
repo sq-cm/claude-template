@@ -305,7 +305,7 @@ The `Resources/Onboarding/Demos/` folder contains 5 half-finished sample project
 |---|---------|-----------------|
 | 1 | `Demo - Bloom Bakery - SEO Audit` | Standard audit pipeline: {Orchestrator} → {SEOSpecialist} → {QAComplianceReviewer} → Deliverables |
 | 2 | `Demo - Meridian Law - Homepage UX Review` | Cross-functional handoff: {UXUIDesigner} + {Copywriter} + {QAComplianceReviewer}, multi-file report assembly |
-| 3 | `Demo - NovaStar Gym - Social Media Calendar` | Multi-specialist creative: {ContentStrategist} → {SocialMediaManager} → `brand-visuals` skill, calendar format |
+| 3 | `Demo - NovaStar Gym - Social Media Calendar` | Multi-specialist creative: {ContentStrategist} → `social-publishing` skill → `brand-visuals` skill, calendar format |
 | 4 | `Demo - Thornwood Coffee - Brand Copywriting` | **Core orchestration mechanic**: {SeniorAdviser} Checkpoint A + B, repo consultation |
 | 5 | `Demo - Velora Studio - Hire Paid Media Specialist` | **Full hiring pipeline**: {Orchestrator} gap → {SeniorResearcher} brief → {HRLead} persona → roster update |
 
@@ -334,7 +334,7 @@ To begin any project, just copy and send the prompt below.
 **3. Demo - NovaStar Gym - Social Media Calendar**
 > Continue the NovaStar Gym social calendar — I need Weeks 2 through 4.
 
-*The Orchestrator routes to Sage (content strategy), then the Social Media Manager (copy) and the `brand-visuals` skill (visual prompts). Week 1 is the format template.*
+*The Orchestrator routes to Sage (content strategy), then the `social-publishing` skill (copy) and the `brand-visuals` skill (visual prompts). Week 1 is the format template.*
 
 ---
 

@@ -1,6 +1,6 @@
 # Minimum Viable Roster (MVR)
 
-This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 19 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
+This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 17 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
 
 ---
 
@@ -57,13 +57,13 @@ Add these as you grow to 3–5 people and need deeper expertise.
 
 ---
 
-## Tier 4 — Full studio 5+ (8)
+## Tier 4 — Full studio 5+ (6)
 
 Add as your team grows and client scope broadens.
 
 **{CreativeTechnologist} Ellis** — `creative-technologist.md`. Prompt systems, AI pipelines, workflow design, and business workflow automation (n8n, Make, Zapier). Add when you need to automate creative production, build reliable AI-assisted systems, or connect client tools. Can be deferred if all work is bespoke.
 
-**{SocialMediaManager} Juno** — `social-media-manager.md`. Social calendars and community management. Add when social is a core client deliverable. Skip if social is bundled under another role.
+**Social publishing** — no persona. Scheduling, ready-to-post packages and community replies run through the `social-publishing` skill; social performance reporting is Dex's. Nothing to add or cut.
 
 **{AnalyticsReportingSpecialist} Dex** — `analytics-reporting-specialist.md`. Performance reporting and data analysis. Add when measurement/reporting is billable. Skip if analytics is light or owned by clients.
 
@@ -77,7 +77,7 @@ Add as your team grows and client scope broadens.
 
 **Brief qualification** — no persona. RFQ analysis, gap analysis and go/no-go framing run through the `qualify-brief` skill; nothing to add or cut.
 
-**{MetaAdsSpecialist} Luca** — `meta-ads-specialist.md`. Meta platform strategy and compliance. Add only if paid social is a primary studio service. Skip if ads are handled externally or via a larger team.
+**Meta ads** — no persona. Ad spec checks, compliance flags and creative briefs run through the `meta-ads` skill; campaign results are Dex's. Nothing to add or cut.
 
 **{MobileDeveloper} Milo** — `mobile-developer.md`. React Native and app store delivery. Add only if mobile app development is in scope. Skip entirely for web-only studios.
 
