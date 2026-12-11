@@ -36,4 +36,4 @@
 
 ## Handoff to Social Media Manager
 
-Social Media Manager: use this doc as your creative brief. Each post needs: platform, pillar tag, caption (Instagram version), hashtags, and a handoff note to the Visual AI Producer for the visual prompt. See Week 1 in the calendar for the format.
+Social Media Manager: use this doc as your creative brief. Each post needs: platform, pillar tag, caption (Instagram version), hashtags, and a handoff note to the `brand-visuals` skill for the visual prompt. See Week 1 in the calendar for the format.

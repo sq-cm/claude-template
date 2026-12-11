@@ -40,8 +40,8 @@ These hold on every AI-film job, on top of whatever the upstream skill says.
 
 ## What is not AI-film work
 
-- Commercial brand images for a marketing channel (thumbnails, social creative, ad images) go to the Visual AI Producer.
-- Filmed or edited video, social reels, motion graphics and post-production go to the Video and Motion Producer.
+- Commercial brand images for a marketing channel (thumbnails, social creative, ad images) go to the `brand-visuals` skill.
+- Filmed or edited video, social reels, motion graphics and post-production go to the `brand-visuals` skill.
 - An AI-generated hero, TVC or product-ad video made on Higgsfield is AI-film work: use `playbooks/video-prompt.md`.
 
 ## Reviews

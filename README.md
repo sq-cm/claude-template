@@ -1,6 +1,6 @@
 # Claude Team Workspace Template
 
-**A governance framework for AI-assisted work.** One orchestrator receives every request, routes it to the right specialist persona, and runs it through quality checkpoints before the output reaches you — all within a single coordinated session. The 24-role roster is how you address the team, not a promise of agents running in parallel.
+**A governance framework for AI-assisted work.** One orchestrator receives every request, routes it to the right specialist persona, and runs it through quality checkpoints before the output reaches you — all within a single coordinated session. The 22-role roster is how you address the team, not a promise of agents running in parallel.
 
 ---
 
@@ -67,13 +67,11 @@ See ["Who this is for"](Resources/Learn/index.html) on the Learn page for who th
 | [Senior Researcher](.claude/agents/senior-researcher.md) | Researches roles before any new hire; writes role briefs |
 | [SEO Specialist](.claude/agents/seo-specialist.md) | Audits, keyword strategy, technical SEO, Search Console analysis |
 | [Webflow Developer](.claude/agents/webflow-developer.md) | Custom code embeds, JS interactions, CSS beyond Webflow's style panel |
-| [Visual AI Producer](.claude/agents/visual-ai-producer.md) | AI image generation, prompt engineering, visual asset delivery |
 | [Copywriter](.claude/agents/copywriter.md) | Ad copy, landing pages, emails, social captions, website copy |
 | [Brand Strategist](.claude/agents/brand-strategist.md) | Positioning, voice architecture, messaging frameworks, brand governance |
 | [Content Strategist](.claude/agents/content-strategist.md) | Content architecture, audits, editorial planning, briefs, measurement |
 | [UX/UI Designer](.claude/agents/ux-ui-designer.md) | IA, wireframing, interaction design, UX writing, Figma handoff |
 | [Social Media Manager](.claude/agents/social-media-manager.md) | Publishing, scheduling, community management, platform analytics |
-| [Video and Motion Producer](.claude/agents/video-motion-producer.md) | AI video generation, motion graphics, reels, animated assets |
 | [Analytics and Reporting Specialist](.claude/agents/analytics-reporting-specialist.md) | Dashboards, performance reporting, attribution, data quality |
 | [Creative Technologist](.claude/agents/creative-technologist.md) | Multi-step AI pipelines, prompt systems, structured output schemas |
 | [Automation Architect](.claude/agents/automation-architect.md) | Workflow automation, n8n/Make/Zapier, API and webhook integrations |
@@ -111,7 +109,7 @@ The new team member is immediately available. No code changes, no config — jus
 |---|---------|---------|
 | 1 | Bloom Bakery - SEO Audit | Standard audit pipeline (Alex → Quinn → 03 Deliverables) |
 | 2 | Meridian Law - Homepage UX Review | Cross-functional handoff + WCAG compliance |
-| 3 | NovaStar Gym - Social Media Calendar | Multi-specialist creative (Sage → {SocialMediaManager} → Cleo) |
+| 3 | NovaStar Gym - Social Media Calendar | Multi-specialist creative (Sage → {SocialMediaManager} → `brand-visuals` skill) |
 | 4 | Thornwood Coffee - Brand Copywriting | {SeniorAdviser} Checkpoint A+B + repo consultation |
 | 5 | Velora Studio - Hire Paid Media Specialist | Full hiring pipeline end-to-end |
 
@@ -141,12 +139,12 @@ The Orchestrator will preview changes and ask for confirmation before touching a
 ## Requirements
 
 - [Claude Code](https://claude.ai/code) — the CLI or desktop app
-- Access to Claude models. Twenty-three personas run on `claude-opus-5-5`, @{QAComplianceReviewer} among them since 12/11/2026. Only @{SeniorAdviser} runs on **Claude Fable 5.2** (`claude-fable-5-2`), its pin since 10/11/2026 (see the [Persona Template SOP](Resources/SOPs/Persona%20Template%20SOP.md) § Model assignment). On Team plan Standard seats Fable needs usage credits: without Fable access you cannot run Advisor Checkpoints, including @{QAComplianceReviewer}'s own consults of @{SeniorAdviser}, and there is no fallback for this (the Odin Fallback SOP excludes credit errors). The QA Gate itself does not need Fable credits. If you set your user-level `advisorModel`, it must be `claude-fable-5-2` (see the [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Advisor-model pairing). To go back to `claude-opus-5-5` at `effort: xhigh` for @{SeniorAdviser}, change the `model:` pin and set `effort:` from `high` to `xhigh` in `.claude/agents/senior-adviser.md`, and in `Vault/Scripts/validate.sh` set `FABLE_PIN_COUNT=0`, `OPUS55_PIN_COUNT=24`, `XHIGH_EFFORT_COUNT=1` and `HIGH_EFFORT_COUNT=7` so Check 10 accepts the change. This edit is local-only too, per the note above: the pre-commit hook blocks committing it, so it stays an uncommitted change, and the daily pull skips and `/update` stops until you stash it. Run `git stash`, then `/update`, then `git stash pop`; the pop conflicts whenever the template has changed those lines.
+- Access to Claude models. Twenty-one personas run on `claude-opus-5-5`, @{QAComplianceReviewer} among them since 12/11/2026. Only @{SeniorAdviser} runs on **Claude Fable 5.2** (`claude-fable-5-2`), its pin since 10/11/2026 (see the [Persona Template SOP](Resources/SOPs/Persona%20Template%20SOP.md) § Model assignment). On Team plan Standard seats Fable needs usage credits: without Fable access you cannot run Advisor Checkpoints, including @{QAComplianceReviewer}'s own consults of @{SeniorAdviser}, and there is no fallback for this (the Odin Fallback SOP excludes credit errors). The QA Gate itself does not need Fable credits. If you set your user-level `advisorModel`, it must be `claude-fable-5-2` (see the [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Advisor-model pairing). To go back to `claude-opus-5-5` at `effort: xhigh` for @{SeniorAdviser}, change the `model:` pin and set `effort:` from `high` to `xhigh` in `.claude/agents/senior-adviser.md`, and in `Vault/Scripts/validate.sh` set `FABLE_PIN_COUNT=0`, `OPUS55_PIN_COUNT=22`, `XHIGH_EFFORT_COUNT=1` and `HIGH_EFFORT_COUNT=7` so Check 10 accepts the change. This edit is local-only too, per the note above: the pre-commit hook blocks committing it, so it stays an uncommitted change, and the daily pull skips and `/update` stops until you stash it. Run `git stash`, then `/update`, then `git stash pop`; the pop conflicts whenever the template has changed those lines.
 - A POSIX shell and `bash`. On Windows this means Git Bash, which ships with Git for Windows. The vault's hooks are bash scripts, and `.claude/settings.json` invokes them through a shell expression that needs a POSIX shell to evaluate before it needs `bash` itself.
 - `jq`. Required by the vault's hooks and the validator, including the hook that runs first-time setup. Without it, auto-onboarding is skipped and `Vault/Memory/onboarding-errors.md` records why.
 - `git`. For cloning the repo, the pull-only update flow, and the commit hooks.
 - No external API keys required for basic use
-- Optional: HyperFrames video rendering (Nova's programmatic motion-graphics lane) needs Node.js 22+ and FFmpeg — all other work runs without them
+- Optional: HyperFrames video rendering (the `brand-visuals` skill's programmatic motion lane) needs Node.js 22+ and FFmpeg — all other work runs without them
 - Be aware: once a day at most, and only when the vault is already on `local/main` with a clean working tree (plus a few narrower preconditions — see [SETUP.md § Accepted risk](Resources/Onboarding/SETUP.md)), a SessionStart hook fast-forwards `main` from the template repo and rebases your `local/main` on top; otherwise that pull skips and tries again next day. A conflicting rebase is cancelled automatically and `main` is reset back to before the run; run `/update` to resolve it interactively. If that automatic recovery itself fails, a `RECOVERY FAILED` line is reported in the session context.
 - Be aware: a Stop hook saves every turn (your prompt and the reply, in full) as plain text under `Vault/Logs/Sessions/Captures/`. The folder is git-ignored, but it syncs to Google Drive when the vault lives there. `/recall` searches these files. Common secret formats are masked before a turn is written; the masking works by pattern and misses unusual formats, so do not paste passwords or keys into a prompt. Captures older than 90 days are deleted automatically when a new session starts, and you can delete any of them sooner. The hook has no off switch. Separately, Claude Code keeps its own transcript of each session in your home folder, by default under `~/.claude/projects/`. Those transcripts are not masked, and they sit outside the vault, so they do not sync to Google Drive with it and the 90-day limit above does not apply to them. This vault sets `cleanupPeriodDays` to 365 in `.claude/settings.json`, a one-year retention period in place of Claude Code's default 30 days; sessions started or last continued in Claude Desktop or Cowork are kept past that by default. You can delete any transcript by hand sooner.
 
@@ -159,11 +157,11 @@ These are the dependencies the vault's scripts actually use, confirmed by readin
 ```
 Claude - TEMPLATE/
 ├── .claude/
-│   ├── agents/                        ← persona files for all 24 team members
+│   ├── agents/                        ← persona files for all 22 team members
 │   ├── commands/                      ← slash commands (/onboard, /update, /hire, /handoff-save, /handoff-load, …)
 │   ├── hooks/                         ← SessionStart / UserPromptSubmit bash hooks
 │   ├── output-styles/                 ← reply styles (ELI5, ASD-STE100); switch with /output-style
-│   ├── skills/                        ← 36 reusable skill modules (see its README.md)
+│   ├── skills/                        ← 37 reusable skill modules (see its README.md)
 │   └── settings.json                  ← permissions, hooks, enabledPlugins
 ├── Chats/                             ← per-conversation workspaces, created via /chat (git-ignored)
 ├── Inbox/                             ← Personal/ and Team/ scratch, staging for unrouted material (git-ignored)

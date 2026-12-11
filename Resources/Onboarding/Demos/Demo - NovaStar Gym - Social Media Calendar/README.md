@@ -4,15 +4,15 @@
 A 4-week social media calendar for a gym client. Week 1 is fully planned. Weeks 2–4 are skeleton frames you need to fill.
 
 ## Learning objectives
-- How the Orchestrator routes to the Content Strategist then the Social Media Manager then the Visual AI Producer (visual AI prompts)
-- How the Visual AI Producer's image prompt format works — embedded alongside post copy
+- How the Orchestrator routes to the Content Strategist then the Social Media Manager then the `brand-visuals` skill (visual AI prompts)
+- How the `brand-visuals` skill's image prompt format works — embedded alongside post copy
 - How a structured calendar deliverable is assembled from multiple contributors
 - The Project Manager's role in tracking a multi-week deliverable
 
 ## What's already done
 - Client brief (01 Briefs/)
 - The Content Strategist's content strategy notes (pillars, tone, posting rhythm)
-- Week 1: 5 posts fully written with copy + the Visual AI Producer's image prompts
+- Week 1: 5 posts fully written with copy + the `brand-visuals` skill's image prompts
 
 ## What you need to complete
 1. Open `02 Working/social-calendar.md`
@@ -25,11 +25,11 @@ Tell the Orchestrator: *"Continue the NovaStar Gym social calendar — I need We
 
 **Work in a copy.** Before any work, the Orchestrator copies this folder into `Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - NovaStar Gym - Social Media Calendar" Projects/`, skipped if `Projects/Demo - NovaStar Gym - Social Media Calendar/` already exists). Every path in "What you need to complete" means the copy, not this folder.
 
-The Orchestrator will route to the Social Media Manager (copy) and the Visual AI Producer (visual prompts) in sequence.
+The Orchestrator will route to the Social Media Manager (copy) and the `brand-visuals` skill (visual prompts) in sequence.
 
-## Note on Cleo's prompts
-Each post needs an image prompt in the Visual AI Producer's format:
+## Note on the image prompts
+Each post needs an image prompt in the `brand-visuals` skill's format:
 ```
-**Visual prompt (Cleo):** [Subject]. [Style/mood]. [Colour palette]. [Composition note]. Aspect ratio: [1:1 or 9:16].
+**Visual prompt (`brand-visuals`):** [Subject]. [Style/mood]. [Colour palette]. [Composition note]. Aspect ratio: [1:1 or 9:16].
 ```
 See Week 1 for examples.

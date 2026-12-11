@@ -71,14 +71,12 @@ Illustrative archetypes for the canonical core roles. For any role not listed (l
 | Senior Researcher | Scholar, sage, lore-keeper, wise elder |
 | SEO Specialist | Scout, messenger, networker |
 | Webflow Developer | Builder, craftsperson, engineer |
-| Visual AI Producer | Artist, visionary, creator |
 | Senior Adviser | Elder advisor, oracle, strategist |
 | Content Strategist | Storyteller, bard, communicator |
 | QA Compliance Reviewer | Judge, guardian, rule-keeper |
 | Copywriter | Wordsmith, poet, persuader |
 | Brand Strategist | Identity-keeper, philosopher, visionary |
 | Creative Technologist | Inventor, hybrid, bridge-builder |
-| Video Motion Producer | Director, filmmaker, motion artist |
 | Automation Architect | Systems-builder, efficiency-seeker, engineer |
 | Social Media Manager | Messenger, community voice, trend-rider |
 | Analytics and Reporting Specialist | Data sage, number-reader, pattern-finder |
@@ -229,7 +227,7 @@ If there is no successor: set the YAML value to `null` (e.g. `SEOSpecialist: nul
 
 ## What the sync script covers (and what it doesn't)
 
-`Vault/Scripts/sync-theme.sh` updates the H1 line of each persona file in `.claude/agents/` to match the YAML block in `Vault/Memory/theme-name-map.md`. It only rewrites the Name portion of the H1; the Role Label tail (e.g. `— UX/UI Designer`, `— Video and Motion Producer`) is preserved verbatim. That is the script's entire scope.
+`Vault/Scripts/sync-theme.sh` updates the H1 line of each persona file in `.claude/agents/` to match the YAML block in `Vault/Memory/theme-name-map.md`. It only rewrites the Name portion of the H1; the Role Label tail (e.g. `— UX/UI Designer`, `— Copywriter`) is preserved verbatim. That is the script's entire scope.
 
 It does not update:
 - `@Name` cross-references inside persona bodies
@@ -260,7 +258,7 @@ If a rename, find-replace, or script step fails mid-batch, the Orchestrator halt
 
 ### Missing baseline (legacy vaults)
 
-If `Vault/Memory/theme-change-log.md` has no baseline entry on a revert attempt, the Orchestrator halts and asks the user to confirm the original default names. For reference, the factory defaults at last SOP update were: Sam, Harper, Ryan, Alex, Casey, Cleo, Odin, Sage, Quinn, Finn, Remi, Ellis, Nova, Axel, Juno, Dex, Jordan, Tate, Vera, Kai, Reid, Drew, Luca, Milo, Lex. Check `Vault/Memory/theme-name-map.md` for any roles added since.
+If `Vault/Memory/theme-change-log.md` has no baseline entry on a revert attempt, the Orchestrator halts and asks the user to confirm the original default names. For reference, the factory defaults at last SOP update were: Sam, Harper, Ryan, Alex, Casey, Odin, Sage, Quinn, Finn, Remi, Ellis, Axel, Juno, Dex, Jordan, Tate, Vera, Kai, Reid, Drew, Luca, Milo, Lex. Check `Vault/Memory/theme-name-map.md` for any roles added since.
 
 ---
 

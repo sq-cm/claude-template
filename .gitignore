@@ -37,6 +37,7 @@ desktop.ini
 Resources/Git/*/
 
 # Temporary / working files
+nanobanana-output/
 *.tmp
 *.bak
 ~$*

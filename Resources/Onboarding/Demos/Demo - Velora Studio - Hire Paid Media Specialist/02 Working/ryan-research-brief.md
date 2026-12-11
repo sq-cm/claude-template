@@ -57,7 +57,7 @@ A Paid Media Specialist plans, builds, and optimises paid advertising campaigns 
 <!-- Who do they receive work from? Who do they hand off to? Where do they fit in a typical project flow? -->
 
 ### Inbound (who hands work to this person)
-*(Complete: which team members produce assets or briefs that flow to Paid Media? e.g. the Copywriter for ad copy, the Visual AI Producer for creative, the Brand Strategist for positioning)*
+*(Complete: which team members produce assets or briefs that flow to Paid Media? e.g. the Copywriter for ad copy, the `brand-visuals` skill for creative, the Brand Strategist for positioning)*
 
 ### Outbound (who receives their outputs)
 *(Complete: who uses the campaign results? The Analytics Specialist for reporting? The Orchestrator for client-facing updates?)*

@@ -9,14 +9,12 @@ HRLead: Harper
 SeniorResearcher: Ryan
 SEOSpecialist: Alex
 WebflowDeveloper: Casey
-VisualAIProducer: Cleo
 SeniorAdviser: Odin
 ContentStrategist: Sage
 QAComplianceReviewer: Quinn
 Copywriter: Finn
 BrandStrategist: Remi
 CreativeTechnologist: Ellis
-VideoMotionProducer: Nova
 AutomationArchitect: Axel
 SocialMediaManager: Juno
 AnalyticsReportingSpecialist: Dex
@@ -50,14 +48,12 @@ Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map belo
 | SeniorResearcher | `senior-researcher.md` |
 | SEOSpecialist | `seo-specialist.md` |
 | WebflowDeveloper | `webflow-developer.md` |
-| VisualAIProducer | `visual-ai-producer.md` |
 | SeniorAdviser | `senior-adviser.md` |
 | ContentStrategist | `content-strategist.md` |
 | QAComplianceReviewer | `qa-compliance-reviewer.md` |
 | Copywriter | `copywriter.md` |
 | BrandStrategist | `brand-strategist.md` |
 | CreativeTechnologist | `creative-technologist.md` |
-| VideoMotionProducer | `video-motion-producer.md` |
 | AutomationArchitect | `automation-architect.md` |
 | SocialMediaManager | `social-media-manager.md` |
 | AnalyticsReportingSpecialist | `analytics-reporting-specialist.md` |
