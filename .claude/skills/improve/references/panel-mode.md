@@ -25,12 +25,12 @@ Chosen per run, at Checkpoint A, by the Orchestrator:
 - **Senior Adviser is never a judge.** Their fixed roles: Checkpoint A (scope), Checkpoint B (draft findings), and tie-breaker on split verdicts. Tie-break authority must not sit with any finding's author.
 - Resolve persona names via `Vault/Memory/theme-name-map.md` at run time — never hardcode names in briefs copied from old reports.
 
-Worked default for governance-surface audits (the drift-audit five, by role):
+Worked default for governance-surface audits (five judges, by role):
 
 | Lens | Role token |
 |---|---|
-| Architecture, simplicity, dead references | AutomationArchitect |
-| Governance, SOP coherence | BusinessAnalyst |
+| Architecture, simplicity, dead references | CreativeTechnologist |
+| Governance, SOP coherence | ProjectManager |
 | Persona, roster, tool registry | HRLead |
 | Docs, onboarding | ContentStrategist |
 | Security, permissions | QAComplianceReviewer |

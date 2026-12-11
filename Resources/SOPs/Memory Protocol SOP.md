@@ -35,7 +35,7 @@ When you (any persona) surface something worth remembering mid-task:
 
 1. **Create** a new file at `Vault/Memory/Sessions/<ISO8601>-<persona-slug>-<topic-slug>.md`.
    - ISO8601 to the minute: `2026-05-25T12-47` (colons replaced with dashes for filename safety).
-   - `persona-slug` is the role slug (e.g. `automation-architect`, `hr-lead`, `qa-compliance-reviewer`), **not** the display name from the theme map. Slugs are theme-stable; display names rotate on theme swap.
+   - `persona-slug` is the role slug (e.g. `creative-technologist`, `hr-lead`, `qa-compliance-reviewer`), **not** the display name from the theme map. Slugs are theme-stable; display names rotate on theme swap.
    - `topic-slug` is 2–5 hyphenated words describing the memory.
 
 2. **Frontmatter is required.** Use the exact schema below. Authors must emit it. As a safety net, `/memory-reconcile` will infer-and-fill missing or body-prose frontmatter from a note's content and write it back — but that is a backstop, not a licence to skip. A note is only rejected when a required field genuinely cannot be inferred (e.g. no derivable date).

@@ -31,7 +31,7 @@ The frontmatter schema is **canonical** (see `Resources/SOPs/Memory Protocol SOP
 - `type` — must be one of `feedback`, `project`, `reference`, `user`, `system`
 - `scope` — must be one of `workflow`, `theme`, `audit`, `persona`, `tooling`, `other`
 - `date` — `YYYY-MM-DD`
-- `persona` — persona slug (e.g. `axel`)
+- `persona` — persona slug (e.g. `ellis`)
 - `topic` — one-line summary
 
 Optional field:

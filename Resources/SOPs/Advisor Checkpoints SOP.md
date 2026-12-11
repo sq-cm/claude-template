@@ -61,7 +61,7 @@ The Orchestrator flags eligibility at routing time ("That's checkpoint-eligible 
 
 **Exception — the HR Lead:** one checkpoint only, before drafting the persona from the Senior Researcher's brief. The [Persona Template SOP](Persona%20Template%20SOP.md) § Hiring Pipeline owns this exception.
 
-**Exception — the Business Analyst:** one checkpoint only (Checkpoint B semantics), on every Go-with-conditions or No-go recommendation, before the qualified brief goes back to the Orchestrator. The Business Analyst persona file owns the trigger; the [Persona Template SOP](Persona%20Template%20SOP.md) lists it with the HR Lead's.
+**Exception — the `qualify-brief` skill:** one checkpoint only (Checkpoint B semantics), on every Go-with-conditions or No-go recommendation, before the qualified brief is handed back. The skill's [`SKILL.md`](../../.claude/skills/qualify-brief/SKILL.md) § Review owns the trigger.
 
 ---
 

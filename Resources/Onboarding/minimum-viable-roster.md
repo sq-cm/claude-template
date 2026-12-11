@@ -1,6 +1,6 @@
 # Minimum Viable Roster (MVR)
 
-This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 21 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
+This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 19 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
 
 ---
 
@@ -57,13 +57,11 @@ Add these as you grow to 3–5 people and need deeper expertise.
 
 ---
 
-## Tier 4 — Full studio 5+ (10)
+## Tier 4 — Full studio 5+ (8)
 
 Add as your team grows and client scope broadens.
 
-**{CreativeTechnologist} Ellis** — `creative-technologist.md`. Prompt systems, AI pipelines, workflow design. Add when you need to automate creative production or build reliable AI-assisted systems. Can be deferred if all work is bespoke.
-
-**{AutomationArchitect} Axel** — `automation-architect.md`. Workflow automation (n8n, Make, Zapier). Add when you're building client systems or connecting tools. Skip if automation is out-of-scope.
+**{CreativeTechnologist} Ellis** — `creative-technologist.md`. Prompt systems, AI pipelines, workflow design, and business workflow automation (n8n, Make, Zapier). Add when you need to automate creative production, build reliable AI-assisted systems, or connect client tools. Can be deferred if all work is bespoke.
 
 **{SocialMediaManager} Juno** — `social-media-manager.md`. Social calendars and community management. Add when social is a core client deliverable. Skip if social is bundled under another role.
 
@@ -77,7 +75,7 @@ Add as your team grows and client scope broadens.
 
 **{MarketResearchSpecialist} Reid** — `market-research-specialist.md`. Primary research design, surveys, audience segmentation, and competitive intelligence (battlecards, landscape analyses). Add when structured fieldwork and audience research are core to your offering. Skip if secondary research (Ryan) covers your needs.
 
-**{BusinessAnalyst} Drew** — `business-analyst.md`. RFQ analysis, scope definition, brief qualification. Add when intake quality control becomes a bottleneck. Skip if the Orchestrator or a client-side PM already handles intake and scoping.
+**Brief qualification** — no persona. RFQ analysis, gap analysis and go/no-go framing run through the `qualify-brief` skill; nothing to add or cut.
 
 **{MetaAdsSpecialist} Luca** — `meta-ads-specialist.md`. Meta platform strategy and compliance. Add only if paid social is a primary studio service. Skip if ads are handled externally or via a larger team.
 

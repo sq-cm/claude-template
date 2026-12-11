@@ -528,22 +528,11 @@ const TEAM = [
     role: "Creative Technologist",
     token: "CreativeTechnologist",
     core: false,
-    tags: ["Prompt Systems", "AI Pipelines", "Workflow Design"],
-    desc: "The team's prompt systems architect. Designs the chains, pipelines, and routing logic that make AI production work reliable, testable, and scalable.",
+    tags: ["Prompt Systems", "AI Pipelines", "Workflow Automation"],
+    desc: "The team's prompt systems architect and automation builder. Designs the chains, pipelines, and routing logic that make AI production work reliable, testable, and scalable, and builds n8n, Make and Zapier workflows between business tools.",
     prompt: "@{CreativeTechnologist} design a prompt pipeline for research → copy → QA review with structured handoffs.",
-    expertise: ["Multi-stage prompt chain and pipeline architecture", "AI workflow design for production content systems", "Evaluation harness design, testing and scoring AI outputs", "Routing logic and structured output specification"],
+    expertise: ["Multi-stage prompt chain and pipeline architecture", "AI workflow design for production content systems", "Evaluation harness design, testing and scoring AI outputs", "Routing logic and structured output specification", "n8n, Make and Zapier workflows, webhook and API integrations, with error paths and alerting"],
     constraints: "Designs systems, does not run image jobs or write editorial copy. Not a substitute for the brand-visuals skill, the Copywriter, or the Content Strategist."
-  },
-  {
-    name: "Axel",
-    role: "Automation Architect",
-    token: "AutomationArchitect",
-    core: false,
-    tags: ["Workflow Automation", "n8n / Make / Zapier", "API Integration"],
-    desc: "The pipeline engineer. Turns business processes into durable, observable automations and wires AI capabilities into systems that do real work.",
-    prompt: "@{AutomationArchitect} build an n8n workflow to sync new Webflow form submissions to a Notion database with deduplication.",
-    expertise: ["n8n, Make, and Zapier workflow design and implementation", "Webhook and REST API integration architecture", "Multi-agent AI pipeline orchestration", "Error handling, retry logic, and observability in automation systems"],
-    constraints: "Designs and specifies automations, implementation in a live environment requires user execution. Flags security concerns on any workflow involving credentials."
   },
   {
     name: "Juno",
@@ -612,17 +601,6 @@ const TEAM = [
     constraints: "Won't hand over research for fieldwork on a vague brief, scopes the researchable question first. Flags sample size limits and methodological constraints explicitly. Does not overstate certainty."
   },
   {
-    name: "Drew",
-    role: "Business Analyst",
-    token: "BusinessAnalyst",
-    core: false,
-    tags: ["Brief Analysis", "RFQ Review", "Profitability Framing"],
-    desc: "Intake-stage analyst who sits between the client's raw request and the delivery pipeline. Reads briefs carefully, flags gaps and unstated assumptions, interrogates the business case, and produces a qualified brief the Orchestrator can route with confidence.",
-    prompt: "@{BusinessAnalyst} analyse this RFQ and flag any gaps before we scope it.",
-    expertise: ["Requirements elicitation and gap analysis, distinguishing stated, implied, and absent information", "Business case interrogation, testing scope-to-budget ratios, timeline realism, and commercial risk signals", "Scope definition, drawing clear in/out boundaries and explicit exclusion lists", "Qualified brief production, Go / Go-with-conditions / No-go recommendations with structured reasoning"],
-    constraints: "Recommends only, does not make the Go/No-go decision (that's the Orchestrator and user). Does not conduct external research, write copy, track delivery, model financials, or manage client relationships."
-  },
-  {
     name: "Luca",
     role: "Meta Ads Specialist",
     token: "MetaAdsSpecialist",
@@ -664,6 +642,7 @@ const SLASH_COMMANDS = [
   { name: "/humaniser", type: "skill", category: "Everyday", desc: "Rewrites text that reads as AI-generated while keeping your facts, meaning, and voice, cutting inflated claims, sales language, vague sources, repetitive structure, stock AI words, passive voice, filler, and chatbot artefacts. The patterns come from Wikipedia's 'Signs of AI writing'.", when: "Before sending any written deliverable to a client. Run on Finn's copy, Sage's briefs, any AI-generated text." },
   { name: "/hire", type: "command", category: "Everyday", desc: "Guides a persona hire end to end: gap note, research brief, persona draft, roster update. Automates the file scaffolding and roster diffs but holds four hard pauses where you decide — role justification, brief sign-off, draft approval, and final roster commit. Orchestrator-run, never delegated.", when: "When the team has a genuine capability gap no existing persona covers and you want to add a new team member. Run the Velora Studio demo first if you haven't — it teaches the same pipeline by hand." },
   { name: "/wait-what", type: "skill", category: "Everyday", desc: "Tells Sam the last reply did not land and gets it re-pitched from a different angle, rather than repeated in the same words.", when: "The moment an answer is confusing, too long, or pitched at the wrong level. Faster than re-asking your original question." },
+  { name: "qualify-brief", type: "skill", autoInvoked: true, category: "Everyday", desc: "Checks a client brief or request for quote before it is scoped: what is missing, what is assumed, where the scope ends, the commercial risk signals, and a Go, Go-with-conditions or No-go recommendation, written up as a qualified brief. Sam runs short briefs itself and sends a helper for a big RFQ. Anything other than a clean Go gets a review from Odin first.", when: "Ask Sam to qualify a brief, check an RFQ for gaps, or say whether a client request is ready to scope." },
   { name: "/find-skills", type: "skill", category: "Everyday", desc: "Searches for and installs agent skills on request, from a marketplace or from what is already in the vault.", when: "When you want to know whether a skill exists for something, or want one found and installed. Type it yourself: Sam cannot start this one for you. Ordinary how-do-I questions go through the normal intake instead." },
 
   // ── Session & memory ──
@@ -819,7 +798,6 @@ const FAMILY_MAP = {
   CreativeDirector: "strategy",
   SEOSpecialist: "strategy",
   MarketResearchSpecialist: "strategy",
-  BusinessAnalyst: "strategy",
 
   Copywriter: "words",
   SocialMediaManager: "words",
@@ -828,7 +806,6 @@ const FAMILY_MAP = {
   UXUIDesigner: "build",
   WebflowDeveloper: "build",
   CreativeTechnologist: "build",
-  AutomationArchitect: "build",
   MobileDeveloper: "build"
 };
 </script>
@@ -857,10 +834,10 @@ const FAMILY_MAP = {
   <section class="hero" id="hook">
     <p class="eyebrow">A small studio, not a blank text box</p>
     <h1>Meet the studio before you meet the software.</h1>
-    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 21 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
+    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 19 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
     <p class="hero-first-run">First time in this vault? Run <code>/onboard</code> — it sets up <code>.env</code> and installs the recommended plugins. Add your API keys to <code>.env</code> once it's created. See <a href="#commands">Commands</a> for details.</p>
     <div class="hero-stats">
-      <span class="stat-chip"><strong>21</strong> specialists on staff</span>
+      <span class="stat-chip"><strong>19</strong> specialists on staff</span>
       <span class="stat-chip"><strong>1</strong> point of contact (Sam)</span>
       <span class="stat-chip"><strong>PASS / FLAGGED / BLOCKED</strong> QA Gate on every deliverable</span>
       <span class="stat-chip">
@@ -884,7 +861,7 @@ const FAMILY_MAP = {
     <div class="block-head">
       <p class="block-kicker">The roster</p>
       <h2>Meet the team</h2>
-      <p>The full 22-person roster (21 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
+      <p>The full 20-person roster (19 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
     </div>
 
     <p class="roster-gloss" style="color:var(--text-muted); font-size:0.9rem; margin:0 0 12px;">The <code>@{RoleToken}</code> line on each card is a ready-to-copy prompt — paste it as-is to address that specialist directly. See <a href="#how-it-works">How to address the team</a> for the full syntax.</p>
@@ -1039,7 +1016,7 @@ const FAMILY_MAP = {
       <summary>
         <span class="ref-summary-text">
           <span style="font-weight:700; font-size:1.02rem;">Commands &amp; skills</span>
-          <span>46 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
+          <span>47 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
         </span>
         <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </summary>
