@@ -12,7 +12,7 @@ Persistent internal storage for the studio. Everything in `Vault/` is durable an
 | `Rules/`       | `all-agents.md`: rules for every agent (main session and sub-agents), loaded by the root `CLAUDE.md`. Governance artefact: Orchestrator-only edits, prompts before any edit. |
 | `Learning/`    | Personal `/teach` workspaces, one subfolder per topic. Git-ignored except `README.md` (data is personal, Drive-backed, never pushed). |
 | `Archive/`     | Retired projects, personas, briefs, artefacts. Preserves original folder structure.      |
-| `Logs/`        | Append-only operational logs. `Sessions/Captures/` holds the plain-text copy of every turn that the `capture-log.sh` Stop hook writes (git-ignored, kept 90 days); `Handoffs/` holds `/handoff-save` briefs (git-ignored); `.soft-limit/` holds the soft-limit hooks' per-session flags (git-ignored). |
+| `Logs/`        | Append-only operational logs. `Sessions/Captures/` holds the plain-text copy of every turn that the `capture-log.sh` Stop hook writes (git-ignored, kept 90 days); `Handoffs/` holds `/handoff-save` briefs (git-ignored); `.soft-limit/` holds the soft-limit hooks' per-session flags (git-ignored); `problems.md` holds one line per problem an unattended session hit (git-ignored). |
 | `Plans/`       | Output home for `improve`, advisor plans, and `writing-plans` artefacts. Git-ignored (per-clone working plans, never Deliverables). |
 | `Specs/`       | Output home for `brainstorming` design specs. Git-ignored.                               |
 | `Queues/`      | Session queue files written by `/queue`, one per run (`<YYYY-MM-DD>-<slug>.md`). Git-ignored; each is deleted when its queue is empty. |
