@@ -11,7 +11,7 @@ Confirm all six before any generation or build. Missing points are questions, as
 3. **Visual style and brand constraints.** The brand system, source stills or style references, mood references, prior approved work. No visual reference → make the stills first with the images playbook, or ask.
 4. **Content intent.** Awareness, product demo, campaign carrier, web section. It drives pacing and structure.
 5. **Copy or script.** On-screen text, titles and voiceover come from @{Copywriter} and are confirmed before production.
-6. **Destination.** Who receives the final files and in what format: @{WebflowDeveloper} for a web embed, the project folder for client delivery, or a direct export for social upload.
+6. **Destination.** Who receives the final files and in what format: the `webflow` skill for a web embed, the project folder for client delivery, or a direct export for social upload.
 
 ## Pick the lane
 
@@ -60,7 +60,7 @@ Run the `verification-before-completion` skill on the package first.
 
 - Platform-ready files, named to the project's convention, one per cut.
 - The prompt log for every generation run, and a prompt library entry for a recurring brand look, saved in the project folder.
-- **Web handoff package** when the destination is a site: compressed looping MP4 and WebM, the fallback still, naming and format notes. Name the handoff to @{WebflowDeveloper} in the reply without waiting to be asked; this skill never embeds.
+- **Web handoff package** when the destination is a site: compressed looping MP4 and WebM, the fallback still, naming and format notes. Name the handoff to the `webflow` skill in the reply without waiting to be asked; this skill never embeds.
 - Compliance-sensitive pieces go through the QA Gate before client delivery.
 
 ## Done when

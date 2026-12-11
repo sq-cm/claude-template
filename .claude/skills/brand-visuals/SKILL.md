@@ -42,7 +42,7 @@ These hold on every brand-visuals job.
 - Copy, scripts and on-screen text: @{Copywriter}.
 - Content strategy and the editorial calendar: @{ContentStrategist}.
 - Brand architecture and positioning: @{BrandStrategist}.
-- Embedding video or images in a site, and CMS work: @{WebflowDeveloper}. This skill delivers the files and names the handoff.
+- Embedding video or images in a site, and CMS work: the `webflow` skill. This skill delivers the files and names the handoff.
 - A request better served by another tool: suggest it. A flowchart is a Mermaid diagram; a layout is Figma; a quick social template may be Canva.
 
 ## Reviews

@@ -8,7 +8,7 @@ Lists the external tools each persona or skill needs to produce work. Read it be
 
 | Persona or skill | Tool | Type | Required/Optional | Where to get | If missing |
 |---|---|---|---|---|---|
-| Casey | Webflow MCP server (`https://mcp.webflow.com/mcp`) | MCP server | Required | Vendor docs: https://developers.webflow.com/data/docs/ai-tools — MCP URL is fixed by Webflow; configure as a remote MCP in Claude Code | Casey escalates to @{Orchestrator}; no manual UI fallback |
+| `webflow` skill (main session) | Webflow MCP server (`https://mcp.webflow.com/mcp`) | MCP server | Required | Vendor docs: https://developers.webflow.com/data/docs/ai-tools — MCP URL is fixed by Webflow; configure as a remote MCP in Claude Code | Casey escalates to @{Orchestrator}; no manual UI fallback |
 | `brand-visuals` skill (images) | Gemini CLI + nanobanana extension (a Gemini CLI extension, not a vault skill) | CLI extension | Required for images | Gemini CLI: https://github.com/google-gemini/gemini-cli · nanobanana extension install per its README | No image generation; the skill says so and stops |
 | `brand-visuals` skill (motion) | Runway / Kling / Pika (named AI video tools) | SaaS subscription | Optional (any 1 from set) | Vendor sites; paid subscriptions (runwayml.com, kling.ai, pika.art) | A person runs the skill's AI-video prompts in their own account; without one, the AI-video lane is unavailable |
 | `brand-visuals` skill (motion) | After Effects OR Premiere OR DaVinci Resolve | Desktop app | Optional (any 1) | Adobe Creative Cloud (adobe.com) or Blackmagic Design (blackmagicdesign.com) | A person runs the skill's finishing spec in their own app; without one, raw footage can't be finished |

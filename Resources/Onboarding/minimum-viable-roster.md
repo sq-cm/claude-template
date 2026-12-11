@@ -1,6 +1,6 @@
 # Minimum Viable Roster (MVR)
 
-This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 17 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
+This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 16 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
 
 ---
 
@@ -31,7 +31,7 @@ For each persona, the entry shows the agent file name, why it's essential (or wh
 
 ---
 
-## Tier 2 — Solo/duo add (5)
+## Tier 2 — Solo/duo add (4)
 
 Add these if you're a 1–2 person studio doing content strategy, copywriting, or brand work.
 
@@ -43,7 +43,7 @@ Add these if you're a 1–2 person studio doing content strategy, copywriting, o
 
 **{CreativeDirector} Vera** — `creative-director.md`. Visual direction: the look of screens, brand visuals and visual coherence across channels. Skip if you're too small for a separate visual-direction layer; the client's brand guidelines and Jordan's spec may be enough.
 
-**{WebflowDeveloper} Casey** — `webflow-developer.md`. Webflow CMS and custom code. Keep if Webflow is your build platform; skip entirely if you use a different system.
+**Webflow builds** — no persona. Webflow CMS, custom code, audits and publishing run through the `webflow` skill in the main session. Keep the skill if Webflow is your build platform; ignore it if you use a different system.
 
 ---
 
@@ -67,7 +67,7 @@ Add as your team grows and client scope broadens.
 
 **{AnalyticsReportingSpecialist} Dex** — `analytics-reporting-specialist.md`. Performance reporting and data analysis. Add when measurement/reporting is billable. Skip if analytics is light or owned by clients.
 
-**{UXUIDesigner} Jordan** — `ux-ui-designer.md`. UX research, wireframing, design systems. Add when interface design is a separate discipline from development (especially with Casey as developer). Skip if design and build are one role.
+**{UXUIDesigner} Jordan** — `ux-ui-designer.md`. UX research, wireframing, design systems. Add when interface design is a separate discipline from development (especially when Webflow builds run through the `webflow` skill). Skip if design and build are one role.
 
 **Email builds** — no persona. HTML email and multi-client rendering run through the `email-build` skill; nothing to add or cut.
 

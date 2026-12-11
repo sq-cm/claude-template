@@ -45,7 +45,7 @@ Run the `verification-before-completion` skill on the set before handing it over
 - **Filenames** follow the project's convention, or `<project>-<asset>-<platform>-<vNN>` when there is none.
 - **Alt text** for every image, describing what is shown and why it matters on the page. Alt text, filename conventions and Open Graph specs are worked out with @{SEOSpecialist} when the image goes on a site.
 - **Brief match:** the picks fit the brief's platform, format and mood.
-- **Reply** with the picks, the files, the prompt log path, and who receives them next (the project folder, @{WebflowDeveloper} for a site, or the motion playbook for animation).
+- **Reply** with the picks, the files, the prompt log path, and who receives them next (the project folder, the `webflow` skill for a site, or the motion playbook for animation).
 
 ## Done when
 
