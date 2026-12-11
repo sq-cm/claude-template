@@ -159,9 +159,10 @@ Claude - TEMPLATE/
 │   └── settings.json                  ← permissions, hooks, enabledPlugins
 ├── Chats/                             ← per-conversation workspaces, created via /chat (git-ignored)
 ├── Inbox/                             ← Personal/ and Team/ scratch, staging for unrouted material (git-ignored)
-├── Projects/
-│   ├── YYYY-MM-DD-<name>/             ← one folder per piece of work; CONTEXT.md + HISTORY.md travel with it
-│   └── Template/                      ← blank project scaffold (copy when starting new work)
+├── Work/                              ← your work (git-ignored except Projects/Template/)
+│   └── Projects/
+│       ├── YYYY-MM-DD-<name>/         ← one folder per piece of work; CONTEXT.md + HISTORY.md travel with it
+│       └── Template/                  ← blank project scaffold (copy when starting new work)
 ├── Resources/
 │   ├── Assets/                        ← shared images and demo assets
 │   ├── Build Standards/               ← extracted technical build standards

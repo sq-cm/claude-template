@@ -62,7 +62,7 @@
       "WebFetch(domain:developers.webflow.com)",
       "WebFetch(domain:registry.npmjs.org)",
       "WebFetch(domain:pypi.org)",
-      "Edit(Projects/**)",
+      "Edit(Work/Projects/**)",
       "Edit(Inbox/**)",
       "Edit(Resources/**)",
       "Edit(Vault/**)",

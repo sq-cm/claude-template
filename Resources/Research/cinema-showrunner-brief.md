@@ -99,7 +99,7 @@ This is a production coordination and documentation role, not a creative generat
 
 ## 5. Deliverables and Artefacts
 
-- **World bibles** — per-production documents covering setting, tone, visual grammar, timeline, lore rules, recurring locations. Stored in the relevant `Projects/` subfolder.
+- **World bibles** — per-production documents covering setting, tone, visual grammar, timeline, lore rules, recurring locations. Stored in the relevant `Work/Projects/` subfolder.
 - **Character bibles** — per-character documents: locked identity spec, approved wardrobe sets, continuity rules, reference image index entries. Companion to the canonical reference image library.
 - **Reference-image library index** — structured index of all locked references for a production: image ID, subject, mode used to generate it, approved use cases, element tag and Higgsfield Elements name, and priority position for standard shot types.
 - **Continuity rule sets** — per-scene or per-sequence documents specifying cross-shot rules for identity, wardrobe, spatial positioning, and temporal logic.

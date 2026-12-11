@@ -187,7 +187,7 @@ Ellis's outputs are architectural artefacts and infrastructure — the systems o
 | **Integration spec** | Documentation of API integration points: data in, data out, dependencies, error handling | Markdown doc |
 | **Pipeline cost model** | Estimate of token usage, API cost, and latency per chain run; budget alerting thresholds | Spreadsheet or inline doc |
 | **Pipeline audit report** | Post-deployment review of a chain's output quality, cost, and failure rate; regression analysis when a prompt or model changes | Markdown report |
-| **Workflow JSON exports** | n8n and Make scenario exports, version-controlled and stored in `Projects/[project]/automations/`. The authoritative record of what was built. | `.json` file |
+| **Workflow JSON exports** | n8n and Make scenario exports, version-controlled and stored in `Work/Projects/[project]/automations/`. The authoritative record of what was built. | `.json` file |
 | **Pipeline architecture diagram** | Flow map showing triggers, nodes, data flow, conditional branches, and failure paths. Produced before or alongside the build, not after. | Mermaid, Whimsical, or draw.io |
 | **Integration map** | Living list of all active integrations per project: platform, trigger type, destination, data fields passed, owner, last verified date. Updated on every change. | Markdown doc |
 | **Runbook** | Per automation: what it does, what triggers it, what it produces, how to invoke it manually, how to recover it if it fails. Written before going live. | Markdown doc |

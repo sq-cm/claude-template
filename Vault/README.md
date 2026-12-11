@@ -35,7 +35,7 @@ Reference detail for Vault/Rules/all-agents.md § Vault Structure. The operative
 | `.claude/`   | Persona files (`agents/`), hooks/settings, skills, commands |
 | `Chats/`     | Per-conversation chat workspaces — `[YYMMDD] [Chat Name]/`, created only via `/chat` |
 | `Inbox/`     | Personal and team scratch (`Personal/`, `Team/`), staging for unrouted material |
-| `Projects/`  | Client and campaign project folders                         |
+| `Work/`       | `Projects/` holds client and campaign project folders       |
 | `Resources/` | SOPs, repo clones, research briefs, build standards, onboarding, shared assets |
 | `Vault/`     | Persistent internal storage — see the subfolder map above   |
 

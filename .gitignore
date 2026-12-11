@@ -118,6 +118,8 @@ Vault/Memory/.plugin-version-check-state
 Vault/Memory/plugin-version-check-errors.md
 # Notes/ -> Inbox/ migration: signature of the last incomplete-move report (onboarding hook), machine-local
 Vault/Memory/.notes-migration-state
+# Projects/ -> Work/Projects/ migration: last report signature (onboarding hook), machine-local
+Vault/Memory/.projects-migration-state
 
 # Per-clone local team memory — reconcile + bootstrap write target (context.example.md is the tracked seed)
 Vault/Memory/context.md
@@ -138,6 +140,12 @@ Vault/Memory/recommendations_*
 # Pre-rename leftovers in older clones (Notes/ became Inbox/)
 /Notes/
 /Projects/
+# Work/: only the project Template is shared; real projects and /link-folder links stay local
+/Work/*
+!/Work/Projects/
+/Work/Projects/*
+!/Work/Projects/Template/
+/Work/Projects/Template/*/.keep
 Vault/Archive/
 Vault/Attachments/
 Vault/Audits/

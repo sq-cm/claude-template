@@ -124,7 +124,7 @@ governance_tokens=$(
         grep -Eho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/AGENTS.md" \
             "$PROJECT_ROOT/Vault/Rules/all-agents.md" \
             "$PROJECT_ROOT/Vault/Memory/AGENTS.md" \
-            "$PROJECT_ROOT/Projects/Template/03 Deliverables/AGENTS.md" 2>/dev/null
+            "$PROJECT_ROOT/Work/Projects/Template/03 Deliverables/AGENTS.md" 2>/dev/null
         grep -Eho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/README.md" 2>/dev/null
     } | sed 's/@{//;s/}//' | sort -u
 )
@@ -141,7 +141,7 @@ done < <(echo "$governance_tokens")
 $check4_pass && pass "All @{Token} references in governance files are mapped"
 
 warn_sources=()
-[ -d "$PROJECT_ROOT/Projects" ] && warn_sources+=("$PROJECT_ROOT/Projects")
+[ -d "$PROJECT_ROOT/Work/Projects" ] && warn_sources+=("$PROJECT_ROOT/Work/Projects")
 [ -d "$PROJECT_ROOT/Vault/Memory/Notes" ] && warn_sources+=("$PROJECT_ROOT/Vault/Memory/Notes")
 [ -d "$PROJECT_ROOT/Resources/Research" ] && warn_sources+=("$PROJECT_ROOT/Resources/Research")
 
@@ -158,7 +158,7 @@ if [ ${#warn_sources[@]} -gt 0 ]; then
         [[ "$tok" == "RoleToken" ]] && continue
         echo "$KNOWN_BENIGN_TOKENS" | grep -qxF "$tok" && continue
         if ! echo "$all_known_tokens" | grep -qxF "$tok"; then
-            warn "Unmapped @{$tok} in Projects, Vault/Memory/Notes or Resources/Research (non-fatal)"
+            warn "Unmapped @{$tok} in Work/Projects, Vault/Memory/Notes or Resources/Research (non-fatal)"
         fi
     done < <(echo "$warn_tokens")
 fi
@@ -276,7 +276,7 @@ link_check_sources=(
     "$PROJECT_ROOT/AGENTS.md"
     "$PROJECT_ROOT/Vault/Rules/all-agents.md"
     "$PROJECT_ROOT/Vault/Memory/AGENTS.md"
-    "$PROJECT_ROOT/Projects/Template/03 Deliverables/AGENTS.md"
+    "$PROJECT_ROOT/Work/Projects/Template/03 Deliverables/AGENTS.md"
     "$PROJECT_ROOT/README.md"
     "$PROJECT_ROOT/CHANGELOG.md"
     "$PROJECT_ROOT/Vault/README.md"
@@ -362,9 +362,9 @@ seed_files=(
     "$PROJECT_ROOT/Resources/Onboarding/Notes.example.md"
     "$PROJECT_ROOT/Vault/Memory/MEMORY.md"
     "$PROJECT_ROOT/Vault/Memory/theme-name-map.md"
-    "$PROJECT_ROOT/Projects/Template/HISTORY.md"
-    "$PROJECT_ROOT/Projects/Template/CONTEXT.md"
-    "$PROJECT_ROOT/Projects/Template/README.md"
+    "$PROJECT_ROOT/Work/Projects/Template/HISTORY.md"
+    "$PROJECT_ROOT/Work/Projects/Template/CONTEXT.md"
+    "$PROJECT_ROOT/Work/Projects/Template/README.md"
     "$PROJECT_ROOT/Chats/README.md"
 )
 

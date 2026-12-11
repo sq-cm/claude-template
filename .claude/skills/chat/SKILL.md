@@ -93,7 +93,7 @@ status: active
 # [Chat Name]
 
 ## Projects spawned
-<!-- Pointer lines to Projects/ folders this chat spawned. "None yet." until one exists. -->
+<!-- Pointer lines to Work/Projects/ folders this chat spawned. "None yet." until one exists. -->
 None yet.
 
 ## Pickup

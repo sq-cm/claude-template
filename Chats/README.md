@@ -23,6 +23,6 @@ Flat. Chat folders are siblings; there are no subfolders beyond each chat's own 
 ## Notes
 
 - Chat folders are created only via `/chat` — never by hand, never automatically
-- Git-ignored and local to your clone, like `Projects/`; this README is the only tracked file here
+- Git-ignored and local to your clone, like `Work/Projects/`; this README is the only tracked file here
 - Chats never become projects — they spawn them through the normal approval flow and keep a pointer line
 - Full rules: [Chats SOP](../Resources/SOPs/Chats%20SOP.md)

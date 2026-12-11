@@ -20,7 +20,7 @@ upstream_commit: 49dd158d1076134a641b33efb035946536778336
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-When exploring, read the active project's `Projects/<name>/CONTEXT.md` (vocabulary, live state, gotchas) to get a clear mental model of the relevant modules, and its `HISTORY.md` when the reason behind a past decision in the area you're touching matters.
+When exploring, read the active project's `Work/Projects/<name>/CONTEXT.md` (vocabulary, live state, gotchas) to get a clear mental model of the relevant modules, and its `HISTORY.md` when the reason behind a past decision in the area you're touching matters.
 
 ## Stop the line
 

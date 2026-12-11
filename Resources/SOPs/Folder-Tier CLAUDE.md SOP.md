@@ -40,7 +40,7 @@ Folders shipping a folder-tier file today:
 - `Resources/SOPs/`
 - `.claude/agents/` — full `CLAUDE.md`, no stub (see above); **loads on Read** like the others. It restates persona-governance rules whose authoritative sources are root `AGENTS.md` and the Persona Template SOP.
 - `Vault/Memory/`
-- `03 Deliverables/` in every project folder (ships with `Projects/Template/`)
+- `03 Deliverables/` in every project folder (ships with `Work/Projects/Template/`)
 
 ## Governance
 

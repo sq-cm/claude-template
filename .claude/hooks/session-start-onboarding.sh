@@ -104,6 +104,30 @@ if [ -d "$DIR/Notes" ] && [ -f "$DIR/Vault/Scripts/migrate-notes-to-inbox.sh" ];
 fi
 [ -d "$DIR/Notes" ] || rm -f "$MIGRATE_STATE" 2>/dev/null
 
+# Projects/ -> Work/Projects/ (plan 240-1). The script keeps its own state
+# file and prints each outcome once in hook mode, so any output is news.
+if { [ -e "$DIR/Projects" ] || [ -L "$DIR/Projects" ]; } && [ -f "$DIR/Vault/Scripts/migrate-projects-to-work.sh" ]; then
+  PROJECTS_OUT="$(bash "$DIR/Vault/Scripts/migrate-projects-to-work.sh" --hook 2>&1)"
+  PROJECTS_NOTICE=""
+  case "$PROJECTS_OUT" in
+    "") ;;
+    *"is a link to another folder"*) PROJECTS_NOTICE="Projects/ wasn't moved to Work/Projects/ because it is a link to another folder. Move its contents by hand, or remove the link." ;;
+    *"skipped."*) PROJECTS_NOTICE="Projects/ wasn't moved to Work/Projects/ because git still tracks files in it. Run /update, then: bash Vault/Scripts/migrate-projects-to-work.sh" ;;
+    *"clash:"*) PROJECTS_NOTICE="Projects/ wasn't moved to Work/Projects/: some names exist in both. Sort them out, then run: bash Vault/Scripts/migrate-projects-to-work.sh" ;;
+    *"could not"*) PROJECTS_NOTICE="Some folders in Projects/ couldn't move to Work/Projects/. Close anything using them, then run: bash Vault/Scripts/migrate-projects-to-work.sh" ;;
+    *"moved "*) PROJECTS_NOTICE="Moved your projects from Projects/ to Work/Projects/." ;;
+  esac
+  case "$PROJECTS_OUT" in
+    *"Left Projects/Template/"*) PROJECTS_NOTICE="${PROJECTS_NOTICE:+$PROJECTS_NOTICE }An old Projects/Template/ was left in place; delete it once you've checked nothing in it is yours." ;;
+  esac
+  case "$PROJECTS_NOTICE" in
+    ""|"Moved your projects"*) ;;
+    *) log_error "Projects/ -> Work/Projects/ migration incomplete: $PROJECTS_OUT" ;;
+  esac
+  [ -n "$PROJECTS_NOTICE" ] && MIGRATE_NOTICE="${MIGRATE_NOTICE:+$MIGRATE_NOTICE
+}$PROJECTS_NOTICE"
+fi
+
 SETTINGS="$DIR/Vault/Memory/onboarding-flags.json"
 REQUIRED_KEYS="tier1_git_hooks tier1_env_copy tier1_node tier2_caveman tier2_plugin_claude_mem tier2_plugin_context_mode tier2_plugin_document_skills tier2_plugin_skill_creator tier2_plugin_frontend_design tier1_notes_seed"
 
