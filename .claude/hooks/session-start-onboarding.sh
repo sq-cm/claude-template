@@ -104,28 +104,37 @@ if [ -d "$DIR/Notes" ] && [ -f "$DIR/Vault/Scripts/migrate-notes-to-inbox.sh" ];
 fi
 [ -d "$DIR/Notes" ] || rm -f "$MIGRATE_STATE" 2>/dev/null
 
-# Projects/ -> Work/Projects/ (plan 240-1). The script keeps its own state
-# file and prints each outcome once in hook mode, so any output is news.
-if { [ -e "$DIR/Projects" ] || [ -L "$DIR/Projects" ]; } && [ -f "$DIR/Vault/Scripts/migrate-projects-to-work.sh" ]; then
-  PROJECTS_OUT="$(bash "$DIR/Vault/Scripts/migrate-projects-to-work.sh" --hook 2>&1)"
-  PROJECTS_NOTICE=""
-  case "$PROJECTS_OUT" in
-    "") ;;
-    *"is a link to another folder"*) PROJECTS_NOTICE="Projects/ wasn't moved to Work/Projects/ because it is a link to another folder. Move its contents by hand, or remove the link." ;;
-    *"skipped."*) PROJECTS_NOTICE="Projects/ wasn't moved to Work/Projects/ because git still tracks files in it. Run /update, then: bash Vault/Scripts/migrate-projects-to-work.sh" ;;
-    *"clash:"*) PROJECTS_NOTICE="Projects/ wasn't moved to Work/Projects/: some names exist in both. Sort them out, then run: bash Vault/Scripts/migrate-projects-to-work.sh" ;;
-    *"could not"*) PROJECTS_NOTICE="Some folders in Projects/ couldn't move to Work/Projects/. Close anything using them, then run: bash Vault/Scripts/migrate-projects-to-work.sh" ;;
-    *"moved "*) PROJECTS_NOTICE="Moved your projects from Projects/ to Work/Projects/." ;;
-  esac
-  case "$PROJECTS_OUT" in
-    *"Left Projects/Template/"*) PROJECTS_NOTICE="${PROJECTS_NOTICE:+$PROJECTS_NOTICE }An old Projects/Template/ was left in place; delete it once you've checked nothing in it is yours." ;;
-  esac
-  case "$PROJECTS_NOTICE" in
-    ""|"Moved your projects"*) ;;
-    *) log_error "Projects/ -> Work/Projects/ migration incomplete: $PROJECTS_OUT" ;;
-  esac
-  [ -n "$PROJECTS_NOTICE" ] && MIGRATE_NOTICE="${MIGRATE_NOTICE:+$MIGRATE_NOTICE
-}$PROJECTS_NOTICE"
+# Projects/, Work/, Chats/, Inbox/ -> Workspace/ (plan 241). Runs after the
+# Notes/ move above, which fills Inbox/. The script keeps its own state file
+# and prints each outcome once in hook mode, so any output is news.
+if [ -f "$DIR/Vault/Scripts/migrate-to-workspace.sh" ]; then
+  WS_RUN=0
+  for old in Projects Work Chats Inbox; do
+    { [ -e "$DIR/$old" ] || [ -L "$DIR/$old" ]; } && WS_RUN=1
+  done
+  if [ "$WS_RUN" = "1" ]; then
+    WS_OUT="$(bash "$DIR/Vault/Scripts/migrate-to-workspace.sh" --hook 2>&1)"
+    WS_NOTICE=""
+    WS_RERUN="bash Vault/Scripts/migrate-to-workspace.sh"
+    WS_NL=$'\n'
+    case "$WS_OUT" in
+      "") ;;
+      "Workspace move: skipped, nothing moved. These folders are each a link"*) WS_NOTICE="Your old folders weren't moved into Workspace/ because one of them is a link to another folder. Move its contents by hand, or remove the link, then run: $WS_RERUN" ;;
+      "Workspace move: skipped. Git still tracks"*) WS_NOTICE="Your old folders weren't moved into Workspace/ because git still tracks files in them. Run /update, then: $WS_RERUN" ;;
+      "Workspace move: stopped, nothing moved."*) WS_NOTICE="Nothing was moved into Workspace/: some names clash. Run this to see them, sort them out, then run it again: $WS_RERUN" ;;
+      "Workspace move: could not create"*|*"$WS_NL  could not move: "*) WS_NOTICE="Some items couldn't move into Workspace/. Close anything using them, then run: $WS_RERUN" ;;
+      "Workspace move: moved "*) WS_NOTICE="Moved your projects, chats and inbox into Workspace/." ;;
+    esac
+    case "$WS_OUT" in
+      *"${WS_NL}Left "*"Template/ in place"*) WS_NOTICE="${WS_NOTICE:+$WS_NOTICE }An old project template folder was left in place (Projects/Template/ or Work/Projects/Template/); delete it once you've checked nothing in it is yours." ;;
+    esac
+    case "$WS_NOTICE" in
+      ""|"Moved your projects"*) ;;
+      *) log_error "move into Workspace/ incomplete: $WS_OUT" ;;
+    esac
+    [ -n "$WS_NOTICE" ] && MIGRATE_NOTICE="${MIGRATE_NOTICE:+$MIGRATE_NOTICE
+}$WS_NOTICE"
+  fi
 fi
 
 SETTINGS="$DIR/Vault/Memory/onboarding-flags.json"
@@ -369,13 +378,14 @@ elif [ -f "$DIR/.env.example" ]; then
 fi
 
 TIER1_NOTES="no Notes.example.md found"
-if [ -f "$DIR/Inbox/Personal/Notes.md" ]; then
+if [ -f "$DIR/Workspace/Inbox/Notes.md" ]; then
   TIER1_NOTES="exists"
-elif [ -f "$DIR/Notes/Personal/Notes.md" ]; then
-  TIER1_NOTES="skipped, Notes/Personal/Notes.md not yet moved to Inbox/"
+elif [ -f "$DIR/Inbox/Notes.md" ] || [ -f "$DIR/Inbox/Personal/Notes.md" ] || [ -f "$DIR/Inbox/Team/Notes.md" ] || [ -f "$DIR/Notes/Personal/Notes.md" ]; then
+  # Seeding now would clash with the old Notes.md when it moves.
+  TIER1_NOTES="skipped, an old Notes.md not yet moved to Workspace/Inbox/"
 elif [ -f "$DIR/Resources/Onboarding/Notes.example.md" ]; then
-  mkdir -p "$DIR/Inbox/Personal" 2>/dev/null || true
-  if cp "$DIR/Resources/Onboarding/Notes.example.md" "$DIR/Inbox/Personal/Notes.md" 2>/dev/null; then
+  mkdir -p "$DIR/Workspace/Inbox" 2>/dev/null || true
+  if cp "$DIR/Resources/Onboarding/Notes.example.md" "$DIR/Workspace/Inbox/Notes.md" 2>/dev/null; then
     TIER1_NOTES="created from Notes.example.md"
   else
     TIER1_NOTES="FAILED to copy"
@@ -443,6 +453,6 @@ Missing flags:$missing
 
 $ACTION
 
-Flag→step map: tier1_git_hooks/tier1_env_copy/tier1_notes_seed = hook already ran (set true unless the Tier 1 line reports FAILED for that key — for the two copy keys both 'exists' and 'created from ...' set it true); for tier1_notes_seed there is one further case — if the Tier 1 line reports notes=no Notes.example.md found, the tracked sample is missing from a partial pull, so leave the key unset rather than true and the step retries after the next pull; the same goes for notes=skipped, Notes/Personal/Notes.md not yet moved to Inbox/; tier1_node = set true iff Node present, else \"skipped\" if the user declines or cannot install it (never true); $PLUGIN_MAP_SEGMENT = no onboard.md step — plugin keys are read from Claude Code's install state; the only values you ever write to one are \"skipped\" (the user does not want it) or a snooze object {\"snoozed_until\":\"YYYY-MM-DD\"}; tier2_caveman = Step 7 + '/caveman lite' once caveman@caveman is confirmed installed (if it isn't, the user runs the /plugin commands and the key gets a snooze object, never true), or \"skipped\" alongside tier1_node when Node is unavailable. hooks= is informational only; it never gates or sets any flag."
+Flag→step map: tier1_git_hooks/tier1_env_copy/tier1_notes_seed = hook already ran (set true unless the Tier 1 line reports FAILED for that key — for the two copy keys both 'exists' and 'created from ...' set it true); for tier1_notes_seed there is one further case — if the Tier 1 line reports notes=no Notes.example.md found, the tracked sample is missing from a partial pull, so leave the key unset rather than true and the step retries after the next pull; the same goes for notes=skipped, an old Notes.md not yet moved to Workspace/Inbox/; tier1_node = set true iff Node present, else \"skipped\" if the user declines or cannot install it (never true); $PLUGIN_MAP_SEGMENT = no onboard.md step — plugin keys are read from Claude Code's install state; the only values you ever write to one are \"skipped\" (the user does not want it) or a snooze object {\"snoozed_until\":\"YYYY-MM-DD\"}; tier2_caveman = Step 7 + '/caveman lite' once caveman@caveman is confirmed installed (if it isn't, the user runs the /plugin commands and the key gets a snooze object, never true), or \"skipped\" alongside tier1_node when Node is unavailable. hooks= is informational only; it never gates or sets any flag."
 
 emit_context "$CTX"

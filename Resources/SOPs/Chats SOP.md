@@ -4,19 +4,19 @@ The detail behind the [Chats](../../AGENTS.md) section in AGENTS.md. AGENTS.md s
 
 ## Why chats exist
 
-Between a project and a passing thought there was nothing. `Work/Projects/` is heavy by design — propose-and-approve, README/CONTEXT/HISTORY, numbered subfolders, a QA Gate at the end. That weight is right for durable client work and absurd for an afternoon of poking at an idea. `Inbox/` sits at the other extreme: flat, ungrouped, no log, nothing to resume from once the context is gone.
+Between a project and a passing thought there was nothing. `Workspace/Projects/` is heavy by design — propose-and-approve, README/CONTEXT/HISTORY, numbered subfolders, a QA Gate at the end. That weight is right for durable client work and absurd for an afternoon of poking at an idea. `Workspace/Inbox/` sits at the other extreme: flat, ungrouped, no log, nothing to resume from once the context is gone.
 
 A chat is the middle. One folder per intentional conversation, one file that records where you got to, and somewhere for the files that fall out along the way. No project machinery, no approval step.
 
 ## Naming
 
 ```
-Chats/[YYMMDD] [Chat Name]/
+Workspace/Chats/[YYMMDD] [Chat Name]/
 ```
 
-Example: `Chats/260901 Chat Workspaces Idea/` — folder creation date, then a short human name. Single format; no internal/client variants and no slug alternative.
+Example: `Workspace/Chats/260901 Chat Workspaces Idea/` — folder creation date, then a short human name. Single format; no internal/client variants and no slug alternative.
 
-`Chats/` is git-ignored the way `Work/Projects/` is, with `Chats/README.md` as the one tracked file. Chat folders are local to a clone.
+`Workspace/Chats/` is git-ignored the way `Workspace/Projects/` is, with `Workspace/Chats/README.md` as the one tracked file. Chat folders are local to a clone.
 
 ## CHAT.md anatomy
 
@@ -48,16 +48,16 @@ Chat folders are created only through `/chat` — never by hand, never automatic
 
 Any `/chat` invocation makes that chat active for the rest of the session. While one is active:
 
-- Standalone small-work file output lands in that chat's `outputs/` instead of `Inbox/`.
+- Standalone small-work file output lands in that chat's `outputs/` instead of `Workspace/Inbox/`.
 - A one-line note of the small work is appended to `CHAT.md § Log`, so the audit trail follows the work.
 
-That is the entire hookup. It diverts chat-scoped standalone small-work files while a chat is active and nothing else — in-project small-work output still goes to `02 Working/`, and `Inbox/` keeps every other staging role. With no active chat, standalone small-work files go to an inline reply or `Inbox/`.
+That is the entire hookup. It diverts chat-scoped standalone small-work files while a chat is active and nothing else — in-project small-work output still goes to `02 Working/`, and `Workspace/Inbox/` keeps every other staging role. With no active chat, standalone small-work files go to an inline reply or `Workspace/Inbox/`.
 
 ## Spawning projects
 
 A chat that turns into real work spawns a project through the normal [Project Folder SOP](Project%20Folder%20SOP.md) flow — propose, approve, create. There is no carve-out for ideas that started in a chat. The chat then keeps a pointer line under `## Projects spawned` and carries on; one chat can spawn several.
 
-Chats never convert into projects and are never moved into `Work/Projects/`. The chat is the conversation; the project is the work.
+Chats never convert into projects and are never moved into `Workspace/Projects/`. The chat is the conversation; the project is the work.
 
 ## Retention
 

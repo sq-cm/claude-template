@@ -16,7 +16,7 @@ Run:
 [ "$(git remote get-url --push origin 2>/dev/null)" = "no_push" ]
 ```
 
-It succeeds on a **teammate clone**: a copy set up by `install.sh`, which can't commit outside `Chats/`, `Inbox/` and `Work/`. Any other copy is a **maintainer copy**. Set the paths:
+It succeeds on a **teammate clone**: a copy set up by `install.sh`, which can't commit outside `Workspace/`. Any other copy is a **maintainer copy**. Set the paths:
 
 | | Maintainer copy | Teammate clone (`no_push`) |
 |---|---|---|

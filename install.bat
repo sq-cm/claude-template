@@ -94,17 +94,25 @@ if not exist "Vault\Memory\context.md" (
   echo      Vault\Memory\context.md already exists, skipping
 )
 
-:: 3b. Seed the personal scratchpad if not present (gitignored; yours to edit freely)
-if not exist "Inbox\Personal" mkdir "Inbox\Personal"
+:: 3b. Seed the scratchpad Workspace\Inbox\Notes.md if not present (gitignored; yours to edit freely).
+::     Skipped while an old-layout Notes.md is waiting to be moved there: seeding would make the move stop on a clash.
+set "OLD_NOTES="
+set "MOVE_CMD=bash Vault/Scripts/migrate-to-workspace.sh"
+if exist "Notes\Personal\Notes.md" set "OLD_NOTES=Notes\Personal\Notes.md"
+if exist "Notes\Personal\Notes.md" set "MOVE_CMD=bash Vault/Scripts/migrate-notes-to-inbox.sh, then bash Vault/Scripts/migrate-to-workspace.sh"
+if exist "Inbox\Team\Notes.md" set "OLD_NOTES=Inbox\Team\Notes.md"
+if exist "Inbox\Personal\Notes.md" set "OLD_NOTES=Inbox\Personal\Notes.md"
+if exist "Inbox\Notes.md" set "OLD_NOTES=Inbox\Notes.md"
 set "SEED_NOTES=yes"
-if exist "Inbox\Personal\Notes.md" set "SEED_NOTES=exists"
-if exist "Notes\Personal\Notes.md" if not exist "Inbox\Personal\Notes.md" set "SEED_NOTES=pending"
+if defined OLD_NOTES set "SEED_NOTES=pending"
+if exist "Workspace\Inbox\Notes.md" set "SEED_NOTES=exists"
 if "%SEED_NOTES%"=="yes" (
-  copy "Resources\Onboarding\Notes.example.md" "Inbox\Personal\Notes.md" >nul
-  echo [OK] Inbox\Personal\Notes.md created from template -- your personal scratchpad
+  if not exist "Workspace\Inbox" mkdir "Workspace\Inbox"
+  copy "Resources\Onboarding\Notes.example.md" "Workspace\Inbox\Notes.md" >nul
+  echo [OK] Workspace\Inbox\Notes.md created from template -- your personal scratchpad
 )
-if "%SEED_NOTES%"=="exists" echo      Inbox\Personal\Notes.md already exists, skipping
-if "%SEED_NOTES%"=="pending" echo      Inbox\Personal\Notes.md not seeded -- your Notes\Personal\Notes.md moves there at your next Claude Code session
+if "%SEED_NOTES%"=="exists" echo      Workspace\Inbox\Notes.md already exists, skipping
+if "%SEED_NOTES%"=="pending" echo      Workspace\Inbox\Notes.md not seeded -- your %OLD_NOTES% moves there at your next Claude Code session, or run: %MOVE_CMD%
 
 echo.
 if "%CLAUDE_TEMPLATE_MAINTAINER%"=="1" (
@@ -113,7 +121,7 @@ if "%CLAUDE_TEMPLATE_MAINTAINER%"=="1" (
   echo   - Make it persistent: setx CLAUDE_TEMPLATE_MAINTAINER 1 ^(new shells only -- restart your terminal to pick it up^)
 ) else (
   echo Teammate install complete.
-  echo   - You can edit Chats\, Inbox\, Work\ freely -- they're gitignored.
+  echo   - You can edit Workspace\ freely -- it's gitignored.
   echo   - Commits touching other paths are blocked by .githooks\pre-commit.
   echo   - Pushes are blocked ^(push URL set to 'no_push' + pre-push hook^).
   echo   - Template updates arrive automatically ^(at most once a day, at session start^). Run /update in Claude Code to pull now.

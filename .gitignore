@@ -120,6 +120,8 @@ Vault/Memory/plugin-version-check-errors.md
 Vault/Memory/.notes-migration-state
 # Projects/ -> Work/Projects/ migration: last report signature (onboarding hook), machine-local
 Vault/Memory/.projects-migration-state
+# Old layouts -> Workspace/ migration (plan 241): last report signature (onboarding hook), machine-local
+Vault/Memory/.workspace-migration-state
 
 # Per-clone local team memory — reconcile + bootstrap write target (context.example.md is the tracked seed)
 Vault/Memory/context.md
@@ -133,19 +135,25 @@ Vault/Memory/Notes/
 Vault/Memory/audit_*
 Vault/Memory/recommendations_*
 
-# Personal work — local only, backed by Google Drive
-/Chats/*
-!/Chats/README.md
-/Inbox/
-# Pre-rename leftovers in older clones (Notes/ became Inbox/)
+# Workspace/: local only, backed by Google Drive. Shared: the project Template and
+# the Chats and Inbox READMEs. Real projects, chats, inbox notes and /link-folder links stay local.
+/Workspace/*
+!/Workspace/Projects/
+/Workspace/Projects/*
+!/Workspace/Projects/Template/
+/Workspace/Projects/Template/*/.keep
+!/Workspace/Chats/
+/Workspace/Chats/*
+!/Workspace/Chats/README.md
+!/Workspace/Inbox/
+/Workspace/Inbox/*
+!/Workspace/Inbox/README.md
+# Old layouts in clones the plan-241 migration hasn't moved yet (Notes/ became Inbox/; Projects/, Work/, Chats/, Inbox/ became Workspace/)
 /Notes/
 /Projects/
-# Work/: only the project Template is shared; real projects and /link-folder links stay local
-/Work/*
-!/Work/Projects/
-/Work/Projects/*
-!/Work/Projects/Template/
-/Work/Projects/Template/*/.keep
+/Work/
+/Chats/
+/Inbox/
 Vault/Archive/
 Vault/Attachments/
 Vault/Audits/

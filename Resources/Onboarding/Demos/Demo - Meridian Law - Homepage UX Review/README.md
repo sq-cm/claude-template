@@ -23,6 +23,6 @@ A partially complete UX audit for a law firm homepage. Cross-functional: the UX/
 ## How to start
 Tell the Orchestrator: *"I want to continue the Meridian Law UX review."*
 
-**Work in a copy.** Before any work, the Orchestrator copies this folder into `Work/Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - Meridian Law - Homepage UX Review" Work/Projects/`, skipped if `Work/Projects/Demo - Meridian Law - Homepage UX Review/` already exists). Every path in "What you need to complete" means the copy, not this folder.
+**Work in a copy.** Before any work, the Orchestrator copies this folder into `Workspace/Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - Meridian Law - Homepage UX Review" Workspace/Projects/`, skipped if `Workspace/Projects/Demo - Meridian Law - Homepage UX Review/` already exists). Every path in "What you need to complete" means the copy, not this folder.
 
 The Orchestrator will route to the UX/UI Designer, who will pick up from section 4.

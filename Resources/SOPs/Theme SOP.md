@@ -110,7 +110,7 @@ On confirmation, the Orchestrator performs the following in order:
 3. SOPs in `Resources/SOPs/` — most use `@{RoleToken}`, but several carry display names directly. Don't rely on a fixed list: grep the folder for each current display name (the vault-wide grep in the final check below catches stragglers).
 4. `Resources/Onboarding/SETUP.md`, `Resources/Onboarding/team-onboarding-guide.md` — directory tree and any prose name references.
 5. `Resources/Learn/index.html` and any sibling JS/data files in `Resources/Learn/` — `TEAM` array name fields and the `LAST_SYNCED` constant.
-6. `Inbox/` — personal and team notes may reference personas by name; sweep these too.
+6. `Workspace/Inbox/` — inbox notes may reference personas by name; sweep these too.
 
 **Authoritative final check.** After the sweep, run a vault-wide grep for each replaced name to confirm no stragglers:
 

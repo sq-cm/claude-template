@@ -41,7 +41,7 @@ A brand copywriting project with an intentional @{SeniorAdviser} checkpoint buil
 ## How to start
 Tell the Orchestrator: *"Continue the Thornwood Coffee brand copy — I need the Brand Strategist to finish the audience section, then the Copywriter to complete the headlines."*
 
-**Work in a copy.** Before any work, the Orchestrator copies this folder into `Work/Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - Thornwood Coffee - Brand Copywriting" Work/Projects/`, skipped if `Work/Projects/Demo - Thornwood Coffee - Brand Copywriting/` already exists). Every path in "What you need to complete" means the copy, not this folder.
+**Work in a copy.** Before any work, the Orchestrator copies this folder into `Workspace/Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - Thornwood Coffee - Brand Copywriting" Workspace/Projects/`, skipped if `Workspace/Projects/Demo - Thornwood Coffee - Brand Copywriting/` already exists). Every path in "What you need to complete" means the copy, not this folder.
 
 ## Repo consultation note
 Before Finn drafts, check `Resources/Git/INDEX.md` for any repos tagged `copywriting` or `brand-voice`. Narrate what you found and what (if anything) you applied. Log this in the checkpoint log.

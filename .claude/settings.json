@@ -62,11 +62,11 @@
       "WebFetch(domain:developers.webflow.com)",
       "WebFetch(domain:registry.npmjs.org)",
       "WebFetch(domain:pypi.org)",
-      "Edit(Work/Projects/**)",
-      "Edit(Inbox/**)",
+      "Edit(Workspace/Projects/**)",
+      "Edit(Workspace/Inbox/**)",
       "Edit(Resources/**)",
       "Edit(Vault/**)",
-      "Edit(Chats/**)"
+      "Edit(Workspace/Chats/**)"
     ],
     "ask": [
       "Edit(Vault/Scripts/**)",

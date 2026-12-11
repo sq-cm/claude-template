@@ -23,7 +23,7 @@ A 4-week social media calendar for a gym client. Week 1 is fully planned. Weeks 
 ## How to start
 Tell the Orchestrator: *"Continue the NovaStar Gym social calendar — I need Weeks 2 through 4."*
 
-**Work in a copy.** Before any work, the Orchestrator copies this folder into `Work/Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - NovaStar Gym - Social Media Calendar" Work/Projects/`, skipped if `Work/Projects/Demo - NovaStar Gym - Social Media Calendar/` already exists). Every path in "What you need to complete" means the copy, not this folder.
+**Work in a copy.** Before any work, the Orchestrator copies this folder into `Workspace/Projects/` (`cp -R "Resources/Onboarding/Demos/Demo - NovaStar Gym - Social Media Calendar" Workspace/Projects/`, skipped if `Workspace/Projects/Demo - NovaStar Gym - Social Media Calendar/` already exists). Every path in "What you need to complete" means the copy, not this folder.
 
 The Orchestrator will route to the `social-publishing` skill (copy) and the `brand-visuals` skill (visual prompts) in sequence.
 

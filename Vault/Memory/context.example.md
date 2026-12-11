@@ -24,8 +24,8 @@ tags are re-tested at every reconcile (step 5.9); completed-work tags are remove
 Full detail lives in the linked Notes/YYYY-MM/ files. Only the live-state entry stays expanded.
 
 `## Project context` holds ONE line per ACTIVE project, pointing at that project's own
-`Work/Projects/<name>/CONTEXT.md` — not the detail itself. Current truths (vocabulary, live state,
-gotchas) accrue in that file; the decision trail accrues in `Work/Projects/<name>/HISTORY.md`. Both
+`Workspace/Projects/<name>/CONTEXT.md` — not the detail itself. Current truths (vocabulary, live state,
+gotchas) accrue in that file; the decision trail accrues in `Workspace/Projects/<name>/HISTORY.md`. Both
 are written by /memory-reconcile from notes carrying a `project:` frontmatter field, and both
 are read on demand, never injected, so neither has a size budget.
 See Resources/SOPs/Memory Protocol SOP.md § Project-scoped memory.
@@ -55,7 +55,7 @@ This file may be synced to cloud storage.
 
 <!-- Example (once a project has an active CONTEXT.md) — one line, dedup by project folder
      within this section:
-- [Client Onboarding Revamp](Work/Projects/Client%20Onboarding%20Revamp/CONTEXT.md) — mid-build, webhook auth pending
+- [Client Onboarding Revamp](Workspace/Projects/Client%20Onboarding%20Revamp/CONTEXT.md) — mid-build, webhook auth pending
 -->
 
 ## References

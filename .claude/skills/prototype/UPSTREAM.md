@@ -16,7 +16,7 @@ over any future upstream replace:
   2. Rule 6 (capture): upstream's throwaway-branch-plus-issue rule applies only in a code
      repository with its own git history. Vault projects keep the prototype in `02 Working/` and
      record the answer as a `project:` session note for /memory-reconcile; standalone work uses
-     the chat `outputs/` or `Inbox/` destinations. The rule also tells readers how to read
+     the chat `outputs/` or `Workspace/Inbox/` destinations. The rule also tells readers how to read
      "throwaway branch" in LOGIC.md and UI.md, so those two files need no edits.
   3. UI-branch sub-bullet under "Pick a branch" (plan 137, 29/09/2026): with no style direction,
      variations avoid the bans in Resources/Build Standards/frontend-design-defaults.md; brand,

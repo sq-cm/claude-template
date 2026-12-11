@@ -80,7 +80,7 @@
 
   <rect x="816" y="300" width="352" height="100" rx="12" fill="#34423a" stroke="#4d6152"/>
   <text class="t" x="992" y="342" text-anchor="middle">Deliverable</text>
-  <text class="s" x="992" y="366" text-anchor="middle">Work/Projects/&lt;name&gt;/03 Deliverables/</text>
+  <text class="s" x="992" y="366" text-anchor="middle">Workspace/Projects/&lt;name&gt;/03 Deliverables/</text>
   <circle cx="838" cy="300" r="13" fill="#4d6152"/>
   <text class="n" x="838" y="305" text-anchor="middle">7</text>
 
@@ -93,7 +93,7 @@
   <rect x="32" y="480" width="352" height="100" rx="12" fill="#262c39" stroke="#39404f"/>
   <text class="tt" x="208" y="514" text-anchor="middle">Memory</text>
   <text class="s" x="208" y="538" text-anchor="middle">Vault/Memory/context.md</text>
-  <text class="s" x="208" y="558" text-anchor="middle">Work/Projects/&lt;name&gt;/CONTEXT.md + HISTORY.md</text>
+  <text class="s" x="208" y="558" text-anchor="middle">Workspace/Projects/&lt;name&gt;/CONTEXT.md + HISTORY.md</text>
 
   <rect x="424" y="480" width="352" height="100" rx="12" fill="#262c39" stroke="#39404f"/>
   <text class="tt" x="600" y="514" text-anchor="middle">Validator</text>

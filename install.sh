@@ -56,15 +56,22 @@ else
   echo "⚠ Vault/Memory/context.md not created — context.example.md is missing, empty or unreadable (partial pull?). Pull again, then re-run install.sh"
 fi
 
-mkdir -p Inbox/Personal
-if [ -f Inbox/Personal/Notes.md ]; then
-  echo "  Inbox/Personal/Notes.md already exists, skipping"
-elif [ -f Notes/Personal/Notes.md ]; then
-  echo "  Inbox/Personal/Notes.md not seeded — your Notes/Personal/Notes.md moves there; run: bash Vault/Scripts/migrate-notes-to-inbox.sh"
-elif [ -s Resources/Onboarding/Notes.example.md ] && cp Resources/Onboarding/Notes.example.md Inbox/Personal/Notes.md; then
-  echo "✓ Inbox/Personal/Notes.md created from template — your personal scratchpad"
+# Seed Workspace/Inbox/Notes.md, unless an old-layout Notes.md is still waiting
+# to be moved there (seeding would make the migration stop on a clash).
+OLD_NOTES=""
+for f in Inbox/Notes.md Inbox/Personal/Notes.md Inbox/Team/Notes.md Notes/Personal/Notes.md; do
+  [ -f "$f" ] && { OLD_NOTES="$f"; break; }
+done
+MOVE_CMD="bash Vault/Scripts/migrate-to-workspace.sh"
+[ -f Notes/Personal/Notes.md ] && MOVE_CMD="bash Vault/Scripts/migrate-notes-to-inbox.sh && $MOVE_CMD"
+if [ -f Workspace/Inbox/Notes.md ]; then
+  echo "  Workspace/Inbox/Notes.md already exists, skipping"
+elif [ -n "$OLD_NOTES" ]; then
+  echo "  Workspace/Inbox/Notes.md not seeded — your $OLD_NOTES moves there at your next Claude Code session, or run: $MOVE_CMD"
+elif [ -s Resources/Onboarding/Notes.example.md ] && mkdir -p Workspace/Inbox && cp Resources/Onboarding/Notes.example.md Workspace/Inbox/Notes.md; then
+  echo "✓ Workspace/Inbox/Notes.md created from template — your personal scratchpad"
 else
-  echo "⚠ Inbox/Personal/Notes.md not created — Notes.example.md is missing, empty or unreadable (partial pull?). Pull again, then re-run install.sh"
+  echo "⚠ Workspace/Inbox/Notes.md not created — Notes.example.md is missing, empty or unreadable (partial pull?). Pull again, then re-run install.sh"
 fi
 
 echo ""
@@ -74,7 +81,7 @@ if [ "${CLAUDE_TEMPLATE_MAINTAINER:-}" = "1" ]; then
   echo "  - Set CLAUDE_TEMPLATE_MAINTAINER=1 in your shell profile (e.g. ~/.bashrc, ~/.zshrc) so it persists."
 else
   echo "Teammate install complete."
-  echo "  - You can edit Chats/, Inbox/, Work/ freely — they're gitignored."
+  echo "  - You can edit Workspace/ freely — it's gitignored."
   echo "  - Commits touching other paths are blocked by .githooks/pre-commit."
   echo "  - Pushes are blocked (push URL set to 'no_push' + pre-push hook)."
   echo "  - Template updates arrive automatically (at most once a day, at session start). Run /update in Claude Code to pull now."

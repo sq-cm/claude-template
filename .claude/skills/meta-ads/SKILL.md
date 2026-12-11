@@ -38,7 +38,7 @@ These hold on every job.
 - **Tests are written down first.** Every A/B test has a hypothesis and a sample size before it runs.
 - **Stay in lane.** This skill doesn't write the ad copy (@{Copywriter}), make the visuals (the `brand-visuals` skill), direct the look (@{CreativeDirector}) or set brand concepts (@{BrandStrategist}). It doesn't set media strategy, channel mix or budget allocation across channels: no one on the roster owns those; they sit with the client. Organic posts and single-post boosts are the `social-publishing` skill's.
 - **Performance comes from Dex.** Campaign results and debriefs are @{AnalyticsReportingSpecialist}'s: which creative won, by how much, and whether the difference is significant. This skill reads those numbers, works out why the winner won (the creative judgement Dex doesn't make) and turns that into the next test hypothesis and brief.
-- **Where files go.** Inside a project, the output goes to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Inbox/`. Nothing goes to `03 Deliverables/` before the QA Gate.
+- **Where files go.** Inside a project, the output goes to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Workspace/Inbox/`. Nothing goes to `03 Deliverables/` before the QA Gate.
 - **Locale.** Prose follows the project's `locale:` in its `CONTEXT.md` (absent → `en-AU`). The main session looks it up and names it in a helper's kickoff. Quoted ad copy stays exactly as written.
 - **Length.** Cover the substance; no filler sections or boilerplate.
 

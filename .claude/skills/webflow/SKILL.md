@@ -42,7 +42,7 @@ These hold on every Webflow job.
 - **React only for code components.** React is allowed only inside the `webflow library share` Code Components workflow: no SPAs, no client-side routing, no standalone bundlers, no state libraries beyond component-local state.
 - **Enterprise-gated.** **site-activity** needs an Enterprise workspace and the `site_activity:read` scope. Say so before starting.
 - **Explain where code goes.** Every hand-over to the client names where each piece goes (Site Settings head or footer, Page Settings, an HTML Embed), what to publish before testing, and what the code does and doesn't handle.
-- **Where files go.** Inside a project, files go to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Inbox/`. Nothing goes to `03 Deliverables/` before the QA Gate.
+- **Where files go.** Inside a project, files go to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Workspace/Inbox/`. Nothing goes to `03 Deliverables/` before the QA Gate.
 - **Locale.** Notes and chat prose follow the project's `locale:` in its `CONTEXT.md` (absent → `en-AU`). The main session looks it up and names it in each helper kickoff. Site copy stays exactly as supplied.
 - **Scope gaps** go to the user. Don't widen the brief.
 

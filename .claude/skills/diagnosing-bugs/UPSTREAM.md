@@ -33,7 +33,7 @@ Carry all of these over any future upstream resync of source 1:
    the persona carries on and lists it in the hand-back to the Orchestrator. MCP `browser_*` tools,
    not local browser scripts, are named as Orchestrator-mediated.
 2. **Glossary line repointed**: upstream's `GLOSSARY.md` and ADRs become the project's
-   `Work/Projects/<name>/CONTEXT.md` and `HISTORY.md` (Vault/Rules/all-agents.md § Memory).
+   `Workspace/Projects/<name>/CONTEXT.md` and `HISTORY.md` (Vault/Rules/all-agents.md § Memory).
 3. **Loop option 4 (headless browser)**: local dev-server targets only; live web and MCP `browser_*`
    go through the Orchestrator (Sub-Agent Architecture SOP § Web Fetch & Visual Eval).
 4. **Loop option 10 (HITL script)**: the agent's shell has no interactive stdin, so the user runs the
