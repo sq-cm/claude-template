@@ -95,11 +95,11 @@ The bad example gives your agent no way to distinguish this from other document 
 
 ### What makes a description fire
 
-- **Name the case the model would do alone.** In agent-skills' measured runs (Claude Code, `claude-opus-5-5` pinned), describing what a skill adds did not raise firing; naming the requests users make, and saying the skill applies even in the case the model treats as "I can just do this myself", did. One clause, "even when the diff is pasted inline", took a review skill from 7 of 27 fires to 21 of 27, and nine nearby prompts that must not fire stayed at 0 of 27. A TDD skill needed its three request types named as well: 6 of 24 became 19 of 24.
+- **Name the case the model would do alone.** Describing what a skill adds does not raise firing. Naming the requests users make does, and so does saying the skill applies even in the case the model treats as "I can just do this myself" (for example the clause "even when the diff is pasted inline"). The measured figures are in the source below.
 - **Read rates, not single runs.** The same prompt fires in some runs and not in others. Compare a description change over several runs on one pinned model.
 - **Say when; leave the how to the body.** An agent can follow process steps written in a description instead of reading the skill.
 - **Use the user's words.** If a realistic request can't match because the description lacks its vocabulary, fix the description.
-- **Close each overlap with a sibling skill.** Add a negative clause to the description (vault house style, plan 127; see `grill-me` and `brainstorming`): "Not for X; use Y."
+- **Close each overlap with a sibling skill.** Add a negative clause to the description (vault house style; see `grill-me` and `brainstorming`): "Not for X; use Y."
 
 Source: addyosmani/agent-skills @ aeac41d (by Addy Osmani, MIT): `evals/README.md` § Plugin evals, `docs/skill-anatomy.md`, `CONTRIBUTING.md` § Before proposing a new skill.
 

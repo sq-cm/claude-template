@@ -2,7 +2,7 @@
 
 The advisor's job doesn't end at the plan. This file covers the two follow-through flows: keeping the plan backlog alive (`reconcile`) and publishing plans where work gets picked up (`--issues`).
 
-The founding rule survives unchanged: **the advisor never edits source code.**
+**The advisor never edits source code**, in these flows as in the rest of the skill.
 
 ---
 

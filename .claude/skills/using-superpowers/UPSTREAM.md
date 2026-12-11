@@ -21,3 +21,7 @@ Vault adaptation (plan 177, 13/11/2026): the process-skills sentence under Skill
 Priority names only Brainstorming as the most common process skill here; upstream
 also names systematic-debugging, which is not installed in this vault.
 Carry over any future upstream replace.
+
+## Upstream-text edits 11/12/2026 (plan 237, prompt audit)
+
+Carry this over any resync: the Skill Priority sentence reads "then implementation skills carry it out" (upstream names "frontend-design, etc.", which is not installed in this vault).

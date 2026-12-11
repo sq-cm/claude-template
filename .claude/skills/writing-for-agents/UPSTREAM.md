@@ -12,7 +12,7 @@ reversed that: it is vendored here as its own skill so it stays resyncable again
 the frozen write-a-skill points to it (write-a-skill/UPSTREAM.md, plan 153, 15/10/2026).
 
 SKILL-MECHANICS.md is byte-identical to upstream. SKILL.md is byte-identical to upstream from
-"Reference for writing any document" to the end. Vault adaptations, all to be carried over any
+"Reference for writing any document" to the end, except adaptation 4. Vault adaptations, all to be carried over any
 future upstream replace:
   1. Description: upstream's two sentences are kept word for word, and one negative routing
      clause is appended (house style, plan 127): "Not for scaffolding a new skill's folder,
@@ -32,5 +32,9 @@ Deliberately not adapted:
 Resync method: fetch both files at the new upstream SHA and prove each with
 `git hash-object --no-filters`; replace SKILL-MECHANICS.md whole; in SKILL.md keep the vault head
 (frontmatter, the UPSTREAM.md comment, the Output Locale blockquote) and replace everything from
-"Reference for writing any document" down; reapply adaptations 1 to 3; move `upstream_commit`.
+"Reference for writing any document" down; reapply adaptations 1 to 4; move `upstream_commit`.
 Read upstream's `.changeset/*.md` first: it is the cheapest summary of what changed.
+
+## Upstream-text edits 11/12/2026 (plan 237, prompt audit)
+
+Adaptation 4, carry over any resync: in § Pruning, the no-op sentence about leading words ends "is a no-op. Delete it, or say what thorough means here: the files to cover, or the check that shows the work is complete." (upstream: "…and the fix is a stronger word (_relentless_), not a different technique.").

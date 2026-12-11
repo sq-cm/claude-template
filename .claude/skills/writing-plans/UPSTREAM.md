@@ -46,3 +46,13 @@ so re-apply all four after any future upstream replace.
 Vault adaptation (plan 236, 11/12/2026): the Inline execution option (line 195) now says
 who "this session" is: a routed persona, or the main session when every task is small
 work (AGENTS.md § Identity). Re-apply after any future upstream replace.
+
+## Upstream-text edits 11/12/2026 (plan 237, prompt audit)
+
+Carry these over any resync:
+
+- "**Every plan MUST start with this header:**" reads "**Start every plan with this header:**".
+- The step-size line reads "(a few minutes of work for a person; this sets step size and is not a duration to write into the plan)" in place of "(2-5 minutes)"; this supersedes plan 148's note that kept "2-5 minutes".
+- Review Focus (template line and Self-Review item 4): "The five…" becomes "Up to five…" / "up to five", so the count is a ceiling.
+- Execution Handoff (plan 025 remap): "a fresh sub-agent per task" and "two-stage review" are replaced by dispatch sized and sent in waves per Sub-Agent Architecture SOP § Breaking work into todos, with review between tasks.
+- The depth-1 guard no longer mentions "the reviewer sub-agents this skill mentions"; `plan-document-reviewer-prompt.md` is not referenced from `SKILL.md`; it is kept as upstream ships it (owner decision 11/12/2026).
