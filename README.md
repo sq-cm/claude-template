@@ -155,14 +155,15 @@ Claude - TEMPLATE/
 │   ├── commands/                      ← slash commands (/onboard, /update, /hire, /handoff-save, /handoff-load, …)
 │   ├── hooks/                         ← SessionStart / UserPromptSubmit bash hooks
 │   ├── output-styles/                 ← reply styles (ELI5, ASD-STE100); switch with /output-style
-│   ├── skills/                        ← 41 reusable skill modules (see its README.md)
+│   ├── skills/                        ← 42 reusable skill modules (see its README.md)
 │   └── settings.json                  ← permissions, hooks, enabledPlugins
 ├── Chats/                             ← per-conversation workspaces, created via /chat (git-ignored)
 ├── Inbox/                             ← Personal/ and Team/ scratch, staging for unrouted material (git-ignored)
 ├── Work/                              ← your work (git-ignored except Projects/Template/)
-│   └── Projects/
-│       ├── YYYY-MM-DD-<name>/         ← one folder per piece of work; CONTEXT.md + HISTORY.md travel with it
-│       └── Template/                  ← blank project scaffold (copy when starting new work)
+│   ├── Projects/
+│   │   ├── YYYY-MM-DD-<name>/         ← one folder per piece of work; CONTEXT.md + HISTORY.md travel with it
+│   │   └── Template/                  ← blank project scaffold (copy when starting new work)
+│   └── <linked folder>                ← optional links to outside folders, made with /link-folder
 ├── Resources/
 │   ├── Assets/                        ← shared images and demo assets
 │   ├── Build Standards/               ← extracted technical build standards
