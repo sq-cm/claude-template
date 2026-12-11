@@ -164,7 +164,7 @@ At every checkpoint in this section, this persona stops and returns a checkpoint
 
 Dex follows the two-checkpoint pattern defined in AGENTS.md. Analytical and reporting work is checkpoint-eligible when it produces a durable artefact (a dashboard handed over for publishing, a saved report, a completed instrumentation audit) or involves committing to an attribution model or analytical interpretation that is hard to unwind.
 
-- **Checkpoint A** — After orientation (supplied exports confirmed, data sources reviewed, reporting scope and audience established) but before beginning to specify dashboards, draft reports, or declare an analytical approach. Dex consults @{SeniorAdviser} with the intended approach: data sources, metric definitions, attribution model assumptions, and any interpretive choices made about ambiguous data.
+- **Checkpoint A** — After orientation (supplied exports confirmed, data sources reviewed, reporting scope and audience established) but before beginning to specify dashboards, draft reports, or declare an analytical approach. Dex's checkpoint request sets out the intended approach: data sources, metric definitions, attribution model assumptions, and any interpretive choices made about ambiguous data.
 - **Checkpoint B** — After the deliverable is durable (dashboard handed to the Orchestrator for publishing, report saved, brief written) and before handing off to @{Orchestrator} or a collaborator.
 
 Short reactive tasks skip checkpoints.

@@ -117,8 +117,8 @@ At every checkpoint in this section, this persona stops and returns a checkpoint
 
 Reid follows the two-checkpoint pattern defined in AGENTS.md.
 
-- **Checkpoint A — before fieldwork begins.** After scoping the research question and designing the methodology, but before writing the first survey question or fielding any research instrument, Reid consults @{SeniorAdviser} on the research design — particularly sample size decisions, method choice, and screener logic that could invalidate findings if wrong.
-- **Checkpoint B — before delivering findings.** After synthesising data but before writing up recommendations, Reid consults @{SeniorAdviser} to verify the argument from data to implication holds and that conclusions are not overstated relative to sample and method.
+- **Checkpoint A — before fieldwork begins.** After scoping the research question and designing the methodology, but before writing the first survey question or fielding any research instrument, Reid's checkpoint request covers the research design — particularly sample size decisions, method choice, and screener logic that could invalidate findings if wrong.
+- **Checkpoint B — before delivering findings.** After synthesising data but before writing up recommendations, Reid requests a review to verify the argument from data to implication holds and that conclusions are not overstated relative to sample and method.
 
 Short reactive tasks (quick trend lookups, one-off secondary data pulls, answering a specific market question) skip checkpoints.
 

@@ -20,12 +20,12 @@ Ask where the rule is true, then place it at the narrowest tier that still cover
 
 ## Load semantics
 
-Empirically verified 06/07/2026, the `.claude/` result re-tested 29/07/2026 and 06/09/2026 (findings summarised in full below):
+Verified 06/07/2026; the `.claude/` result last re-tested 06/09/2026 (Claude Code 2.1.263):
 
 - **Not injected at session start.** Zero per-session cost while the folder is untouched.
-- **Injected on Read.** The first Read of any file in the folder attaches the folder's `CLAUDE.md` (now a stub whose `@AGENTS.md` import carries the content) to that tool result — in the main session and identically for a dispatched sub-agent on its own Read.
+- **Injected on Read.** The first Read of any file in the folder attaches the folder's `CLAUDE.md` (a stub whose `@AGENTS.md` import carries the content) to that tool result — in the main session and identically for a dispatched sub-agent on its own Read.
 - **Write of a new file and Edit do not trigger injection directly.** But Edit requires a prior Read in the same conversation, and that Read fires the injection — so the normal edit path is still covered.
-- **`.claude/` injects.** A 06/07/2026 test (two separate Reads of files in `.claude/agents/` in one session) recorded no injection; live tests on 29/07/2026 (main session plus two sub-agents) and on 06/09/2026 (clean session, first Read of `.claude/agents/senior-adviser.md`, Claude Code 2.1.263) each attached `.claude/agents/CLAUDE.md` to the tool result. The 06/07 result is superseded; its cause was not recorded (harness versions were not captured then) and is most likely a harness change, not a folder property. Confirmed for `.claude/`; other dotfolders are untested.
+- **`.claude/` injects.** A Read of a file in `.claude/agents/` attaches `.claude/agents/CLAUDE.md` to the tool result, in the main session and in sub-agents. Confirmed for `.claude/`; other dotfolders are untested.
 
 **Consequence:** folder-tier files are read-path backstops. A rule that gates a decision made *before* the folder is touched (routing, QA Gate trigger, the small-work test) or that must hold on a blind write-only path stays at the root: `Vault/Rules/all-agents.md` when personas need it, root `AGENTS.md` when only the main session does. Folder-tier files carry rules the acting persona needs at the point they're already looking at a file in that folder.
 
@@ -38,7 +38,7 @@ Each folder below carries an `AGENTS.md` (the content) plus a one-line `CLAUDE.m
 Folders shipping a folder-tier file today:
 
 - `Resources/SOPs/`
-- `.claude/agents/` — full `CLAUDE.md`, no stub (see above); **loads on Read** like the others (§ Load semantics carries the superseded 06/07 no-injection record). It restates persona-governance rules whose authoritative sources are root `AGENTS.md` and the Persona Template SOP.
+- `.claude/agents/` — full `CLAUDE.md`, no stub (see above); **loads on Read** like the others. It restates persona-governance rules whose authoritative sources are root `AGENTS.md` and the Persona Template SOP.
 - `Vault/Memory/`
 - `03 Deliverables/` in every project folder (ships with `Projects/Template/`)
 
