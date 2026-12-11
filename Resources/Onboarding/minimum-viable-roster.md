@@ -1,6 +1,6 @@
 # Minimum Viable Roster (MVR)
 
-This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 22 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
+This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 21 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
 
 ---
 
@@ -57,7 +57,7 @@ Add these as you grow to 3–5 people and need deeper expertise.
 
 ---
 
-## Tier 4 — Full studio 5+ (11)
+## Tier 4 — Full studio 5+ (10)
 
 Add as your team grows and client scope broadens.
 
@@ -75,9 +75,7 @@ Add as your team grows and client scope broadens.
 
 **Brand images and motion** — no persona. AI images, brand motion and video finishing specs run through the `brand-visuals` skill; nothing to add or cut.
 
-**{CompetitiveIntelligenceSpecialist} Kai** — `competitive-intelligence-specialist.md`. Competitive analysis and battlecard development. Add when competitive positioning is a billable output. Skip if research stays under Ryan (Tier 3).
-
-**{MarketResearchSpecialist} Reid** — `market-research-specialist.md`. Primary research, surveys, audience segmentation. Add when structured fieldwork and audience research are core to your offering. Skip if secondary research (Kai/Ryan) covers your needs.
+**{MarketResearchSpecialist} Reid** — `market-research-specialist.md`. Primary research design, surveys, audience segmentation, and competitive intelligence (battlecards, landscape analyses). Add when structured fieldwork and audience research are core to your offering. Skip if secondary research (Ryan) covers your needs.
 
 **{BusinessAnalyst} Drew** — `business-analyst.md`. RFQ analysis, scope definition, brief qualification. Add when intake quality control becomes a bottleneck. Skip if the Orchestrator or a client-side PM already handles intake and scoping.
 
