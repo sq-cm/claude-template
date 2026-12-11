@@ -4,7 +4,7 @@
 
 Authoritative detail: [Persona Template SOP](../../Resources/SOPs/Persona%20Template%20SOP.md).
 
-- Persona files are governance artefacts: full pipeline only — never Fast-Path; edits carry Advisor Checkpoints A and B.
+- Persona files are governance artefacts: full pipeline only — never small work; edits carry Advisor Checkpoints A and B.
 - Structure and frontmatter follow the Persona Template SOP; tools beyond the canonical baseline must be registered in `Vault/Memory/tool-exceptions.md`.
 - Roster changes update `Vault/Memory/theme-name-map.md` and `theme-change-log.md`.
 - Writes under `.claude/` prompt for confirmation by design — expected, not an error.

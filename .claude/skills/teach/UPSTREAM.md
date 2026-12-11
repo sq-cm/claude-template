@@ -15,8 +15,9 @@ adaptations, all to be carried over any future upstream replace:
      (ad5400b), which ties paths to the directory /teach was run in.
   2. Topic-slug rule: derive a short topic slug from the free-text /teach argument, and confirm
      it with the user when it is ambiguous (#46, 09/06/2026).
-  3. Orchestrator override block: /teach runs inline, is never routed, and is exempt from the QA
-     Gate, PM tracking and Advisor Checkpoints (AGENTS.md § Identity, the /teach exception).
+  3. Orchestrator block: /teach runs inline, is never routed, and is exempt from the QA
+     Gate, PM tracking and Advisor Checkpoints (AGENTS.md § Identity names it).
+     Reworded 11/12/2026 (plan 236) when the "never carry out work yourself" rule went.
   4. Output Locale note: teach output is vault-internal, so its prose is Australian English
      (#142, 06/07/2026; reworded since to point at AGENTS.md § Output Locale).
   5. `GLOSSARY.md` bullet in the workspace file list, in the vault's own wording (#137,

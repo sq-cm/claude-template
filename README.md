@@ -42,7 +42,7 @@ Maintainers/ops: see [Resources/Onboarding/SETUP.md](Resources/Onboarding/SETUP.
 
 ![How a request moves through the team: message → Orchestrator → specialist → checkpoints → QA Gate → deliverable](Resources/Assets/how-it-works.svg)
 
-Every request goes to the Orchestrator first, who hands it to the right specialist. Durable work then passes Senior Adviser checkpoints and a QA Gate (PASS, FLAGGED or BLOCKED) before it lands in `03 Deliverables/`, while light, reversible work takes the Fast-Path Lane straight to `02 Working/` — or, when a `/chat` workspace is active, into that chat's `outputs/`.
+Every request goes to the Orchestrator first, who hands it to the right specialist. Durable work then passes Senior Adviser checkpoints and a QA Gate (PASS, FLAGGED or BLOCKED) before it lands in `03 Deliverables/`, while small, reversible work is done by the main session itself and lands in `02 Working/` — or, when a `/chat` workspace is active, into that chat's `outputs/`.
 
 **Key files:**
 - `AGENTS.md` — the orchestrator's brain; defines the Orchestrator's rules, the hiring pipeline, checkpoint protocol, and the active team roster
@@ -164,7 +164,7 @@ Claude - TEMPLATE/
 │   ├── commands/                      ← slash commands (/onboard, /update, /hire, /handoff-save, /handoff-load, …)
 │   ├── hooks/                         ← SessionStart / UserPromptSubmit bash hooks
 │   ├── output-styles/                 ← reply styles (ELI5, ASD-STE100); switch with /output-style
-│   ├── skills/                        ← 36 reusable skill modules (see its README.md)
+│   ├── skills/                        ← 35 reusable skill modules (see its README.md)
 │   └── settings.json                  ← permissions, hooks, enabledPlugins
 ├── Chats/                             ← per-conversation workspaces, created via /chat (git-ignored)
 ├── Inbox/                             ← Personal/ and Team/ scratch, staging for unrouted material (git-ignored)

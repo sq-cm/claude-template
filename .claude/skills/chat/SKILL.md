@@ -1,6 +1,6 @@
 ---
 name: chat
-description: Start, resume, list, or save a per-conversation chat workspace under Chats/ — a dated folder holding a CHAT.md running log, plus an outputs/ directory created lazily the first time a file is actually produced. Handles /chat (start new), /chat NAME (resume by name), /chat load (resume the most recent), /chat list (one line per chat), and /chat save (rewrite the pickup brief before clearing context). Use when the user invokes /chat. Explicit invocation tool — do not fire automatically on ordinary requests. Not a shortcut past grill-me or plan mode — that's /fast-path; a chat changes only where files land.
+description: Start, resume, list, or save a per-conversation chat workspace under Chats/ — a dated folder holding a CHAT.md running log, plus an outputs/ directory created lazily the first time a file is actually produced. Handles /chat (start new), /chat NAME (resume by name), /chat load (resume the most recent), /chat list (one line per chat), and /chat save (rewrite the pickup brief before clearing context). Use when the user invokes /chat. Explicit invocation tool — do not fire automatically on ordinary requests. Not a shortcut past grill-me or plan mode; a chat changes only where files land.
 disable-model-invocation: true
 argument-hint: "list | load | save | <chat name> | (empty = start new)"
 ---
@@ -70,14 +70,14 @@ context and that `/chat load` brings them back.
 
 A chat stays active from invocation until the session ends. While it is:
 
-- Standalone Fast-Path file output lands in the chat's `outputs/`, not `Inbox/`, and the five-line
-  eligibility verdict is appended to `CHAT.md § Log`. In-project work is unaffected — it still goes
+- Standalone small-work file output (AGENTS.md § Default Mode) lands in the chat's `outputs/`, not
+  `Inbox/`, and a one-line note of it is appended to `CHAT.md § Log`. In-project work is unaffected — it still goes
   to that project's `02 Working/`.
 - Log entries are appended as work happens: what was asked, what was decided, what was produced,
   with file paths.
 
-Everything else is unchanged. This is a destination feature only — grill-me, plan mode, Fast-Path
-eligibility, and the QA Gate all behave exactly as they do without a chat.
+Everything else is unchanged. This is a destination feature only — grill-me, plan mode, the
+small-work test, and the QA Gate all behave exactly as they do without a chat.
 
 ## CHAT.md template
 

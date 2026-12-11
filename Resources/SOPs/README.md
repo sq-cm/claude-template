@@ -8,7 +8,6 @@ Standard operating procedures governing how the Orchestrator and the team work.
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | [`Advisor Checkpoints SOP.md`](Advisor%20Checkpoints%20SOP.md) | When and how team members consult the Senior Adviser (Checkpoint A and B)                                    |
 | [`Odin Fallback SOP.md`](Odin%20Fallback%20SOP.md)             | Team behaviour when Odin is unavailable — retry, self-review, logging                                        |
-| [`Fast-Path Lane SOP.md`](Fast-Path%20Lane%20SOP.md)           | The light-work lane — eligibility reasoning, what it keeps/bypasses, escalation, worked examples             |
 | [`Persona Template SOP.md`](Persona%20Template%20SOP.md)       | Required sections and file-location convention for every persona file                                        |
 | [`Project Folder SOP.md`](Project%20Folder%20SOP.md)           | When to create a project folder, naming convention, structure, archive lifecycle                             |
 | [`QA Gate SOP.md`](QA%20Gate%20SOP.md)                         | @{QAComplianceReviewer} review verdicts (PASS / FLAGGED / BLOCKED) and plan-positioning rule for the QA step |
@@ -22,7 +21,7 @@ Standard operating procedures governing how the Orchestrator and the team work.
 | [`Context Overhead Audit SOP.md`](Context%20Overhead%20Audit%20SOP.md) | Recurring `/context` audit of per-session fixed overhead — plugins, hooks, MCP servers, memory files, both project and user-global scopes |
 | [`Folder-Tier CLAUDE.md SOP.md`](Folder-Tier%20CLAUDE.md%20SOP.md) | Lazy-loaded folder-level AGENTS.md files — placement test, verified load semantics, canonical folder list, Orchestrator-only governance, QA carve-out |
 | [`Herdr SOP.md`](Herdr%20SOP.md)                               | herdr terminal workspace — concept model, first-run walkthrough, `HERDR_ENV=1` nesting rule, diagnosis recipes; condensed from herdr.dev with canonical links |
-| [`Chats SOP.md`](Chats%20SOP.md)                               | Per-conversation chat workspaces — naming, `CHAT.md` anatomy, `/chat` commands, Fast-Path hookup, retention |
+| [`Chats SOP.md`](Chats%20SOP.md)                               | Per-conversation chat workspaces — naming, `CHAT.md` anatomy, `/chat` commands, small-work hookup, retention |
 | [`Output Locale SOP.md`](Output%20Locale%20SOP.md)             | Two-tier locale rule — vault-internal prose always en-AU, deliverables follow the project's declared `locale:`; six preset convention tables, QA severity |
 
 ## Ownership
