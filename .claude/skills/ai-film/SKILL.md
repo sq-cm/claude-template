@@ -10,7 +10,7 @@ This skill holds the studio's own rules for AI-film work and says which skill do
 ## Who runs the work
 
 - **One prompt, one document or one check:** the main session does it itself. Load this skill, open the playbook for the job, then load the upstream skill it names.
-- **A batch** (several characters, several shots, a whole sequence): the main session sends plain helpers, one per item, in parallel. Use the `general-purpose` agent type with no model or effort setting. The first line of each kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. Then give the playbook, the item, the input files and the exact output path.
+- **A batch** (several characters, several shots, a whole sequence): the main session sends plain helpers, one per item, in parallel. Use the `general-purpose` agent type with no model or effort setting. The first line of each kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. Then give the playbook, the item, the input files, the exact output path, the target locale and what done looks like.
 - No persona is dispatched for AI-film work.
 
 ## Pick the job
@@ -31,7 +31,7 @@ These hold on every AI-film job, on top of whatever the upstream skill says.
 
 - **Prompts only.** The output is text. A person pastes it into Higgsfield with the references attached. Never run a generation, upload a reference or call a Higgsfield tool.
 - **Where files go.** Inside a project, every file is saved to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Inbox/`. A save path an upstream skill names (such as `/mnt/user-data/outputs/`) is replaced by this rule. Nothing goes to `03 Deliverables/` before the QA Gate.
-- **Locale.** Documents and chat prose follow the project's `locale:` in its `CONTEXT.md` (absent → `en-AU`). Text inside a prompt's code block stays exactly as the upstream skill writes it.
+- **Locale.** Documents and chat prose follow the project's `locale:` in its `CONTEXT.md` (absent → `en-AU`). The main session looks it up and names it in each helper kickoff; a helper never looks it up itself. Text inside a prompt's code block stays exactly as the upstream skill writes it.
 - **Brand names.** Describe garments, products and vehicles by what is visible. A real brand name goes into a prompt only when the user supplies it and either confirms the rights or accepts the risk.
 - **Names.** A character's name carries no identity in a prompt, so describe the character instead. The exception is a saved Higgsfield asset: use an Element handle or a trained character's name exactly as the user gives it.
 - **No invention.** A missing wardrobe detail, marker, handle, runtime or scene element is a question for the user, never a guess.

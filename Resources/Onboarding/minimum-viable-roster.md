@@ -1,6 +1,6 @@
 # Minimum Viable Roster (MVR)
 
-This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 28 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
+This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 25 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
 
 ---
 

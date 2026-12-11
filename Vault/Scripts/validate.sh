@@ -143,6 +143,7 @@ $check4_pass && pass "All @{Token} references in governance files are mapped"
 warn_sources=()
 [ -d "$PROJECT_ROOT/Projects" ] && warn_sources+=("$PROJECT_ROOT/Projects")
 [ -d "$PROJECT_ROOT/Vault/Memory/Notes" ] && warn_sources+=("$PROJECT_ROOT/Vault/Memory/Notes")
+[ -d "$PROJECT_ROOT/Resources/Research" ] && warn_sources+=("$PROJECT_ROOT/Resources/Research")
 
 KNOWN_BENIGN_TOKENS=$'CinemaShowrunner\nCopyWriter\nn\nPaidMediaSpecialist\nSeedanceDirector\nStillsDirector\nToken\nUXDesigner'
 
@@ -157,7 +158,7 @@ if [ ${#warn_sources[@]} -gt 0 ]; then
         [[ "$tok" == "RoleToken" ]] && continue
         echo "$KNOWN_BENIGN_TOKENS" | grep -qxF "$tok" && continue
         if ! echo "$all_known_tokens" | grep -qxF "$tok"; then
-            warn "Unmapped @{$tok} in Projects/Vault/Memory/Notes (non-fatal)"
+            warn "Unmapped @{$tok} in Projects, Vault/Memory/Notes or Resources/Research (non-fatal)"
         fi
     done < <(echo "$warn_tokens")
 fi
