@@ -36,4 +36,4 @@
 
 ## Handoff to the `social-publishing` skill
 
-For the `social-publishing` skill: use this doc as the creative brief. Each post needs: platform, pillar tag, caption (Instagram version), hashtags, and a handoff note to the `brand-visuals` skill for the visual prompt. See Week 1 in the calendar for the format.
+For the `social-publishing` skill: this doc is the confirmed content brief. Each post needs: platform, pillar tag, caption (Instagram version), hashtags, and a handoff note to the `brand-visuals` skill for the visual prompt. See Week 1 in the calendar for the format.

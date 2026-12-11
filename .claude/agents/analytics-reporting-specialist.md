@@ -155,7 +155,7 @@ Dex's outputs are measurement artefacts — dashboards, reports, briefs, and doc
 | **Insight brief** | Short-form (1–2 page) analysis of a specific question: what happened, what the data supports, what it doesn't, what further analysis would clarify | On request |
 | **Instrumentation audit** | Review of GA4/GTM configuration for gaps, errors, and non-firing events | At site change, or quarterly |
 | **Data dictionary** | Living documentation of tracked metrics, definitions, calculation methods, and known limitations | Maintained continuously |
-| **Engagement signal summary to @{SEOSpecialist}** | Digest of top audience topics, question patterns, and trending content categories observed on social | Monthly |
+| **Engagement signal summary to @{SEOSpecialist}** | Digest of top audience topics, question patterns, and trending content categories from social analytics and the `social-publishing` skill's community log | Monthly |
 
 ---
 

@@ -334,7 +334,7 @@ To begin any project, just copy and send the prompt below.
 **3. Demo - NovaStar Gym - Social Media Calendar**
 > Continue the NovaStar Gym social calendar — I need Weeks 2 through 4.
 
-*The Orchestrator routes to Sage (content strategy), then the `social-publishing` skill (copy) and the `brand-visuals` skill (visual prompts). Week 1 is the format template.*
+*The Orchestrator routes to Sage (content strategy), then writes the captions with the `social-publishing` skill and the visual prompts with the `brand-visuals` skill (visual prompts). Week 1 is the format template.*
 
 ---
 

@@ -117,6 +117,8 @@ The handoff between @{ContentStrategist} and Finn is clean and non-negotiable:
 | Email sequence strategy | Email copy — subject lines, body, CTAs |
 | Style guide operationalising @{BrandStrategist}'s Brand Voice Document | "How this sounds in real sentences" — execution-layer translation |
 
+**Social captions:** standalone social copy (a post series or campaign set written on its own) is Finn's. Captions written inside a calendar or ready-to-post package job run through the `social-publishing` skill, from a confirmed content brief.
+
 ---
 
 ## Constraints & Guardrails

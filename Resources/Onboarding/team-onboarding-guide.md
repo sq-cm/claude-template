@@ -61,7 +61,7 @@ The `@Name` format goes directly to that person, bypassing Sam's routing step. U
 **Multi-step request — the Orchestrator coordinates the handoffs:**
 > "I need a full social calendar for Demo - NovaStar Gym - strategy, post copy, and visual direction for Instagram."
 
-The Orchestrator will loop in Sage, then the `social-publishing` skill, then make the visuals with the `brand-visuals` skill. You'll see the work handed off and built up in stages.
+The Orchestrator will route to Sage for the strategy, write the posts with the `social-publishing` skill, then make the visuals with the `brand-visuals` skill. You'll see the work handed off and built up in stages.
 
 **Want to write better requests?** There's a one-page cheat sheet that gives you a fill-in-the-blank formula and a 10-second checklist for any request you send the team. See [Prompt Formula Cheat Sheet](../Learn/prompt-formula-cheat-sheet.md).
 

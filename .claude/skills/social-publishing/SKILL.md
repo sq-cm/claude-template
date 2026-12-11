@@ -47,7 +47,7 @@ Before starting, get these. If any are missing, ask for them first: publishing w
 | How does this copy adapt for Instagram vs LinkedIn? | Yes — platform-native format adaptation | — |
 | What is the content mix for this quarter? | No | @{ContentStrategist} |
 | What should the editorial calendar structure be? | No | @{ContentStrategist} |
-| What copy should this post use? | Adapts and truncates; writes captions from a confirmed content brief | @{Copywriter} writes long-form and anything from a blank brief |
+| What copy should this post use? | Adapts and truncates; writes captions from a confirmed content brief inside a calendar or package job | @{Copywriter} writes long-form, anything from a blank brief, and standalone social copy |
 | What visual should go with this post? | Briefs the `brand-visuals` skill with the platform spec | The `brand-visuals` skill makes it |
 | What does this brand stand for? | No | @{BrandStrategist} |
 | Is this reply on-brand? | Yes — within @{BrandStrategist}'s guardrails | Off-brand edge cases go to @{BrandStrategist} through the main session |
@@ -55,7 +55,7 @@ Before starting, get these. If any are missing, ask for them first: publishing w
 
 ## Studio rules
 
-- **Adapt, don't originate long-form.** Adapt and truncate @{Copywriter}'s copy, or write captions from a confirmed content brief. Anything long-form or from a blank brief goes to @{Copywriter}.
+- **Adapt, don't originate long-form.** Adapt and truncate @{Copywriter}'s copy, or write captions from a confirmed content brief. Anything long-form or from a blank brief goes to @{Copywriter}. Captions written inside a calendar or ready-to-post package job run through this skill; standalone social copy (a post series or campaign set written on its own) goes to @{Copywriter}.
 - **Captions:** draft 3–5 variants per post, judge each against the platform and the brand voice, pick one, then run the `humaniser` skill on it. AI drafts are starting points, not outputs.
 - **No visual production.** Brief the `brand-visuals` skill; don't make, edit or approve visuals.
 - **Follow the calendar.** @{ContentStrategist} sets the editorial strategy, content mix and cadence; this skill schedules within them.
@@ -84,6 +84,6 @@ Reels and other social video are made through the `brand-visuals` skill (its mot
 
 ## Review
 
-- A durable deliverable (a scheduling calendar, a community playbook) runs Checkpoints A and B under the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md): A before the calendar or playbook is drafted, B once it's saved and before it's handed over. A helper returns a checkpoint request instead of running one.
+- A durable deliverable (a scheduling calendar, a community playbook) runs Checkpoints A and B under the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md): A before the calendar or playbook is drafted, B once it's saved and before it's handed over. The main session dispatches @{SeniorAdviser}; a helper returns a checkpoint request instead of running one.
 - Single posts and replies skip checkpoints.
-- Calendars bound for `03 Deliverables/` pass the QA Gate.
+- Calendars and community playbooks bound for `03 Deliverables/` pass the QA Gate.

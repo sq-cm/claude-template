@@ -12,10 +12,10 @@
 |---|---|---|---|---|
 | Brief intake | the Orchestrator → the Project Manager | ✅ Complete | — | 2026-01-06 |
 | Content strategy (pillars, tone, rhythm) | the Content Strategist | ✅ Complete | Notes in `02 Working/content-strategy-notes.md` | 2026-01-07 |
-| Week 1 — Copy + image prompts | the `social-publishing` skill + the `brand-visuals` skill | ✅ Complete | Template for Weeks 2–4 | 2026-01-07 |
-| Week 2 — Copy + image prompts | the `social-publishing` skill + the `brand-visuals` skill | 🔄 In progress | Complete copy first, then `brand-visuals` prompts | 2026-01-10 |
-| Week 3 — Copy + image prompts | the `social-publishing` skill + the `brand-visuals` skill | ⏳ Not started | After Week 2 complete | 2026-01-12 |
-| Week 4 — Copy + image prompts | the `social-publishing` skill + the `brand-visuals` skill | ⏳ Not started | After Week 3 complete | 2026-01-13 |
+| Week 1 — Copy + image prompts | the Orchestrator (`social-publishing` + `brand-visuals` skills) | ✅ Complete | Template for Weeks 2–4 | 2026-01-07 |
+| Week 2 — Copy + image prompts | the Orchestrator (`social-publishing` + `brand-visuals` skills) | 🔄 In progress | Complete copy first, then `brand-visuals` prompts | 2026-01-10 |
+| Week 3 — Copy + image prompts | the Orchestrator (`social-publishing` + `brand-visuals` skills) | ⏳ Not started | After Week 2 complete | 2026-01-12 |
+| Week 4 — Copy + image prompts | the Orchestrator (`social-publishing` + `brand-visuals` skills) | ⏳ Not started | After Week 3 complete | 2026-01-13 |
 | Move to Deliverables | the Orchestrator (`social-publishing` skill) | ⏳ Not started | When all 4 weeks done | 2026-01-14 |
 
 ---
@@ -24,7 +24,7 @@
 
 Confirmed before pipeline entry:
 
-- **Owner:** the Content Strategist (strategy) → the `social-publishing` skill (copy) → the `brand-visuals` skill (visual prompts)
+- **Owner:** the Content Strategist (strategy) → the Orchestrator, writing copy with the `social-publishing` skill and visual prompts with the `brand-visuals` skill
 - **Deliverable format:** Complete 4-week calendar saved to `03 Deliverables/Social Media Calendar — NovaStar Gym.md`
 - **Deadline:** 2026-01-14
 - **Dependencies:** Client brief (`01 Briefs/`), Sage's strategy notes (`02 Working/content-strategy-notes.md`), Week 1 as format template
