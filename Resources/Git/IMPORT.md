@@ -53,5 +53,6 @@ https://github.com/pbakaus/impeccable
 https://github.com/alchaincyf/huashu-design/
 https://github.com/nexu-io/open-design
 https://github.com/FlorianBruniaux/claude-code-ultimate-guide
+https://github.com/mvanhorn/last30days-skill
 
 -->
