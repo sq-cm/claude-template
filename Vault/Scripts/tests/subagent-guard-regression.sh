@@ -23,6 +23,8 @@ bad() { echo "FAIL  $1: $2"; failures=$((failures + 1)); }
 # sub  <tool> <tool_input>: carries agent_id, as inside a sub-agent.
 main() { printf '{"session_id":"s1","hook_event_name":"PreToolUse","tool_name":"%s","tool_input":%s}' "$1" "$2"; }
 sub()  { printf '{"session_id":"s1","agent_id":"a1","hook_event_name":"PreToolUse","tool_name":"%s","tool_input":%s}' "$1" "$2"; }
+# late <tool> <tool_input>: sub-agent call with agent_id after tool_input.
+late() { printf '{"session_id":"s1","hook_event_name":"PreToolUse","tool_name":"%s","tool_input":%s,"agent_id":"a1"}' "$1" "$2"; }
 
 check() {
   [ "$3" = "$1" ] && ok "$2" || bad "$2" "exit $3, expected $1"
@@ -55,6 +57,8 @@ both 0 sub TaskCreate '{"subject":"x"}'
 both 0 sub AgentOutput '{"id":"1"}'
 both 0 sub Read '{"file_path":"README.md"}'
 both 0 sub Read '{"file_path":"x","note":"\"tool_name\":\"Agent\","}'
+both 2 late Agent "$DISPATCH"
+both 0 late Read '{"file_path":"README.md"}'
 
 # Block message names the right remedy.
 msg=$(sub Agent "$DISPATCH" | "$BASH_BIN" "$HOOK" 2>&1 >/dev/null)
