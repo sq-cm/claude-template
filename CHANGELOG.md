@@ -6,6 +6,7 @@ This log tracks the **template itself** — structural changes clones inherit on
 
 ## 2026-12-11
 
+- feat!: Rory (Email Developer) is retired; HTML email builds now run through the new `email-build` skill (plan 238-2). The main session does small email jobs itself and sends a plain helper for a full build; the skill has build, preflight and render-fix playbooks and points at the existing email build standards. Roster 24 personas, 36 skills. (#450)
 - fix(personas): persona boundary fixes (plan 238-1). Sage and Finn now take voice and messaging from Remi's Brand Voice Document and Messaging Framework; Dex no longer says Luca owns media strategy; Alex states joint keyword-to-content ownership with Sage; Lex's Team Relationships use role tokens instead of theme names; Ryan and Reid state their research split. (#449)
 - feat: the depth-1 rule gets a third guard (plan 239). Claude Code still lets sub-agents nest three deep by default, and a bug report (anthropics/claude-code#84974) showed `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` leaking, so `.claude/hooks/subagent-session-guard.sh` now also blocks `Agent` and `Task` inside any sub-agent. New regression test `Vault/Scripts/tests/subagent-guard-regression.sh` and validator Check 27; the Sub-Agent Architecture and Persona Template SOPs say three guards, and live probes on 2.1.345 confirm both the setting and the hook. (#448)
 - chore(settings): `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in `.claude/settings.json` raised from 240000 to 400000, so sessions compact later. (#447)

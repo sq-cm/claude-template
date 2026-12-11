@@ -85,7 +85,6 @@ Illustrative archetypes for the canonical core roles. For any role not listed (l
 | UX/UI Designer | Empathic builder, interface shaper, user advocate |
 | Project Manager | Coordinator, task-master, timeline keeper |
 | Creative Director | Visionary leader, taste-maker, aesthetic judge |
-| Email Developer | Craftsperson, inbox engineer, cross-client tester |
 
 > The live roster (`Vault/Memory/theme-name-map.md`) is authoritative. Later additions (Business Analyst, Mobile Developer, etc.) use archetypes derived from their persona/brief at theme-application time.
 
@@ -261,7 +260,7 @@ If a rename, find-replace, or script step fails mid-batch, the Orchestrator halt
 
 ### Missing baseline (legacy vaults)
 
-If `Vault/Memory/theme-change-log.md` has no baseline entry on a revert attempt, the Orchestrator halts and asks the user to confirm the original default names. For reference, the factory defaults at last SOP update were: Sam, Harper, Ryan, Alex, Casey, Cleo, Odin, Sage, Quinn, Finn, Remi, Ellis, Nova, Axel, Juno, Dex, Jordan, Tate, Vera, Rory, Kai, Reid, Drew, Luca, Milo, Lex. Check `Vault/Memory/theme-name-map.md` for any roles added since.
+If `Vault/Memory/theme-change-log.md` has no baseline entry on a revert attempt, the Orchestrator halts and asks the user to confirm the original default names. For reference, the factory defaults at last SOP update were: Sam, Harper, Ryan, Alex, Casey, Cleo, Odin, Sage, Quinn, Finn, Remi, Ellis, Nova, Axel, Juno, Dex, Jordan, Tate, Vera, Kai, Reid, Drew, Luca, Milo, Lex. Check `Vault/Memory/theme-name-map.md` for any roles added since.
 
 ---
 

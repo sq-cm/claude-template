@@ -15,7 +15,7 @@ Reviews a diff or file for over-engineering against the [Code Minimalism Standar
 
 ## When to run it
 
-Any of the five code personas (Webflow Developer, Email Developer, Mobile Developer, Automation Architect, Creative Technologist) runs this skill against their own diff before calling a piece of work done. This is the primary enforcement surface for the Code Minimalism Standard — most code never reaches the QA Gate, so this is where over-engineering actually gets caught.
+Any of the four code personas (Webflow Developer, Mobile Developer, Automation Architect, Creative Technologist), and whoever runs an email build through the `email-build` skill, runs this skill against their own diff before calling a piece of work done. This is the primary enforcement surface for the Code Minimalism Standard — most code never reaches the QA Gate, so this is where over-engineering actually gets caught.
 
 ## What it does
 

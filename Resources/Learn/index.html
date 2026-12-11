@@ -623,17 +623,6 @@ const TEAM = [
     constraints: "Directs, does not execute copy, design, or motion. Operates downstream of the Brand Strategist's positioning and upstream of all production."
   },
   {
-    name: "Rory",
-    role: "Email Developer",
-    token: "EmailDeveloper",
-    core: false,
-    tags: ["HTML Email", "ESP Integration", "Multi-Client Rendering"],
-    desc: "The studio's HTML email specialist. Converts design files into production-ready emails that survive Outlook, Gmail, and Apple Mail. Speaks in MSO conditionals, VML, and inline CSS, because that's what the rendering environment demands.",
-    prompt: "@{EmailDeveloper} convert this Figma design into a production HTML email for Klaviyo, audience is mostly Gmail and Apple Mail on mobile.",
-    expertise: ["Table-based HTML email structure, MSO conditionals, VML, inline CSS, ghost tables", "Multi-client rendering: Outlook (Word engine), Gmail (style stripping), Apple Mail (WebKit, dark mode)", "ESP integration: Klaviyo (Jinja2), Mailchimp (merge tags), Campaign Monitor (editable regions)", "Responsive and fluid layout patterns with graceful degradation"],
-    constraints: "Builds email-safe HTML only, does not originate visual designs, own deliverability infrastructure (SPF/DKIM/DMARC), or manage list segmentation and send logic."
-  },
-  {
     name: "Kai",
     role: "Competitive Intelligence Specialist",
     token: "CompetitiveIntelligenceSpecialist",
@@ -736,6 +725,7 @@ const SLASH_COMMANDS = [
   { name: "Higgsfield websites", type: "skill", plugin: true, autoInvoked: true, category: "Creative & generation", desc: "Builds, edits, and deploys full-stack websites or web apps via the Higgsfield CLI, using React 19 and TanStack on Cloudflare. Optional plugin: install it with /plugin install higgsfield@higgsfield. Requires a Higgsfield account.", when: "Ask Sam to build a landing page, SaaS dashboard, or portfolio site and publish it to production." },
   { name: "Frontend design", type: "skill", plugin: true, autoInvoked: true, category: "Creative & generation", desc: "Gives aesthetic direction for building or reshaping a user interface, typography, layout, and visual choices deliberate enough to avoid a templated, default look. No Higgsfield account needed.", when: "Ask Sam for help making an interface look distinctive and intentional rather than generic, while it's being built or redesigned." },
   { name: "hyperframes", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds video compositions in HTML, title cards, overlays, captions synced to audio, text-to-speech narration, audio-reactive animation, animated text highlighting, and scene transitions. Two support skills sit behind it, hyperframes-cli for the init, lint, preview and render loop, and hyperframes-media for text-to-speech, transcription, and background removal.", when: "Ask Sam for an HTML-based video composition, captions over an audio track, a voiceover, or beat-synced motion. It is the rendering core, Nova still owns the motion deliverable itself." },
+  { name: "email-build", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds HTML emails from a design: production code that holds up in Outlook, Gmail and Apple Mail, templates for Klaviyo, Mailchimp and Campaign Monitor, a pre-send check, and fixes for an email that renders wrong. Sam runs small jobs itself and sends a helper for a full build. Code patterns come from the email build standards.", when: "Ask Sam to turn a design into an HTML email, set up a Klaviyo, Mailchimp or Campaign Monitor template, check an email before it is sent, or fix an email that looks wrong in Outlook or Gmail." },
 
   // ── AI Cinema pipeline ──
   { name: "ai-film", type: "skill", category: "AI Cinema pipeline", desc: "Studio rules and job menu for AI-film work on Higgsfield — world and character bibles, character and location reference stills, video prompts (Seedance, MAGI-2, Happy Wan, Genjutsu), and continuity checks. Use for any AI-film, AI-cinema or Higgsfield prompt request — \"lock a character\", \"world bible\", \"scene plate\", \"shot list\", \"Seedance prompt\", \"continuity check\" — before loading castkit, scenecraft, shotcaller, magicut, happydirector, motiondojo, voicesheet or story-bible-builder. Not for filmed or edited video, or commercial brand images that feed a marketing channel.", when: "Loads first for any AI-film or Higgsfield prompt request, it sets the studio rules and picks which of the skills below does the job. Sam runs a single prompt in the main session through the ai-film skill, and sends plain helpers only for batches." },
@@ -874,7 +864,6 @@ const FAMILY_MAP = {
   WebflowDeveloper: "build",
   CreativeTechnologist: "build",
   AutomationArchitect: "build",
-  EmailDeveloper: "build",
   MobileDeveloper: "build"
 };
 </script>
@@ -903,10 +892,10 @@ const FAMILY_MAP = {
   <section class="hero" id="hook">
     <p class="eyebrow">A small studio, not a blank text box</p>
     <h1>Meet the studio before you meet the software.</h1>
-    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 25 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
+    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 24 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
     <p class="hero-first-run">First time in this vault? Run <code>/onboard</code> — it sets up <code>.env</code> and installs the recommended plugins. Add your API keys to <code>.env</code> once it's created. See <a href="#commands">Commands</a> for details.</p>
     <div class="hero-stats">
-      <span class="stat-chip"><strong>25</strong> specialists on staff</span>
+      <span class="stat-chip"><strong>24</strong> specialists on staff</span>
       <span class="stat-chip"><strong>1</strong> point of contact (Sam)</span>
       <span class="stat-chip"><strong>PASS / FLAGGED / BLOCKED</strong> QA Gate on every deliverable</span>
       <span class="stat-chip">
@@ -930,7 +919,7 @@ const FAMILY_MAP = {
     <div class="block-head">
       <p class="block-kicker">The roster</p>
       <h2>Meet the team</h2>
-      <p>The full 26-person roster (25 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
+      <p>The full 25-person roster (24 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
     </div>
 
     <p class="roster-gloss" style="color:var(--text-muted); font-size:0.9rem; margin:0 0 12px;">The <code>@{RoleToken}</code> line on each card is a ready-to-copy prompt — paste it as-is to address that specialist directly. See <a href="#how-it-works">How to address the team</a> for the full syntax.</p>
@@ -1085,7 +1074,7 @@ const FAMILY_MAP = {
       <summary>
         <span class="ref-summary-text">
           <span style="font-weight:700; font-size:1.02rem;">Commands &amp; skills</span>
-          <span>44 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
+          <span>45 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
         </span>
         <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </summary>

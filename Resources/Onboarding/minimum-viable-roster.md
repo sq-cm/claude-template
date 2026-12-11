@@ -1,6 +1,6 @@
 # Minimum Viable Roster (MVR)
 
-This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 25 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
+This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 24 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
 
 ---
 
@@ -75,7 +75,7 @@ Add as your team grows and client scope broadens.
 
 **{UXUIDesigner} Jordan** — `ux-ui-designer.md`. UX research, wireframing, design systems. Add when interface design is a separate discipline from development (especially with Casey as developer). Skip if design and build are one role.
 
-**{EmailDeveloper} Rory** — `email-developer.md`. HTML email and multi-client rendering. Add only if email is a primary deliverable (nurture, campaigns). Skip if email copy/design is in-house or rare.
+**Email builds** — no persona. HTML email and multi-client rendering run through the `email-build` skill; nothing to add or cut.
 
 **{CompetitiveIntelligenceSpecialist} Kai** — `competitive-intelligence-specialist.md`. Competitive analysis and battlecard development. Add when competitive positioning is a billable output. Skip if research stays under Ryan (Tier 3).
 

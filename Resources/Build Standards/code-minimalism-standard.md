@@ -2,7 +2,7 @@
 
 **Purpose:** Authoritative standard for avoiding over-engineered, speculative, or bloated code across every code deliverable the team produces.
 
-**Authoritative for all code produced by the five code personas: Webflow Developer, Email Developer, Mobile Developer, Automation Architect, Creative Technologist.**
+**Authoritative for all code produced by the four code personas (Webflow Developer, Mobile Developer, Automation Architect, Creative Technologist) and for email builds run through the `email-build` skill.**
 
 *Last updated: 2026-07-05*
 
@@ -10,7 +10,7 @@
 
 ## Enforcement
 
-**Primary enforcement surface is the `code-minimalism-review` skill run on diffs.** Each code persona runs the skill inline against their own diff before considering work done — it is not a sub-agent dispatch, and it is not gated behind any other process step.
+**Primary enforcement surface is the `code-minimalism-review` skill run on diffs.** Each code persona runs the skill inline against their own diff before considering work done; for an email build, whoever ran the build (the main session or its helper) does — it is not a sub-agent dispatch, and it is not gated behind any other process step.
 
 The QA Gate (`@{QAComplianceReviewer}`) is narrow-scope by design — it fires only on moves to `03 Deliverables/`. Most code this team writes (working files, iteration, internal tooling, `02 Working/` output) never crosses that boundary. Treating the QA Gate as the enforcement point for this standard would leave the majority of code unreviewed. The skill is the enforcement point; the QA Gate is a second pass on the narrow slice of code that ships as a client Deliverable.
 
