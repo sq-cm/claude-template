@@ -24,8 +24,6 @@ Calibration reference (starting points, not rules):
 | Medium-low   | Minimal scale change                | Fade                | Single style    |
 | Low          | Warm tones, slow transition         | Collapse            | Single style    |
 
-High energy gets accent color + glow + 15% scale pop on active words, low energy gets a gentle white shift with 3% scale.
-
 **Emphasis words always break the pattern.** When a word is flagged as emphasis (emotional keyword, ALL CAPS, brand name), give it a stronger animation than surrounding words (larger scale, accent color, overshoot ease). This creates contrast.
 
 **Marker highlight modes add a visual layer on top of karaoke.** For emphasis words that need more than color/scale, add a marker-style effect — highlight sweep, circle, burst, or scribble — using the patterns in references/css-patterns.md. Match mode to energy: burst for hype, circle for key terms, highlight for standard, scribble for subtle.

@@ -43,3 +43,5 @@ Carry these over any resync:
 - `SKILL.md` fan-out line: subagents fan out when each category has enough code to repay a sub-agent's start-up reading; on a small repo or a single-category focus the advisor audits directly (upstream: "For repos of any real size, fan out…").
 - `SKILL.md` effort table: the "Breadth" row is removed. Its values were Explore-agent thoroughness levels, and plan 204 moved the audit to `general-purpose` agents.
 - `references/closing-the-loop.md` line 5 states the rule in the present tense ("**The advisor never edits source code**, in these flows as in the rest of the skill.") instead of "The founding rule survives unchanged".
+
+Local wording (not upstream): `references/plan-template.md` CHANGELOG line says an executor dispatched by this vault's Orchestrator writes the entry in its hand-back for the Orchestrator to commit; any other executor adds it as a commit.

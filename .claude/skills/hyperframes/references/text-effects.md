@@ -1,6 +1,6 @@
 # Text Effects — Reference
 
-The effect names below come from Pixel Point's `animate-text` catalog (github.com/pixel-point/animate-text). That skill is not installed in this vault and its files are not vendored here. Use the names as a shared vocabulary for text motion, and implement each effect with the GSAP patterns in this skill.
+The effect names below come from Pixel Point's `animate-text` catalog (github.com/pixel-point/animate-text). That skill is not installed in this vault and its files are not vendored here. Use the names as a shared vocabulary for text motion, and implement each effect in GSAP, using [motion-principles.md](motion-principles.md) and [techniques.md](techniques.md).
 
 ## Simple text animations
 
