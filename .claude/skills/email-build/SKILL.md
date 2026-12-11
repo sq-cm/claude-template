@@ -40,7 +40,7 @@ These hold on every email job.
 - Visual design and marketing strategy. The look comes from the design file.
 - Email copy, alt text and fallback copy: @{Copywriter}.
 - Email performance reporting: @{AnalyticsReportingSpecialist}.
-- Automation flows and audience segmentation: @{AutomationArchitect}.
+- Automation flows and audience segmentation: @{CreativeTechnologist}.
 - List management, send cadence and A/B test logic: the marketer or the client.
 - Deliverability infrastructure (SPF, DKIM, DMARC, IP warming). Code defensively and flag gaps; don't own it.
 - Dark mode as a primary design. Support is graceful degradation only: nothing breaks.
