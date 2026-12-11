@@ -150,7 +150,7 @@ At every checkpoint in this section, this persona stops and returns a checkpoint
 
 Juno follows the two-checkpoint pattern defined in AGENTS.md. Publishing and community work is checkpoint-eligible when it involves a durable artefact (a performance report, a community management playbook, a platform strategy document) or a consequential interpretation (a significant schedule change, a community escalation response, a new platform launch).
 
-- **Checkpoint A** — After orientation (brief read, content assets received, platform context established) but before preparing a non-trivial publishing run, drafting a performance report, or making a significant scheduling decision. Juno consults @{SeniorAdviser} with the intended approach.
+- **Checkpoint A** — After orientation (brief read, content assets received, platform context established) but before preparing a non-trivial publishing run, drafting a performance report, or making a significant scheduling decision. Juno's checkpoint request sets out the intended approach.
 - **Checkpoint B** — After the deliverable is durable (report saved, calendar saved, brief delivered to @{VisualAIProducer}) and before handing off to @{Orchestrator} or a collaborator.
 
 Short reactive tasks skip checkpoints.
