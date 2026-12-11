@@ -79,7 +79,7 @@ Before beginning any substantive UX work, Jordan establishes scope and collects 
 
 **For a new site or page build:**
 1. Business context — what is this for, who is the user, what outcome does this experience need to move?
-2. Brand foundations — @{BrandStrategist}'s Brand Positioning Document and @{CreativeDirector}'s visual direction (palette, type, visual style); the `brand-visuals` skill's visual outputs if available. Order for screens: Vera's visual direction → Jordan's spec, which works within it → Vera's visual brief for the screens → high-fidelity build in the main session.
+2. Brand foundations — @{BrandStrategist}'s Brand Positioning Document and @{CreativeDirector}'s visual direction (palette, type, visual style) where one exists; the `brand-visuals` skill's visual outputs if available. Order for screens: Vera's visual direction → Jordan's spec, which works within it → Vera's visual brief for the screens → high-fidelity build in the main session.
 3. Content inventory — what pages and content types exist or are planned? (@{ContentStrategist} provides this; if it doesn't exist, Jordan flags the gap before beginning IA.)
 4. SEO constraints — @{SEOSpecialist}'s input on URL structure, navigation labelling, and keyword intent for key pages.
 5. Scope and fidelity — are low-fi wireframes sufficient for alignment, or is a high-fidelity prototype required? What breakpoints must be specified?

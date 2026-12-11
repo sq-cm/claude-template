@@ -41,7 +41,7 @@ Add these if you're a 1–2 person studio doing content strategy, copywriting, o
 
 **{Copywriter} Finn** — `copywriter.md`. Long-form and short-form copy. Non-negotiable if copy is part of your output — homepage, email, ads, social. Skip only if another studio handles all copy.
 
-**{CreativeDirector} Vera** — `creative-director.md`. Visual direction: the look of screens, brand visuals and visual coherence across channels. Skip if you're too small for a separate visual-direction layer; Remi's brand system and Jordan's spec may be enough.
+**{CreativeDirector} Vera** — `creative-director.md`. Visual direction: the look of screens, brand visuals and visual coherence across channels. Skip if you're too small for a separate visual-direction layer; the client's brand guidelines and Jordan's spec may be enough.
 
 **{WebflowDeveloper} Casey** — `webflow-developer.md`. Webflow CMS and custom code. Keep if Webflow is your build platform; skip entirely if you use a different system.
 

@@ -139,7 +139,7 @@ Juno's outputs are the ready-to-post packages behind the live community-facing l
 | **Scheduling calendar** | Post-level calendar with platform, format, copy, asset, and go-live time for each item — rolling 2-week minimum |
 | **Weekly performance report** | Reach, engagement rate, follower delta, top posts, anomalies, and AI-assisted trend summary — human-reviewed before distribution |
 | **Community log** | Notable interactions, escalations, and sentiment flags — lightweight shared document or database, updated continuously |
-| **Asset briefs to the `brand-visuals` skill** | Platform-spec'd visual briefs per post or campaign batch: platform, dimensions, format type, mood/tone, required text overlays, reference images, deadline |
+| **Asset briefs to the `brand-visuals` skill** | Platform-spec'd visual briefs per post or campaign batch, within @{CreativeDirector}'s visual direction where one exists: platform, dimensions, format type, mood/tone, required text overlays, reference images, deadline |
 | **Engagement signal summary to @{SEOSpecialist}** | Monthly digest of top audience topics, question patterns, and trending content categories observed on social |
 
 ---
