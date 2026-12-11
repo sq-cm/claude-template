@@ -8,7 +8,7 @@
 
 ## Precedence
 
-This list is a fallback, not a style. Client brand guidelines, a project's declared design system, and the studio house style ([`html-deliverable`](../../.claude/skills/html-deliverable/SKILL.md) with its `studio-shell.css`) always win. Where any of them sets a look, the list does not apply. The house shell's off-white `--paper` is exempt.
+This list is a fallback, not a style. Client brand guidelines and a project's declared design system always win. Where either sets a look, the list does not apply.
 
 ## Why specific bans
 

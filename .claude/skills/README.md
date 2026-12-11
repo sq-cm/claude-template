@@ -44,7 +44,6 @@ Skills installed in this directory. Each is a SKILL.md-based capability invocabl
 | `grill-me` | Interview user relentlessly to surface full requirements before work starts | Orchestrator (default intake for non-trivial requests) |
 | `handoff` | Writes a compact handoff document of the current conversation to the OS temp directory for another agent on the same machine — save-only, machine-local, no load side; explicit `/handoff` invocation only. For cross-machine resume use the vault's `/handoff-save` + `/handoff-load` commands (`Vault/Logs/Handoffs/`) (vendored from mattpocock/skills) | User |
 | `happydirector` | Happy Wan video director (Joey's Higgsfield drop 4, byte-identical) — VFX-heavy, story-specific clips up to 45s | Via `ai-film` |
-| `html-deliverable` | Produce an interactive HTML companion for eligible MD deliverable types | All producing personas |
 | `humaniser` | Rewrite AI-sounding prose to read as natural human writing | Copywriter, Content Strategist |
 | `hyperframes` | HTML/CSS→deterministic MP4 composition authoring — title cards, captions, audio-reactive pieces, scene transitions (vendored from heygen-com/hyperframes @ `8fcbb63`, Apache 2.0; LICENSE in folder) | Nova (Video and Motion Producer), Ellis (Creative Technologist) |
 | `hyperframes-cli` | HyperFrames dev loop — init, lint, inspect, preview, render, doctor via `npx hyperframes` | Nova (Video and Motion Producer) |

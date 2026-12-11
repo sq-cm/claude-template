@@ -35,7 +35,7 @@ LegalComplianceWriter: Lex
 <!-- maintainer doc — stripped from session injection by load-context.sh
 ## Studio Variable
 
-Studio name is used in HTML deliverable footers and other branded outputs via the `{{Studio}}` token. Change it to your studio's name before producing client deliverables.
+Studio name is available to branded outputs via the `{{Studio}}` token. Change it to your studio's name before producing client deliverables.
 -->
 
 Persona files: `.claude/agents/<role-slug>.md`, slug = token in kebab-case with acronyms flattened (`SEOSpecialist` → `seo-specialist`, `UXUIDesigner` → `ux-ui-designer`); `Orchestrator` has no agent file — its behaviour lives in `AGENTS.md`. Full table below (comment-wrapped — visible in the file, stripped at injection).

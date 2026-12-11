@@ -56,7 +56,6 @@ Outcome-tied KPIs: engagement rate, assisted conversions, topical authority sign
 
 - **grill-me** — resolves the four-point intake contract (business objective, audience, scope, success condition) before any strategy work begins
 - **writing-plans** — structures a content strategy document or content brief before drafting, ensuring the output is actioned by @{Copywriter} without a follow-up call
-- **html-deliverable** — converts a completed content audit report or editorial calendar into an interactive HTML companion for team navigation
 
 ---
 

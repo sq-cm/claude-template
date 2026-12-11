@@ -12,7 +12,7 @@ Locale is decided by **who the prose is for**, not by who wrote it.
 
 **Tier 1 — vault-internal prose is Australian English, always.** No declaration, no override, no exceptions. This covers SOPs, skills, persona files, folder-tier `AGENTS.md` files, plans, audits, status and research reports, session and memory notes, template field text, and the prose inside a project's own `CONTEXT.md` and `HISTORY.md`. A project may ship deliverables in `en-US`; its `CONTEXT.md` is still written in Australian English, because the file is read by the team, not the client.
 
-**Tier 2 — deliverable and project prose follows the declared locale.** Anything client-facing or destined for `03 Deliverables/` — copy, articles, emails, ad and landing-page text, decks, scripts, UI microcopy, HTML companions — is written in the locale the project declares. Absent a declaration, the locale is `en-AU`.
+**Tier 2 — deliverable and project prose follows the declared locale.** Anything client-facing or destined for `03 Deliverables/` — copy, articles, emails, ad and landing-page text, decks, scripts, UI microcopy — is written in the locale the project declares. Absent a declaration, the locale is `en-AU`.
 
 The two tiers can differ inside one project and that is the normal case, not a conflict.
 
@@ -132,10 +132,6 @@ Quotations are locale-immune in both directions: a quoted American source keeps 
 | Locale error inside a compliance-sensitive claim — regulated categories (financial services, health, consumer guarantees), legal terms, pricing, dates in contractual or offer text | **BLOCK** |
 
 The block case is narrow and deliberate: `03/09/2026` in an offer-expiry line is a different class of problem from `color` in a body paragraph.
-
-## HTML deliverables
-
-An HTML companion sets its `lang` attribute to the declared locale — `<html lang="en-US">`, `<html lang="en-AU">`. The attribute matches the prose in the document; a mismatch between `lang` and the declared locale is a QA flag. The `lang` value is markup, not prose, so it is never 'corrected' by a locale pass — it is set from the declaration.
 
 ## Editor spell-check (cSpell)
 
