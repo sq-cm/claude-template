@@ -25,7 +25,7 @@ Reviews a code diff for what can go wrong: does it do what was asked, does it wo
 
 ## Modes
 
-- **Single reviewer (default).** Runs inline in the invoking session, the way you would run a linter. You take the five axes one after another and act as your own lead reviewer (Step 7). This is the mode for the five code personas (Webflow Developer, Email Developer, Mobile Developer, Automation Architect, Creative Technologist) reviewing their own diff before calling the work done, and for any other persona reviewing a diff it was handed. The Orchestrator does not run this mode itself: it routes single-reviewer work to a code persona and runs only panel mode.
+- **Single reviewer (default).** Runs inline in the invoking session, the way you would run a linter. You take the five axes one after another and act as your own lead reviewer (Step 7). This is the mode for the five code personas (Webflow Developer, Email Developer, Mobile Developer, Automation Architect, Creative Technologist) reviewing their own diff before calling the work done, and for any other persona reviewing a diff it was handed. The Orchestrator runs this mode itself only for small work (AGENTS.md § Identity), such as a short diff it has already read; otherwise it routes single-reviewer work to a code persona, and it alone runs panel mode.
 - **Panel (`panel` in the request; Orchestrator only).** The Orchestrator dispatches one read-only reviewer per axis in parallel and does the lead judgment itself. See § Panel mode and AGENTS.md § Orchestrator-Only Operations.
 
 Over-engineering is not reviewed here. Run `code-minimalism-review` as well: the two skills do not overlap.

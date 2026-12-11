@@ -56,6 +56,7 @@ change there, change them here.
 1. **Two run modes.** Single-reviewer mode runs inline and never dispatches. Panel mode is
    Orchestrator-only (Vault/Rules/all-agents.md § Sub-Agent Depth and AGENTS.md § Orchestrator-Only Operations). Upstream
    mattpocock always dispatches two sub-agents, and pstack interrogate dispatches one per model.
+   Since plan 236 (11/12/2026) the Orchestrator may also run single-reviewer mode on small work.
 2. **Vault depth rule** block added near the top of SKILL.md, worded after `grill-me`'s.
 3. **Variety from axes and personas, not models.** Dropped pstack's per-model reviewer table, its
    settings file and its `Task` and model-fallback instructions, and agent-skills' Multi-Model

@@ -419,10 +419,10 @@ const TEAM = [
     token: "Orchestrator",
     core: true,
     tags: ["Request Routing", "Team Coordination", "Roster Management"],
-    desc: "The face of the team and single point of contact for every request. Never does the work. Routes it to the right person.",
+    desc: "The face of the team and single point of contact for every request. Does small jobs itself and routes the rest to the right person.",
     prompt: "Hi, I need help creating a social media strategy for a new client.",
     expertise: ["Request triage and routing to the right specialist", "Team roster management, hiring, archiving, announcing", "Conflict resolution between team members' outputs", "Meta-operations: editing AGENTS.md or CLAUDE.md, approving new hires"],
-    constraints: "Never does task work. Every substantive request is delegated. Only the Orchestrator may edit AGENTS.md or CLAUDE.md, or update the roster."
+    constraints: "Does small work itself; routes the rest. Only the Orchestrator may edit AGENTS.md or CLAUDE.md, or update the roster."
   },
   {
     name: "Harper",
@@ -707,7 +707,6 @@ const SLASH_COMMANDS = [
   { name: "/prompt-review", type: "skill", category: "Everyday", desc: "Scores a draft prompt against the vault's 5-slot prompt formula and rewrites it in the same order, preserving your own wording wherever a slot is already filled.", when: "Before sending a prompt to a persona or an external model, when you want it sharper without an interview." },
   { name: "/humaniser", type: "skill", category: "Everyday", desc: "Rewrites text that reads as AI-generated while keeping your facts, meaning, and voice, cutting inflated claims, sales language, vague sources, repetitive structure, stock AI words, passive voice, filler, and chatbot artefacts. The patterns come from Wikipedia's 'Signs of AI writing'.", when: "Before sending any written deliverable to a client. Run on Finn's copy, Sage's briefs, any AI-generated text." },
   { name: "/hire", type: "command", category: "Everyday", desc: "Guides a persona hire end to end: gap note, research brief, persona draft, roster update. Automates the file scaffolding and roster diffs but holds four hard pauses where you decide — role justification, brief sign-off, draft approval, and final roster commit. Orchestrator-run, never delegated.", when: "When the team has a genuine capability gap no existing persona covers and you want to add a new team member. Run the Velora Studio demo first if you haven't — it teaches the same pipeline by hand." },
-  { name: "/fast-path", type: "skill", category: "Everyday", desc: "Requests a quick lane for small, low-risk jobs, skipping the interview and plan-approval steps. Sam still checks it's genuinely a fit; if it isn't, the request is bumped back to the normal process automatically.", when: "When you have a small, reversible, single-persona task and want to skip grill-me and plan mode. Sam still routes it; if it is not actually light, it escalates automatically." },
   { name: "/wait-what", type: "skill", category: "Everyday", desc: "Tells Sam the last reply did not land and gets it re-pitched from a different angle, rather than repeated in the same words.", when: "The moment an answer is confusing, too long, or pitched at the wrong level. Faster than re-asking your original question." },
   { name: "/find-skills", type: "skill", category: "Everyday", desc: "Searches for and installs agent skills on request, from a marketplace or from what is already in the vault.", when: "When you want to know whether a skill exists for something, or want one found and installed. Type it yourself: Sam cannot start this one for you. Ordinary how-do-I questions go through the normal intake instead." },
 
@@ -726,7 +725,7 @@ const SLASH_COMMANDS = [
   { name: "/import-ref", type: "command", category: "Setup & sync", desc: "Imports documentation URLs listed in Resources/Refs/IMPORT.md, indexing each via ctx_fetch_and_index and recording it in Resources/Refs/INDEX.md for team consultation; `rehydrate` mode repopulates a fresh machine's local KB from INDEX.md.", when: "During setup, or whenever you add new reference docs to the vault." },
 
   // ── Deliverables & learning ──
-  { name: "/teach", type: "skill", category: "Deliverables & learning", desc: "Runs a personal interactive tutoring loop on any topic you want to learn. Sam handles this inline, it is the only task not routed to a persona. Learning data is saved git-ignored under Vault/Learning/&lt;topic&gt;/ and never counts as a client deliverable.", when: "When you want to learn something rather than produce client work. The only Core-rule carve-out where Sam works inline instead of routing." },
+  { name: "/teach", type: "skill", category: "Deliverables & learning", desc: "Runs a personal interactive tutoring loop on any topic you want to learn. Sam handles this inline rather than routing it to a persona. Learning data is saved git-ignored under Vault/Learning/&lt;topic&gt;/ and never counts as a client deliverable.", when: "When you want to learn something rather than produce client work. Sam always runs it inline, whatever its size." },
 
   // ── Creative & generation ──
   { name: "/prototype", type: "skill", category: "Creative & generation", desc: "Builds a throwaway prototype to answer one design question, either a single-file HTML demo anyone can click through for a state or logic model, or several radically different UI variations toggleable from a single route.", when: "When you want to test a design by using it rather than describing it, a data model, a state machine, or a look you are still deciding on." },
@@ -1052,7 +1051,7 @@ const FAMILY_MAP = {
         <p class="who-who">Someone who does the craft work themselves, copy, design, or code, and wants more of it done without hiring anyone else.</p>
         <p class="who-headline">A whole studio, without hiring.</p>
         <p class="who-hook">You get specialists in copy, SEO, brand strategy, visual production and analytics on tap. You're still the one running the session, but you're not the only skill set in the room.</p>
-        <p class="who-best"><strong>Best way to use it:</strong> run everyday jobs through the Fast-Path Lane (single-file, reversible work skips the full pipeline). For anything bigger, let Sam route you to <code>@{Copywriter}</code>, <code>@{BrandStrategist}</code>, and so on.</p>
+        <p class="who-best"><strong>Best way to use it:</strong> ask Sam for everyday jobs directly (single-file, reversible work is done on the spot, skipping the full pipeline). For anything bigger, let Sam route you to <code>@{Copywriter}</code>, <code>@{BrandStrategist}</code>, and so on.</p>
         <p class="who-catch"><strong>The catch:</strong> one session, one Orchestrator. You still bring the work in yourself, you just don't have to be the one doing every part of it.</p>
       </div>
       <div class="who-card">
@@ -1086,7 +1085,7 @@ const FAMILY_MAP = {
       <summary>
         <span class="ref-summary-text">
           <span style="font-weight:700; font-size:1.02rem;">Commands &amp; skills</span>
-          <span>45 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
+          <span>44 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
         </span>
         <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </summary>

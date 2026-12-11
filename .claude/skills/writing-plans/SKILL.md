@@ -192,7 +192,7 @@ them to review the plan and choose an execution method before implementation.
 
 **1. Orchestrator-dispatched** - return this plan to the Orchestrator, who dispatches a fresh sub-agent per task with review between tasks
 
-**2. Inline execution** - execute tasks in this session, batch execution with checkpoints
+**2. Inline execution** - execute tasks in this session (a routed persona, or the main session when every task is small work per AGENTS.md § Identity), batch execution with checkpoints
 
 **For this plan I recommend <one of the two>, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a shipped mistake would cost>. Does the plan capture what you want, and which approach should we use?"**
 

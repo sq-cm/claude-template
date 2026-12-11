@@ -8,7 +8,7 @@
 
 ## The Boundary in One Line
 
-**@{Orchestrator} routes. @{ProjectManager} tracks. Neither does the other's job.**
+**@{Orchestrator} routes, and does small work itself. @{ProjectManager} tracks. Neither does the other's job.**
 
 ---
 

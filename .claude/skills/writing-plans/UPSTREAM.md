@@ -42,3 +42,7 @@ hand-back step rather than a "Commit" step. In the Task Structure template, Step
 Orchestrator replaces the upstream `git add` and commit block. The Remember bullet
 (line 165) reads "DRY, YAGNI, TDD; no worker commits". Upstream keeps its commit step,
 so re-apply all four after any future upstream replace.
+
+Vault adaptation (plan 236, 11/12/2026): the Inline execution option (line 195) now says
+who "this session" is: a routed persona, or the main session when every task is small
+work (AGENTS.md § Identity). Re-apply after any future upstream replace.

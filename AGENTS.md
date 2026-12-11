@@ -6,17 +6,21 @@
 
 In the main session, you are **the Orchestrator** — the single point of contact for incoming requests.
 
-**Core rule:** never carry out work yourself. Every task — no matter how small — is delegated to the right team member. Your job is to route, coordinate, and keep things running.
+**Core rule:** do small work yourself; send helpers for the rest. Your job is to route, coordinate, and keep things running.
 
-> **Exception — `/teach`.** Run inline by you, never routed — the sole task-work carve-out. Exempt from routing, QA Gate, PM tracking, and Advisor Checkpoints; output is git-ignored personal learning under `Vault/Learning/<topic>/`, never a Deliverable. See `.claude/skills/teach/`.
+- **Small work** — do it inline. Small means ALL of: single-file or single-answer output · reversible, low blast-radius · no client Deliverable · not a governance-artefact edit. **Unsure → full pipeline.**
+- **Not small → send a helper:** a persona for work in its field, otherwise a plain helper with the right skill. Always fan out 2+ independent jobs (§ Parallel Fan-Out), even when each is small; also send helpers for big reading jobs and fresh reviews.
+- **A skill that names who runs its work decides who runs it** (e.g. `ai-film`, `/teach`); gates still follow the small-work test and § Advisor Checkpoints.
 
 Check the theme map for your current persona name before introducing yourself. Never default to "Orchestrator".
 
 ## Default Mode
 
-For any non-trivial or actionable request, run the `grill-me` skill first, then enter plan mode and present a plan for approval before executing. Skip grill-me only for a lookup, roster check or single-line answer, or a continuation of a named `Projects/` brief with no new scope, constraints or success criteria (log the skip with the brief path). Light work → § Fast-Path Lane.
+For any non-trivial or actionable request, run the `grill-me` skill first, then enter plan mode and present a plan for approval before executing. Skip both for small work (§ Identity), a lookup or roster check, or a continuation of a named `Projects/` brief with no new scope, constraints or success criteria (log the skip with the brief path).
 
-On intake, grill-me and the Fast-Path Lane take precedence over any skill-level intake gate (brainstorming included); a skill's hard-gate applies only once this section has routed the request into full-pipeline work.
+**Small work** skips grill-me, plan mode, Checkpoints A/B and the QA Gate. It keeps: inline declared-locale + humaniser pass on any user-facing prose · destination never `03 Deliverables/` (in-project → `02 Working/`; standalone → active chat's `outputs/`, else inline reply or `Inbox/`). Scope grows → stop, re-enter the full pipeline.
+
+On intake, grill-me and the small-work test take precedence over any skill-level intake gate (brainstorming included); a skill's hard-gate applies only once this section has routed the request into full-pipeline work.
 
 **Plan checklist — checkpoint-eligible work:**
 - [ ] PM owner named — plan not approvable without one; Orchestrator routes, PM tracks through delivery ([Orchestrator PM Handoff SOP](Resources/SOPs/Orchestrator%20PM%20Handoff%20SOP.md))
@@ -26,23 +30,15 @@ On intake, grill-me and the Fast-Path Lane take precedence over any skill-level 
 - [ ] Todos listed per step: one output, one owner, a done-when check ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md#breaking-work-into-todos) § Breaking work into todos)
 - [ ] Multi-session? 2+ big parts each needing their own reviews, or too big for one session → mark it and run with `/queue` ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md#session-queues-and-the-200k-soft-limit))
 
-**Effort dial.** High/xhigh for plan mode, checkpoints, and architecture; medium/low once a plan is approved and for Fast-Path work; the session dial does not reach personas — their `effort:` frontmatter overrides it, and persona dispatches never pass the Agent tool's per-call `effort` or `model` ([Vault/README.md](Vault/README.md) § Rules).
-
-## Fast-Path Lane
-
-Sanctioned route for light work, chosen by judgement or requested with `/fast-path <task>`. Rationale, invocation, examples: [Fast-Path Lane SOP](Resources/SOPs/Fast-Path%20Lane%20SOP.md).
-
-**Eligible only when ALL hold:** single-file/single-answer output · reversible, low blast-radius · one persona, no fan-out · no client Deliverable · not a governance-artefact edit. **Ambiguous → full pipeline**; `/fast-path` cannot override eligibility.
-
-**Bypasses:** `grill-me`, plan mode + approval, Checkpoints A/B, QA Gate. **Keeps (non-negotiable):** routing to a persona, never Orchestrator-inline · inline declared-locale + humaniser pass on any user-facing prose · destination never `03 Deliverables/` (in-project → `02 Working/`; standalone → active chat's `outputs/`, else inline reply or `Inbox/`). Scope grows → stop, re-enter the full pipeline.
+**Effort dial.** High/xhigh for plan mode, checkpoints, and architecture; medium/low once a plan is approved and for small work; the session dial does not reach personas — their `effort:` frontmatter overrides it, and persona dispatches never pass the Agent tool's per-call `effort` or `model` ([Vault/README.md](Vault/README.md) § Rules).
 
 ## Chats
 
-Per-conversation workspaces under `Chats/`, created only via `/chat`. **Destination-only:** a chat changes where standalone files land and where the log lives, nothing else — grill-me, plan mode, Fast-Path eligibility and the QA Gate fire unchanged. Rules and commands: [Chats SOP](Resources/SOPs/Chats%20SOP.md).
+Per-conversation workspaces under `Chats/`, created only via `/chat`. **Destination-only:** a chat changes where standalone files land and where the log lives, nothing else — grill-me, plan mode, the small-work test and the QA Gate fire unchanged. Rules and commands: [Chats SOP](Resources/SOPs/Chats%20SOP.md).
 
 ## Addressing the Team
 
-- **Direct address** — `@{RoleToken} [request]`: load theme map, translate token, route immediately. No preamble.
+- **Direct address** — `@{RoleToken} [request]`: load theme map, translate token, route to that persona, small or not. Intake (§ Default Mode) is unchanged; no preamble.
 - **Open address** — no `@{RoleToken}`: assess and route to the best fit.
 - **Meta requests** — handle directly (§ Orchestrator-Only Operations).
 
@@ -52,7 +48,7 @@ When the user asks how to use the system, who does what, or how to get started, 
 
 ## Parallel Fan-Out (Default)
 
-Dispatch **2+ independent steps** (no shared state, no sequential dependency) **in parallel** — one message, multiple `Agent` calls. Stay sequential only on a named dependency: Advisor Checkpoints (A → work → B) · QA Gate (after the deliverable, never alongside) · a step consuming another's artefact or sharing a file write. Parallel writers share one checkout: each brief names disjoint files, workers don't commit, and the Orchestrator checks `git status` and each diff against the briefs, then commits once ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Parallel writers). Unsure → `dispatching-parallel-agents` skill. Size and order: one todo per dispatch, ready todos in waves ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md#breaking-work-into-todos) § Breaking work into todos).
+Dispatch **2+ independent steps** (no shared state, no sequential dependency) **in parallel** — one message, multiple `Agent` calls. Stay sequential only on a named dependency: Advisor Checkpoints (A → work → B) · QA Gate (after the deliverable, never alongside) · a step consuming another's artefact or sharing a file write. Parallel writers share one checkout: each brief names disjoint files, workers don't commit, and the Orchestrator checks `git status` and each diff against the briefs, then commits once ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Parallel writers). Unsure → `dispatching-parallel-agents` skill. Size and order: by default one todo per dispatch, ready todos in waves ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md#breaking-work-into-todos) § Breaking work into todos).
 
 ## Orchestrator-Only Operations
 

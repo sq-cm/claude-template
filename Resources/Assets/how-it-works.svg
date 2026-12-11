@@ -41,7 +41,7 @@
 
   <rect x="620" y="80" width="254" height="92" rx="12" fill="#313b4f" stroke="#4c5872"/>
   <text class="t" x="747" y="122" text-anchor="middle">Orchestrator</text>
-  <text class="s" x="747" y="146" text-anchor="middle">routes, never does the work</text>
+  <text class="s" x="747" y="146" text-anchor="middle">does small work, routes the rest</text>
   <circle cx="642" cy="80" r="13" fill="#4c5872"/>
   <text class="n" x="642" y="85" text-anchor="middle">3</text>
 
@@ -55,10 +55,10 @@
   <path class="arw" d="M580 126 L614 126" marker-end="url(#ar)"/>
   <path class="arw" d="M874 126 L908 126" marker-end="url(#ar)"/>
 
-  <!-- Fast-Path branch -->
+  <!-- Small-work branch -->
   <path d="M747 172 L747 194" stroke="#f2a541" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#ac)"/>
   <rect x="537" y="198" width="420" height="56" rx="28" fill="#2c2a22" stroke="#f2a541" stroke-width="1.5"/>
-  <text class="at" x="747" y="222" text-anchor="middle">Fast-Path Lane</text>
+  <text class="at" x="747" y="222" text-anchor="middle">Small work, done inline</text>
   <text class="as" x="747" y="242" text-anchor="middle">light, reversible work — skips 5–6, lands in 02 Working/</text>
 
   <!-- Wrap connector: row 1 to row 2 -->

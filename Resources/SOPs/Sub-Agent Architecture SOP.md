@@ -126,7 +126,7 @@ AGENTS.md § Parallel Fan-Out sends independent steps out together; this section
 - As each todo finishes, dispatch any todo it has made ready. Don't wait for the whole wave. Commit once per plan step, when every todo in it is `done`, or the user has ruled on a twice-failed one (§ Parallel writers rule 3).
 - The `Workflow` tool runs a scripted, multi-agent plan in the background instead of one-off `Agent` calls. Use it only when the user opts in; the same rules hold under it: one todo per agent, disjoint Files written, no worker commits, the Orchestrator commits once.
 
-**Exceptions (run sequentially, not as waves).** Fast-Path work; @{SeniorAdviser} Advisor Checkpoints; @{QAComplianceReviewer} QA Gate dispatches; a single-file output that can't be split (one todo, nothing to parallelise).
+**Exceptions (run sequentially, not as waves).** Small work done inline by the main session; @{SeniorAdviser} Advisor Checkpoints; @{QAComplianceReviewer} QA Gate dispatches; a single-file output that can't be split (one todo, nothing to parallelise).
 
 **When a todo fails.** Re-dispatch only that todo, with the failure in its Inputs. Its dependents stay `blocked: T<n>`; todos that don't depend on it carry on.
 - The re-dispatch brief states the current state of each path in the todo's Files written: untouched, partly written, or left as the failed run wrote it.
@@ -189,7 +189,7 @@ The `improve` audit skill (`.claude/skills/improve/`) is strictly read-only on s
 
 Because it never mutates source, and its `Vault/Plans/` output is an internal planning artefact (git-ignored) rather than a client Deliverable, that output does not move to `03 Deliverables/` and is exempt from the QA Gate. An optional Advisor checkpoint on the audit's prioritisation is available when wanted.
 
-This differs from the `/teach` carve-out: `/teach` is delegatable work the Orchestrator performs inline; `improve` is a meta-operation that was never delegatable to begin with. AGENTS.md § Orchestrator-Only Operations carries the operative one-liner; this section is the rationale.
+This differs from `/teach`: `/teach` is task work the Orchestrator performs inline because its skill says so (AGENTS.md § Identity); `improve` is a meta-operation that was never delegatable to begin with. AGENTS.md § Orchestrator-Only Operations carries the operative one-liner; this section is the rationale.
 
 ## Long unattended runs
 
@@ -264,6 +264,7 @@ Adapted from [cursor/plugins/pstack](https://github.com/cursor/plugins/blob/8370
 
 ## Change Log
 
+- **2026-12-11** — The main session now does small work itself (plan 236): the waves exception covers small work done inline instead of Fast-Path work, and the `/teach` note in § `improve` no longer calls it a carve-out.
 - **2026-12-11** — § Long unattended runs gains item 6: unattended work logs broken surroundings to git-ignored `Vault/Logs/problems.md`, one line each, and carries on or stops depending on whether the work can still be finished correctly; personas don't write the file; a watched session tells the user instead. The queue template gains § Reporting problems, and its "Queue empty" step shows the queue's lines (plan 233).
 - **2026-12-10** — § Long unattended runs gains § Session queues and the 200k soft limit: what a queue is, the multi-session marker, the `/queue` skill, launch routes (app start-session tool, Orca, paste text), the soft-limit hooks and the hard-wall fallback (plan 230).
 - **2026-12-10** — § Breaking work into todos (When a todo fails): the Orchestrator's reset covers only paths git doesn't ignore, so a failed todo can no longer delete project or chat work. A twice-failed todo the user skips is marked `failed: skipped by user` and its changes are cleared before the next step; § Parallel writers rule 3 points there (plan 218).

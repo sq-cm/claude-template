@@ -16,3 +16,5 @@ adaptations, all to be carried over any future upstream replace:
   4. Negative routing clauses appended to the description (plan 127): ideation goes to
      brainstorming, the step list that follows comes from plan mode (AGENTS.md § Default Mode),
      not from this skill.
+  5. Fact-finding line (plan 236, 11/12/2026): a quick look-up is done in place, and only a
+     broad search goes to a sub-agent. Upstream dispatches a sub-agent for every fact.
