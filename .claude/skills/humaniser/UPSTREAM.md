@@ -14,7 +14,7 @@ differed from ebf637b only by adaptations 1 to 5 and the previous provenance com
 this one supersedes, so nothing vault-authored was lost in the flip. Vault adaptations, all to
 be carried over on any future resync:
   1. `name: humaniser` — AU spelling. Upstream is `humanizer`.
-  2. Output Locale blockquote in SKILL.md (plan 029), asserting root AGENTS.md § Output Locale over
+  2. Output Locale blockquote in SKILL.md (plan 029), asserting `Vault/Rules/all-agents.md` § Output Locale over
      SKILL.md's upstream US-English prose.
   3. `allowed-tools` re-added. Upstream has carried no such block since v2.11.1; without it the
      skill's tool grant silently changes and the tool-baseline audit drifts. `adapted_from` and
@@ -51,3 +51,7 @@ be carried over on any future resync:
      a vault adaptation. Upstream 225a6f3 already reads "dash rule in §8".
   Moot: `compatibility: any-agent` was removed from SKILL.md at an earlier sync. Upstream has
   no such key, so there is nothing left to drop and it is no longer an adaptation.
+
+## Local wording change 11/12/2026 (plan 237, prompt audit)
+
+Adaptation 5's Full Example is no longer verbatim v2.8.2: a one-line "Illustrative only" label sits under the heading, and its two prompt labels read "What still sounds AI-generated in the draft above?" and "Final rewrite:". The example text is unchanged.

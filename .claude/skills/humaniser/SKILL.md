@@ -407,6 +407,8 @@ Keep the details that carry the writer's voice unless they hurt the meaning:
 
 ## Full Example
 
+Illustrative only: one personal travel post in the pasted-text return shape (draft, remaining tells, final). Take the shape from it, not its length, voice or subject; neutral text stays neutral, as Voice says.
+
 **Before (AI-sounding):**
 > I recently spent five unforgettable days in Lisbon, and let me tell you — this city completely stole my heart. From the moment I arrived, I knew I was somewhere truly special.
 >
@@ -431,12 +433,12 @@ Keep the details that carry the writer's voice unless they hurt the meaning:
 >
 > I would go back, but in spring and with better shoes.
 
-**What makes the below so obviously AI generated?**
+**What still sounds AI-generated in the draft above?**
 - The draft is too compressed compared with the original; it drops texture instead of rewriting it.
 - Some sentences still explain the point too cleanly ("The city is beautiful, but...").
 - The closer is flat and generic rather than a real ending in the same voice.
 
-**Now make it not obviously AI generated.**
+**Final rewrite:**
 > I spent five days in Lisbon last October and still have mixed feelings about it. Beautiful, yes. Also harder on the knees than anyone warned me.
 >
 > The hills are the whole story and somehow never make the brochures. My hotel was up in Alfama, which photographs beautifully and translates, in practice, to climbing what felt like a six-story staircase every time I wanted coffee. By the second day my calves had opinions. I started planning each walk around which way was downhill, which is a strange way to see a city but probably an honest one.

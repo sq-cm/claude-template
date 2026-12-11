@@ -1,6 +1,6 @@
 # Dynamic Caption Techniques
 
-You are here because SKILL.md told you to read this file before writing animation code. Pick your technique combination from the table below based on the energy level you detected from the transcript, then implement using standard GSAP patterns.
+Pick your technique combination from the table below based on the energy level you detected from the transcript, then implement using standard GSAP patterns.
 
 ## Technique Selection by Energy
 
@@ -24,15 +24,13 @@ Calibration reference (starting points, not rules):
 | Medium-low   | Minimal scale change                | Fade                | Single style    |
 | Low          | Warm tones, slow transition         | Collapse            | Single style    |
 
-**All energy levels use karaoke highlight as the baseline.** The difference is intensity — high energy gets accent color + glow + 15% scale pop on active words, low energy gets a gentle white shift with 3% scale.
-
 **Emphasis words always break the pattern.** When a word is flagged as emphasis (emotional keyword, ALL CAPS, brand name), give it a stronger animation than surrounding words (larger scale, accent color, overshoot ease). This creates contrast.
 
 **Marker highlight modes add a visual layer on top of karaoke.** For emphasis words that need more than color/scale, add a marker-style effect — highlight sweep, circle, burst, or scribble — using the patterns in references/css-patterns.md. Match mode to energy: burst for hype, circle for key terms, highlight for standard, scribble for subtle.
 
 ## Audio-Reactive Captions (Mandatory for Music)
 
-**If the source audio is music (vocals over instrumentation, beats, any musical content), you MUST extract audio data and add audio-reactive animations.** This is not optional — music without audio reactivity looks disconnected. Even low-energy ballads get subtle bass pulse and treble glow.
+**If the source audio is music (vocals over instrumentation, beats, any musical content), extract audio data and add audio-reactive animations.** Music without audio reactivity looks disconnected. Even low-energy ballads get subtle bass pulse and treble glow.
 
 No special wiring is needed. The group loop already iterates over every caption group to build entrance, karaoke, and exit tweens. At that point, read the audio data for each group's time range and use it to modulate the group's animation intensity with regular GSAP tweens.
 

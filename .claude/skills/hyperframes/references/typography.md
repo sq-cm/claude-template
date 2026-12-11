@@ -14,8 +14,6 @@ The named presets in visual-styles.md (Inter, Playfair Display) are sanctioned e
 
 ## Guardrails
 
-You know these rules but you violate them. Stop.
-
 - **Don't pair two sans-serifs** (one for headlines, one for body). Cross the boundary: serif + sans, or sans + mono.
 - **One expressive font per scene.** Two interesting fonts compete; one performs, one recedes.
 - **Weight contrast must be extreme.** Not 400 vs 700: video needs 300 vs 900. The difference must be visible in motion at a glance.

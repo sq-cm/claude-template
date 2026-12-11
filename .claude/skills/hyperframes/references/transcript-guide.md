@@ -34,11 +34,11 @@ After every transcription, **read the transcript and check for quality issues be
 
 **If more than 20% of entries are `♪`/`�` tokens, or the transcript contains obvious nonsense words, the transcription failed.** Do not proceed with the bad transcript. Instead:
 
-1. **Retry with `medium.en`** if the original used `small.en` or smaller:
+1. **Retry with `medium`** if the original used `small` or smaller (`medium.en` only when the user has said the audio is English):
    ```bash
-   npx hyperframes transcribe audio.mp3 --model medium.en
+   npx hyperframes transcribe audio.mp3 --model medium
    ```
-2. **If `medium.en` also fails** (still >20% music tokens or garbled), tell the user the audio is too noisy for local transcription and suggest:
+2. **If `medium` also fails** (still >20% music tokens or garbled), tell the user the audio is too noisy for local transcription and suggest:
    - Providing lyrics manually as an SRT/VTT file
    - Using an external API (OpenAI or Groq Whisper — see below)
 3. **Always clean the transcript** before building captions — filter out `♪`/`�` tokens and entries where `text` is a single non-word character. Only real words should reach the caption composition.
@@ -59,10 +59,12 @@ var words = raw.filter(function (w) {
 
 ### When to use which model (decision tree)
 
-1. **Is this speech over silence/light background?** → `small.en` is fine
-2. **Is this speech over music, or music with vocals?** → Start with `medium.en`
-3. **Is this a produced music track (vocals + full instrumentation)?** → Start with `medium.en`, expect to need manual lyrics or an external API
+1. **Is this speech over silence/light background?** → `small` is fine
+2. **Is this speech over music, or music with vocals?** → Start with `medium`
+3. **Is this a produced music track (vocals + full instrumentation)?** → Start with `medium`, expect to need manual lyrics or an external API
 4. **Is this multilingual?** → Use `medium` or `large-v3` (no `.en` suffix)
+
+Add the `.en` suffix only when the user has said the audio is English (the `hyperframes-media` skill's Language Rule).
 
 ## Using External Transcription APIs
 
@@ -99,9 +101,9 @@ npx hyperframes transcribe transcript-groq.json
 
 1. Check the project root for `transcript.json`, `.srt`, or `.vtt` files
 2. If none found, run transcription — pick the starting model based on the content type:
-   - Speech/voiceover → `small.en`
-   - Music with vocals → `medium.en`
+   - Speech/voiceover → `small`
+   - Music with vocals → `medium`
    ```bash
-   npx hyperframes transcribe <audio-or-video-file> --model medium.en
+   npx hyperframes transcribe <audio-or-video-file> --model medium
    ```
 3. **Read the transcript and run the quality check** (see above). If it fails, retry with a larger model or suggest manual lyrics.

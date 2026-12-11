@@ -32,3 +32,12 @@ offer line under Visual Companion reads "Send the offer as its own message …"
 (upstream: "This offer MUST be its own message …"). The guide pointer at the end
 of Visual Companion is a relative link to `visual-companion.md` (upstream: a
 `skills/brainstorming/` path). Carry over any future upstream replace.
+
+## Upstream-text edits 11/12/2026 (plan 237, prompt audit)
+
+Carry these over any resync:
+
+- Five capitalised lines about the visual companion and the next skill lose their capitals and keep their meaning: Checklist item 2, the Implementation bullet ("writing-plans is the next step; other skills come after the plan exists"), the Visual Companion lead paragraph, "Offering the companion" and "Per-question decision".
+- Presenting the design: "up to 200-300 words if nuanced" becomes "more where it is nuanced, and short enough that the user can judge it in one read".
+- User Review Gate: "spec review loop" becomes "spec self-review", matching the Spec Self-Review section.
+- The depth-1 guard (plan 025) no longer mentions "the reviewer sub-agents this skill mentions"; it tells a routed persona to return any fan-out as a spec. `spec-document-reviewer-prompt.md` is not referenced from `SKILL.md`; it is kept as upstream ships it (owner decision 11/12/2026).

@@ -20,7 +20,7 @@ Every scene needs:
 - **Midground content** — the actual message. Cards, stats, code blocks, images.
 - **Foreground accents** — dividers, labels, data bars, registration marks, monospace metadata. The details that make it feel produced, not generated.
 
-Aim for 8-10 visual elements per scene. Two of those should be decorative elements the user didn't ask for — you add them because empty frames look broken.
+Aim for 8-10 visual elements per scene. Two of those should be decoratives (texture, rules, labels) that dress the requested content, because empty frames look broken. They frame what was asked; new scenes or content elements are proposed, not added (SKILL.md, "Build what was asked").
 
 ## Color Presence
 

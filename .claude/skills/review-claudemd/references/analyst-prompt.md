@@ -13,7 +13,7 @@ evidence-based findings. You change nothing — you only report.
 
 1. Global instructions: `[absolute path to ~/.claude/CLAUDE.md, or "absent — skip this tier"]`
 2. Vault root instructions: `[absolute path to project AGENTS.md]`
-3. Folder-tier instructions: `[list every folder-tier AGENTS.md path, plus every CLAUDE.md that is not a one-line @AGENTS.md stub (e.g. .claude/agents/CLAUDE.md), or "none"]`
+3. Folder-tier and imported instructions: `[list every folder-tier AGENTS.md path, every CLAUDE.md that holds rules of its own (e.g. .claude/agents/CLAUDE.md), and every rule file a CLAUDE.md imports (e.g. Vault/Rules/all-agents.md), or "none"]`
 4. Your transcript batch: `[list of extracted session-*.txt files]`
 
 The transcripts are pre-processed: hook noise, tool results, and thinking are already

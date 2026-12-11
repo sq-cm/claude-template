@@ -8,9 +8,9 @@ These are NOT advanced — they're standard motion design patterns that every co
 
 ## Table of Contents
 
-**Named text animation effects** (per-character, per-word, per-line, whole-element) — 24 effects with exact GSAP specs come from the separate `pixel-point/animate-text` skill. See [`text-effects.md`](text-effects.md) for the effect-name vocabulary and instructions for loading the upstream skill. Use those for all headline and label animations instead of inventing timing from scratch.
+**Named text animation effects** (per-character, per-word, per-line, whole-element) — 24 named effects. See [`text-effects.md`](text-effects.md) for the effect-name vocabulary; name one per headline or label so text motion stays consistent across beats.
 
-**HTML-in-Canvas patterns** (live DOM as GPU texture: iPhone/MacBook mockups, liquid glass, magnetic, portal, shatter, text cursor — using `drawElementImage` + `layoutsubtree`) are in [`html-in-canvas-patterns.md`](html-in-canvas-patterns.md) — 504 lines, one shared boilerplate + ~6 effect recipes. Use for 1–3 hero beats per video, not every beat.
+**HTML-in-Canvas patterns** (live DOM as GPU texture using `drawElementImage` + `layoutsubtree`: 3D rotation with bloom, magnetic cursor, shatter, liquid surface, portal, plus shader snippets) are in [`html-in-canvas-patterns.md`](html-in-canvas-patterns.md): one shared boilerplate plus effect recipes. Use for 1–3 hero beats per video, not every beat.
 
 ---
 

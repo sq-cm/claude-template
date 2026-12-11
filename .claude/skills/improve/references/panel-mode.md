@@ -20,7 +20,7 @@ Panel mode replaces Phase 3's solo vetting with an adversarial persona-judge pip
 
 Chosen per run, at Checkpoint A, by the Orchestrator:
 
-- **4–5 persona judges.** Persona agents, not generic general-purpose agents — domain priors are part of the method (in the worked example, the security judge caught the permission findings and the roster judge refuted a mis-attributed evidence leg from roster knowledge).
+- **4–5 persona judges.** Persona agents, not generic general-purpose agents — domain priors are part of the method (a judge with domain priors catches what a generic reader misses, and can refute a mis-attributed evidence leg from what it knows of its area).
 - **Lens-coverage rule:** the panel must cover the audit categories in scope for this run; each judge holds exactly one distinct lens; no lens doubled.
 - **Senior Adviser is never a judge.** Their fixed roles: Checkpoint A (scope), Checkpoint B (draft findings), and tie-breaker on split verdicts. Tie-break authority must not sit with any finding's author.
 - Resolve persona names via `Vault/Memory/theme-name-map.md` at run time — never hardcode names in briefs copied from old reports.
@@ -39,10 +39,10 @@ Worked default for governance-surface audits (the drift-audit five, by role):
 
 Five mandatory stages, bracketed by the two checkpoints. Per the Advisor Checkpoints SOP, the Orchestrator dispatches the Senior Adviser and routes the verdict back at each checkpoint.
 
-**Checkpoint A — scope (before any fan-out).** Senior Adviser reviews: audit surfaces in scope, the settled-decisions exclusion list (standing rulings, ADR-recorded tradeoffs, recently merged decisions — judges must not re-litigate these), the proposed roster against the lens-coverage rule, and output location. In the worked example Checkpoint A added surfaces and an exclusion list — expect corrections.
+**Checkpoint A — scope (before any fan-out).** Senior Adviser reviews: audit surfaces in scope, the settled-decisions exclusion list (standing rulings, ADR-recorded tradeoffs, recently merged decisions — judges must not re-litigate these), the proposed roster against the lens-coverage rule, and output location. Expect corrections: the Senior Adviser may add surfaces or exclusions.
 
 1. **Parallel judge fan-out.** All judges dispatched in a single message. Each audits the in-scope surfaces through their assigned lens only and returns findings in the playbook's Finding format. Brief contents: § 4 below.
-2. **Cross-challenge round.** Pool round-1 findings, then send every judge every *other* judge's findings. Each returns, per finding: **AGREE** (independently verified — say what was checked), **DISSENT** (with evidence), or **SEVERITY-CHALLENGE** (up or down, with argument) — plus any **nominations**: new findings the pooled evidence suggests. In the worked example, three of ten final findings arrived as challenge-round nominations; the round is not optional.
+2. **Cross-challenge round.** Pool round-1 findings, then send every judge every *other* judge's findings. Each returns, per finding: **AGREE** (independently verified — say what was checked), **DISSENT** (with evidence), or **SEVERITY-CHALLENGE** (up or down, with argument) — plus any **nominations**: new findings the pooled evidence suggests. Nominations are a main source of final findings, so the round always runs.
 3. **Senior Adviser tie-break.** Any finding with unresolved dissent or a split severity goes to the Senior Adviser, who rules: severity, keep, or drop. Rulings are recorded per finding.
 4. **Single-author re-verification.** Any finding that ends the challenge round with no second judge's AGREE gets independently re-verified by the Orchestrator (open the cited files, confirm the evidence) before it may appear in the final report.
 5. **Consensus recording.** Every surviving finding carries its consensus line (author; agree/dissent lists; any ruling). Every refuted or withdrawn finding is recorded in the report's refuted section with the refuting evidence — these records are what stop the next run re-auditing dead ends.
@@ -100,4 +100,4 @@ Findings follow the Finding format in [audit-playbook.md](audit-playbook.md) § 
 
 - Hand back to the standard Phase 3→4 flow: present the backlog, ask which findings become plans. Selected ones become `NNN-<slug>.md` executor plans as normal. **Zero plans selected is a legitimate outcome** — panel backlogs often contain small fixes executed directly from the report.
 - Mirror every refuted/rejected finding into `Vault/Plans/README.md` § considered-and-rejected (create the section if absent) so future runs — panel or solo — skip them.
-- Verification lesson from the worked example (R1): when checking a relative markdown link cited in a finding, resolve it against the *citing file's own folder*, not the repo root.
+- When checking a relative markdown link cited in a finding, resolve it against the citing file's own folder, not the repo root.

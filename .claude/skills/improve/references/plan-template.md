@@ -100,7 +100,7 @@ executor's environment. Skip the section otherwise.)
 - Branch: `advisor/NNN-<slug>` (or the repo's branch-naming convention if one is evident)
 - Commits: an executor dispatched by this vault's Orchestrator runs no git command that writes (no branch, stage or commit); the Orchestrator branches, stages by name and commits once per plan step (Sub-Agent Architecture SOP § Parallel writers). Any other executor: commit per step or per logical unit. Message style: <match repo, e.g. conventional commits — include an example from `git log`>
 - Do NOT push or open a PR unless the operator instructed it.
-- If the repo keeps a `CHANGELOG.md`, add this plan's entry as a commit on this PR's branch before the squash-merge (rule: `CHANGELOG.md:3`).
+- If the repo keeps a `CHANGELOG.md`, this plan's entry goes on this PR's branch before the squash-merge (rule: `CHANGELOG.md:3`). An executor dispatched by this vault's Orchestrator writes the entry line in its hand-back for the Orchestrator to commit; any other executor adds it as a commit.
 
 ## Steps
 

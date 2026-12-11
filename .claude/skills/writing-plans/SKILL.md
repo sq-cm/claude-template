@@ -17,7 +17,7 @@ Assume they are a skilled developer, but know almost nothing about our toolset o
 
 **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
 
-> **Vault depth rule:** Only the Orchestrator dispatches sub-agents. If you are a routed persona, do not dispatch the reviewer sub-agents this skill mentions — return the reviewer prompt as a fan-out spec to the Orchestrator (Vault/Rules/all-agents.md § Sub-Agent Depth).
+> **Vault depth rule:** Only the Orchestrator dispatches sub-agents. A routed persona running this skill dispatches none itself and returns any fan-out it needs as a spec to the Orchestrator (Vault/Rules/all-agents.md § Sub-Agent Depth).
 
 **Context:** If working in an isolated worktree, it should have been created by the Orchestrator at execution time.
 
@@ -51,7 +51,7 @@ independently testable deliverable.
 
 ## Bite-Sized Task Granularity
 
-**Each step is one action (2-5 minutes):**
+**Each step is one action (a few minutes of work for a person; this sets step size and is not a duration to write into the plan):**
 - "Write the failing test" - step
 - "Run it to make sure it fails" - step
 - "Implement the minimal code to make the test pass" - step
@@ -60,7 +60,7 @@ independently testable deliverable.
 
 ## Plan Document Header
 
-**Every plan MUST start with this header:**
+**Start every plan with this header:**
 
 ```markdown
 # [Feature Name] Implementation Plan
@@ -89,7 +89,7 @@ Agent-run steps carry routing, parallel vs sequential and dependencies, not wall
 
 ## Review Focus
 
-[The five input classes or failure modes the spec implies but no task's
+[Up to five input classes or failure modes the spec implies but no task's
 tests exercise that are most likely to bite a person using this software
 — one line each, naming the input or condition and the behavior a
 reasonable person would expect, most likely first. The spec is a vision
@@ -174,7 +174,7 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 **3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
 
-**4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
+**4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The uncovered ones most likely to bite a person, up to five, go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
 
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
@@ -190,7 +190,7 @@ them to review the plan and choose an execution method before implementation.
 
 **"Plan complete and saved to `Vault/Plans/<filename>.md`. Please review the plan. Which execution approach would you prefer?**
 
-**1. Orchestrator-dispatched** - return this plan to the Orchestrator, who dispatches a fresh sub-agent per task with review between tasks
+**1. Orchestrator-dispatched** - return this plan to the Orchestrator, who dispatches sub-agents for the tasks, sized and sent in waves as Sub-Agent Architecture SOP § Breaking work into todos says, with review between tasks
 
 **2. Inline execution** - execute tasks in this session (a routed persona, or the main session when every task is small work per AGENTS.md § Identity), batch execution with checkpoints
 
@@ -202,7 +202,7 @@ them to review the plan and choose an execution method before implementation.
 
 **If Orchestrator-dispatched chosen:**
 - Return the plan to the Orchestrator
-- Fresh sub-agent per task + two-stage review
+- The Orchestrator dispatches the tasks and reviews between them
 
 **If Inline execution chosen:**
 - Execute tasks in this session task-by-task

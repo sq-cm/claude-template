@@ -59,9 +59,7 @@ Before writing HTML, think at a high level:
 
 For small edits (fix a color, adjust timing, add one element), skip straight to the rules.
 
-<HARD-GATE>
-Before writing ANY composition HTML — verify you have a visual identity from Step 1. If you're reaching for `#333`, `#3b82f6`, or `Roboto`, you skipped it.
-</HARD-GATE>
+Before writing composition HTML, check you have a visual identity from Step 1 (a design spec, a named style, or a declared palette and typefaces). Reaching for `#333`, `#3b82f6` or `Roboto` means the step was skipped.
 
 ## Layout Before Animation
 
@@ -72,7 +70,7 @@ Position every element where it should be at its **most visible moment** — the
 ### The process
 
 1. **Identify the hero frame** for each scene — the moment when the most elements are simultaneously visible. This is the layout you build.
-2. **Write static CSS** for that frame. The `.scene-content` container MUST fill the full scene using `width: 100%; height: 100%; padding: Npx;` with `display: flex; flex-direction: column; gap: Npx; box-sizing: border-box`. Use padding to push content inward — NEVER `position: absolute; top: Npx` on a content container. Absolute-positioned content containers overflow when content is taller than the remaining space. Reserve `position: absolute` for decoratives only.
+2. **Write static CSS** for that frame. The `.scene-content` container fills the full scene using `width: 100%; height: 100%; padding: Npx;` with `display: flex; flex-direction: column; gap: Npx; box-sizing: border-box`. Use padding to push content inward — not `position: absolute; top: Npx` on a content container. Absolute-positioned content containers overflow when content is taller than the remaining space. Reserve `position: absolute` for decoratives only.
 3. **Add entrances with `gsap.from()`** — animate FROM offscreen/invisible TO the CSS position. The CSS position is the ground truth; the tween describes the journey to get there. (In sub-compositions loaded via `data-composition-src`, prefer `gsap.fromTo()` — see load-bearing GSAP rules in [references/motion-principles.md](references/motion-principles.md).)
 4. **Add exits with `gsap.to()`** — animate TO offscreen/invisible FROM the CSS position. Only on the final scene or in a single-scene composition: in a multi-scene composition the transition is the exit (see Scene Transitions below).
 
@@ -325,7 +323,7 @@ Video must be `muted playsinline`. Audio is always a separate `<audio>` element:
 Every multi-scene composition follows all of these rules. Breaking any one of them gives a broken composition.
 
 1. **Every scene change is a deliberate transition choice** — shader, CSS, or an intentional hard cut placed on the beat (see references/beat-direction.md). No accidental jump cuts.
-2. **Use entrance animations on every scene.** Every element animates in via `gsap.from()`. No element may appear fully-formed. If a scene has 5 elements, it needs 5 entrance tweens.
+2. **Use entrance animations on every scene.** Every element animates in via `gsap.from()`, or `fromTo()` inside `.clip` scenes and sub-compositions (see references/motion-principles.md). No element may appear fully-formed. If a scene has 5 elements, it needs 5 entrance tweens.
 3. **No exit animations** except on the final scene. This means: no `gsap.to()` that animates opacity to 0, y offscreen, scale to 0, or any other "out" animation before a transition fires. The transition IS the exit. The outgoing scene's content is fully visible at the moment the transition starts.
 4. **Final scene only:** The last scene may fade elements out (e.g., fade to black). This is the ONLY scene where `gsap.to(..., { opacity: 0 })` is allowed.
 
@@ -471,10 +469,10 @@ Skip on small edits (fixing a color, adjusting one duration). Run on new composi
 - **[references/captions.md](references/captions.md)** — Captions, subtitles, lyrics, karaoke synced to audio. Tone-adaptive style detection, per-word styling, text overflow prevention, caption exit guarantees, word grouping. Read when adding any text synced to audio timing.
 - **[references/audio-reactive.md](references/audio-reactive.md)** — Audio-reactive animation: map frequency bands and amplitude to GSAP properties. Read when visuals should respond to music, voice, or sound.
 - **[references/css-patterns.md](references/css-patterns.md)** — CSS+GSAP marker highlighting: highlight, circle, burst, scribble, sketchout. Deterministic, fully seekable. Read when adding visual emphasis to text.
-- **[references/video-composition.md](references/video-composition.md)** — Video-medium rules: density, color presence, scale, frame composition, the design spec as brand not layout. **Always read** — these override web instincts.
+- **[references/video-composition.md](references/video-composition.md)** — Video-medium rules: density, color presence, scale, frame composition, the design spec as brand not layout. **Read for any new composition or scene** — these override web instincts.
 - **[references/beat-direction.md](references/beat-direction.md)** — Beat planning: concept, mood, choreography verbs, rhythm templates, transition decisions, depth layers. **Always read for multi-scene compositions.**
-- **[references/typography.md](references/typography.md)** — Typography: font pairing, OpenType features, dark-background adjustments, font discovery script. **Always read** — every composition has text.
-- **[references/motion-principles.md](references/motion-principles.md)** — Motion design principles, image motion treatment, load-bearing GSAP rules. **Always read** — every composition has motion.
+- **[references/typography.md](references/typography.md)** — Typography: font pairing, OpenType features, dark-background adjustments, font discovery script. **Read for any new composition or scene** — every composition has text.
+- **[references/motion-principles.md](references/motion-principles.md)** — Motion design principles, image motion treatment, load-bearing GSAP rules. **Read for any new composition or scene** — every composition has motion.
 - **[references/techniques.md](references/techniques.md)** — 13 primitive animation techniques with code patterns: SVG drawing, Canvas 2D, CSS 3D, kinetic type, Lottie, video compositing, typing, variable fonts, MotionPath, velocity transitions, audio-reactive, clip-path reveals, WebGL shaders. Adapt the patterns — don't copy-paste. (For pre-built UI templates — terminal chrome, device mockups, moodboard layouts — see `registry/blocks/` in the upstream repo, github.com/heygen-com/hyperframes; not vendored here.)
 - **[references/html-in-canvas-patterns.md](references/html-in-canvas-patterns.md)** — HTML-in-Canvas patterns: live DOM as GPU texture via `drawElementImage` + `layoutsubtree`. Shared boilerplate + 5 effect recipes (3D rotation with bloom, magnetic cursor, shatter, liquid surface, portal reveal) + a build-any-custom-effect guide. Use for 1–3 hero beats per video.
 - **[references/narration.md](references/narration.md)** — Pacing, tone, script structure, number pronunciation, opening line patterns. Read when the composition includes voiceover or TTS.
@@ -490,4 +488,4 @@ Skip on small edits (fixing a color, adjusting one duration). Run on new composi
   - [transitions/catalog.md](references/transitions/catalog.md) — Hard rules, scene template, and routing to per-type implementation code.
   - Shader transitions are in `@hyperframes/shader-transitions` — read the package source (`node_modules/@hyperframes/shader-transitions` after install, or `packages/shader-transitions/` in the upstream repo), not skill files.
 
-GSAP patterns and effects are not vendored here. This skill's `scripts/extract-audio-data.py` came from the former upstream `gsap` skill, which upstream has since removed, so there is no upstream `skills/gsap` to consult.
+GSAP patterns and effects are not vendored in this skill.

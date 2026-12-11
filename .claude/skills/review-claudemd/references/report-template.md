@@ -18,7 +18,7 @@ Write the aggregated report to `Vault/Plans/claudemd-review-YYYY-MM-DD.md` (crea
 - Span: [oldest session date] – [newest session date]
 - Extraction: [total raw MB] → [total extracted KB] across [N] files
 - Analysts dispatched: [N] batches
-- Instructions tiers reviewed: global (`~/.claude/CLAUDE.md`), root `AGENTS.md`, [folder-tier `AGENTS.md` and non-stub `CLAUDE.md` list, or "no folder-tier files found"]
+- Instructions tiers reviewed: global (`~/.claude/CLAUDE.md`), root `AGENTS.md`, imported rule files (`Vault/Rules/all-agents.md`), [folder-tier `AGENTS.md` and non-stub `CLAUDE.md` list, or "no folder-tier files found"]
 
 ## 1. Violated — rules that didn't fire
 

@@ -19,7 +19,7 @@ adaptations, all to be carried over any future upstream replace:
      Gate, PM tracking and Advisor Checkpoints (AGENTS.md § Identity names it).
      Reworded 11/12/2026 (plan 236) when the "never carry out work yourself" rule went.
   4. Output Locale note: teach output is vault-internal, so its prose is Australian English
-     (#142, 06/07/2026; reworded since to point at AGENTS.md § Output Locale).
+     (#142, 06/07/2026; reworded since to point at `Vault/Rules/all-agents.md` § Output Locale).
   5. `GLOSSARY.md` bullet in the workspace file list, in the vault's own wording (#137,
      06/07/2026). Upstream had a differently worded GLOSSARY.md bullet until 88eb3f8
      (06/06/2026) removed it; 272f99b and 49dd158 have none, though both ship GLOSSARY-FORMAT.md.
@@ -29,3 +29,7 @@ adaptations, all to be carried over any future upstream replace:
 Plan 150 took upstream's quiz answer-position rule (ad5400b) and its em-dash sweep (3216582) on
 upstream-origin lines only; vault-authored lines keep their dashes. Upstream's `agents/openai.yaml`
 (Codex metadata, 697d4ce) is deliberately not vendored.
+
+## Upstream-text edits 11/12/2026 (plan 237, prompt audit)
+
+Carry this over any resync: in § Knowledge, "Never trust your parametric knowledge." reads "Ground what you teach in those resources and cite them, instead of relying on what you recall."

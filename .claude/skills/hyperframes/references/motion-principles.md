@@ -42,7 +42,7 @@ Every scene has three phases. The most common failure is dumping everything into
 
 - **Build (0–30%)** — elements enter, staggered. Not all at once.
 - **Breathe (30–70%)** — content visible, alive with one ambient motion. The viewer reads, registers, settles.
-- **Resolve (70–100%)** — exit or decisive end. Exits are faster than entrances (see Asymmetry below).
+- **Resolve (70–100%)** — decisive end. In a multi-scene composition the transition is the exit; exit tweens belong only on the final scene or in a single-scene composition, and there they run faster than entrances (see Asymmetry below).
 
 A scene that's all build feels like a slideshow. A scene with no breathe phase doesn't let the content land.
 
@@ -88,7 +88,7 @@ Embedded images shouldn't sit flat — every image earns some motion treatment:
 
 ## Load-Bearing GSAP Rules
 
-Rules below came out of two independent website-to-hyperframes builds (2026-04-20) where compositions lint-clean and still ship broken — elements that never appear, ambient motion that doesn't scrub, entrance tweens that silently kill their target. The linter cannot catch these; the rules must be followed by the author.
+Compositions can pass lint and still ship broken: elements that never appear, ambient motion that doesn't scrub, entrance tweens that silently kill their target. The linter cannot catch these; the author has to follow the rules below.
 
 - **No iframes for captured content.** Iframes do not seek deterministically with the timeline — the capture engine cannot scrub inside them, so they appear frozen (or blank) in the rendered output. If the source you're stylizing is a live web app, use the screenshots from `capture/` as stacked panels or layered images, not live embeds.
 
@@ -140,11 +140,9 @@ Rules below came out of two independent website-to-hyperframes builds (2026-04-2
   tl.to(".aura", { scale: 1.08, yoyo: true, repeat: 5, duration: 1.2 }, 0);
   ```
 
-- **Hard-kill every scene boundary, not just captions.** The same hard-kill pattern from `captions.md` generalizes to all elements with exit animations: any element whose visibility changes at a beat boundary needs a deterministic `tl.set()` kill after its fade, because later tweens on the same element (or `immediateRender` from a sibling tween) can resurrect it. Apply to every element with an exit animation:
+- **Hard-kill every scene boundary, not just captions.** The same hard-kill pattern from `captions.md` generalizes to all elements with exit animations: any element whose visibility changes at a beat boundary needs a deterministic `tl.set()` kill after its fade, because later tweens on the same element (or `immediateRender` from a sibling tween) can resurrect it. Apply wherever an exit animation is allowed (the final scene, a single-scene composition, caption groups):
 
   ```js
   tl.to(el, { opacity: 0, duration: 0.3 }, beatEnd);
   tl.set(el, { opacity: 0, visibility: "hidden" }, beatEnd + 0.3); // deterministic kill
   ```
-
-These are the exact rules with the exact code examples — don't summarize or shorten them. They exist because compositions that lint clean still ship broken without them.

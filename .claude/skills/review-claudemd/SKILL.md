@@ -58,17 +58,20 @@ hand-roll extraction.
 - Global: `~/.claude/CLAUDE.md` (may be absent — note and continue)
 - Root: `${CLAUDE_PROJECT_DIR}/AGENTS.md`
 - Folder-tier: every other `AGENTS.md` in the vault (Glob `**/AGENTS.md`, excluding root)
-- Real `CLAUDE.md` files: every `CLAUDE.md` in the vault (Glob `**/CLAUDE.md`) that is
-  not a one-line `@AGENTS.md` import stub — currently `.claude/agents/CLAUDE.md`. Skip
-  the stubs; their content is the sibling `AGENTS.md`.
+- Real `CLAUDE.md` files: every `CLAUDE.md` in the vault (Glob `**/CLAUDE.md`) that holds
+  rules of its own, such as `.claude/agents/CLAUDE.md`. A `CLAUDE.md` that is a one-line
+  `@AGENTS.md` import is a stub: skip it; its content is the sibling `AGENTS.md`.
+- Imported rule files: any other file a `CLAUDE.md` imports with `@` — the root `CLAUDE.md`
+  imports `Vault/Rules/all-agents.md`. Review the imported file, not the import line.
 
 SOPs and persona files are **not** review targets; findings may recommend demoting a
 rule to an SOP.
 
 ### Step 3 — Fan out analysts
 
-Batch the extracted files into 4–6 batches of roughly equal *extracted* size. Dispatch
-one `general-purpose` subagent per batch — **single message, parallel** — each given the
+Batch the extracted files by *extracted* size: one batch when the whole set is small enough
+for one analyst to read closely, otherwise up to six of roughly equal size. Dispatch one
+`general-purpose` subagent per batch, all in a single message, each given the
 filled-in template from `references/analyst-prompt.md` (paths to all instructions tiers +
 its batch file list). Analysts are read-only and return strict-format findings across the
 five lenses: **Violated / Missing-local / Missing-global / Outdated / Friction**.
