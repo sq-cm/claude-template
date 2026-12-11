@@ -1,5 +1,7 @@
 # AI-Cinema Skill Drops — Provenance Manifest
 
+> **History only.** Drop 4 (adopted 11/12/2026, plan 234) replaced every skill the drops below supplied. Drop 4's provenance is in each skill's `UPSTREAM.md`, not here.
+
 Non-git upstream (YouTube-channel file drops), so provenance is recorded as
 per-file SHA-256 hashes of the local snapshot at adoption time, plus the PR
 that adopted each drop. Verify a snapshot with the command in each section.

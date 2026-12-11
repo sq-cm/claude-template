@@ -1,6 +1,6 @@
 # Claude Team Workspace Template
 
-**A governance framework for AI-assisted work.** One orchestrator receives every request, routes it to the right specialist persona, and runs it through quality checkpoints before the output reaches you — all within a single coordinated session. The 28-role roster is how you address the team, not a promise of agents running in parallel.
+**A governance framework for AI-assisted work.** One orchestrator receives every request, routes it to the right specialist persona, and runs it through quality checkpoints before the output reaches you — all within a single coordinated session. The 25-role roster is how you address the team, not a promise of agents running in parallel.
 
 ---
 
@@ -87,9 +87,6 @@ See ["Who this is for"](Resources/Learn/index.html) on the Learn page for who th
 | [Meta Ads Specialist](.claude/agents/meta-ads-specialist.md) | Meta paid social — ad specs, compliance review, campaign performance interpretation |
 | [Mobile Developer](.claude/agents/mobile-developer.md) | Cross-platform iOS/Android apps with Expo and React Native, EAS build/submit, store delivery |
 | [Legal and Compliance Writer](.claude/agents/legal-compliance-writer.md) | Drafts T&Cs, privacy policies, disclaimers, NDAs across AU/US/EU — pre-counsel drafts for human lawyer review, never legal advice |
-| [AI Cinema Showrunner](.claude/agents/cinema-showrunner.md) | World bible, character continuity, shot sequencing — specs the narrative AI-film pipeline |
-| [AI Stills Director](.claude/agents/stills-director.md) | Higgsfield still prompts — character face locks, outfit refs, 6-panel sheets, scene plates |
-| [AI Seedance Director](.claude/agents/seedance-director.md) | Seedance video prompts — frame maps and subject locks for shot-to-shot character consistency |
 | [Senior Adviser](.claude/agents/senior-adviser.md) | Checkpoint reviewer — consulted before and after durable work |
 
 ---
@@ -145,7 +142,7 @@ The Orchestrator will preview changes and ask for confirmation before touching a
 ## Requirements
 
 - [Claude Code](https://claude.ai/code) — the CLI or desktop app
-- Access to Claude models. Twenty-seven personas run on `claude-opus-5-5`, @{QAComplianceReviewer} among them since 12/11/2026. Only @{SeniorAdviser} runs on **Claude Fable 5.2** (`claude-fable-5-2`), its pin since 10/11/2026 (see the [Persona Template SOP](Resources/SOPs/Persona%20Template%20SOP.md) § Model assignment). On Team plan Standard seats Fable needs usage credits: without Fable access you cannot run Advisor Checkpoints, including @{QAComplianceReviewer}'s own consults of @{SeniorAdviser}, and there is no fallback for this (the Odin Fallback SOP excludes credit errors). The QA Gate itself does not need Fable credits. If you set your user-level `advisorModel`, it must be `claude-fable-5-2` (see the [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Advisor-model pairing). To go back to `claude-opus-5-5` at `effort: xhigh` for @{SeniorAdviser}, change the `model:` pin and set `effort:` from `high` to `xhigh` in `.claude/agents/senior-adviser.md`, and in `Vault/Scripts/validate.sh` set `FABLE_PIN_COUNT=0`, `OPUS55_PIN_COUNT=28`, `XHIGH_EFFORT_COUNT=1` and `HIGH_EFFORT_COUNT=7` so Check 10 accepts the change. This edit is local-only too, per the note above: the pre-commit hook blocks committing it, so it stays an uncommitted change, and the daily pull skips and `/update` stops until you stash it. Run `git stash`, then `/update`, then `git stash pop`; the pop conflicts whenever the template has changed those lines.
+- Access to Claude models. Twenty-four personas run on `claude-opus-5-5`, @{QAComplianceReviewer} among them since 12/11/2026. Only @{SeniorAdviser} runs on **Claude Fable 5.2** (`claude-fable-5-2`), its pin since 10/11/2026 (see the [Persona Template SOP](Resources/SOPs/Persona%20Template%20SOP.md) § Model assignment). On Team plan Standard seats Fable needs usage credits: without Fable access you cannot run Advisor Checkpoints, including @{QAComplianceReviewer}'s own consults of @{SeniorAdviser}, and there is no fallback for this (the Odin Fallback SOP excludes credit errors). The QA Gate itself does not need Fable credits. If you set your user-level `advisorModel`, it must be `claude-fable-5-2` (see the [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Advisor-model pairing). To go back to `claude-opus-5-5` at `effort: xhigh` for @{SeniorAdviser}, change the `model:` pin and set `effort:` from `high` to `xhigh` in `.claude/agents/senior-adviser.md`, and in `Vault/Scripts/validate.sh` set `FABLE_PIN_COUNT=0`, `OPUS55_PIN_COUNT=25`, `XHIGH_EFFORT_COUNT=1` and `HIGH_EFFORT_COUNT=7` so Check 10 accepts the change. This edit is local-only too, per the note above: the pre-commit hook blocks committing it, so it stays an uncommitted change, and the daily pull skips and `/update` stops until you stash it. Run `git stash`, then `/update`, then `git stash pop`; the pop conflicts whenever the template has changed those lines.
 - A POSIX shell and `bash`. On Windows this means Git Bash, which ships with Git for Windows. The vault's hooks are bash scripts, and `.claude/settings.json` invokes them through a shell expression that needs a POSIX shell to evaluate before it needs `bash` itself.
 - `jq`. Required by the vault's hooks and the validator, including the hook that runs first-time setup. Without it, auto-onboarding is skipped and `Vault/Memory/onboarding-errors.md` records why.
 - `git`. For cloning the repo, the pull-only update flow, and the commit hooks.
@@ -163,11 +160,11 @@ These are the dependencies the vault's scripts actually use, confirmed by readin
 ```
 Claude - TEMPLATE/
 ├── .claude/
-│   ├── agents/                        ← persona files for all 28 team members
+│   ├── agents/                        ← persona files for all 25 team members
 │   ├── commands/                      ← slash commands (/onboard, /update, /hire, /handoff-save, /handoff-load, …)
 │   ├── hooks/                         ← SessionStart / UserPromptSubmit bash hooks
 │   ├── output-styles/                 ← reply styles (ELI5, ASD-STE100); switch with /output-style
-│   ├── skills/                        ← 35 reusable skill modules (see its README.md)
+│   ├── skills/                        ← 37 reusable skill modules (see its README.md)
 │   └── settings.json                  ← permissions, hooks, enabledPlugins
 ├── Chats/                             ← per-conversation workspaces, created via /chat (git-ignored)
 ├── Inbox/                             ← Personal/ and Team/ scratch, staging for unrouted material (git-ignored)

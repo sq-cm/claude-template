@@ -30,9 +30,6 @@ BusinessAnalyst: Drew
 MetaAdsSpecialist: Luca
 MobileDeveloper: Milo
 LegalComplianceWriter: Lex
-CinemaShowrunner: Marlowe
-StillsDirector: Iris
-SeedanceDirector: Dash
 ```
 
 <!-- maintainer doc — stripped from session injection by load-context.sh
@@ -75,9 +72,6 @@ Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map belo
 | MetaAdsSpecialist | `meta-ads-specialist.md` |
 | MobileDeveloper | `mobile-developer.md` |
 | LegalComplianceWriter | `legal-compliance-writer.md` |
-| CinemaShowrunner | `cinema-showrunner.md` |
-| StillsDirector | `stills-director.md` |
-| SeedanceDirector | `seedance-director.md` |
 
 > **Note:** `Orchestrator` is the only token with no corresponding `.claude/agents/` file. Its behaviour is defined in `AGENTS.md` directly. All other tokens must have a matching agent file.
 -->

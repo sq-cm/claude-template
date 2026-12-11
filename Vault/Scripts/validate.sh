@@ -120,7 +120,7 @@ governance_tokens=$(
     {
         grep -rEho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/.claude/" 2>/dev/null
         grep -rEho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/Resources/" \
-            --exclude-dir="$(basename "$DEMOS_DIR")" 2>/dev/null
+            --exclude-dir="$(basename "$DEMOS_DIR")" --exclude-dir=Research 2>/dev/null
         grep -Eho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/AGENTS.md" \
             "$PROJECT_ROOT/Vault/Rules/all-agents.md" \
             "$PROJECT_ROOT/Vault/Memory/AGENTS.md" \
@@ -144,7 +144,7 @@ warn_sources=()
 [ -d "$PROJECT_ROOT/Projects" ] && warn_sources+=("$PROJECT_ROOT/Projects")
 [ -d "$PROJECT_ROOT/Vault/Memory/Notes" ] && warn_sources+=("$PROJECT_ROOT/Vault/Memory/Notes")
 
-KNOWN_BENIGN_TOKENS=$'CopyWriter\nn\nPaidMediaSpecialist\nToken\nUXDesigner'
+KNOWN_BENIGN_TOKENS=$'CinemaShowrunner\nCopyWriter\nn\nPaidMediaSpecialist\nSeedanceDirector\nStillsDirector\nToken\nUXDesigner'
 
 if [ ${#warn_sources[@]} -gt 0 ]; then
     warn_tokens=$(
@@ -314,8 +314,8 @@ echo ""
 echo "--- Check 7: Doc counts match README assertions ---"
 check7_pass=true
 
-EXPECTED_AGENT_COUNT=28
-EXPECTED_SKILL_COUNT=35
+EXPECTED_AGENT_COUNT=25
+EXPECTED_SKILL_COUNT=37
 
 live_agent_count=$(ls "$AGENTS_DIR"/*.md 2>/dev/null | grep -Ecv '/(CLAUDE|AGENTS)\.md$' | tr -d ' ')
 live_skill_count=$(find "$PROJECT_ROOT/.claude/skills" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
@@ -444,11 +444,11 @@ echo "--- Check 10: Persona model pins match documented tiers ---"
 check10_pass=true
 ALLOWED_MODELS="claude-sonnet-5 claude-opus-5-5 claude-fable-5-2"
 FABLE_PIN_COUNT=1
-OPUS55_PIN_COUNT=27
+OPUS55_PIN_COUNT=24
 ALLOWED_EFFORTS="low medium high xhigh max"
 XHIGH_EFFORT_COUNT=0
 HIGH_EFFORT_COUNT=8
-MEDIUM_EFFORT_COUNT=20
+MEDIUM_EFFORT_COUNT=17
 xhigh_effort_live=0
 high_effort_live=0
 medium_effort_live=0

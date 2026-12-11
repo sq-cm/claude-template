@@ -89,13 +89,7 @@ Add as your team grows and client scope broadens.
 
 **{LegalComplianceWriter} Lex** — `legal-compliance-writer.md`. Drafts T&Cs, privacy policies, cookie notices, disclaimers, and NDAs across AU/US/EU — pre-counsel drafts for human lawyer review, never legal advice. Runs on the canonical 6-tool baseline: no WebFetch grant of his own, and the Orchestrator pre-fetches statute/regulator currency-of-law material for him before dispatch. Add when client work recurrently needs policy and compliance copy. Skip if legal documents are rare or always outsourced to a law firm.
 
-The next three are the **AI-Cinema unit** — a narrative AI-film pipeline (character films, music videos) built on Higgsfield/Seedance. They are a unit: keep or cut all three together. Distinct from Cleo (commercial images) and Nova (commercial video) — add them only when narrative character-film work is in scope, not for commercial marketing assets.
-
-**{CinemaShowrunner} Marlowe** — `cinema-showrunner.md`. World bible, character continuity, and shot sequencing for narrative AI-film. Add when you run a character-driven AI-cinema pipeline. Skip for commercial-marketing-only studios.
-
-**{StillsDirector} Iris** — `stills-director.md`. Higgsfield still-image prompt direction (Banana Pro / Soul Cinema / GPT Image 2) — the locked references that feed video. Add alongside Marlowe and Dash. Skip if you don't do character-film stills.
-
-**{SeedanceDirector} Dash** — `seedance-director.md`. Seedance video prompt direction with geometry mapping and asset identity locking. Add alongside Marlowe and Iris. Skip if you don't produce Seedance video.
+AI-film work (character films, music videos on Higgsfield) has no persona. The main session runs it through the `ai-film` skill, so there is nothing to keep or cut.
 
 ---
 
