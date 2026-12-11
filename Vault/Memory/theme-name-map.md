@@ -21,7 +21,6 @@ AnalyticsReportingSpecialist: Dex
 UXUIDesigner: Jordan
 ProjectManager: Tate
 CreativeDirector: Vera
-CompetitiveIntelligenceSpecialist: Kai
 MarketResearchSpecialist: Reid
 BusinessAnalyst: Drew
 MetaAdsSpecialist: Luca
@@ -60,7 +59,6 @@ Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map belo
 | UXUIDesigner | `ux-ui-designer.md` |
 | ProjectManager | `project-manager.md` |
 | CreativeDirector | `creative-director.md` |
-| CompetitiveIntelligenceSpecialist | `competitive-intelligence-specialist.md` |
 | MarketResearchSpecialist | `market-research-specialist.md` |
 | BusinessAnalyst | `business-analyst.md` |
 | MetaAdsSpecialist | `meta-ads-specialist.md` |
