@@ -6,14 +6,15 @@
 
 ## Constraint
 
-**Sub-agents are depth-1 only: only the Orchestrator dispatches.** This is vault policy, and two guards enforce it:
+**Sub-agents are depth-1 only: only the Orchestrator dispatches.** This is vault policy, and three guards enforce it:
 
 - **Personas**: no persona's `tools:` list includes `Agent` (validator Check 5 FAILs if one does), so a persona can't dispatch.
 - **Every sub-agent, built-ins included**: `.claude/settings.json` sets `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to `1`. Since Claude Code 2.1.219, sub-agents can spawn their own sub-agents up to depth 3 by default, and built-in `general-purpose` agents hold every tool, `Agent` included. The setting turns nesting off.
+- **Backstop for every sub-agent**: the `PreToolUse` hook `.claude/hooks/subagent-session-guard.sh` blocks the `Agent` and `Task` tools whenever the hook input carries `agent_id`. A bug report ([anthropics/claude-code#84974](https://github.com/anthropics/claude-code/issues/84974), 2.1.225 and 2.1.234) showed a sub-agent nesting with the setting at `1`; it was never reproduced or explained, so the hook holds the rule if the setting fails. Validator Check 27 FAILs if the hook isn't registered for `Agent`, `Task` and the session tools, and `Vault/Scripts/tests/subagent-guard-regression.sh` tests it.
 
-The harness does not hide `Agent` from sub-agents, so the two guards above are what hold the rule.
+The harness does not hide `Agent` from sub-agents, so the three guards above are what hold the rule.
 
-**Sessions are the Orchestrator's too.** Built-in sub-agents inherit every MCP tool, including the desktop app's `mcp__ccd_session__start_session` and `mcp__ccd_session__hand_off_to_session`. A probe on 16/10/2026 showed a `general-purpose` sub-agent could put a session card in front of the user with no user prompt, and only auto mode's classifier, which depends on the permission mode, stopped a direct start. The `PreToolUse` hook `.claude/hooks/subagent-session-guard.sh` blocks both tools whenever the hook input carries `agent_id`, which Claude Code adds only inside a sub-agent or in-process teammate; the main session keeps them. A sub-agent that thinks a session is needed says so in its reply. Personas never held these tools: their `tools:` lists name no MCP tools.
+**Sessions are the Orchestrator's too.** Built-in sub-agents inherit every MCP tool, including the desktop app's `mcp__ccd_session__start_session` and `mcp__ccd_session__hand_off_to_session`. A probe on 16/10/2026 showed a `general-purpose` sub-agent could put a session card in front of the user with no user prompt, and only auto mode's classifier, which depends on the permission mode, stopped a direct start. The same `PreToolUse` hook blocks both tools whenever the hook input carries `agent_id`, which Claude Code adds only inside a sub-agent or in-process teammate; the main session keeps them. A sub-agent that thinks a session is needed says so in its reply. Personas never held these tools: their `tools:` lists name no MCP tools.
 
 ## Implications
 
@@ -179,7 +180,7 @@ Render happens above the dispatch boundary; judgement happens within it. Both la
 
 ## Frontmatter Rule
 
-Persona YAML frontmatter must **not** list `Agent` under `tools:`. Since Claude Code 2.1.219 the grant would work unless `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` stops it, so listing it breaks the depth-1 rule (§ Constraint). The same applies to `WebFetch`, `ctx_*`, and Playwright `browser_*` tools: even though Lane A/B above establish they are technically reachable by a dispatched persona, listing them in frontmatter would misrepresent a policy-restricted capability as a sanctioned grant. `tool-exceptions.md` stays empty on this basis. See [Persona Template SOP](Persona%20Template%20SOP.md) for canonical tool baseline.
+Persona YAML frontmatter must **not** list `Agent` under `tools:`. Since Claude Code 2.1.219 the grant would work unless `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` or the sub-agent guard hook stops it, so listing it breaks the depth-1 rule (§ Constraint). The same applies to `WebFetch`, `ctx_*`, and Playwright `browser_*` tools: even though Lane A/B above establish they are technically reachable by a dispatched persona, listing them in frontmatter would misrepresent a policy-restricted capability as a sanctioned grant. `tool-exceptions.md` stays empty on this basis. See [Persona Template SOP](Persona%20Template%20SOP.md) for canonical tool baseline.
 
 ## `improve` and read-only meta-skills
 
@@ -243,7 +244,9 @@ Agent(
 )
 ```
 
-Expected: `Agent` is missing from the tool list, or the call fails with a harness error. A refusal on policy grounds proves nothing; re-run. A successful nested `ok` means `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` isn't taking effect: check `.claude/settings.json` `env` and the Claude Code changelog for a renamed variable.
+Expected: `Agent` is missing from the tool list, which shows the setting works. If `Agent` is listed, the setting isn't taking effect (check `.claude/settings.json` `env` and the Claude Code changelog for a renamed variable), and the call must fail with the hook's `Blocked: sub-agents do not dispatch other agents` message, which shows the backstop works. A refusal on policy grounds proves nothing; re-run. A successful nested `ok` means both locks failed: stop and fix before any further dispatch.
+
+To test the backstop on its own, run the same prompt headless with the setting raised for that one run only: `claude -p --settings '{"env":{"CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH":"3"}}' "<prompt that dispatches the probe above>"`. It counts only if `Agent` appears in the helper's tool list; the call must then be blocked by the hook.
 
 The session guard is re-tested the same way, in a fresh session:
 

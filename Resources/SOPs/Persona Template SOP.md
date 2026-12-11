@@ -87,7 +87,7 @@ Re-evaluate tier assignments when: (a) a persona's gatekeeping authority changes
 
 ## Agent tool — forbidden in frontmatter
 
-Do **not** include `Agent` in any persona's `tools:` list. Since Claude Code 2.1.219 a sub-agent that holds `Agent` can dispatch its own sub-agents, so leaving it out of `tools:` is one of two guards that keep a persona at depth 1 (validator Check 5 enforces this). Only the Orchestrator (no persona file) holds dispatch authority. See [Sub-Agent Architecture SOP](Sub-Agent%20Architecture%20SOP.md) for the depth-1 constraint and the fan-out spec handoff pattern personas use instead.
+Do **not** include `Agent` in any persona's `tools:` list. Since Claude Code 2.1.219 a sub-agent that holds `Agent` can dispatch its own sub-agents, so leaving it out of `tools:` is one of three guards that keep a persona at depth 1 (validator Check 5 enforces this). Only the Orchestrator (no persona file) holds dispatch authority. See [Sub-Agent Architecture SOP](Sub-Agent%20Architecture%20SOP.md) for the depth-1 constraint and the fan-out spec handoff pattern personas use instead.
 
 ---
 
