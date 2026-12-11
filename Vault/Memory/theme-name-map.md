@@ -8,7 +8,6 @@ Orchestrator: Sam
 HRLead: Harper
 SeniorResearcher: Ryan
 SEOSpecialist: Alex
-WebflowDeveloper: Casey
 SeniorAdviser: Odin
 ContentStrategist: Sage
 QAComplianceReviewer: Quinn
@@ -42,7 +41,6 @@ Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map belo
 | HRLead | `hr-lead.md` |
 | SeniorResearcher | `senior-researcher.md` |
 | SEOSpecialist | `seo-specialist.md` |
-| WebflowDeveloper | `webflow-developer.md` |
 | SeniorAdviser | `senior-adviser.md` |
 | ContentStrategist | `content-strategist.md` |
 | QAComplianceReviewer | `qa-compliance-reviewer.md` |

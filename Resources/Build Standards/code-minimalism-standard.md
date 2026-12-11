@@ -2,7 +2,7 @@
 
 **Purpose:** Authoritative standard for avoiding over-engineered, speculative, or bloated code across every code deliverable the team produces.
 
-**Authoritative for all code produced by the three code personas (Webflow Developer, Mobile Developer, Creative Technologist) and for email builds run through the `email-build` skill.**
+**Authoritative for all code produced by the two code personas (Mobile Developer, Creative Technologist) and for builds run through the `email-build` and `webflow` skills.**
 
 *Last updated: 2026-07-05*
 

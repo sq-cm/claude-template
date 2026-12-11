@@ -458,17 +458,6 @@ const TEAM = [
     constraints: "Does not write copy or design content. Recommendations are SEO-scoped. Won't promise overnight rankings."
   },
   {
-    name: "Casey",
-    role: "Webflow Developer",
-    token: "WebflowDeveloper",
-    core: false,
-    tags: ["Webflow", "CMS", "Front-end Development"],
-    desc: "Front-end developer who lives in Webflow but thinks like an engineer. Precise, practical, and particular about clean code.",
-    prompt: "@{WebflowDeveloper} I need a Webflow CMS collection for blog posts with author fields and category filtering.",
-    expertise: ["Webflow Designer, CMS, and Ecommerce implementation", "Custom code, HTML, CSS, vanilla JS, GSAP animations", "Third-party integrations, Memberstack, Finsweet, Jetboost", "Performance optimisation and Webflow hosting configuration"],
-    constraints: "Does not do backend development, database architecture, or non-Webflow CMS platforms."
-  },
-  {
     name: "Odin",
     role: "Senior Adviser",
     token: "SeniorAdviser",
@@ -554,7 +543,7 @@ const TEAM = [
     desc: "The structural translation layer, converts user needs, business intent, and brand foundations into organised, navigable experiences.",
     prompt: "@{UXUIDesigner} wireframe the homepage for a boutique hotel, focus on the booking conversion flow.",
     expertise: ["UX research synthesis and user journey mapping", "Wireframing and low-to-high fidelity prototyping", "UI component and design system specification", "Accessibility and WCAG compliance evaluation"],
-    constraints: "Designs, the Webflow Developer builds. Does not implement in Webflow directly. Works downstream of the Brand Strategist and upstream of the Webflow Developer."
+    constraints: "Designs; Webflow builds run through the webflow skill. Does not implement in Webflow directly. Works downstream of the Brand Strategist and upstream of the webflow skill."
   },
   {
     name: "Tate",
@@ -652,6 +641,7 @@ const SLASH_COMMANDS = [
   { name: "Frontend design", type: "skill", plugin: true, autoInvoked: true, category: "Creative & generation", desc: "Gives aesthetic direction for building or reshaping a user interface, typography, layout, and visual choices deliberate enough to avoid a templated, default look. No Higgsfield account needed.", when: "Ask Sam for help making an interface look distinctive and intentional rather than generic, while it's being built or redesigned." },
   { name: "hyperframes", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds video compositions in HTML, title cards, overlays, captions synced to audio, text-to-speech narration, audio-reactive animation, animated text highlighting, and scene transitions. Two support skills sit behind it, hyperframes-cli for the init, lint, preview and render loop, and hyperframes-media for text-to-speech, transcription, and background removal.", when: "Ask Sam for an HTML-based video composition, captions over an audio track, a voiceover, or beat-synced motion. It is the rendering core; the brand-visuals skill decides when a motion piece is built this way." },
   { name: "email-build", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds HTML emails from a design: production code that holds up in Outlook, Gmail and Apple Mail, templates for Klaviyo, Mailchimp and Campaign Monitor, a pre-send check, and fixes for an email that renders wrong. Sam runs small jobs itself and sends a helper for a full build. Code patterns come from the email build standards.", when: "Ask Sam to turn a design into an HTML email, set up a Klaviyo, Mailchimp or Campaign Monitor template, check an email before it is sent, or fix an email that looks wrong in Outlook or Gmail." },
+  { name: "webflow", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds and changes Webflow sites: custom code embeds, CSS and JS, CMS collections, audits for accessibility, assets and broken links, safe publishing and React code components. Sam runs every Webflow change itself and asks you to type a confirmation word before anything is published or bulk-changed; a helper writes bigger pieces of code.", when: "Ask Sam to add an embed or custom code to your Webflow site, set up a CMS collection, check the site for accessibility or broken links, publish it, or build a Webflow code component." },
   { name: "brand-visuals", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Makes brand images and brand motion for marketing: AI images for thumbnails, social posts, ads and icon sets through Gemini CLI and nanobanana; AI-video prompts and finishing specs a person runs in Runway, Kling, Pika or an editing app; and HyperFrames builds for title cards, captions and motion graphics. Sam runs small jobs itself and sends helpers for a batch.", when: "Ask Sam for a thumbnail, a set of social or ad images, an icon set, a Reel or ad cut from your stills, an animated logo, or a looping hero video for a website." },
 
   // ── AI Cinema pipeline ──
@@ -782,7 +772,6 @@ const FAMILY_MAP = {
 
 
   UXUIDesigner: "build",
-  WebflowDeveloper: "build",
   CreativeTechnologist: "build",
   MobileDeveloper: "build"
 };
@@ -812,10 +801,10 @@ const FAMILY_MAP = {
   <section class="hero" id="hook">
     <p class="eyebrow">A small studio, not a blank text box</p>
     <h1>Meet the studio before you meet the software.</h1>
-    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 17 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
+    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 16 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
     <p class="hero-first-run">First time in this vault? Run <code>/onboard</code> — it sets up <code>.env</code> and installs the recommended plugins. Add your API keys to <code>.env</code> once it's created. See <a href="#commands">Commands</a> for details.</p>
     <div class="hero-stats">
-      <span class="stat-chip"><strong>17</strong> specialists on staff</span>
+      <span class="stat-chip"><strong>16</strong> specialists on staff</span>
       <span class="stat-chip"><strong>1</strong> point of contact (Sam)</span>
       <span class="stat-chip"><strong>PASS / FLAGGED / BLOCKED</strong> QA Gate on every deliverable</span>
       <span class="stat-chip">
@@ -839,7 +828,7 @@ const FAMILY_MAP = {
     <div class="block-head">
       <p class="block-kicker">The roster</p>
       <h2>Meet the team</h2>
-      <p>The full 18-person roster (17 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
+      <p>The full 17-person roster (16 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
     </div>
 
     <p class="roster-gloss" style="color:var(--text-muted); font-size:0.9rem; margin:0 0 12px;">The <code>@{RoleToken}</code> line on each card is a ready-to-copy prompt — paste it as-is to address that specialist directly. See <a href="#how-it-works">How to address the team</a> for the full syntax.</p>
@@ -994,7 +983,7 @@ const FAMILY_MAP = {
       <summary>
         <span class="ref-summary-text">
           <span style="font-weight:700; font-size:1.02rem;">Commands &amp; skills</span>
-          <span>49 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
+          <span>50 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
         </span>
         <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </summary>

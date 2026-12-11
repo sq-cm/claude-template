@@ -15,7 +15,7 @@ Any persona frontmatter declaring a tool outside the baseline must be listed her
 
 > **Intentionally empty.** No persona currently exceeds the 6-tool canonical baseline (`Read, Write, Edit, Glob, Grep, Bash`). This empty state is by design, not an un-run audit — a diff-audit finding the table empty should treat it as "no active exceptions to register," not "audit found nothing." The two former entries (Casey/`WebFetch`, Lex/`WebFetch`) were removed on 2026-06-19 (plan 004) and recorded in the Removed / historical section below.
 
-Each row's Persona cell includes the persona's file stem in backticks, e.g. Casey (Webflow Developer, `webflow-developer`), and the Tool cell names the tool in backticks; `validate.sh` Check 5 matches the stem and the tool, and ignores the Removed table.
+Each row's Persona cell includes the persona's file stem in backticks, e.g. Lex (Legal and Compliance Writer, `legal-compliance-writer`), and the Tool cell names the tool in backticks; `validate.sh` Check 5 matches the stem and the tool, and ignores the Removed table.
 
 | Persona | Tool | Scope | Rationale | Approved | Approver |
 |---|---|---|---|---|---|
