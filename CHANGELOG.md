@@ -4,6 +4,10 @@ All notable changes to this template are logged here, newest first. Each entry m
 
 This log tracks the **template itself** — structural changes clones inherit on a fresh pull. It does not track work done inside an individual clone (that lives in `Vault/Memory/`, which is per-clone and largely git-ignored).
 
+## 2026-12-14
+
+- chore(memory): the humaniser memory note loses its origin story, and the header comment in `Vault/Memory/context.example.md` shrinks to three lines that point at the Memory Protocol SOP. No behaviour change; the comment was already stripped at load (#461).
+
 ## 2026-12-11
 
 - feat!: `Work/` becomes `Workspace/`, and `Chats/` and `Inbox/` move inside it (plan 241). The vault root is now `.claude/`, `Resources/`, `Vault/` and `Workspace/`. `Inbox/Personal/` and `Inbox/Team/` become one `Workspace/Inbox/`, and your scratchpad is now `Workspace/Inbox/Notes.md`. At your next session start, your projects, chats, inbox notes and `/link-folder` links move across once by themselves, from either old layout. If a name already exists in the new place, nothing moves and you're told which names clash. `/link-folder` now refuses the names `Projects`, `Chats` and `Inbox`. Chat docs call chats per-conversation folders. `migrate-to-workspace.sh` replaces `migrate-projects-to-work.sh`. Checkpoint A: 7 must-fixes folded (Odin, 11/12/2026). Checkpoint B: no must-fixes, 3 nice-to-haves applied (Odin, 11/12/2026). Validator `PASS (8 warning(s))`, same as before. (#460)
