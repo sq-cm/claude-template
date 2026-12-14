@@ -35,7 +35,7 @@ product; applying it is a separate, human-initiated task.
 
 ### Step 1 — Extract
 
-Single line (works in every shell):
+Single line (works in every shell). The script needs Node 18 or later:
 
 ```
 node "<project-dir>/.claude/skills/review-claudemd/scripts/extract.mjs" --out "<scratchpad>/claudemd-review" --exclude <current-session-id>

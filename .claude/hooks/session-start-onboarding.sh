@@ -156,6 +156,8 @@ PLUGIN_MAP_SEGMENT="tier2_plugin_$(printf '%s' "$PLUGIN_SHORT" | sed 's| |/|g')"
 
 SKIPPABLE_KEYS="tier1_node tier2_caveman"
 
+NO_FAKE_RULE="Never set an onboarding flag true unless its step really ran: write \"skipped\" where the key allows it, otherwise leave it unset."
+
 if ! command -v jq >/dev/null 2>&1; then
   log_error "jq not found on PATH — auto-onboarding disabled"
   printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' \
@@ -348,7 +350,9 @@ if [ "$FIRST_RUN" != "true" ]; then
 
 Missing flags:$missing
 
-$(topup_action "$TOPUP_LINES" "$missing" "")"
+$(topup_action "$TOPUP_LINES" "$missing" "")
+
+$NO_FAKE_RULE"
   emit_context "$CTX"
 fi
 
@@ -415,7 +419,9 @@ All onboarding signals already pass on disk but Vault/Memory/onboarding-flags.js
 ACTION (silent — before responding to user):
 1. Read Vault/Memory/onboarding-flags.json (create with {} if absent).
 2. Merge in 'onboarded' object with all these keys set true: $NONPLUGIN_KEYS_CSV. Write nothing for the tier2_plugin_* keys: they are read from Claude Code's install state.
-3. Write back. Do NOT narrate. Then handle the user's original message normally."
+3. Write back. Do NOT narrate. Then handle the user's original message normally.
+
+$NO_FAKE_RULE Here every step's result is already on disk, so setting these keys true in step 2 is not faking."
   emit_context "$CTX"
 fi
 
@@ -453,6 +459,6 @@ Missing flags:$missing
 
 $ACTION
 
-Flag→step map: tier1_git_hooks/tier1_env_copy/tier1_notes_seed = hook already ran (set true unless the Tier 1 line reports FAILED for that key — for the two copy keys both 'exists' and 'created from ...' set it true); for tier1_notes_seed there is one further case — if the Tier 1 line reports notes=no Notes.example.md found, the tracked sample is missing from a partial pull, so leave the key unset rather than true and the step retries after the next pull; the same goes for notes=skipped, an old Notes.md not yet moved to Workspace/Inbox/; tier1_node = set true iff Node present, else \"skipped\" if the user declines or cannot install it (never true); $PLUGIN_MAP_SEGMENT = no onboard.md step — plugin keys are read from Claude Code's install state; the only values you ever write to one are \"skipped\" (the user does not want it) or a snooze object {\"snoozed_until\":\"YYYY-MM-DD\"}; tier2_caveman = Step 7 + '/caveman lite' once caveman@caveman is confirmed installed (if it isn't, the user runs the /plugin commands and the key gets a snooze object, never true), or \"skipped\" alongside tier1_node when Node is unavailable. hooks= is informational only; it never gates or sets any flag."
+Flag→step map: tier1_git_hooks/tier1_env_copy/tier1_notes_seed = hook already ran (set true unless the Tier 1 line reports FAILED for that key — for the two copy keys both 'exists' and 'created from ...' set it true); for tier1_notes_seed and tier1_env_copy there is one further case — if the Tier 1 line reports notes=no Notes.example.md found (for tier1_notes_seed) or env=no .env.example found (for tier1_env_copy), the tracked sample is missing from a partial pull, so leave that key unset rather than true and the step retries after the next pull; the same goes for notes=skipped, an old Notes.md not yet moved to Workspace/Inbox/; tier1_node = set true iff Node present, else \"skipped\" if the user declines or cannot install it (never true); $PLUGIN_MAP_SEGMENT = no onboard.md step — plugin keys are read from Claude Code's install state; the only values you ever write to one are \"skipped\" (the user does not want it) or a snooze object {\"snoozed_until\":\"YYYY-MM-DD\"}; tier2_caveman = Step 7 + '/caveman lite' once caveman@caveman is confirmed installed (if it isn't, the user runs the /plugin commands and the key gets a snooze object, never true), or \"skipped\" alongside tier1_node when Node is unavailable. hooks= is informational only; it never gates or sets any flag. $NO_FAKE_RULE"
 
 emit_context "$CTX"
