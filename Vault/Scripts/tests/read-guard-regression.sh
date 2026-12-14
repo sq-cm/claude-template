@@ -161,6 +161,29 @@ c 2 "$CTXB" '{"commands":["ls","cat .env"],"queries":["x"]}'
 c 0 "$CTXB" '{"commands":["ls","pwd"],"queries":[".env"]}'
 c 0 "$CTX" '{"path":123,"code":"ls"}'
 
+# Windows strips a trailing run of mixed spaces and periods, so these endings
+# reach the real file. The Bash case is a pin: the tokeniser splits on spaces,
+# so it blocked before the trim fix too.
+c 2 Read '{"file_path":".env ."}'
+c 2 Read '{"file_path":".env. ."}'
+c 2 Read '{"file_path":"sub/.env . ."}'
+c 2 Read '{"file_path":".ENV ."}'
+c 2 Read '{"file_path":".mcp.json ."}'
+c 2 Grep '{"pattern":"KEY","path":"sub/.env . ."}'
+c 2 Grep '{"pattern":"KEY","glob":"*.env ."}'
+c 2 Bash '{"command":"cat .env ."}'
+c 2 Read '{"file_path":".env.example ."}'
+c 2 Bash '{"command":"cat .env.example.$X"}'
+c 2 Bash '{"command":"cat .env.example.\"bak\""}'
+c 2 Bash '{"command":"cat .env.example.{a,b}"}'
+c 2 Bash '{"command":"cat .mcp.json.example.$X"}'
+c 2 Bash '{"command":"cat .mcp.json.example.\"bak\""}'
+c 2 Bash '{"command":"cat .mcp.json.example.{a,b}"}'
+c 0 Bash '{"command":"cat .mcp.json.example"}'
+c 0 Read '{"file_path":"."}'
+c 0 Read '{"file_path":".."}'
+c 0 Read '{"file_path":"foo/.."}'
+
 c 0 Write '{"file_path":".env","content":"x"}'
 
 yes x | head -1000 > at-limit.txt

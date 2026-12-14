@@ -25,23 +25,27 @@ fi
 # Windows silently strips trailing spaces and periods when resolving a path
 # component (learn.microsoft.com, file path formats), so a Read of ".env "
 # (trailing space) reaches the real .env file even though the literal string
-# doesn't match. Trailing whitespace is trimmed here before classifying, and
-# an ending of periods only is caught by the `.env[.*_-]*` patterns. A mixed
-# ending such as ".env ." is not caught yet (known gap).
+# doesn't match. Trailing spaces and periods, in any mix such as ".env . .",
+# are both trimmed here before classifying. The .env.example / .mcp.json.example
+# exemption is checked on the untrimmed name: the Bash tokeniser turns
+# ".env.example.$X" into ".env.example.", which trimming would make exempt.
+# So ".env.example ." blocks too (fail closed).
 classify_path() {
     _p=$(printf '%s' "${1:-}" | tr '\\' '/' | tr '[:upper:]' '[:lower:]')
     # Fail closed: non-empty input that lowercases to nothing means tr failed,
     # so the path can't be classified. Every caller blocks on `env`.
     if [ -n "${1:-}" ] && [ -z "$_p" ]; then printf 'env'; return 0; fi
+    _base=${_p##*/}
     while :; do
         case "$_p" in
             *[[:space:]]) _p=${_p%?} ;;
+            *.) _p=${_p%?} ;;
             *) break ;;
         esac
     done
     _mode=${2:-path}
     [ -n "$_p" ] || return 0
-    case "${_p##*/}" in
+    case "$_base" in
         .env.example|.mcp.json.example) return 0 ;;
     esac
     # set -f disables pathname expansion for the split below. Without it, a
