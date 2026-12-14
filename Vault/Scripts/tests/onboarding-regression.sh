@@ -23,7 +23,7 @@ ok()  { echo "pass  $1"; }
 bad() { echo "FAIL  $1: $2"; failures=$((failures + 1)); }
 
 newcase() {
-  D="$T/$1/vault"; C="$T/$1/config"
+  D="$T/$1/vault"; C="$T/$1/config"; P="$C/plugins"; PCD=""
   mkdir -p "$D/.claude/agents" "$D/Vault/Memory" "$C/plugins"
   : > "$D/AGENTS.md"
 }
@@ -33,13 +33,14 @@ enable() {
   printf '{"enabledPlugins":{"%s":true}}\n' "$1" > "$D/.claude/settings.json"
   printf '%s\n' "$1" > "$D/Vault/Memory/.onboarding-plugin-snapshot"
 }
-record() { printf '{"version":2,"plugins":{"%s":[{"scope":"user"}]}}\n' "$1" > "$C/plugins/installed_plugins.json"; }
-cache()  { mkdir -p "$C/plugins/cache/$1/$2/1.0.0"; : > "$C/plugins/cache/$1/$2/1.0.0/plugin.json"; }
+# Both write under $P, the plugins root (default $C/plugins).
+record() { mkdir -p "$P"; printf '{"version":2,"plugins":{"%s":[{"scope":"user"}]}}\n' "$1" > "$P/installed_plugins.json"; }
+cache()  { mkdir -p "$P/cache/$1/$2/1.0.0"; : > "$P/cache/$1/$2/1.0.0/plugin.json"; }
 flags()  { printf '{"onboarded":{%s}}\n' "$1" > "$D/Vault/Memory/onboarding-flags.json"; }
 
 run_hook() {
   local out code
-  out=$(CLAUDE_PROJECT_DIR="$D" CLAUDE_CONFIG_DIR="$C" bash "$HOOK" 2>/dev/null); code=$?
+  out=$(CLAUDE_PROJECT_DIR="$D" CLAUDE_CONFIG_DIR="$C" CLAUDE_CODE_PLUGIN_CACHE_DIR="$PCD" bash "$HOOK" 2>/dev/null); code=$?
   CTX=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null)
   [ "$code" -eq 0 ] || bad "$1" "hook exited $code (must always exit 0)"
   [ -n "$CTX" ] || bad "$1" "no additionalContext in output: $(printf '%s' "$out" | head -2)"
@@ -99,6 +100,27 @@ printf 'KEY=\n' > "$D/$SAMPLE"
 run_hook "env sample present, key unset"
 has "env sample present: copied" "env=created from $SAMPLE;"
 [ -f "$D/.env" ] && ok "env sample present: .env written" || bad "env sample present" ".env not written"
+
+# (c) A non-empty CLAUDE_CODE_PLUGIN_CACHE_DIR replaces the plugins root; empty falls back.
+newcase cachedir-record
+enable "claude-mem@right-mkt"; P="$T/cachedir-record/root"; PCD="$P"; record "claude-mem@right-mkt"; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
+run_hook "plugin cache dir, record"
+expect_mem "plugin cache dir, record: installed" installed
+
+newcase cachedir-cache
+enable "claude-mem@right-mkt"; P="$T/cachedir-cache/root"; PCD="$P"; cache right-mkt claude-mem; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
+run_hook "plugin cache dir, cache"
+expect_mem "plugin cache dir, cache: installed" installed
+
+newcase cachedir-elsewhere
+enable "claude-mem@right-mkt"; record "claude-mem@right-mkt"; PCD="$T/cachedir-elsewhere/root"; mkdir -p "$PCD"; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
+run_hook "plugin cache dir, record only under config dir"
+expect_mem "plugin cache dir, record only under config dir: not installed" missing
+
+newcase cachedir-empty
+enable "claude-mem@right-mkt"; record "claude-mem@right-mkt"; PCD=""; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
+run_hook "plugin cache dir empty"
+expect_mem "plugin cache dir empty: falls back to config dir" installed
 
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s))"; exit 1

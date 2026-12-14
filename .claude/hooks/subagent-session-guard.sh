@@ -2,9 +2,10 @@
 # Depth-1 backstop: inside a sub-agent, blocks dispatch (`Agent`, `Task`) and the
 # session tools (start, hand off). Every other tool, and every call from the main
 # session, passes. hooks.md says `agent_id` identifies the subagent or
-# in-process teammate the hook fires in; this script assumes it is absent in
-# the main session and in `--agent` sessions, which the docs don't state
-# (unverified). The tool-name check is exact, so near-names such as
+# in-process teammate the hook fires in. It is absent in the main session and
+# in `--agent` sessions (not in docs; observed on macOS, Claude Code 2.1.346:
+# an `--agent` main thread sends `agent_type` but no `agent_id`, and a
+# sub-agent it spawns sends both). The tool-name check is exact, so near-names such as
 # `TaskUpdate` pass whatever the settings.json matcher catches.
 # Exit 2 blocks the call and feeds stderr back to the sub-agent.
 

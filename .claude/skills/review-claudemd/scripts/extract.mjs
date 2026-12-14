@@ -34,9 +34,65 @@ if (Number.isNaN(MIN_SIZE) || MIN_SIZE < 0) {
 // Claude Code stores transcripts under ~/.claude/projects/<slug>/ where <slug>
 // is the project path with every non-alphanumeric character replaced by '-'.
 // Names over 200 characters are truncated with a hash of the full path appended
-// (sessions.md); this lookup does not handle that case.
+// (sessions.md). The hash rule is undocumented, so when the exact name is missing
+// this lookup scans for folders sharing the slug's first 100 characters (half the
+// documented cutoff, so the match does not hinge on its exact value) and keeps the
+// one whose transcript records a "cwd" equal to PROJECT_DIR.
 const slug = PROJECT_DIR.replace(/[^a-zA-Z0-9]/g, '-');
-const convoDir = path.join(os.homedir(), '.claude', 'projects', slug);
+const projectsDir = path.join(os.homedir(), '.claude', 'projects');
+const PREFIX_LEN = 100;
+// First string "cwd" in a transcript, read line by line in chunks so a large
+// file is not loaded whole; null when no line has one.
+function fileCwd(file) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const buf = Buffer.alloc(64 * 1024);
+    let rest = '';
+    let n;
+    while ((n = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
+      const lines = (rest + buf.toString('utf8', 0, n)).split('\n');
+      rest = lines.pop();
+      for (const line of lines) {
+        if (!line.includes('"cwd"')) continue;
+        try {
+          const cwd = JSON.parse(line).cwd;
+          if (typeof cwd === 'string') return cwd;
+        } catch {}
+      }
+    }
+    try {
+      const cwd = JSON.parse(rest).cwd;
+      if (typeof cwd === 'string') return cwd;
+    } catch {}
+    return null;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+// Tries each transcript until one yields a cwd.
+function transcriptCwd(dir) {
+  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl'))) {
+    const cwd = fileCwd(path.join(dir, f));
+    if (cwd !== null) return cwd;
+  }
+  return null;
+}
+let convoDir = path.join(projectsDir, slug);
+if (!fs.existsSync(convoDir) && slug.length > PREFIX_LEN && fs.existsSync(projectsDir)) {
+  const match = fs
+    .readdirSync(projectsDir)
+    .filter((name) => name !== slug && name.startsWith(slug.slice(0, PREFIX_LEN)))
+    .map((name) => path.join(projectsDir, name))
+    .find((dir) => {
+      // An unreadable or vanished candidate is skipped, not fatal.
+      try {
+        return fs.statSync(dir).isDirectory() && transcriptCwd(dir) === PROJECT_DIR;
+      } catch {
+        return false;
+      }
+    });
+  if (match) convoDir = match;
+}
 if (!fs.existsSync(convoDir)) {
   console.error(`error: transcript directory not found: ${convoDir}`);
   console.error('hint: run from the project root, or pass --project-dir <path>');

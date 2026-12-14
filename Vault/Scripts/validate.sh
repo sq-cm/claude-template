@@ -663,7 +663,7 @@ else
         #     being emoji-bearing entries for #102, #101 and #52.
         # Dropping LC_ALL=C as noise therefore reintroduces a false WARN
         # the moment such an entry falls inside the 30-commit lookback.
-        if ! LC_ALL=C grep -qE "^- .*\(#$n\)[[:space:]]*$" "$PROJECT_ROOT/CHANGELOG.md"; then
+        if ! LC_ALL=C grep -qE "^- .*\(#$n\)\.?[[:space:]]*$" "$PROJECT_ROOT/CHANGELOG.md"; then
             warn "PR #$n in recent history has no CHANGELOG entry (backfill it, or add to CHANGELOG_EXEMPT_PRS if it fits one of the exempt classes documented above)"
             check12_pass=false
         fi
@@ -1132,7 +1132,9 @@ echo ""
 # would read it as "not installed" and pass. installLocation is never
 # read (backslashed on Windows). The file and its fields are documented
 # (code.claude.com/docs/en/plugins/loading.md); the keyed-by-name shape is observed.
-# Base dir: CLAUDE_CONFIG_DIR, else the user home Claude Code itself resolves.
+# Plugins root: a non-empty CLAUDE_CODE_PLUGIN_CACHE_DIR (plugins/loading.md),
+# else plugins/ under CLAUDE_CONFIG_DIR, else under the user home Claude Code
+# itself resolves.
 # On Windows that is USERPROFILE (Node's os.homedir()), not a custom Git Bash
 # HOME — reading HOME there would silently skip the check.
 echo "--- Check 23: Marketplace keys match their registered names ---"
@@ -1140,7 +1142,11 @@ case "$(uname -s 2>/dev/null)" in
     MINGW*|MSYS*|CYGWIN*) check23_home="${USERPROFILE:-$HOME}" ;;
     *)                    check23_home="${HOME:-$USERPROFILE}" ;;
 esac
-check23_registry="${CLAUDE_CONFIG_DIR:-$check23_home/.claude}/plugins/known_marketplaces.json"
+check23_root="${CLAUDE_CODE_PLUGIN_CACHE_DIR:-${CLAUDE_CONFIG_DIR:-$check23_home/.claude}/plugins}"
+if command -v cygpath >/dev/null 2>&1; then
+    check23_root=$(cygpath -u "$check23_root" 2>/dev/null || echo "$check23_root")
+fi
+check23_registry="$check23_root/known_marketplaces.json"
 
 if [ ! -f "$check23_registry" ]; then
     pass "Check 23 skipped — no known_marketplaces.json (normal on CI and fresh clones)"

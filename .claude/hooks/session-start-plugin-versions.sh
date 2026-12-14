@@ -57,17 +57,23 @@ if ! command -v jq >/dev/null 2>&1; then
   exit 0
 fi
 
-CONFIG_DIR="${CLAUDE_CONFIG_DIR:-}"
-if [ -z "$CONFIG_DIR" ]; then
-  PLUGIN_HOME="${HOME:-${USERPROFILE:-}}"
-  [ -n "$PLUGIN_HOME" ] && CONFIG_DIR="$PLUGIN_HOME/.claude"
+# A non-empty CLAUDE_CODE_PLUGIN_CACHE_DIR replaces the whole plugins root
+# (plugins/loading.md).
+PLUGIN_ROOT="${CLAUDE_CODE_PLUGIN_CACHE_DIR:-}"
+if [ -z "$PLUGIN_ROOT" ]; then
+  CONFIG_DIR="${CLAUDE_CONFIG_DIR:-}"
+  if [ -z "$CONFIG_DIR" ]; then
+    PLUGIN_HOME="${HOME:-${USERPROFILE:-}}"
+    [ -n "$PLUGIN_HOME" ] && CONFIG_DIR="$PLUGIN_HOME/.claude"
+  fi
+  [ -n "$CONFIG_DIR" ] && PLUGIN_ROOT="$CONFIG_DIR/plugins"
 fi
-[ -n "$CONFIG_DIR" ] || { log_error "no CLAUDE_CONFIG_DIR, HOME or USERPROFILE — check skipped"; exit 0; }
+[ -n "$PLUGIN_ROOT" ] || { log_error "no CLAUDE_CODE_PLUGIN_CACHE_DIR, CLAUDE_CONFIG_DIR, HOME or USERPROFILE — check skipped"; exit 0; }
 if command -v cygpath >/dev/null 2>&1; then
-  CONFIG_DIR=$(cygpath -u "$CONFIG_DIR" 2>/dev/null || echo "$CONFIG_DIR")
+  PLUGIN_ROOT=$(cygpath -u "$PLUGIN_ROOT" 2>/dev/null || echo "$PLUGIN_ROOT")
 fi
-RECORD="$CONFIG_DIR/plugins/installed_plugins.json"
-KNOWN="$CONFIG_DIR/plugins/known_marketplaces.json"
+RECORD="$PLUGIN_ROOT/installed_plugins.json"
+KNOWN="$PLUGIN_ROOT/known_marketplaces.json"
 [ -f "$RECORD" ] || exit 0
 if [ "$(jq -r '.version // empty' "$RECORD" 2>/dev/null)" != "2" ] \
   || [ "$(jq -r '.plugins | type' "$RECORD" 2>/dev/null)" != "object" ]; then
