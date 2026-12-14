@@ -315,19 +315,19 @@ echo ""
 echo "--- Check 7: Doc counts match README assertions ---"
 check7_pass=true
 
-EXPECTED_AGENT_COUNT=16
-EXPECTED_SKILL_COUNT=42
+TRIPWIRE_AGENT_COUNT=16
+TRIPWIRE_SKILL_COUNT=42
 
 live_agent_count=$(ls "$AGENTS_DIR"/*.md 2>/dev/null | grep -Ecv '/(CLAUDE|AGENTS)\.md$' | tr -d ' ')
 live_skill_count=$(find "$PROJECT_ROOT/.claude/skills" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
 
-if [ "$live_agent_count" -ne "$EXPECTED_AGENT_COUNT" ]; then
-    fail "Live agent count is $live_agent_count, expected $EXPECTED_AGENT_COUNT"
+if [ "$live_agent_count" -ne "$TRIPWIRE_AGENT_COUNT" ]; then
+    fail "Live agent count is $live_agent_count, TRIPWIRE_AGENT_COUNT is $TRIPWIRE_AGENT_COUNT — change the number on purpose when adding or removing an agent; never derive it live"
     check7_pass=false
 fi
 
-if [ "$live_skill_count" -ne "$EXPECTED_SKILL_COUNT" ]; then
-    fail "Live skill count is $live_skill_count, expected $EXPECTED_SKILL_COUNT"
+if [ "$live_skill_count" -ne "$TRIPWIRE_SKILL_COUNT" ]; then
+    fail "Live skill count is $live_skill_count, TRIPWIRE_SKILL_COUNT is $TRIPWIRE_SKILL_COUNT — change the number on purpose when adding or removing a skill; never derive it live"
     check7_pass=false
 fi
 
@@ -608,7 +608,7 @@ $check11_pass && pass "All $live_skill_count skills have SKILL.md, name/descript
 echo ""
 
 # CHANGELOG_EXEMPT_PRS is a maintained tripwire constant (same pattern as
-# Check 7's EXPECTED_* and Check 10's FABLE_PIN_COUNT) pointing at CHANGELOG.md:3's
+# Check 7's TRIPWIRE_* and Check 10's FABLE_PIN_COUNT) pointing at CHANGELOG.md:3's
 # own exemption clause — append to it deliberately, one PR at a time:
 #   82, 100     — pure changelog-maintenance backfill PRs, named in CHANGELOG.md:3 itself.
 #   184-199     — clone-local/non-template-facing era decisions, deliberately unlogged.
@@ -755,8 +755,10 @@ if [ ! -f "$CONTEXT_FILE" ]; then
 elif ! command -v perl >/dev/null 2>&1; then
     warn "Check 15 skipped — perl unavailable, injected size not measured"
 else
-    injected_bytes=$(perl -0777 -pe 's/<!--.*?-->//gs' "$CONTEXT_FILE" | wc -c | tr -d '[:space:]')
-    if [ "$injected_bytes" -gt "$CONTEXT_BUDGET_BYTES" ]; then
+    injected_bytes=$(bash "$SCRIPT_DIR/lib/context-size.sh" "$CONTEXT_FILE")
+    if [ -z "$injected_bytes" ]; then
+        warn "Check 15 skipped — lib/context-size.sh could not read context.md"
+    elif [ "$injected_bytes" -gt "$CONTEXT_BUDGET_BYTES" ]; then
         warn "context.md injects $injected_bytes bytes comment-stripped, budget is $CONTEXT_BUDGET_BYTES — run /memory-reconcile (step 9 demotes the oldest Project-context pointers)"
     else
         pass "context.md injected size $injected_bytes bytes is within the $CONTEXT_BUDGET_BYTES-byte budget"
@@ -861,7 +863,7 @@ else
         [ -n "$entry" ] || continue
         echo "$learn_entries" | grep -qxF "$entry" && continue
         echo "$LEARN_OMITTED" | grep -qxF "$entry" && continue
-        warn "$entry exists on disk but is neither on the Learn page nor in LEARN_OMITTED"
+        warn "$entry exists on disk but is neither on the Learn page nor in LEARN_OMITTED (adding to LEARN_OMITTED needs a reason; never do it just to silence this warning)"
         check17_pass=false
     done <<< "$disk_entries"
 
@@ -1295,10 +1297,24 @@ else
     # process holding the pipe, so an orphaned child would hang the validator.
     check26_out=$(mktemp "${TMPDIR:-/tmp}/validate-check26.XXXXXX") || check26_out=""
     [ -n "$check26_out" ] || { fail "could not create a temp file for regression test output"; check26_pass=false; }
+    # On macOS, run tests under the stock /bin/bash 3.2, the oldest bash the
+    # scripts must support; the shim makes a bare `bash` inside a test 3.2 too.
+    check26_bash=bash
+    check26_shim=""
+    if [ "$(uname)" = "Darwin" ] && [ -x /bin/bash ]; then
+        check26_bash=/bin/bash
+        check26_shim=$(mktemp -d "${TMPDIR:-/tmp}/validate-check26-bash.XXXXXX") || check26_shim=""
+        if [ -z "$check26_shim" ] || ! ln -s /bin/bash "$check26_shim/bash"; then
+            fail "could not create the bash 3.2 shim for regression tests"
+            check26_pass=false
+            [ -n "$check26_out" ] && rm -f "$check26_out"
+            check26_out=""
+        fi
+    fi
     # The test runs in its own process group, so Ctrl-C no longer reaches it.
     # Kill the group and remove the temp file before exiting.
     check26_pid=""
-    trap '[ -n "$check26_pid" ] && kill -KILL -- "-$check26_pid" 2>/dev/null; [ -n "$check26_out" ] && rm -f "$check26_out"; exit 130' INT TERM
+    trap '[ -n "$check26_pid" ] && kill -KILL -- "-$check26_pid" 2>/dev/null; [ -n "$check26_out" ] && rm -f "$check26_out"; [ -n "$check26_shim" ] && rm -rf "$check26_shim"; exit 130' INT TERM
     for check26_test in "$PROJECT_ROOT"/Vault/Scripts/tests/*.sh; do
         [ -n "$check26_out" ] || break
         if [ ! -f "$check26_test" ]; then
@@ -1310,7 +1326,7 @@ else
         check26_name=${check26_test#"$PROJECT_ROOT"/}
         # A syntax error also exits 2, which below means "could not run".
         # Catch it first so a broken test still FAILs.
-        if ! bash -n "$check26_test" 2>"$check26_out"; then
+        if ! "$check26_bash" -n "$check26_test" 2>"$check26_out"; then
             check26_last=$(sed '/^[[:space:]]*$/d' "$check26_out" | tail -n 1)
             fail "$check26_name has a syntax error: ${check26_last:-no output}"
             check26_pass=false
@@ -1325,7 +1341,8 @@ else
                 unset "$check26_var"
             done
             cd "$PROJECT_ROOT" || exit 2
-            exec bash "$check26_test"
+            [ -n "$check26_shim" ] && PATH="$check26_shim:$PATH"
+            exec "$check26_bash" "$check26_test"
         ) >"$check26_out" 2>&1 </dev/null &
         check26_pid=$!
         set +m
@@ -1362,6 +1379,7 @@ else
     done
     trap - INT TERM
     [ -n "$check26_out" ] && rm -f "$check26_out"
+    [ -n "$check26_shim" ] && rm -rf "$check26_shim"
     unset VALIDATE_RUNNING_TESTS
     if $check26_pass; then
         if [ "$check26_warns" -eq 0 ]; then
@@ -1428,6 +1446,67 @@ else
         pass "every key-shaped run in $check28_rel is x/X only"
     fi
 fi
+echo ""
+
+# Portability bans are read from a tab-separated list (file glob, ERE, reason),
+# so the banned patterns never appear in this file. A glob of * means every
+# tracked .sh file. Comment lines in the scanned files are skipped.
+echo "--- Check 29: Portability bans in tracked .sh files ---"
+check29_pass=true
+check29_rel="Vault/Scripts/lib/portability-bans.tsv"
+check29_tab=$(printf '\t')
+check29_rows=0
+check29_files=$(git -C "$PROJECT_ROOT" ls-files -- '*.sh' 2>/dev/null)
+if [ ! -s "$PROJECT_ROOT/$check29_rel" ]; then
+    fail "$check29_rel missing or empty — portability bans not checked"
+    check29_pass=false
+elif [ -z "$check29_files" ]; then
+    fail "git ls-files found no tracked .sh files — portability bans not checked"
+    check29_pass=false
+else
+    check29_n=0
+    while IFS= read -r check29_line || [ -n "$check29_line" ]; do
+        check29_n=$((check29_n + 1))
+        case "$check29_line" in ''|'#'*) continue ;; esac
+        check29_tabs=${check29_line//[!$check29_tab]/}
+        check29_glob=${check29_line%%"$check29_tab"*}
+        check29_rest=${check29_line#*"$check29_tab"}
+        check29_pat=${check29_rest%%"$check29_tab"*}
+        check29_reason=${check29_rest#*"$check29_tab"}
+        if [ "${#check29_tabs}" -ne 2 ] || [ -z "$check29_glob" ] || [ -z "$check29_pat" ] || [ -z "$check29_reason" ]; then
+            fail "$check29_rel:$check29_n is not three tab-separated fields (file glob, ERE pattern, reason)"
+            check29_pass=false
+            continue
+        fi
+        echo "" | grep -E -e "$check29_pat" >/dev/null 2>&1
+        if [ $? -eq 2 ]; then
+            fail "$check29_rel:$check29_n has an invalid ERE pattern"
+            check29_pass=false
+            continue
+        fi
+        check29_rows=$((check29_rows + 1))
+        check29_named=false
+        while IFS= read -r check29_file; do
+            case "$check29_file" in $check29_glob) ;; *) continue ;; esac
+            check29_named=true
+            [ -f "$PROJECT_ROOT/$check29_file" ] || continue
+            while IFS= read -r check29_hit; do
+                [ -n "$check29_hit" ] || continue
+                fail "$check29_file:${check29_hit%%:*} — $check29_reason"
+                check29_pass=false
+            done < <(grep -nE -e "$check29_pat" "$PROJECT_ROOT/$check29_file" | grep -vE '^[0-9]+:[[:space:]]*#')
+        done <<< "$check29_files"
+        if ! $check29_named; then
+            fail "$check29_rel:$check29_n names '$check29_glob', which matches no tracked .sh file"
+            check29_pass=false
+        fi
+    done < "$PROJECT_ROOT/$check29_rel"
+    if [ "$check29_rows" -eq 0 ]; then
+        fail "$check29_rel has no ban rows"
+        check29_pass=false
+    fi
+fi
+$check29_pass && pass "no tracked .sh file uses a banned pattern ($check29_rows bans in $check29_rel)"
 echo ""
 
 echo "==================================="

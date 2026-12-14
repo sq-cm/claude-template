@@ -93,7 +93,7 @@ To remove personas from your maintainer copy (never from a teammate clone, which
 
 A trim also has to satisfy two validator constraints, or `Vault/Scripts/validate.sh` hard-fails:
 
-- Set `EXPECTED_AGENT_COUNT` in `Vault/Scripts/validate.sh` to your new persona count, or the validator hard-fails on a live-count mismatch.
+- Set `TRIPWIRE_AGENT_COUNT` in `Vault/Scripts/validate.sh` to your new persona count, or the validator hard-fails on a live-count mismatch.
 - Remove or retarget every `@{RoleToken}` reference to a removed persona in governance files: an orphaned token also causes a hard fail.
 
 ---

@@ -1,0 +1,7 @@
+# file glob (* = every tracked .sh)	ERE pattern	reason
+*	(^|[^A-Za-z0-9_-])grep[[:space:]]+(-[A-Za-z]*P|--perl-regexp)	grep -P is GNU-only; BSD grep has no PCRE, use grep -E
+*	readlink[[:space:]]+-[A-Za-z]*f	readlink -f is not portable to older macOS; resolve paths by string manipulation or cd and pwd
+*	(^|[^A-Za-z0-9_-])realpath([^A-Za-z0-9_-]|$)	realpath is not portable to older macOS; resolve paths by string manipulation or cd and pwd
+*	find[[:space:]].*[[:space:]]-printf	find -printf is GNU-only; BSD find has no -printf
+Vault/Scripts/lib/map-parse.sh	(^|[^A-Za-z0-9_-])xargs([^A-Za-z0-9_-]|$)	trim() uses parameter expansion only; xargs parses shell quoting, so an O'Brien value aborts it and comes back empty
+Vault/Scripts/update.sh	(^|[;&|({[:space:]])set[[:space:]]+(-[A-Za-z]*e|-o[[:space:]]+errexit)	update.sh is set -u only; every failure path needs a controlled message and exit code, not an errexit abort
