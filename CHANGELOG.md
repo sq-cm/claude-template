@@ -4,6 +4,10 @@ All notable changes to this template are logged here, newest first. Each entry m
 
 This log tracks the **template itself** — structural changes clones inherit on a fresh pull. It does not track work done inside an individual clone (that lives in `Vault/Memory/`, which is per-clone and largely git-ignored).
 
+## 2026-12-15
+
+- fix(hooks): the secrets read-guard's Bash check now scans the whole command text for secrets reads (plan 232h). Wildcards (`cat .e?v`), quote-split names, recursive grep and rg flags that drop its gitignore filter used to reach `.env` without naming it. The check now makes one pass over the whole text, ignoring quoting and shell structure, so wrappers, loops, `$()`, heredocs and `bash -c` strings are covered. A recursive grep still passes with an `--include`. Newly blocked on purpose: commands that only mention a blocked form, such as a commit `-m` that says `grep -r`, or an `rm -rf` after a grep; block messages say how to rephrase. Known gaps, listed in `Resources/Onboarding/SETUP.md`, include splits through `$()`, braces or `${...}`, zsh glob qualifiers, and an unparseable payload or a stalling pattern that lets a command through (#472)
+
 ## 2026-12-14
 
 - fix(hooks): the secrets read-guard now blocks Grep globs that reach backup and short env names, and paths ending in an editor-backup `~` (plan 232h). `*.bak` used to reach `.env.bak`, `*.prod` reached `.env.prod`, and a Read of `.env~` or `.mcp.json~` got through. The glob check's name list now covers `.bak`, `.old`, `.orig`, `.backup`, `.save`, `.swp`, `.tmp`, `~`, `.copy`, `.prod`, `.dev`, `.stage`, `.ci` and `.preview`. Newly blocked on purpose: Grep globs ending `.tmp`, `.old`, `.dev` or `.ci`. An unusual ending such as `.env.mine` is still reachable through `*.mine` (#471)
