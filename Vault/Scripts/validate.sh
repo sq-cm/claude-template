@@ -1341,6 +1341,30 @@ fi
 $check27_pass && pass "sub-agent guard tracked and registered for Agent, Task and the session tools"
 echo ""
 
+# The redact test feeds key-shaped strings through the redactor, so it must
+# only ever hold fakes: a token prefix followed by 16+ key characters has to be
+# x/X plus separators. A literal `token` straight after the x-run is the file's
+# own `...xtoken=` edge case; the two named strings are its deliberate
+# not-a-key cases.
+echo "--- Check 28: Fake keys in redact-regression.sh stay fake (x/X only) ---"
+check28_rel="Vault/Scripts/tests/redact-regression.sh"
+check28_prefix='(sk-ant-api03-|sk-ant-|sk-proj-|sk-or-v1-|sk-|sk_live_|ghp_|github_pat_|glpat-|AKIA|AIza|GOCSPX-|xoxb-|hf_|npm_|ntn_|secret_|pk_[0-9]+_|figd_|eyJ|1//)'
+if [ ! -f "$PROJECT_ROOT/$check28_rel" ]; then
+    fail "$check28_rel missing — cannot confirm its keys are fake"
+else
+    check28_bad=$(grep -noE "${check28_prefix}[A-Za-z0-9_-]{16,}" "$PROJECT_ROOT/$check28_rel" \
+        | grep -vE "^[0-9]+:${check28_prefix}[xX_-]+(token)?\$" \
+        | grep -vE "^[0-9]+:(hf_hub_download_with_a_very_long_function_name|sk-proj-name-is-a-slug-not-a-key)\$")
+    if [ -n "$check28_bad" ]; then
+        while IFS= read -r check28_line; do
+            fail "$check28_rel:${check28_line%%:*} has a key-shaped run that is not all x/X — use a fake like sk-ant-xxxxxxxxxxxxxxxx"
+        done <<< "$check28_bad"
+    else
+        pass "every key-shaped run in $check28_rel is x/X only"
+    fi
+fi
+echo ""
+
 echo "==================================="
 if [ "$fail_count" -gt 0 ] && [ "$warn_count" -gt 0 ]; then
     echo -e "${RED}RESULT: FAIL${NC} ($fail_count failure(s), ${YELLOW}$warn_count warning(s)${NC})"
