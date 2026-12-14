@@ -66,13 +66,13 @@ classify_path() {
             esac
         done
         case "$_c" in
-            .env|.envrc|.envrc[.*_-]*|.env[.*_-]*)     IFS=$_oldifs; set +f; printf 'env'; return 0 ;;
-            .mcp.json|.mcp.json[.*]*) IFS=$_oldifs; set +f; printf 'mcp'; return 0 ;;
+            .env|.envrc|.envrc[.*_~-]*|.env[.*_~-]*)     IFS=$_oldifs; set +f; printf 'env'; return 0 ;;
+            .mcp.json|.mcp.json[.*~]*) IFS=$_oldifs; set +f; printf 'mcp'; return 0 ;;
         esac
         if [ "$_mode" = "glob" ]; then
             case "$_c" in
-                *.env|*.envrc|*.envrc[.*]*|*.env[.*]*) IFS=$_oldifs; set +f; printf 'env'; return 0 ;;
-                *.mcp.json|*.mcp.json[.*]*) IFS=$_oldifs; set +f; printf 'mcp'; return 0 ;;
+                *.env|*.envrc|*.envrc[.*~]*|*.env[.*~]*) IFS=$_oldifs; set +f; printf 'env'; return 0 ;;
+                *.mcp.json|*.mcp.json[.*~]*) IFS=$_oldifs; set +f; printf 'mcp'; return 0 ;;
             esac
         fi
     done
@@ -113,8 +113,9 @@ classify_command() {
 # Match-everything globs (`*`, `src/**`) are blocked by design; leave the glob out instead.
 # Rule: after brace expansion and splitting on commas and whitespace, a piece's
 # plain ending (text after its last wildcard character) must not end a
-# candidate name. Gap that remains: a backup such as .env.bak is reachable
-# through `*.bak`.
+# candidate name. The list covers common backup and short env names
+# (.env.bak, .env~, .env.prod and so on). Gap that remains: an unusual ending
+# such as .env.mine is reachable through `*.mine`.
 classify_grep_glob() {
     [ -n "${1:-}" ] || return 0
     _gg_r=$(classify_path "$1" glob)
@@ -198,7 +199,9 @@ classify_grep_glob() {
                 *) _gg_suf=${_gg_p##*/}; _gg_exact=1 ;;
             esac
             for _gg_cand in .env .envrc .env.local .env.development .env.production .env.staging .env.test \
-                .env.development.local .env.production.local .env.staging.local .env.test.local .mcp.json; do
+                .env.development.local .env.production.local .env.staging.local .env.test.local .mcp.json \
+                .env.bak .env.old .env.orig .env.backup .env.save .env.swp .env.tmp .env~ .env.copy \
+                .env.prod .env.dev .env.stage .env.ci .env.preview .envrc~ .mcp.json~; do
                 if [ "$_gg_exact" = 1 ]; then
                     [ "$_gg_cand" = "$_gg_suf" ] || continue
                 else
