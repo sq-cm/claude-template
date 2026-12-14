@@ -180,25 +180,28 @@ fi
 # startup read races the trust-prompt auto-install.
 PLUGIN_RECORD_STATE="absent"
 INSTALLED_IDS=""
-# CLAUDE_CONFIG_DIR moves Claude Code's whole config
-# tree, plugins/ included (env-vars.md), so when it is set it wins outright and
-# neither HOME nor USERPROFILE is consulted at all. Otherwise the config dir is
-# $HOME/.claude, with USERPROFILE as the Windows fallback.
-# CLAUDE_CODE_PLUGIN_CACHE_DIR can move plugins/ on its own; this check does
-# not follow it.
-PLUGIN_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-}"
-if [ -z "$PLUGIN_CONFIG_DIR" ]; then
-  PLUGIN_HOME="${HOME:-${USERPROFILE:-}}"
-  [ -n "$PLUGIN_HOME" ] && PLUGIN_CONFIG_DIR="$PLUGIN_HOME/.claude"
+# Plugins root: a non-empty CLAUDE_CODE_PLUGIN_CACHE_DIR replaces it outright,
+# not just cache/ (plugins/loading.md). Otherwise it is plugins/ under the config
+# dir: CLAUDE_CONFIG_DIR when set, which moves the whole config tree
+# (env-vars.md) so neither HOME nor USERPROFILE is consulted; else $HOME/.claude,
+# with USERPROFILE as the Windows fallback.
+PLUGIN_ROOT="${CLAUDE_CODE_PLUGIN_CACHE_DIR:-}"
+if [ -z "$PLUGIN_ROOT" ]; then
+  PLUGIN_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-}"
+  if [ -z "$PLUGIN_CONFIG_DIR" ]; then
+    PLUGIN_HOME="${HOME:-${USERPROFILE:-}}"
+    [ -n "$PLUGIN_HOME" ] && PLUGIN_CONFIG_DIR="$PLUGIN_HOME/.claude"
+  fi
+  [ -n "$PLUGIN_CONFIG_DIR" ] && PLUGIN_ROOT="$PLUGIN_CONFIG_DIR/plugins"
 fi
-if [ -z "$PLUGIN_CONFIG_DIR" ]; then
+if [ -z "$PLUGIN_ROOT" ]; then
   PLUGIN_RECORD_STATE="unrecognised"
-  log_error "no CLAUDE_CONFIG_DIR, HOME or USERPROFILE — plugin install record unlocatable, plugin keys fall back to flags-file semantics"
+  log_error "no CLAUDE_CODE_PLUGIN_CACHE_DIR, CLAUDE_CONFIG_DIR, HOME or USERPROFILE — plugin install record unlocatable, plugin keys fall back to flags-file semantics"
 else
   if command -v cygpath >/dev/null 2>&1; then
-    PLUGIN_CONFIG_DIR=$(cygpath -u "$PLUGIN_CONFIG_DIR" 2>/dev/null || echo "$PLUGIN_CONFIG_DIR")
+    PLUGIN_ROOT=$(cygpath -u "$PLUGIN_ROOT" 2>/dev/null || echo "$PLUGIN_ROOT")
   fi
-  PLUGIN_RECORD="$PLUGIN_CONFIG_DIR/plugins/installed_plugins.json"
+  PLUGIN_RECORD="$PLUGIN_ROOT/installed_plugins.json"
   if [ -f "$PLUGIN_RECORD" ]; then
     # A v2 record is {"version": 2, "plugins": {"<id>": [ ... ]}}.
     if [ "$(jq -r '.version // empty' "$PLUGIN_RECORD" 2>/dev/null)" = "2" ] \
@@ -218,9 +221,9 @@ ENABLED_IDS=$(jq -r '.enabledPlugins | keys[]' "$DIR/.claude/settings.json" 2>/d
 # Cache layout: cache/<marketplace>/<name>/<version>/.
 plugin_cached() {
   local d
-  [ -n "$PLUGIN_CONFIG_DIR" ] || return 1
+  [ -n "$PLUGIN_ROOT" ] || return 1
   case "$1" in *@*) ;; *) return 1 ;; esac
-  for d in "$PLUGIN_CONFIG_DIR/plugins/cache/${1#*@}/${1%%@*}"/*/; do
+  for d in "$PLUGIN_ROOT/cache/${1#*@}/${1%%@*}"/*/; do
     [ -d "$d" ] || continue
     [ -n "$(ls -A "$d" 2>/dev/null)" ] && return 0
   done
