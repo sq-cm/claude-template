@@ -187,6 +187,18 @@ c 2 Read '{"file_path":"big.bin"}'
 c 0 Read '{"file_path":"missing.txt"}'
 c 0 Grep '{"pattern":"x","path":"over-limit.txt"}'
 
+# A tr that prints nothing and fails must block an ordinary path (fail
+# closed), with jq still reachable so the primary path runs.
+mkdir -p "$T/notr"
+printf '#!/bin/sh\nexit 1\n' > "$T/notr/tr" && chmod +x "$T/notr/tr"
+[ "$(PATH="$T/notr:$PATH" command -v tr)" = "$T/notr/tr" ] || { echo "Could not shim tr on PATH."; exit 2; }
+c 0 Read '{"file_path":"notes.md"}'
+event Read '{"file_path":"notes.md"}' | env PATH="$T/notr:$PATH" "$BASH_BIN" "$HOOK" >/dev/null 2>&1
+check 2 "failing tr: Read notes.md" "$?"
+c 0 Bash '{"command":"ls"}'
+event Bash '{"command":"ls"}' | env PATH="$T/notr:$PATH" "$BASH_BIN" "$HOOK" >/dev/null 2>&1
+check 2 "failing tr: Bash ls" "$?"
+
 n 2 Read '{"file_path":".env"}'
 n 2 Read '{"file_path":"/repo/.env"}'
 n 2 Grep '{"pattern":"KEY","path":".env"}'

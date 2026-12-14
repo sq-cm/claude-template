@@ -120,5 +120,5 @@ done < <(git ls-files --others --exclude-standard -z)
 if [ "$kept_count" -eq 0 ]; then
     echo "git-dfs-guard: removed $junk_count junk refs, $twin_count twin duplicates"
 else
-    echo "git-dfs-guard: removed $junk_count junk refs (kept $kept_count that differ from their twin), $twin_count twin duplicates"
+    echo "git-dfs-guard: removed $junk_count junk refs, $twin_count twin duplicates; kept $kept_count that differ"
 fi
