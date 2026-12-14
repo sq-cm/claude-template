@@ -6,6 +6,7 @@ This log tracks the **template itself** — structural changes clones inherit on
 
 ## 2026-12-14
 
+- fix(scripts): four safety fixes (plan 232a). The Google Drive duplicate cleaner now deletes a " 2"-style copy only when it matches the original; a copy that differs is kept and named so you can choose. The commit hook blocks edits to the shared starter files in `Workspace/`. When `jq` is missing, the secrets read-guard now blocks any mention of a secrets file instead of a few fixed shapes. A new validator check keeps the fake keys in the redaction test fake, and `SETUP.md` lists the read-guard's known gaps (#462).
 - chore(memory): the humaniser memory note loses its origin story, and the header comment in `Vault/Memory/context.example.md` shrinks to three lines that point at the Memory Protocol SOP. No behaviour change; the comment was already stripped at load (#461).
 
 ## 2026-12-11
