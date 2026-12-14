@@ -209,6 +209,80 @@ c 0 Read '{"file_path":"C:\\proj\\.mcp.json.example"}'
 c 2 Read '{"file_path":".env.example::$DATA"}'
 c 2 Read '{"file_path":"c:.env.example"}'
 
+# A ripgrep -g glob that matches a file overrides gitignore and hidden
+# filtering, so any Grep glob whose plain ending fits a secrets file name
+# blocks: lists, braces, bare wildcards and partial endings. Backslashes are
+# doubled so jq parses the JSON.
+c 2 Grep '{"pattern":"KEY","glob":".env,*.md"}'
+c 2 Grep '{"pattern":"KEY","glob":".env *.md"}'
+c 2 Grep '{"pattern":"KEY","glob":"*.md, .env"}'
+c 2 Grep '{"pattern":"KEY","glob":"*.{env,md}"}'
+c 2 Grep '{"pattern":"KEY","glob":"{.env,x}"}'
+c 2 Grep '{"pattern":"KEY","glob":"*.{md,{env,txt}}"}'
+c 2 Grep '{"pattern":"KEY","glob":"*.{env"}'
+c 2 Grep '{"pattern":"KEY","glob":"*"}'
+c 2 Grep '{"pattern":"KEY","glob":".*"}'
+c 2 Grep '{"pattern":"KEY","glob":"*.*"}'
+c 2 Grep '{"pattern":"KEY","glob":"**/*"}'
+c 2 Grep '{"pattern":"KEY","glob":"*env"}'
+c 2 Grep '{"pattern":"KEY","glob":".en?"}'
+c 2 Grep '{"pattern":"KEY","glob":".e[n]v"}'
+c 2 Grep '{"pattern":"KEY","glob":"*.local"}'
+c 2 Grep '{"pattern":"KEY","glob":".envr?"}'
+c 2 Grep '{"pattern":"KEY","glob":"*.json"}'
+c 2 Grep '{"pattern":"KEY","glob":"**/.env"}'
+c 2 Grep '{"pattern":"KEY","glob":"*.ENV"}'
+c 2 Grep '{"pattern":"KEY","glob":".e\\nv"}'
+c 2 Grep '{"pattern":"KEY","glob":".[!e]nv"}'
+c 2 Grep '{"pattern":"KEY","glob":".en[v,]"}'
+c 2 Grep '{"pattern":"KEY","glob":".en[v ]"}'
+c 2 Grep '{"pattern":"KEY","glob":".en[v{]"}'
+c 2 Grep '{"pattern":"KEY","glob":"*.development.local"}'
+c 2 Grep '{"pattern":"KEY","glob":"src/**"}'
+c 2 Grep '{"pattern":"KEY","glob":"*v"}'
+c 2 Grep '{"pattern":"KEY","glob":"x .env-prod"}'
+c 2 Grep '{"pattern":"KEY","glob":"{a,b}{a,b}{a,b}{a,b}{a,b}{a,b}{a,b}.md"}'
+c 0 Grep '{"pattern":"KEY","glob":"{a,b}{a,b}{a,b}{a,b}{a,b}{a,b}.md"}'
+c 0 Grep '{"pattern":"KEY","glob":"*.md"}'
+c 0 Grep '{"pattern":"KEY","glob":"**/*.md"}'
+c 0 Grep '{"pattern":"KEY","glob":"**/*.ts"}'
+c 0 Grep '{"pattern":"KEY","glob":"*.{ts,tsx}"}'
+c 0 Grep '{"pattern":"KEY","glob":"!*.md"}'
+c 0 Grep '{"pattern":"KEY","glob":".env.example"}'
+c 0 Grep '{"pattern":"KEY","glob":"*.example"}'
+c 0 Grep '{"pattern":"KEY","glob":"src/**/*.js"}'
+c 0 Grep '{"pattern":"KEY","glob":"package.json"}'
+c 0 Grep '{"pattern":"KEY","glob":"src/*/foo.md"}'
+c 0 Grep '{"pattern":"KEY","glob":""}'
+c 0 Grep '{"pattern":"KEY"}'
+# Braces next to an escape or a class can hide a `}` or `{` from the expander,
+# and the Grep tool may split on more than ASCII whitespace, so both block.
+c 2 Grep '{"pattern":"KEY","glob":"{.env,a\\}b\\{d}"}'
+c 2 Grep '{"pattern":"KEY","glob":"{.env,a[}]b[{]d}"}'
+c 2 Grep '{"pattern":"KEY","glob":".env x"}'
+c 2 Grep '{"pattern":"KEY","glob":"*.md\t*.ts"}'
+c 2 Grep '{"pattern":"KEY","glob":".e*"}'
+c 2 Grep '{"pattern":"KEY","glob":"src/tsconfig*.json"}'
+# A piece starting with a literal character other than `.` can't match a
+# candidate (all start with `.`), so the suffix rule doesn't apply.
+c 0 Grep '{"pattern":"KEY","glob":"tsconfig*.json"}'
+c 0 Grep '{"pattern":"KEY","glob":"Dockerfile*"}'
+c 0 Grep '{"pattern":"KEY","glob":"package*.json"}'
+c 0 Grep '{"pattern":"KEY","glob":"src/**/"}'
+c 2 Grep '{"pattern":"KEY","glob":".env{x,}"}'
+# A comma or space inside a class would be split mid-class, and on Windows
+# `\` may be a separator, so `src\*` can reach src/.env.
+c 2 Grep '{"pattern":"KEY","glob":"[.,x]env"}'
+c 2 Grep '{"pattern":"KEY","glob":"[. x]env"}'
+c 2 Grep '{"pattern":"KEY","glob":"[.,!x]env"}'
+c 2 Grep '{"pattern":"KEY","glob":"src\\*"}'
+# Pins: blocked before the plain-endings rule too.
+c 2 Grep '{"pattern":"KEY","glob":"*.env"}'
+c 2 Grep '{"pattern":"KEY","glob":".env.*"}'
+c 2 Grep '{"pattern":"KEY","glob":".mcp.json*"}'
+# The Glob tool branch is unchanged: its pattern is not a ripgrep -g glob.
+c 0 Glob '{"pattern":"**/*"}'
+
 c 0 Write '{"file_path":".env","content":"x"}'
 
 yes x | head -1000 > at-limit.txt
