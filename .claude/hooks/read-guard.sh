@@ -53,8 +53,17 @@ classify_path() {
     # loop would iterate real filenames instead of the path's own components.
     _oldifs=$IFS
     set -f
-    IFS='/'
+    # NTFS "name::$DATA" / "name:stream" opens that file's stream, so ":" counts
+    # as a separator: https://learn.microsoft.com/en-us/windows/win32/fileio/file-streams
+    IFS='/:'
     for _c in $_p; do
+        while :; do
+            case "$_c" in
+                *[[:space:]]) _c=${_c%?} ;;
+                *.) _c=${_c%?} ;;
+                *) break ;;
+            esac
+        done
         case "$_c" in
             .env|.envrc|.envrc[.*_-]*|.env[.*_-]*)     IFS=$_oldifs; set +f; printf 'env'; return 0 ;;
             .mcp.json|.mcp.json[.*]*) IFS=$_oldifs; set +f; printf 'mcp'; return 0 ;;

@@ -184,6 +184,31 @@ c 0 Read '{"file_path":"."}'
 c 0 Read '{"file_path":".."}'
 c 0 Read '{"file_path":"foo/.."}'
 
+# NTFS opens a file's stream through "name::$DATA" or "name:stream", so these
+# reach the real file. Backslashes are doubled so jq parses the JSON. The Bash
+# case is a pin: the tokeniser already splits on ":".
+c 2 Read '{"file_path":".env::$DATA"}'
+c 2 Read '{"file_path":"sub/.env::$DATA"}'
+c 2 Read '{"file_path":".ENV::$data"}'
+c 2 Read '{"file_path":".env:foo"}'
+c 2 Read '{"file_path":".env ::$DATA"}'
+c 2 Read '{"file_path":".env.::$DATA"}'
+c 2 Read '{"file_path":".mcp.json::$DATA"}'
+c 2 Read '{"file_path":"c:.env"}'
+c 2 Read '{"file_path":"C:\\proj\\.env::$DATA"}'
+c 2 Grep '{"pattern":"KEY","path":"sub/.env::$DATA"}'
+c 2 Grep '{"pattern":"KEY","glob":"*.env::$DATA"}'
+c 2 Bash '{"command":"cat .env::$DATA"}'
+c 0 Read '{"file_path":".env.example"}'
+c 0 Read '{"file_path":"c:/proj/readme.md"}'
+c 0 Read '{"file_path":"notes:draft.md"}'
+c 0 Read '{"file_path":"C:\\proj\\.env.example"}'
+c 0 Read '{"file_path":"C:\\proj\\.mcp.json.example"}'
+# Accepted fail-closed: the .example exemption checks the untrimmed base name,
+# so a stream on .env.example, or a drive-relative c:.env.example, blocks too.
+c 2 Read '{"file_path":".env.example::$DATA"}'
+c 2 Read '{"file_path":"c:.env.example"}'
+
 c 0 Write '{"file_path":".env","content":"x"}'
 
 yes x | head -1000 > at-limit.txt
