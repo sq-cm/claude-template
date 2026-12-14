@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# MUST always exit 0 (non-zero blocks the session).
+# MUST always exit 0: only exit 0 is success; any other code is a hook error
+# (the session still starts; code.claude.com/docs/en/hooks.md).
 
 set -u
 
@@ -121,13 +122,16 @@ else
   # about git or ssh waiting for input. A hook has no terminal, so a
   # credential prompt would sit until the hook's own timeout.
   # GIT_TERMINAL_PROMPT=0 makes git fail instead of asking, GCM_INTERACTIVE
-  # does the same for Git Credential Manager on Windows, and an empty
-  # GIT_ASKPASS stops git calling any askpass pop-up helper (GIT_ASKPASS,
-  # core.askPass or SSH_ASKPASS); saved-credential helpers still answer. For
+  # does the same for Git Credential Manager on Windows (`never` is GCM's
+  # legacy spelling, still accepted), and an empty GIT_ASKPASS stops git
+  # calling any askpass pop-up helper (GIT_ASKPASS, core.askPass or
+  # SSH_ASKPASS; this comes from git's prompt.c, not its docs);
+  # saved-credential helpers still answer. For
   # an SSH remote, BatchMode with a ConnectTimeout makes ssh fail instead of
   # prompting. The user's own ssh command (GIT_SSH_COMMAND, else
   # core.sshCommand) is kept and only extended. A plink or TortoisePlink
-  # command is left untouched because plink rejects OpenSSH -o options, and a
+  # command is left untouched because plink rejects OpenSSH -o options
+  # (plink(1) lists no -o), and a
   # user who sets only GIT_SSH keeps that program because GIT_SSH_COMMAND is
   # then not exported at all, since git would let it override GIT_SSH.
   FETCH_SSH="${GIT_SSH_COMMAND:-$(git config --get core.sshCommand 2>/dev/null || true)}"

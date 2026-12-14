@@ -1035,9 +1035,10 @@ echo ""
 
 # Root CLAUDE.md is a one-line `@Vault/Rules/all-agents.md` import; each
 # folder-tier CLAUDE.md is a one-line `@AGENTS.md` import, because Claude Code
-# only auto-reads AGENTS.md when no CLAUDE.md exists. Content drifting back into
-# a stub would be read by Claude Code but missed by every AGENTS.md-reading
-# check above (and by other agents).
+# only auto-reads AGENTS.md when no CLAUDE.md (or CLAUDE.local.md) exists in the
+# working directory or above (code.claude.com/docs/en/memory.md). Content
+# drifting back into a stub would be read by Claude Code but missed by every
+# AGENTS.md-reading check above (and by other agents).
 echo "--- Check 21: CLAUDE.md files are @AGENTS.md stubs ---"
 check21_pass=true
 check21_file_count=0
@@ -1091,7 +1092,7 @@ $check21_pass && pass "All $check21_file_count tracked CLAUDE.md stubs import th
 echo ""
 
 # Google Drive for desktop drops POSIX mode bits on any file it downloads from
-# another device, so a hook can land as -rw------- and git skips it with "hook
+# another device (not in Google's docs; observed in this vault), so a hook can land as -rw------- and git skips it with "hook
 # was ignored" — pre-commit's guard is then silently off. The session hook and
 # update.sh restore the bit; this check surfaces a clone where neither has run.
 # Skipped (plain note, never a warning) on Windows, which has no exec bit, and
@@ -1129,7 +1130,8 @@ echo ""
 # Claude Code installs each marketplace under its registered name, so a
 # mis-keyed entry has no directory at its settings key: a per-key lookup
 # would read it as "not installed" and pass. installLocation is never
-# read (backslashed on Windows).
+# read (backslashed on Windows). The file and its fields are documented
+# (code.claude.com/docs/en/plugins/loading.md); the keyed-by-name shape is observed.
 # Base dir: CLAUDE_CONFIG_DIR, else the user home Claude Code itself resolves.
 # On Windows that is USERPROFILE (Node's os.homedir()), not a custom Git Bash
 # HOME — reading HOME there would silently skip the check.
@@ -1179,7 +1181,9 @@ echo ""
 # bytes (Claude Code counts characters). The hook itself refuses anything over
 # 10,000 bytes, so this leaves headroom for the header line and for multi-byte
 # characters. No python3 → falls back to bytes (bytes ≥ characters, so the
-# fallback can only over-report, never miss).
+# fallback can only over-report, never miss). Claude Code caps hook stdout at
+# 10,000 characters and saves longer output to a file with a 2,000-character
+# preview (code.claude.com/docs/en/hooks.md).
 echo "--- Check 24: Orchestrator rules hook (AGENTS.md size, hook tracked and registered) ---"
 check24_pass=true
 CHECK24_AGENTS="$PROJECT_ROOT/AGENTS.md"
@@ -1230,8 +1234,9 @@ echo ""
 
 # Registration: PreCompact `auto` → precompact (a matcher-less entry would also block
 #       `manual`); UserPromptSubmit and PostToolUse `*` → inject; PostCompact,
-#       SessionStart `compact` and SessionEnd → clear (SessionStart without the
-#       `compact` matcher would clear on `resume`);
+#       SessionStart `compact` and SessionEnd → clear (the `compact` matcher is
+#       belt-and-braces: the clear script itself exits unless `source` is
+#       `compact`, so it never clears on `resume` or `fork`);
 echo "--- Check 25: 200k soft-limit hooks (tracked, registered) and auto-compact window ---"
 check25_pass=true
 CHECK25_REGS="PreCompact|auto|soft-limit-precompact.sh

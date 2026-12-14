@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Google-Drive (and similar DFS/cloud-sync) mounts duplicate files under a
 # " N" suffix (space + one or more digits) when two processes write the same
-# path concurrently, e.g. `advisor 2`, `.mcp 2.json`. Inside `.git/refs` these
+# path concurrently, e.g. `advisor 2`, `.mcp 2.json` (not in Google's docs;
+# observed in this vault). Inside `.git/refs` these
 # duplicates are invalid ref names (spaces are illegal), so `git fetch` aborts
 # with `fatal: bad object refs/remotes/origin/advisor 2/...`.
 

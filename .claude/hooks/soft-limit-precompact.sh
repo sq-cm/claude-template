@@ -23,7 +23,8 @@ MIN=$(int_or "${SOFT_LIMIT_BLOCK_MIN:-}" 180000)
 MAX=$(int_or "${SOFT_LIMIT_BLOCK_MAX:-}" 300000)
 
 # Last 500 lines bound the cost; this fires before every request past the threshold.
-# Synthetic messages (local refusals such as "Prompt is too long") carry zero usage: skip them.
+# Synthetic messages (local refusals such as "Prompt is too long") carry zero usage: skip them
+# (model "<synthetic>"; not in docs, observed on Claude Code 2.1.346).
 USED=$(tail -n 500 "$TP" 2>/dev/null | jq -R 'fromjson? | select(.type == "assistant" and (.message.usage | type) == "object" and .message.model != "<synthetic>")
   | .message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)' 2>/dev/null | tail -n 1 | tr -d '\r')
 case "$USED" in ''|*[!0-9]*) exit 0 ;; esac

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# SessionStart re-fires on startup/resume/clear/compact, so the rules survive /compact.
-# Must ALWAYS exit 0 — a failing SessionStart hook breaks session startup context loading.
+# SessionStart re-fires on startup/resume/clear/compact/fork, so the rules survive /compact.
+# Must ALWAYS exit 0 — only exit 0 is documented as success; any other code is
+# a hook error (code.claude.com/docs/en/hooks.md).
 
 set -u
 

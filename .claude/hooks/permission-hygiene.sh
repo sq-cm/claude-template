@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# MUST always exit 0 (non-zero blocks the session).
+# MUST always exit 0: only exit 0 is success; any other code is a hook error
+# (the session still starts; code.claude.com/docs/en/hooks.md).
 # SessionStart's non-JSON stdout becomes model context, so the only stdout is
 # one {"systemMessage": ...} object and everything else goes to /dev/null.
 # bash 3.2 safe (macOS): no mapfile, associative arrays or ${var,,}.
