@@ -88,6 +88,8 @@ Open `.env` and populate credentials for any services you'll use:
 
 Never commit `.env` to git.
 
+The hook `.claude/hooks/read-guard.sh` stops Claude reading `.env`, `.envrc` and `.mcp.json` when a tool names them in the usual ways. It's a speed bump and won't stop a determined bypass. These gaps are known and accepted: a file name built at run time (`cat .e''nv`), a recursive search that never names the file (`grep -r KEY .`), dotfile wildcards (`cat .*`), a wildcard inside a name (`.en*`), libraries that load `.env` themselves, a flag joined to the name (`-f.env`), `file://` URLs with a query string, PowerShell syntax, symlinks, and context-mode batch `commands` sent as objects (recheck this one after each context-mode upgrade). Keep real secrets out of the vault folder where you can.
+
 ---
 
 ## Step 2 — Confirm git hooks are active

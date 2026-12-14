@@ -10,16 +10,12 @@ if ! command -v jq >/dev/null 2>&1; then
     _RAW=${INPUT//.env.example$_Q/$_Q}
     _RAW=${_RAW//.mcp.json.example$_Q/$_Q}
     case "$_RAW" in
-        *'"path":"'*'.env"'*|*'"file_path":"'*'.env"'*|*'"glob":"'*'.env'*|*'"pattern":"'*'.env'*|\
-        *'"command":"'*'.env'*|*'"code":"'*'.env'*|*'"commands":['*'.env'*|*'"file":"'*'.env'*|*'"notebook_path":"'*'.env'*)
-            echo "BLOCKED: degraded no-jq check — raw tool input references a .env* path/glob/pattern; jq is unavailable so this is a conservative substring block rather than the primary parser-based check. (.env.example is the readable exception.)" >&2
+        *.[Ee][Nn][Vv]|*.[Ee][Nn][Vv][![:alnum:]]*|*.[Ee][Nn][Vv][Rr][Cc]*)
+            echo "BLOCKED: degraded no-jq check — raw tool input mentions .env or .envrc anywhere; jq is unavailable so this is a conservative substring block rather than the primary parser-based check. (.env.example is the readable exception.)" >&2
             exit 2
             ;;
-    esac
-    case "$_RAW" in
-        *'"path":"'*'.mcp.json"'*|*'"file_path":"'*'.mcp.json"'*|*'"glob":"'*'.mcp.json'*|*'"pattern":"'*'.mcp.json'*|\
-        *'"command":"'*'.mcp.json'*|*'"code":"'*'.mcp.json'*|*'"commands":['*'.mcp.json'*|*'"file":"'*'.mcp.json'*|*'"notebook_path":"'*'.mcp.json'*)
-            echo "BLOCKED: degraded no-jq check — raw tool input references .mcp.json; jq is unavailable so this is a conservative substring block rather than the primary parser-based check. (.mcp.json.example is the readable exception.)" >&2
+        *.[Mm][Cc][Pp].[Jj][Ss][Oo][Nn]*)
+            echo "BLOCKED: degraded no-jq check — raw tool input mentions .mcp.json anywhere; jq is unavailable so this is a conservative substring block rather than the primary parser-based check. (.mcp.json.example is the readable exception.)" >&2
             exit 2
             ;;
     esac

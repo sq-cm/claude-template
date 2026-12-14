@@ -16,6 +16,10 @@ if [ -z "$STAGED" ]; then
 fi
 
 VIOLATIONS=$(echo "$STAGED" | grep -vE '^Workspace/' || true)
+SEEDS=$(git -c core.quotePath=false diff --cached --name-only --no-renames --diff-filter=MTD -- Workspace/)
+if [ -n "$SEEDS" ]; then
+  VIOLATIONS=$(printf '%s\n%s\n' "$VIOLATIONS" "$SEEDS" | sed '/^$/d')
+fi
 
 if [ -n "$VIOLATIONS" ]; then
   echo ""
@@ -24,6 +28,7 @@ if [ -n "$VIOLATIONS" ]; then
   echo "    You're trying to commit files outside the teammate-editable zone"
   echo "    (Workspace/). The template flows one direction:"
   echo "    upstream → your clone. Local edits to template files stay local."
+  echo "    Shared starter files in Workspace/ are maintainer-only."
   echo ""
   echo "    Files in this commit that are not allowed:"
   echo "$VIOLATIONS" | sed 's/^/      - /'

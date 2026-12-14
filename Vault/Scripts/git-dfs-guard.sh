@@ -106,6 +106,11 @@ while IFS= read -r -d '' rel; do
         fi
 
         if [ -f "$twin_path" ]; then
+            if ! identical "$rel" "$twin_path"; then
+                echo "git-dfs-guard: kept $rel — differs from $twin_path; compare the two, keep the right one and delete the other"
+                kept_count=$((kept_count + 1))
+                continue
+            fi
             rm -f -- "$rel"
             twin_count=$((twin_count + 1))
         fi
