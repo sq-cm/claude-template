@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Must ALWAYS exit 0 — a failing SessionStart hook breaks session startup context loading.
+# Must ALWAYS exit 0 — only exit 0 is documented as success; any other code is
+# a hook error (code.claude.com/docs/en/hooks.md).
 
 set -u
 

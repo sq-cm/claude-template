@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Never on `resume`: a resumed session still carries its full context, so the
-# flag must survive.
+# Never on `resume` or `fork`: a resumed session still carries its full context
+# (a fork copies the history), so the flag must survive.
 # Sub-agents (`agent_id` present) → exit 0. Bash 3.2 / Git Bash safe.
 
 INPUT=$(cat 2>/dev/null) || exit 0

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# MUST always exit 0 (non-zero blocks the session).
+# MUST always exit 0: only exit 0 is success; any other code is a hook error
+# (the session still starts; code.claude.com/docs/en/hooks.md).
 
 set -u
 
@@ -152,7 +153,7 @@ EOF2
     LINE="$NAME $VER → newer upstream commit"
   else
     # Versioned: plugin.json wins over the marketplace entry when both set a
-    # version, so read it first and fall back to the entry.
+    # version (plugins/loading.md), so read it first and fall back to the entry.
     UP=""
     if [ "$KIND" = path ]; then
       PJ="${SRC:+$SRC/}.claude-plugin/plugin.json"

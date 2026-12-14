@@ -112,6 +112,8 @@ fi
 # injected as a "user" message — a skill body, a sub-agent report — not
 # something the human typed. isCompactSummary entries are the auto-compaction
 # summary Claude Code injects as a "user" message, not human text.
+# The transcript entry format is internal and undocumented; these fields are
+# observed on Claude Code 2.1.346.
 last_user_text() {
   jq -c '
     select(.type == "user") |

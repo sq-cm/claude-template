@@ -76,13 +76,14 @@ fi
 # The fetch also refuses to prompt, because /update is run by the agent
 # without a terminal as well as by the hook. GIT_TERMINAL_PROMPT=0
 # makes git fail instead of asking, GCM_INTERACTIVE does the same for Git
-# Credential Manager on Windows, and an empty GIT_ASKPASS stops git calling
-# any askpass pop-up helper (GIT_ASKPASS, core.askPass or SSH_ASKPASS); saved-
-# credential helpers still answer. For an SSH remote, BatchMode with a
+# Credential Manager on Windows (`never` is GCM's legacy spelling, still
+# accepted), and an empty GIT_ASKPASS stops git calling any askpass pop-up
+# helper (GIT_ASKPASS, core.askPass or SSH_ASKPASS; this comes from git's
+# prompt.c, not its docs); saved-credential helpers still answer. For an SSH remote, BatchMode with a
 # ConnectTimeout makes ssh fail instead of prompting. The user's own ssh
 # command (GIT_SSH_COMMAND, else core.sshCommand) is kept and only extended.
 # A plink or TortoisePlink command is left untouched because plink rejects
-# OpenSSH -o options, and a user who sets only GIT_SSH keeps that program
+# OpenSSH -o options (plink(1) lists no -o), and a user who sets only GIT_SSH keeps that program
 # because GIT_SSH_COMMAND is then not exported at all, since git would let it
 # override GIT_SSH.
 FETCH_SSH="${GIT_SSH_COMMAND:-$(git config --get core.sshCommand 2>/dev/null || true)}"
@@ -176,7 +177,7 @@ fi
 # Unattended only: skip the checkout. The exit-10 guard near the top already
 # proved HEAD is on local/main, and nothing between there and here moves
 # HEAD — so the checkout is redundant, and worse, it acquires index.lock
-# even when HEAD is already on the target branch. With index.lock held by a
+# even when HEAD is already on the target branch (tested, git 2.54). With index.lock held by a
 # concurrent process, that redundant acquisition is what previously made
 # this run die here (fail 1) with main already fast-forwarded above and no
 # rollback. Interactive mode keeps the checkout unchanged: a person may be

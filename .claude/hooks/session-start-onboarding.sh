@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# MUST always exit 0 (non-zero blocks the session).
+# MUST always exit 0: only exit 0 is success; any other code is a hook error
+# (the session still starts; code.claude.com/docs/en/hooks.md).
 
 set -u
 
@@ -46,8 +47,8 @@ log_error() {
 }
 
 # Google Drive for desktop drops POSIX mode bits on any file it downloads
-# from another device, so git skips a hook that lands as -rw------- with
-# "hook was ignored".
+# from another device (not in Google's docs; observed in this vault), so git
+# skips a hook that lands as -rw------- with "hook was ignored".
 TIER1_HOOKS="absent"
 if [ -f "$DIR/AGENTS.md" ] && [ -d "$DIR/.githooks" ]; then
   for h in "$DIR/.githooks/pre-commit" "$DIR/.githooks/pre-push"; do
@@ -180,9 +181,11 @@ fi
 PLUGIN_RECORD_STATE="absent"
 INSTALLED_IDS=""
 # CLAUDE_CONFIG_DIR moves Claude Code's whole config
-# tree, plugins/ included, so when it is set it wins outright and neither HOME
-# nor USERPROFILE is consulted at all. Otherwise the config dir is
+# tree, plugins/ included (env-vars.md), so when it is set it wins outright and
+# neither HOME nor USERPROFILE is consulted at all. Otherwise the config dir is
 # $HOME/.claude, with USERPROFILE as the Windows fallback.
+# CLAUDE_CODE_PLUGIN_CACHE_DIR can move plugins/ on its own; this check does
+# not follow it.
 PLUGIN_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-}"
 if [ -z "$PLUGIN_CONFIG_DIR" ]; then
   PLUGIN_HOME="${HOME:-${USERPROFILE:-}}"
@@ -310,7 +313,7 @@ done
 if [ "$all_complete" = "true" ]; then emit_silent; fi
 
 # Plugins are never an agent step: auto mode blocks `claude plugin install`
-# through Bash and the agent cannot run /plugin.
+# through Bash (not in docs) and the agent cannot run /plugin.
 PLUGIN_LINE=""
 if [ -n "$missing_plugins" ]; then
   n=0

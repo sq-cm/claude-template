@@ -22,10 +22,12 @@ if ! command -v jq >/dev/null 2>&1; then
     exit 0
 fi
 
-# Windows silently strips trailing whitespace when resolving a path
-# component, so a Read of ".env " (trailing space) reaches the real .env
-# file even though the literal string doesn't match. Trim trailing
-# whitespace before classifying so the check sees what the filesystem sees.
+# Windows silently strips trailing spaces and periods when resolving a path
+# component (learn.microsoft.com, file path formats), so a Read of ".env "
+# (trailing space) reaches the real .env file even though the literal string
+# doesn't match. Trailing whitespace is trimmed here before classifying, and
+# an ending of periods only is caught by the `.env[.*_-]*` patterns. A mixed
+# ending such as ".env ." is not caught yet (known gap).
 classify_path() {
     _p=$(printf '%s' "${1:-}" | tr '\\' '/' | tr '[:upper:]' '[:lower:]')
     # Fail closed: non-empty input that lowercases to nothing means tr failed,

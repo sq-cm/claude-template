@@ -33,6 +33,8 @@ if (Number.isNaN(MIN_SIZE) || MIN_SIZE < 0) {
 
 // Claude Code stores transcripts under ~/.claude/projects/<slug>/ where <slug>
 // is the project path with every non-alphanumeric character replaced by '-'.
+// Names over 200 characters are truncated with a hash of the full path appended
+// (sessions.md); this lookup does not handle that case.
 const slug = PROJECT_DIR.replace(/[^a-zA-Z0-9]/g, '-');
 const convoDir = path.join(os.homedir(), '.claude', 'projects', slug);
 if (!fs.existsSync(convoDir)) {
@@ -146,7 +148,7 @@ for (const s of sessions) {
     } catch {
       continue;
     }
-    if (o.isSidechain === true) continue; // subagent chatter, not the main conversation
+    if (o.isSidechain === true) continue; // subagent chatter, not the main conversation (not in docs; observed)
     if (o.type === 'user') {
       if (o.isMeta) continue;
       const c = o.message?.content;
@@ -199,7 +201,8 @@ const MIN_EXTRACTED = 500;
 const sparse = extracted.filter((a) => a.body.length < MIN_EXTRACTED).map((a) => a.session.id);
 const substantive = extracted.filter((a) => a.body.length >= MIN_EXTRACTED);
 
-// Session forks and resumes duplicate whole histories into new .jsonl files.
+// /branch and --fork-session copy the history up to the fork point into a new
+// .jsonl (sessions.md); a plain resume keeps writing to the same file.
 const dropped = [];
 const kept = substantive.filter((a, ai) => {
   const dup = substantive.some((b, bi) => {
