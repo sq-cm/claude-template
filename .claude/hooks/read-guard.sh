@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Exit 2 blocks the tool call and feeds stderr back to Claude as guidance.
+# Bash access is checked by name, so a shell wildcard such as `cat .e?v` or `rg -g '*' --hidden` is not caught.
 
 LIMIT=1000
 
@@ -108,6 +109,112 @@ classify_command() {
     return 0
 }
 
+# ripgrep -g overrides gitignore and hidden filtering, so a glob is blocked when it would match a secrets file name.
+# Match-everything globs (`*`, `src/**`) are blocked by design; leave the glob out instead.
+# Rule: after brace expansion and splitting on commas and whitespace, a piece's
+# plain ending (text after its last wildcard character) must not end a
+# candidate name. Gap that remains: a backup such as .env.bak is reachable
+# through `*.bak`.
+classify_grep_glob() {
+    [ -n "${1:-}" ] || return 0
+    _gg_r=$(classify_path "$1" glob)
+    if [ -n "$_gg_r" ]; then printf '%s' "$_gg_r"; return 0; fi
+    _gg_lc=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+    # Fail closed, as in classify_path: an empty tr result means tr failed.
+    if [ -z "$_gg_lc" ]; then printf 'env'; return 0; fi
+    # Any byte outside printable ASCII blocks, tab and newline included: the
+    # Grep tool may split on Unicode whitespace. Newline maps to \001 first so
+    # command substitution can't strip it.
+    _gg_bad=$(printf '%s' "$1" | LC_ALL=C tr '\n' '\001' | LC_ALL=C tr -d '\040-\176') || { printf 'env'; return 0; }
+    if [ -n "$_gg_bad" ]; then printf 'env'; return 0; fi
+    _gg_lb='{'
+    _gg_rb='}'
+    _gg_wc='[]*?[{}\\]'
+    # An escape or a class can hide a brace from the expander below
+    # (`{.env,a\}b\{d}`), so braces next to either block.
+    case "$_gg_lc" in
+        *"$_gg_lb"*|*"$_gg_rb"*)
+            case "$_gg_lc" in *'\'*|*'['*) printf 'env'; return 0 ;; esac
+            ;;
+    esac
+    # A comma or space inside a class (`[.,x]env`) would be split mid-class
+    # below, so a class next to either blocks.
+    case "$_gg_lc" in
+        *'['*)
+            case "$_gg_lc" in *,*|*[[:space:]]*) printf 'env'; return 0 ;; esac
+            ;;
+    esac
+    # Expand braces innermost-first: the text before the first `}` holds the
+    # innermost `{`. Queue entries still holding braces; collect finished ones.
+    _gg_queue=("$_gg_lc")
+    _gg_alts=()
+    while [ "${#_gg_queue[@]}" -gt 0 ]; do
+        _gg_s=${_gg_queue[${#_gg_queue[@]}-1]}
+        unset "_gg_queue[${#_gg_queue[@]}-1]"
+        case "$_gg_s" in
+            *"$_gg_lb"*|*"$_gg_rb"*) ;;
+            *) _gg_alts[${#_gg_alts[@]}]=$_gg_s; continue ;;
+        esac
+        _gg_pre=${_gg_s%%"$_gg_rb"*}
+        _gg_head=${_gg_pre%"$_gg_lb"*}
+        # No `}`, or no `{` before the first `}`: unbalanced, so block.
+        if [ "$_gg_pre" = "$_gg_s" ] || [ "$_gg_head" = "$_gg_pre" ]; then printf 'env'; return 0; fi
+        _gg_body=${_gg_pre##*"$_gg_lb"}
+        _gg_tail=${_gg_s#*"$_gg_rb"}
+        # Split by hand, not IFS, so an empty alternative (`{a,}`) survives.
+        while :; do
+            _gg_part=${_gg_body%%,*}
+            _gg_queue[${#_gg_queue[@]}]=$_gg_head$_gg_part$_gg_tail
+            [ "$_gg_part" = "$_gg_body" ] && break
+            _gg_body=${_gg_body#*,}
+        done
+        if [ $(( ${#_gg_queue[@]} + ${#_gg_alts[@]} )) -gt 64 ]; then printf 'env'; return 0; fi
+    done
+    _gg_oldifs=$IFS
+    IFS=$', \t\n\r\v\f'
+    # set -f: the split must not glob a piece such as `*.md` against the working directory.
+    set -f
+    for _gg_a in "${_gg_alts[@]}"; do
+        for _gg_p in $_gg_a; do
+            case "$_gg_p" in '!'*) continue ;; esac
+            _gg_r=$(classify_path "$_gg_p" glob)
+            if [ -n "$_gg_r" ]; then IFS=$_gg_oldifs; set +f; printf '%s' "$_gg_r"; return 0; fi
+            # Every candidate starts with `.`, so a piece with no `/` that
+            # starts with any other literal character can't match one. A `\`
+            # may be a separator on Windows, so such a piece never qualifies.
+            case "$_gg_p" in
+                */*|*'\'*|.*|$_gg_wc*) ;;
+                *) continue ;;
+            esac
+            case "$_gg_p" in
+                *$_gg_wc*)
+                    _gg_suf=${_gg_p##*$_gg_wc}
+                    case "$_gg_suf" in
+                        */*) _gg_suf=${_gg_suf##*/}; _gg_exact=1 ;;
+                        '') IFS=$_gg_oldifs; set +f; printf 'env'; return 0 ;;
+                        *) _gg_exact=0 ;;
+                    esac
+                    ;;
+                *) _gg_suf=${_gg_p##*/}; _gg_exact=1 ;;
+            esac
+            for _gg_cand in .env .envrc .env.local .env.development .env.production .env.staging .env.test \
+                .env.development.local .env.production.local .env.staging.local .env.test.local .mcp.json; do
+                if [ "$_gg_exact" = 1 ]; then
+                    [ "$_gg_cand" = "$_gg_suf" ] || continue
+                else
+                    case "$_gg_cand" in *"$_gg_suf") ;; *) continue ;; esac
+                fi
+                IFS=$_gg_oldifs; set +f
+                case "$_gg_cand" in .mcp.json) printf 'mcp' ;; *) printf 'env' ;; esac
+                return 0
+            done
+        done
+    done
+    IFS=$_gg_oldifs
+    set +f
+    return 0
+}
+
 TOOL_NAME=$(printf '%s' "$INPUT" | jq -r '.tool_name // empty' 2>/dev/null)
 
 if [ "$TOOL_NAME" = "Grep" ]; then
@@ -117,9 +224,9 @@ if [ "$TOOL_NAME" = "Grep" ]; then
         env) echo "BLOCKED: Grep path '$GREP_PATH' matches .env material — secrets must not be searched this way. (.env.example is the readable exception.)" >&2; exit 2 ;;
         mcp) echo "BLOCKED: Grep path '$GREP_PATH' matches .mcp.json — may hold inline MCP server secrets. (.mcp.json.example is the readable exception.)" >&2; exit 2 ;;
     esac
-    case "$(classify_path "$GREP_GLOB" glob)" in
-        env) echo "BLOCKED: Grep glob '$GREP_GLOB' matches .env material — secrets must not be searched this way. (.env.example is the readable exception.)" >&2; exit 2 ;;
-        mcp) echo "BLOCKED: Grep glob '$GREP_GLOB' matches .mcp.json — may hold inline MCP server secrets. (.mcp.json.example is the readable exception.)" >&2; exit 2 ;;
+    case "$(classify_grep_glob "$GREP_GLOB")" in
+        env) echo "BLOCKED: Grep glob '$GREP_GLOB' matches .env material — secrets must not be searched this way. Narrow the glob (for example src/**/*.ts), use the path field, or omit the glob. (.env.example is the readable exception.)" >&2; exit 2 ;;
+        mcp) echo "BLOCKED: Grep glob '$GREP_GLOB' matches .mcp.json — may hold inline MCP server secrets. Narrow the glob (for example src/**/*.ts), use the path field, or omit the glob. (.mcp.json.example is the readable exception.)" >&2; exit 2 ;;
     esac
     exit 0
 fi
