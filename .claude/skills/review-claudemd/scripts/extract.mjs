@@ -33,13 +33,22 @@ if (Number.isNaN(MIN_SIZE) || MIN_SIZE < 0) {
 
 // Claude Code stores transcripts under ~/.claude/projects/<slug>/ where <slug>
 // is the project path with every non-alphanumeric character replaced by '-'.
+// A non-empty CLAUDE_CONFIG_DIR replaces ~/.claude. A non-empty
+// CLAUDE_CODE_PROJECT_DIR_NAME names the folder under projects/ in place of the
+// slug, honoured only alongside CLAUDE_CONFIG_DIR (env-vars.md); when
+// that folder is missing, the slug lookup below runs as usual.
 // Names over 200 characters are truncated with a hash of the full path appended
 // (sessions.md). The hash rule is undocumented, so when the exact name is missing
 // this lookup scans for folders sharing the slug's first 100 characters (half the
 // documented cutoff, so the match does not hinge on its exact value) and keeps the
 // one whose transcript records a "cwd" equal to PROJECT_DIR.
 const slug = PROJECT_DIR.replace(/[^a-zA-Z0-9]/g, '-');
-const projectsDir = path.join(os.homedir(), '.claude', 'projects');
+const configDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+const projectsDir = path.join(configDir, 'projects');
+const namedDir =
+  process.env.CLAUDE_CONFIG_DIR && process.env.CLAUDE_CODE_PROJECT_DIR_NAME
+    ? path.join(projectsDir, process.env.CLAUDE_CODE_PROJECT_DIR_NAME)
+    : null;
 const PREFIX_LEN = 100;
 // First string "cwd" in a transcript, read line by line in chunks so a large
 // file is not loaded whole; null when no line has one.
@@ -77,7 +86,7 @@ function transcriptCwd(dir) {
   }
   return null;
 }
-let convoDir = path.join(projectsDir, slug);
+let convoDir = namedDir && fs.existsSync(namedDir) ? namedDir : path.join(projectsDir, slug);
 if (!fs.existsSync(convoDir) && slug.length > PREFIX_LEN && fs.existsSync(projectsDir)) {
   const match = fs
     .readdirSync(projectsDir)
