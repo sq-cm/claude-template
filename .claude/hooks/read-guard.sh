@@ -28,6 +28,9 @@ fi
 # whitespace before classifying so the check sees what the filesystem sees.
 classify_path() {
     _p=$(printf '%s' "${1:-}" | tr '\\' '/' | tr '[:upper:]' '[:lower:]')
+    # Fail closed: non-empty input that lowercases to nothing means tr failed,
+    # so the path can't be classified. Every caller blocks on `env`.
+    if [ -n "${1:-}" ] && [ -z "$_p" ]; then printf 'env'; return 0; fi
     while :; do
         case "$_p" in
             *[[:space:]]) _p=${_p%?} ;;
@@ -64,6 +67,8 @@ classify_path() {
 
 classify_command() {
     _cc_lc=$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]')
+    # Fail closed, as in classify_path: an empty tr result means tr failed.
+    if [ -n "${1:-}" ] && [ -z "$_cc_lc" ]; then printf 'env'; return 0; fi
     case "$_cc_lc" in
         *.env*|*.mcp.json*) ;;
         *) return 0 ;;

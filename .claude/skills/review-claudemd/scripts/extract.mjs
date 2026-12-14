@@ -12,6 +12,8 @@ function argVal(name, fallback) {
 const OUT = argVal('--out');
 const COUNT = parseInt(argVal('--count', '20'), 10);
 const MIN_SIZE = parseInt(argVal('--min-size', '20480'), 10);
+// Transcripts are read whole into memory; skip any larger than this.
+const MAX_SIZE = 200 * 1024 * 1024;
 const SINCE = argVal('--since', null);
 const EXCLUDED_SESSION_ID = argVal('--exclude', null);
 const PROJECT_DIR = path.resolve(argVal('--project-dir', process.cwd()));
@@ -54,6 +56,11 @@ const sessions = fs
   .filter((s) => s.id !== EXCLUDED_SESSION_ID)
   .filter((s) => s.size >= MIN_SIZE)
   .filter((s) => (sinceMs ? s.mtimeMs >= sinceMs : true))
+  .filter((s) => {
+    if (s.size <= MAX_SIZE) return true;
+    console.error(`skipping ${s.file}: ${(s.size / 1024 / 1024).toFixed(1)} MB exceeds the ${MAX_SIZE / 1024 / 1024} MB limit`);
+    return false;
+  })
   .sort((a, b) => b.mtimeMs - a.mtimeMs)
   .slice(0, COUNT);
 

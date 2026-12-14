@@ -52,7 +52,8 @@ check "identical twin: file deleted" '[ ! -e "$D/a 2.md" ] && [ -f "$D/a.md" ]'
 echo edited > "$D/b 2.md"
 run
 expect "different twin: kept line names the fix" 0 "git-dfs-guard: kept b 2.md — differs from b.md; compare the two, keep the right one and delete the other"
-expect "different twin: summary counts it as kept" 0 "(kept 1 that differ from their twin), 0 twin duplicates"
+expect "different twin: summary counts it as kept" 0 "removed 0 junk refs, 0 twin duplicates; kept 1 that differ"
+check "different twin: output does not end with the clean-case string" 'case "$OUT" in *"removed 0 junk refs, 0 twin duplicates") false ;; *) true ;; esac'
 check "different twin: both files still there" '[ "$(cat "$D/b 2.md")" = edited ] && [ "$(cat "$D/b.md")" = original ]'
 
 if [ "$failures" -gt 0 ]; then

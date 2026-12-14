@@ -1285,26 +1285,91 @@ echo ""
 # from recursing.
 echo "--- Check 26: Regression tests in Vault/Scripts/tests/ pass ---"
 if [ -n "${VALIDATE_RUNNING_TESTS:-}" ]; then
-    pass "Check 26 skipped — already running inside a regression test"
+    warn "Check 26 skipped — already running inside a regression test"
 else
     export VALIDATE_RUNNING_TESTS=1
     check26_pass=true
     check26_count=0
+    check26_warns=0
+    # Output goes to a temp file, not $( ): command substitution waits on every
+    # process holding the pipe, so an orphaned child would hang the validator.
+    check26_out=$(mktemp "${TMPDIR:-/tmp}/validate-check26.XXXXXX") || check26_out=""
+    [ -n "$check26_out" ] || { fail "could not create a temp file for regression test output"; check26_pass=false; }
+    # The test runs in its own process group, so Ctrl-C no longer reaches it.
+    # Kill the group and remove the temp file before exiting.
+    check26_pid=""
+    trap '[ -n "$check26_pid" ] && kill -KILL -- "-$check26_pid" 2>/dev/null; [ -n "$check26_out" ] && rm -f "$check26_out"; exit 130' INT TERM
     for check26_test in "$PROJECT_ROOT"/Vault/Scripts/tests/*.sh; do
+        [ -n "$check26_out" ] || break
         if [ ! -f "$check26_test" ]; then
             fail "no regression tests found in Vault/Scripts/tests/"
             check26_pass=false
             break
         fi
         check26_count=$((check26_count + 1))
-        if ! check26_out=$( (cd "$PROJECT_ROOT" && bash "$check26_test") 2>&1 ); then
-            check26_last=$(printf '%s\n' "$check26_out" | sed '/^[[:space:]]*$/d' | tail -n 1)
-            fail "${check26_test#"$PROJECT_ROOT"/} failed: ${check26_last:-no output}"
+        check26_name=${check26_test#"$PROJECT_ROOT"/}
+        # A syntax error also exits 2, which below means "could not run".
+        # Catch it first so a broken test still FAILs.
+        if ! bash -n "$check26_test" 2>"$check26_out"; then
+            check26_last=$(sed '/^[[:space:]]*$/d' "$check26_out" | tail -n 1)
+            fail "$check26_name has a syntax error: ${check26_last:-no output}"
+            check26_pass=false
+            continue
+        fi
+        # Job control gives the test its own process group, so a timeout can
+        # kill the test and everything it started. GIT_* is unset so a
+        # pre-commit hook's GIT_DIR / GIT_INDEX_FILE can't leak into tests.
+        set -m
+        (
+            for check26_var in $(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/\1/p'); do
+                unset "$check26_var"
+            done
+            cd "$PROJECT_ROOT" || exit 2
+            exec bash "$check26_test"
+        ) >"$check26_out" 2>&1 </dev/null &
+        check26_pid=$!
+        set +m
+        check26_waited=0
+        while kill -0 "$check26_pid" 2>/dev/null && [ "$check26_waited" -lt 120 ]; do
+            sleep 1
+            check26_waited=$((check26_waited + 1))
+        done
+        if kill -0 "$check26_pid" 2>/dev/null; then
+            # The group redirect also silences bash's "Terminated" job notice.
+            {
+                kill -TERM -- "-$check26_pid"
+                sleep 2
+                kill -KILL -- "-$check26_pid"
+                wait "$check26_pid"
+            } 2>/dev/null
+            check26_pid=""
+            fail "$check26_name timed out after 120 s"
+            check26_pass=false
+            continue
+        fi
+        wait "$check26_pid" 2>/dev/null
+        check26_rc=$?
+        check26_pid=""
+        [ "$check26_rc" -eq 0 ] && continue
+        check26_last=$(sed '/^[[:space:]]*$/d' "$check26_out" | tail -n 1)
+        if [ "$check26_rc" -eq 2 ]; then
+            warn "$check26_name could not run: ${check26_last:-no output}"
+            check26_warns=$((check26_warns + 1))
+        else
+            fail "$check26_name failed: ${check26_last:-no output}"
             check26_pass=false
         fi
     done
+    trap - INT TERM
+    [ -n "$check26_out" ] && rm -f "$check26_out"
     unset VALIDATE_RUNNING_TESTS
-    $check26_pass && pass "All $check26_count regression test(s) pass"
+    if $check26_pass; then
+        if [ "$check26_warns" -eq 0 ]; then
+            pass "All $check26_count regression test(s) pass"
+        else
+            pass "$((check26_count - check26_warns)) of $check26_count regression test(s) run and pass; $check26_warns could not run (see WARN above)"
+        fi
+    fi
 fi
 echo ""
 

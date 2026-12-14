@@ -57,18 +57,28 @@ stamp_state() {
   {
     printf 'last_check=%s\n' "$NOW_EPOCH"
     printf 'last_seen_origin=%s\n' "${1:-}"
+    if [ -n "${2:-}" ]; then printf 'retry_after=%s\n' "$2"; fi
   } > "$STATE_FILE" 2>/dev/null || true
 }
+
+PREV_ORIGIN=""
 
 if [ -f "$STATE_FILE" ]; then
   LAST_CHECK="$(sed -n 's/^last_check=//p' "$STATE_FILE" 2>/dev/null | head -1)"
   LAST_CHECK="${LAST_CHECK%$'\r'}"
   case "$LAST_CHECK" in ''|*[!0-9]*) LAST_CHECK=0 ;; esac
+  # retry_after is written only after a failed check; update.sh writes just
+  # the two keys above, so an absent or non-numeric value means 24 h.
+  RETRY_AFTER="$(sed -n 's/^retry_after=//p' "$STATE_FILE" 2>/dev/null | head -1)"
+  RETRY_AFTER="${RETRY_AFTER%$'\r'}"
+  case "$RETRY_AFTER" in ''|*[!0-9]*) RETRY_AFTER=86400 ;; esac
+  PREV_ORIGIN="$(sed -n 's/^last_seen_origin=//p' "$STATE_FILE" 2>/dev/null | head -1)"
+  PREV_ORIGIN="${PREV_ORIGIN%$'\r'}"
   NOW_EPOCH="$(date +%s 2>/dev/null || echo 0)"
   # A leading-zero value (e.g. 08) passes the digit guard above but $(( ))
   # reads it as octal — 08/09 abort bash 3.2 outright. Force base 10.
   ELAPSED=$((NOW_EPOCH - 10#$LAST_CHECK))
-  if [ "$LAST_CHECK" -gt 0 ] && [ "$ELAPSED" -lt 86400 ]; then
+  if [ "$LAST_CHECK" -gt 0 ] && [ "$ELAPSED" -lt "$((10#$RETRY_AFTER))" ]; then
     emit_silent
   fi
 fi
@@ -79,10 +89,13 @@ if ! command -v jq >/dev/null 2>&1; then
   emit_silent
 fi
 
-stamp_state ""
+# Pre-stamp a 1 h retry before the fetch, so a hung or failed fetch is
+# retried after an hour rather than every session or only after 24 h.
+stamp_state "$PREV_ORIGIN" 3600
 
 TEMPLATE_CTX=""
 ORIGIN_SHA=""
+FETCH_RESULT="skipped"
 
 if [ "${CLAUDE_TEMPLATE_MAINTAINER:-}" = "1" ]; then
   :
@@ -98,7 +111,7 @@ else
   if [ -f "Vault/Scripts/git-dfs-guard.sh" ]; then
     DFS_OUT="$(bash Vault/Scripts/git-dfs-guard.sh 2>&1)"
     case "$DFS_OUT" in
-      *"removed 0 junk refs, 0 twin duplicates"*) : ;;
+      *"removed 0 junk refs, 0 twin duplicates") : ;;
       *) [ -n "$DFS_OUT" ] && log_error "git-dfs-guard: $DFS_OUT" ;;
     esac
   fi
@@ -128,8 +141,10 @@ else
     GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never GIT_ASKPASS= \
       git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 fetch --quiet origin >/dev/null 2>&1
   ); then
+    FETCH_RESULT="failed"
     log_error "update-check fetch failed (offline or unreachable origin)"
   else
+    FETCH_RESULT="ok"
     ORIGIN_SHA="$(git rev-parse origin/main 2>/dev/null || echo "")"
 
     BEHIND="$(git rev-list --count main..origin/main 2>/dev/null)"
@@ -185,7 +200,12 @@ $(fence_data "TEMPLATE UPDATE — update.sh result (exit $UPDATE_RC)" "$UPDATE_O
   fi
 fi
 
-stamp_state "$ORIGIN_SHA"
+# A failed fetch keeps the 1 h pre-stamp; a skipped check keeps the previous
+# origin with the normal 24 h window.
+case "$FETCH_RESULT" in
+  ok)      stamp_state "$ORIGIN_SHA" ;;
+  skipped) stamp_state "$PREV_ORIGIN" ;;
+esac
 
 if [ -z "$TEMPLATE_CTX" ]; then
   emit_silent
