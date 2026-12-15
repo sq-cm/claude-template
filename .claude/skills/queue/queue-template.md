@@ -68,4 +68,4 @@ A STOP condition, a refusal, a premise that fails the re-test, or a decision onl
 
 Every row is `DONE`: close the mirror list if there is one, tell the user the queue is finished with one line per part (PR number or output), show the lines in `Vault/Logs/problems.md` that carry this file's name (or say there were none), delete this file, and don't launch anything.
 
-Any row that is not `DONE` means the queue is not empty: step 1's stop applies, so keep this file and the mirror open.
+Any row that is not `DONE` means the queue is not empty: go back to step 1, and keep this file and the mirror open.

@@ -44,6 +44,8 @@ def line_starting(body, prefix):
 PICK_NEW = "Find the first row in the table whose status is not `DONE`"
 PICK_OLD = "Take the first row in the table whose status is `TODO`"
 LEADING_WORD = "A status is the first word of its cell"
+STOP_ALL = "Anything else (`BLOCKED`, or a status you don't recognise) \u2192 stop here"
+STOP_BLOCKED_ONLY = "`BLOCKED` \u2192 stop here"
 EMPTY_NEW = "Every row is `DONE`:"
 EMPTY_OLD = "No row is `TODO`:"
 NOT_DONE_BRANCH = "Any row that is not `DONE`"
@@ -57,6 +59,7 @@ def policy(text):
     return {
         "pick": "first-not-done" if PICK_NEW in pick else ("first-todo" if PICK_OLD in pick else "unknown"),
         "leading_word": LEADING_WORD in pick,
+        "stop": "any-other-status" if STOP_ALL in pick else ("blocked-only" if STOP_BLOCKED_ONLY in pick else "unknown"),
         "delete": "all-done" if empty.startswith(EMPTY_NEW) else ("no-todo" if empty.startswith(EMPTY_OLD) else "unknown"),
     }
 
@@ -71,28 +74,36 @@ def statuses(table, leading_word):
 
 
 def decide(table, pol):
-    """What a session does with this table under pol: (action, row number, file deleted)."""
+    """What step 1 does with this table under pol: (action, row number)."""
     rows = statuses(table, pol["leading_word"])
     if pol["pick"] == "first-not-done":
-        open_rows = [i for i, s in enumerate(rows) if s != "DONE"]
-        if not open_rows:
-            action, row = "empty", None
-        elif rows[open_rows[0]] == "TODO":
-            action, row = "run", open_rows[0] + 1
-        else:
-            action, row = "stop", open_rows[0] + 1
-    elif pol["pick"] == "first-todo":
-        todo = [i for i, s in enumerate(rows) if s == "TODO"]
-        action, row = ("run", todo[0] + 1) if todo else ("empty", None)
-    else:
-        return ("unknown", None, False)
-    if action != "empty":
-        return (action, row, False)
+        for i, status in enumerate(rows):
+            if status == "DONE":
+                continue
+            if status == "TODO":
+                return ("run", i + 1)
+            if pol["stop"] == "any-other-status":
+                return ("stop", i + 1)
+            if pol["stop"] == "blocked-only":
+                if status == "BLOCKED":
+                    return ("stop", i + 1)
+                continue  # a status the wording does not cover is passed over
+            return ("unknown", None)
+        return ("empty", None)
+    if pol["pick"] == "first-todo":
+        todo = [i for i, status in enumerate(rows) if status == "TODO"]
+        return ("run", todo[0] + 1) if todo else ("empty", None)
+    return ("unknown", None)
+
+
+def deletes(table, pol):
+    """Whether Queue empty, as worded, deletes the queue file for this table."""
+    rows = statuses(table, pol["leading_word"])
     if pol["delete"] == "all-done":
-        return (action, row, all(s == "DONE" for s in rows))
+        return all(status == "DONE" for status in rows)
     if pol["delete"] == "no-todo":
-        return (action, row, True)
-    return (action, row, False)
+        return "TODO" not in rows
+    return None
 
 
 HEAD = "| # | Part | Status |\n| :- | :- | :- |\n"
@@ -102,18 +113,18 @@ def table(*cells):
     return HEAD + "".join("| %d | part %d | %s |\n" % (i + 1, i + 1, c) for i, c in enumerate(cells))
 
 
-# (name, table, expected (action, row, file deleted))
+# (name, table, expected step-1 result (action, row), expected "file deleted")
 SCENARIOS = [
-    ("todo-after-blocked-is-not-picked", table("DONE", "BLOCKED", "TODO"), ("stop", 2, False)),
-    ("earlier-rows-all-done-advances", table("DONE", "DONE", "TODO"), ("run", 3, False)),
-    ("all-blocked-keeps-file-and-launches-nothing", table("BLOCKED", "BLOCKED"), ("stop", 1, False)),
-    ("partly-blocked-with-no-todo-keeps-file", table("DONE", "BLOCKED"), ("stop", 2, False)),
-    ("all-done-is-the-only-deletion", table("DONE", "DONE"), ("empty", None, True)),
+    ("todo-after-blocked-is-not-picked", table("DONE", "BLOCKED", "TODO"), ("stop", 2), False),
+    ("earlier-rows-all-done-advances", table("DONE", "DONE", "TODO"), ("run", 3), False),
+    ("all-blocked-keeps-file-and-launches-nothing", table("BLOCKED", "BLOCKED"), ("stop", 1), False),
+    ("partly-blocked-with-no-todo-keeps-file", table("DONE", "BLOCKED"), ("stop", 2), False),
+    ("all-done-is-the-only-deletion", table("DONE", "DONE"), ("empty", None), True),
     ("status-is-the-leading-word-of-a-live-cell",
-     table("DONE 15/12/2026 — 243 PR #474 `ac6af63`. None blocked.", "TODO"), ("run", 2, False)),
+     table("DONE 15/12/2026 — 243 PR #474 `ac6af63`. None blocked.", "TODO"), ("run", 2), False),
     ("dated-blocked-cell-stops",
-     table("DONE 15/12/2026 — PR #1", "BLOCKED 15/12/2026 — waiting on a ruling", "TODO"), ("stop", 2, False)),
-    ("unrecognised-status-fails-closed", table("DONE", "IN PROGRESS", "TODO"), ("stop", 2, False)),
+     table("DONE 15/12/2026 — PR #1", "BLOCKED 15/12/2026 — waiting on a ruling", "TODO"), ("stop", 2), False),
+    ("unrecognised-status-fails-closed", table("DONE", "IN PROGRESS", "TODO"), ("stop", 2), False),
 ]
 
 
@@ -145,6 +156,7 @@ def failures(text):
     # Pick your part: wording.
     check("pick-first-row-not-done", PICK_NEW in pick and PICK_OLD not in pick)
     check("pick-status-is-leading-word", LEADING_WORD in pick)
+    check("pick-any-other-status-stops", STOP_ALL in pick)
     check("pick-stop-reports-row-and-reason", "tell the user which row it is and its reason" in pick)
     check("pick-stop-changes-no-row", "change no row" in pick)
     check("pick-stop-keeps-file-and-mirror", "keep this file and the mirror" in pick)
@@ -184,8 +196,9 @@ def failures(text):
 
     # The rules as worded, run over synthetic queue tables.
     pol = policy(text)
-    for name, tbl, expected in SCENARIOS:
+    for name, tbl, expected, deleted in SCENARIOS:
         check("table-" + name, decide(tbl, pol) == expected)
+        check("delete-" + name, deletes(tbl, pol) is deleted)
     return out
 
 
@@ -231,9 +244,13 @@ def old_queue_empty(text):
 mutations = [
     ("first-TODO selection restored", "table-todo-after-blocked-is-not-picked",
      sub_line(template, "1. **Pick your part.**", OLD_PICK)),
-    ("no-TODO deletion restored", "table-all-blocked-keeps-file-and-launches-nothing",
-     old_queue_empty(sub_line(template, "1. **Pick your part.**", OLD_PICK) or "")),
-    ("Queue empty reverted on its own", "empty-only-when-every-row-done", old_queue_empty(template)),
+    ("no-TODO deletion restored", "delete-all-blocked-keeps-file-and-launches-nothing",
+     old_queue_empty(template)),
+    ("no-TODO deletion restored (wording)", "empty-only-when-every-row-done", old_queue_empty(template)),
+    ("only BLOCKED stops, other statuses passed over", "table-unrecognised-status-fails-closed",
+     swap(template, STOP_ALL, STOP_BLOCKED_ONLY)),
+    ("stop rule removed from the pick step", "pick-any-other-status-stops",
+     swap(template, STOP_ALL, "Anything else \u2192 use your judgement")),
     ("mirror closed while a row is not DONE", "empty-not-done-branch-keeps-file-and-mirror",
      swap(template, "keep this file and the mirror open.", "close the mirror list and keep this file.")),
     ("deletion moved out of the all-DONE branch", "empty-all-done-closes-mirror-finishes-deletes",
