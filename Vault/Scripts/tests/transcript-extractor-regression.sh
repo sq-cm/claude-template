@@ -43,8 +43,8 @@ newcase() {
   S="$C/projects/$(printf '%s' "$D" | sed 's/[^a-zA-Z0-9]/-/g')"
   mkdir -p "$D" "$S"
 }
-# session <id>: reads the session body (JS using the helpers above) on stdin.
-session() { cat "$T/builder.js" - | node - "$S/$1.jsonl" "$D" || bad "$1" "fixture builder failed"; }
+# session <id> [first cwd [later cwd]]: reads the session body (JS using the helpers above) on stdin.
+session() { cat "$T/builder.js" - | node - "$S/$1.jsonl" "${2-$D}" "${3-}" || bad "$1" "fixture builder failed"; }
 
 # extract <label> <expected sessions>: an empty or partial extraction must not pass.
 extract() {
@@ -204,6 +204,170 @@ line "survives: Read" 'TOOL: Read — /tmp/notes.md'
 line "survives: questions" 'TOOL: AskUserQuestion — Ship it? | When?'
 line "survives: answer" 'USER (answer): Ship it on Tuesday'
 line "survives: text pairs" 'USER: Usage {"tokenCount": "1234 5678", "nextPageToken": "page two of nine", "title": "Reset the password"}'
+
+# Project identity (plan 252). A transcript counts only when its own first recorded
+# cwd is the project. Excluded fixtures carry the stem in their id, their text and,
+# where no path may be printed, their folder name.
+
+# seed <id> <MMDD> <first cwd> [later cwd]: dated 2026; an empty cwd is left out.
+seed() {
+  session "$1" "$3" "${4-$3}" <<'JS'
+user(`Body of ${process.argv[2]} in ${process.argv[3]}`);
+rows.forEach((r, i) => { r.cwd = process.argv[i ? 4 : 3] || undefined; });
+JS
+  touch -t "2026${2}1200" "$S/$1.jsonl"
+}
+# grow <id> <MMDD>: extends the file to 201 MB without using disk space.
+grow() {
+  node -e 'require("fs").truncateSync(process.argv[1], 201 * 1024 * 1024)' "$S/$1.jsonl"
+  touch -t "2026${2}1200" "$S/$1.jsonl"
+}
+
+# run <label> <expected exit> [extractor args]: TXT becomes stdout, stderr and the output folder.
+run() {
+  local label=$1 want=$2 code
+  shift 2
+  rm -rf "$O"
+  (cd "$D" && CLAUDE_CONFIG_DIR="$C" node "$EXTRACTOR" --out "$O" "$@" --min-size 0) > "$T/stdout" 2> "$T/stderr"; code=$?
+  if [ "$code" -eq "$want" ]; then ok "$label: exit $want"; else bad "$label" "extractor exited $code, want $want"; fi
+  TXT=$({ cat "$T/stdout" "$T/stderr"; ls "$O"; cat "$O"/*; } 2>/dev/null)
+  lacks "$label: no excluded id or text" "$STEM"
+  lacks "$label: no foreign path" "$FOREIGN"
+}
+# field <expression over the manifest m>
+field() { node -p "const m = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')); $1" "$T/stdout" 2>/dev/null; }
+# pick <label> <expected ids, newest first> <expected exclusions> [extractor args]
+pick() {
+  local label=$1 ids=$2 count=$3 got
+  shift 3
+  run "$label" 0 "$@"
+  got=$(field 'm.files.map((f) => f.session).join(" ")')
+  if [ "$got" = "$ids" ]; then ok "$label: kept $ids"; else bad "$label" "kept '$got', want '$ids'"; fi
+  got=$(field 'm.excludedOtherProject')
+  if [ "$got" = "$count" ]; then ok "$label: $count excluded"; else bad "$label" "excludedOtherProject '$got', want '$count'"; fi
+}
+# refuse <label> <expected exclusions> [extractor args]: nothing left that belongs to the project.
+refuse() {
+  local label=$1 count=$2
+  shift 2
+  run "$label" 1 "$@"
+  line "$label: message with the count" "error: no transcript confirmed as this project's matched the filters; excluded $count whose first recorded cwd is another folder, missing or unreadable"
+  if [ -s "$T/stdout" ] || [ -e "$O" ]; then bad "$label" "wrote a manifest or an output folder"; else ok "$label: nothing written"; fi
+}
+
+# (h) Two projects with one slug. The excluded files are newer than the genuine one.
+newcase same.slug
+FOREIGN="$T/same-slug/project"
+seed own 0101 "$D"
+seed "${STEM}foreign" 0201 "$FOREIGN"
+seed "${STEM}nocwd" 0301 ""
+pick "same slug, --count 1" "own" 2 --count 1
+pick "same slug" "own" 2
+
+# (i) Only the first recorded cwd decides, and it must be absolute.
+newcase first.cwd
+FOREIGN="$T/first-cwd/project"
+seed own 0101 "$D"
+seed own-moved 0102 "$D" "$D/sub"
+seed own-left 0103 "$D" "$T/elsewhere"
+seed own-slash 0104 "$D/"
+pick "first cwd is the project" "own-slash own-left own-moved own" 0
+seed "${STEM}foreign-first" 0201 "$FOREIGN" "$D"
+seed "${STEM}sub-first" 0202 "$D/sub" "$D"
+seed "${STEM}relative" 0203 "."
+session "${STEM}number" <<'JS'
+rows[0].cwd = 42;
+user(`Body of ${process.argv[2]}`);
+JS
+pick "first cwd is not the project" "own-slash own-left own-moved own" 4
+
+# (j) Nothing in the folder belongs to the project.
+newcase all.foreign
+FOREIGN="$T/all-foreign/project"
+seed "${STEM}foreign" 0201 "$FOREIGN"
+seed "${STEM}nocwd" 0202 ""
+seed "${STEM}relative" 0203 "."
+refuse "all invalid" 3
+
+# (k) CLAUDE_CODE_PROJECT_DIR_NAME. The slug folder holds a genuine file that must not be used.
+newcase named.dir
+FOREIGN="$T/named-dir/project"
+seed own-slug 0401 "$D"
+S="$C/projects/shared"; mkdir "$S"
+seed "${STEM}foreign" 0201 "$FOREIGN"
+seed "${STEM}nocwd" 0301 ""
+export CLAUDE_CODE_PROJECT_DIR_NAME=shared
+refuse "named folder, all foreign" 2
+seed own-named 0101 "$D"
+pick "named folder, --count 1" "own-named" 2 --count 1
+unset CLAUDE_CODE_PROJECT_DIR_NAME
+
+# (l) Long names. Foreign entries sit on both sides of the genuine one, so either
+# directory order meets a foreign file, and a foreign folder, first.
+LONG=$(printf '%0100d' 0 | tr 0 y)
+newcase "long.$LONG"
+FOREIGN="$T/long-$LONG/project"
+EXACT="$S"; rmdir "$EXACT"
+PREFIX="$C/projects/$(basename "$EXACT" | cut -c1-100)"
+for n in 1 9; do S="$PREFIX-$n-$STEM"; mkdir "$S"; seed "${STEM}only" 0201 "$FOREIGN"; done
+run "long name, foreign folders only" 1
+line "long name, foreign folders only: not found" "error: transcript directory not found: $EXACT"
+S="$PREFIX-5-own"; mkdir "$S"
+seed "a-$STEM" 0202 "$FOREIGN"
+seed m-own 0101 "$D"
+seed "z-$STEM" 0203 "$FOREIGN"
+pick "long name, --count 1" "m-own" 2 --count 1
+S="$EXACT"; mkdir "$S"
+seed "${STEM}exact" 0204 "$FOREIGN"
+refuse "long name, exact folder all foreign" 1
+
+# (m) The other filters still work, and run before the exclusion count.
+newcase other.filters
+FOREIGN="$T/other-filters/project"
+seed own-old 0101 "$D"
+seed "${STEM}old" 0102 "$FOREIGN"
+seed own-mid 0301 "$D"
+seed own-new 0302 "$D"
+seed "${STEM}new" 0303 "$FOREIGN"
+pick "--exclude own" "own-mid own-old" 2 --exclude own-new
+pick "--exclude foreign" "own-new own-mid own-old" 1 --exclude "${STEM}new"
+pick "--since" "own-new own-mid" 1 --since 2026-02-01
+printf '%30000s\n' '' >> "$S/own-mid.jsonl"
+pick "--min-size" "own-mid" 0 --min-size 20480
+run "filters match nothing" 1 --min-size 99999
+line "filters match nothing: message" "error: no sessions matched the filters"
+
+# (n) The 200 MB limit. A foreign file is dropped before its path can be printed.
+newcase big.files
+FOREIGN="$T/big-files/project"
+seed own 0101 "$D"
+seed "${STEM}big" 0201 "$FOREIGN"; grow "${STEM}big" 0201
+pick "oversized foreign file" "own" 1 --count 1
+seed own-big 0202 "$D"; grow own-big 0202
+pick "oversized own file" "own" 1 --count 1
+line "oversized own file: message" "skipping $S/own-big.jsonl: 201.0 MB exceeds the 200 MB limit"
+
+# (o) Entries that cannot be read are skipped, not fatal.
+newcase un.readable
+FOREIGN="$T/un-readable/project"
+seed own 0101 "$D"
+ln -s "$T/missing" "$S/${STEM}dangling.jsonl"
+ln -s "${STEM}loop.jsonl" "$S/${STEM}loop.jsonl"
+mkdir "$S/${STEM}folder.jsonl"
+pick "unreadable entries" "own" 1
+
+# (p) A multi-byte character split across two 64 KB reads.
+newcase multi.byte
+FOREIGN="$T/multi-byte/project"
+D="$T/multi.byte/café"; S="$C/projects/shared"; mkdir "$D" "$S"
+session own <<'JS'
+rows.unshift({ pad: '' });
+const before = JSON.stringify(rows[0]).length + 1 + Buffer.from(JSON.stringify(rows[1])).indexOf('é');
+rows[0].pad = 'x'.repeat(64 * 1024 - 1 - before);
+JS
+export CLAUDE_CODE_PROJECT_DIR_NAME=shared
+pick "split character in cwd" "own" 0 --project-dir "$D"
+unset CLAUDE_CODE_PROJECT_DIR_NAME
 
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s))"; exit 1

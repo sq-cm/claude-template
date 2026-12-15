@@ -15,6 +15,7 @@ Write the aggregated report to `Vault/Plans/claudemd-review-YYYY-MM-DD.md` (crea
 - Sessions: [N] (most recent, ≥ [min-size] bytes, current session excluded[, since DD/MM/YYYY])
 - Fork/resume duplicates dropped at extraction: [N, from the manifest's `droppedForkDuplicates` — forks copy whole histories, so without this the same conversation would count as evidence more than once]
 - Sparse sessions skipped: [N, from `skippedSparse` — passed the raw size floor but extracted to < 500 chars of signal]
+- Transcripts excluded as not confirmed to be this project's: [N, from `excludedOtherProject` — first recorded cwd is another folder, missing or unreadable; two projects can share a transcript folder]
 - Span: [oldest session date] – [newest session date]
 - Extraction: [total raw MB] → [total extracted KB] across [N] files
 - Analysts dispatched: [N] batches
