@@ -21,8 +21,9 @@
 | Task handed to team member | @{ProjectManager} | Takes over pipeline ownership; tracks through to delivery |
 | Team member blocks or needs re-routing | @{ProjectManager} | Escalates to @{Orchestrator} — does NOT re-route directly |
 | Todo finishes or fails | @{ProjectManager} | Syncs todo status in `tracker.md` at the end of each plan step and on any failure ([Sub-Agent Architecture SOP](Sub-Agent%20Architecture%20SOP.md#breaking-work-into-todos)) |
-| Deliverable declared done by team member | @{ProjectManager} | Confirms Checkpoint B was run; closes the task |
-| Output handed back to user | @{Orchestrator} | Receives from @{ProjectManager}; announces completion to user |
+| Deliverable declared done by team member | @{ProjectManager} | Records the evidence against the final output: each checkpoint that applied ([Advisor Checkpoints SOP](Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint), any authorised exception, and a QA **PASS** where the QA Gate applies ([QA Gate SOP](QA%20Gate%20SOP.md) § When the QA Gate runs). Does not close the task. FLAGGED, BLOCKED or pending QA keeps it open for revision and re-review |
+| Output handed back to user | @{Orchestrator} | Receives from @{ProjectManager}; confirms the handoff actually happened, including the move to `03 Deliverables/` where the QA Gate SOP requires one; announces completion to user |
+| Handoff confirmed | @{ProjectManager} | Records closure in `tracker.md`; closes the task |
 
 ---
 
@@ -47,7 +48,7 @@
 
 1. **Scope creep** — team member is doing work outside what @{Orchestrator} routed
 2. **Stalled task** — no progress after a reasonable session window, no blocker surfaced
-3. **Handoff failure** — Checkpoint B not run before "done" declared
+3. **Handoff failure** — closure claimed without the evidence the task required (an applicable checkpoint, an authorised exception or a required QA PASS), or the handoff itself failed. A checkpoint that did not apply is not a failure, and QA that is pending, FLAGGED or BLOCKED keeps the task open without escalating
 4. **Capacity signal** — team member flags they cannot complete the task as routed
 
 @{Orchestrator} resolves all escalations. @{ProjectManager} documents the escalation as a session note in `Vault/Memory/Sessions/` for `/memory-reconcile` to fold into `context.md` — never a direct edit of `context.md` or `MEMORY.md` (see the [Memory Protocol SOP](Memory%20Protocol%20SOP.md)).
