@@ -349,7 +349,7 @@ TRIGGER_NEW = "closure claimed without the evidence the task required"
 TRIGGER_FAILED = "or the handoff itself failed"
 TRIGGER_OLD = "Checkpoint B not run before"
 NOT_A_FAILURE = "A checkpoint that did not apply is not a failure"
-NO_ESCALATION = "keeps the task open without escalating"
+NO_ESCALATION = "alone keeps the task open without escalating"
 
 
 def policy(text):
@@ -463,12 +463,16 @@ def failures(text):
     check("readiness-flagged-blocked-pending-stay-open", STAYS_OPEN in declared[2])
     check("readiness-links-advisor-checkpoints-sop",
           "(Advisor%20Checkpoints%20SOP.md)" in declared[2])
+    check("readiness-cites-eligibility-and-exceptions",
+          "\u00a7 When to run a checkpoint and \u00a7 The two checkpoints" in declared[2])
     check("readiness-links-qa-gate-sop", "(QA%20Gate%20SOP.md)" in declared[2])
 
     # Handoff: the Orchestrator confirms it happened and still announces.
     check("handoff-owner-is-orchestrator", handed[1] == "@{Orchestrator}")
     check("handoff-confirmed-by-orchestrator", HANDOFF in handed[2])
     check("handoff-names-deliverables-move", "`03 Deliverables/`" in handed[2])
+    check("handoff-links-qa-gate-verdicts",
+          "(QA%20Gate%20SOP.md) \u00a7 Verdicts allows only on a PASS" in handed[2])
     check("handoff-still-announces-completion", "announces completion to user" in handed[2])
     check("handoff-row-writes-no-tracker", "tracker.md" not in handed[2])
 
@@ -522,6 +526,20 @@ def sub_line(text, prefix, new_line):
     return "\n".join(lines)
 
 
+def move_before(text, prefix, before_prefix):
+    """Move the one line that starts with prefix to just before the one that starts with before_prefix."""
+    lines = text.split("\n")
+    src = [i for i, line in enumerate(lines) if line.startswith(prefix)]
+    if len(src) != 1:
+        return None
+    moved = lines.pop(src[0])
+    dst = [i for i, line in enumerate(lines) if line.startswith(before_prefix)]
+    if len(dst) != 1:
+        return None
+    lines.insert(dst[0], moved)
+    return "\n".join(lines)
+
+
 OLD_DECLARED = ("| Deliverable declared done by team member | @{ProjectManager} | "
                 "Confirms Checkpoint B was run; closes the task |")
 OLD_TRIGGER = '3. **Handoff failure** — Checkpoint B not run before "done" declared'
@@ -557,6 +575,16 @@ mutations = [
      swap(sop, "(Advisor%20Checkpoints%20SOP.md)", "(#)")),
     ("QA Gate link removed", "readiness-links-qa-gate-sop",
      swap(sop, "[QA Gate SOP](QA%20Gate%20SOP.md) § When the QA Gate runs", "the QA rules")),
+    ("closure row moved ahead of the handoff", "closure-order-declared-handed-confirmed",
+     move_before(sop, "| " + CONFIRMED, "| " + HANDED)),
+    ("Orchestrator row made to write the tracker", "handoff-row-writes-no-tracker",
+     swap(sop, "announces completion to user |", "announces completion to user and updates `tracker.md` |")),
+    ("exceptions section dropped from the checkpoint citation", "readiness-cites-eligibility-and-exceptions",
+     swap(sop, " and \u00a7 The two checkpoints", "")),
+    ("Deliverables move no longer tied to a PASS", "handoff-links-qa-gate-verdicts",
+     swap(sop, "\u00a7 Verdicts allows only on a PASS", "\u00a7 Verdicts")),
+    ("pending QA no longer 'alone'", "trigger-open-work-does-not-escalate",
+     swap(sop, "BLOCKED alone keeps", "BLOCKED keeps")),
     ("Detailed Split heading missing", "heading-detailed-split",
      swap(sop, "\n## Detailed Split\n", "\n### Detailed Split\n")),
 ]
