@@ -108,9 +108,14 @@ The local files are git-ignored. Once the preflight passes, create them when abs
 
 **Move rows staged in the tracked file (teammate clone only).** If `git status --porcelain -- Resources/Git/IMPORT.md` prints anything, the user staged URLs in the old place:
 
-1. Read `git diff HEAD -- Resources/Git/IMPORT.md`. A staged row is an added (`+`) line that isn't blank and doesn't start with `#`. Everything else is header. The sample URLs inside the `<!-- … -->` block are never staged rows unless the diff shows the user added them.
-2. If the diff changes anything other than added URL lines and removed lines, show it to the user and ask before going on. If they say yes, move only the staged rows and restore the file; any other change is lost. If they say no, stop without changing anything. Sample URLs the user un-commented aren't added lines, so they never move: tell the user to copy the ones they want into `IMPORT.local.md`. A removed `<!--` or `-->` line counts as a change to ask about.
-3. Append the staged rows to `IMPORT.local.md` (create it first if absent). Never overwrite it, and skip a URL it already holds.
+1. Run the active-row block from Step 1 (`# import-active-rows:repos`) verbatim, as one Bash call, with `IMPORT_ROWS=staged` on the line before it. It takes the added-line numbers from the `+start,count` hunk headers of `git diff -U0 HEAD -- Resources/Git/IMPORT.md` and keeps only the lines that are active import rows (Step 1) in the working-tree file. It matches by line number, never by URL text, so the same URL added both inside and outside a comment resolves by line. It prints:
+   - `move <line>: <url>` for each staged row: an added line that is an active import row. Only these move;
+   - `keep <line>: inside a comment` or `keep <line>: not a standalone https:// line` for each other added line that holds a URL. These never move;
+   - `warning: line <n>: …` when a `<!--` is never closed.
+
+   A non-zero exit means the block failed: say so and stop. Then read `git diff HEAD -- Resources/Git/IMPORT.md` for the rest of the change. Everything other than the `move` lines is header or sample block.
+2. If the diff changes anything other than the `move` lines and removed lines, show it to the user and ask before going on. If they say yes, move only the staged rows and restore the file; any other change is lost. If they say no, stop without changing anything. If the block printed any `keep` line, list those line numbers and ask the user before restoring: restoring the file loses those URLs, so they should copy any they want into `IMPORT.local.md` first. If they say no, stop without changing anything. Sample URLs the user un-commented aren't added lines, so they never move: tell the user to copy the ones they want into `IMPORT.local.md`. A removed `<!--` or `-->` line counts as a change to ask about.
+3. Append the staged rows (the `move` URLs) to `IMPORT.local.md` (create it first if absent). Never overwrite it, and skip a URL it already holds.
 4. Re-read `IMPORT.local.md` and confirm every row landed. If any is missing, stop here and don't restore.
 5. Restore the tracked file from HEAD (not from the index, so a `git add`-ed copy is cleaned too):
 
@@ -122,9 +127,52 @@ The local files are git-ignored. Once the preflight passes, create them when abs
 
 ### 1. Read the queue
 
-Read the queue file from Step 0. Extract all GitHub URLs, one per line: take only lines that start with `https://`, and skip everything else (blank lines, comment lines starting with `#`, and any other line, which isn't a URL).
+Import only **active import rows**. This is the one definition Step 0 (moving staged rows), Step 1 (reading) and Step 3 (clearing) use:
 
-If the queue is empty or has no valid URLs, report "The import queue is empty — nothing to process." and stop.
+- Remove HTML comments first. Track `<!--` and `-->` across lines, several blocks and inline comments. An unclosed `<!--` hides everything after it.
+- A line that carries `<!--` or `-->` is never active, whatever else it holds.
+- Of what's left, take only lines that start with `https://` and hold nothing else (one URL, trailing spaces allowed). Skip everything else: blank lines, comment lines starting with `#`, prose, and every URL inside `<!-- … -->`, such as the 48 commented samples in `IMPORT.md`.
+
+The rule decides what is imported, moved and cleared, never what the Step 0 preflight scans: the preflight still checks every line, comments included, and runs first. Run this block only after the preflight exits 0. Run it verbatim from the vault root, as one Bash call, with `IMPORT_ROWS=queue` on the line before it. It reads the queue file from Step 0 itself and prints `<line>: <url>` for each active import row:
+
+```bash
+# import-active-rows:repos (run verbatim, do not edit)
+(
+d=Resources/Git
+case "${IMPORT_ROWS:-}" in
+  queue)
+    if [ "$(git remote get-url --push origin 2>/dev/null)" = "no_push" ]; then q=$d/IMPORT.local.md; else q=$d/IMPORT.md; fi
+    a="" ;;
+  staged)
+    q=$d/IMPORT.md
+    a=$(git diff --no-color --no-ext-diff -U0 --inter-hunk-context=0 HEAD -- "$q") || exit 3
+    a=$(printf '%s\n' "$a" | awk '/^@@ / { c = split($3, r, ","); n = c > 1 ? r[2] : 1; for (i = 0; i < n; i++) printf "%d ", substr(r[1], 2) + i }') || exit 3 ;;
+  *) echo "active rows: set IMPORT_ROWS to queue or staged" >&2; exit 3 ;;
+esac
+[ -f "$q" ] || exit 0
+awk -v mode="$IMPORT_ROWS" -v added="$a" '
+BEGIN { n = split(added, t, " "); for (i = 1; i <= n; i++) want[t[i]] = 1 }
+{
+  s = $0; hid = inc; delim = index(s, "<!--") > 0 || index(s, "-->") > 0
+  while (s != "") {
+    if (inc) { p = index(s, "-->"); if (!p) break; s = substr(s, p + 3); inc = 0 }
+    else { p = index(s, "<!--"); if (!p) break; s = substr(s, p + 4); inc = 1; open = FNR }
+  }
+  ok = !hid && !delim && $0 ~ /^https:\/\/[^ \t\r]+[ \t\r]*$/
+  url = $0; sub(/[ \t\r]+$/, "", url)
+  if (mode == "queue") { if (ok) print FNR ": " url; next }
+  if (!(FNR in want)) next
+  if (ok) print "move " FNR ": " url
+  else if (index($0, "://")) print "keep " FNR ": " (hid || delim ? "inside a comment" : "not a standalone https:// line")
+}
+END { if (inc) print "warning: line " open ": <!-- is never closed, so nothing after it is imported" > "/dev/stderr" }
+' "$q"
+)
+```
+
+Process exactly the URLs it printed, and keep their line numbers for Step 3. A `warning: line <n>: …` line means the `<!--` on line `<n>` is never closed: tell the user the line number, since nothing after it is imported, and go on. A non-zero exit means the block itself failed: say so and stop.
+
+If it printed no rows, report "The import queue is empty — nothing to process." and stop.
 
 ### 2. For each URL
 
@@ -199,7 +247,9 @@ The Step 0 preflight rejects credentialled URLs before any clone. As defence in 
 
 ### 3. Clear the queue
 
-After all URLs are processed (success or skipped), the command removes the URL lines it processed from the queue file from Step 0. Keep the header lines and, in `IMPORT.md`, the commented-out sample block (restore its `<!--` and `-->` markers if a run removed them). Don't empty the file. This signals the queue is consumed.
+After all URLs are processed (success or skipped), the command removes the URL lines it processed from the queue file from Step 0. Remove them by line number, using the line numbers Step 1's block printed, never by searching for the URL text: first check each of those lines still holds its URL (if one doesn't, the file changed during the run, so stop and tell the user), then delete them from the last line up. Every other line stays byte for byte: the header lines, blank lines and, in `IMPORT.md`, the commented-out sample block, including a commented copy of a URL that was also imported as an active row. Don't empty the file. This signals the queue is consumed.
+
+In `IMPORT.md`, keep the sample block's `<!--` and `-->` markers, and restore them if they are missing. If a maintainer un-commented samples (deleted the `<!-- TEMPLATE: Sample links to get started` or `-->` line) and the run processed them, those sample lines are removed like any other processed row and are not put back. Afterwards the file is: the header lines, a blank line, `<!-- TEMPLATE: Sample links to get started`, the lines of the old block that weren't processed (blank lines and any sample still inside a comment), then `-->` as the last line. The tracked sample list is now shorter: tell the maintainer, and that `git checkout HEAD -- Resources/Git/IMPORT.md` brings the full list back if they don't mean to change the template.
 
 ### 4. Report
 
@@ -218,9 +268,11 @@ On a teammate clone, add: "Saved to `INDEX.local.md` on this machine only. Ask t
 The same format applies to `IMPORT.local.md`, the teammate-clone queue.
 
 ```
-# One GitHub URL per line. Blank lines and # comments are ignored.
+# One GitHub URL per line. Blank lines, # comments and anything inside <!-- … --> are ignored.
 https://github.com/owner/repo-name
 https://github.com/another/repo
 ```
+
+Only active import rows (Step 1) are imported: a line that starts with `https://` and holds nothing else, outside any `<!-- … -->` comment. URLs inside `<!-- … -->`, such as the commented samples in `IMPORT.md`, are ignored, and a line that carries `<!--` or `-->` is never imported.
 
 Staged URLs must not contain embedded credentials, a query string or a fragment. The Step 0 preflight rejects the whole run until each one is replaced with a clean URL. On a maintainer copy, `Resources/Git/README.md` and `Resources/Git/INDEX.md` are git-tracked, so a committed credential is burned even after deletion. The local files and `Vault/Logs/clone-failures.md` are git-ignored, but the canonical-form rule still applies.
