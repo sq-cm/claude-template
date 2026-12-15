@@ -39,9 +39,29 @@ fi
 
 [ -d "$SRC" ] || exit 0
 
-if [ -n "$(git -C "$PROJECT_ROOT" ls-files -- Notes 2>/dev/null)" ]; then
-  echo "Notes → Inbox: skipped. Git still tracks files under Notes/, so pull the template update first."
-  finish 0
+# Plan 244: Git must say whether Notes/ is tracked before anything moves. Only
+# a positive "no Git here" (nothing named .git at the root, and git missing or
+# reporting "not a git repository") skips the check; an enclosing repository
+# is asked as usual. Any other doubt stops the run, nothing moved.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+git_mode() {
+  local err
+  if [ -e "$PROJECT_ROOT/.git" ] || [ -L "$PROJECT_ROOT/.git" ]; then echo inspect; return; fi
+  # A git that cannot report its version (the macOS developer-tools stub) is absent.
+  { command -v git && git --version; } >/dev/null 2>&1 || { echo none; return; }
+  if err="$(LC_ALL=C git -C "$PROJECT_ROOT" rev-parse --show-toplevel 2>&1 >/dev/null)"; then echo inspect; return; fi
+  case "$err" in *"not a git repository (or any"*) echo none ;; *) echo fail ;; esac
+}
+GIT_MODE="$(git_mode)"
+if [ "$GIT_MODE" != none ]; then
+  if [ "$GIT_MODE" != inspect ] || ! ls_out="$(git -C "$PROJECT_ROOT" ls-files -- Notes 2>/dev/null)"; then
+    echo "Notes → Inbox: not started. Git could not check Notes/ for tracked files, so nothing moved. Make sure Git works in this folder, then re-run: bash Vault/Scripts/migrate-notes-to-inbox.sh"
+    finish 1
+  fi
+  if [ -n "$ls_out" ]; then
+    echo "Notes → Inbox: skipped. Git still tracks files under Notes/, so pull the template update first."
+    finish 0
+  fi
 fi
 
 moved=0

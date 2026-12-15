@@ -422,6 +422,282 @@ else
   check "hook plain: file reached Workspace/Inbox/" '[ -f "$D/Workspace/Inbox/a.md" ] && [ ! -e "$D/Notes" ] && [ ! -e "$NSTATE" ]'
 fi
 
+# ---- Git inspection (plan 244): only a positive "no Git here" skips the
+# tracked-file check; any failed inspection stops both movers untouched.
+NFAIL="Notes → Inbox: not started. Git could not check"
+WFAIL="Workspace move: not started. Git could not check"
+
+# Git shim: delegates to the real git, except ls-files on a path matching
+# SHIM_LS_FAIL (a case pattern) exits 128, with SHIM_LS_OUT=partial printing
+# one path first; SHIM_DUBIOUS=1 makes rev-parse --show-toplevel fail the way
+# a safe.directory refusal does.
+SHIM_REAL="$(command -v git)"
+SHIM="$T/shim-bin"
+mkdir -p "$SHIM"
+cat > "$SHIM/git" <<'SHIM_EOF'
+#!/usr/bin/env bash
+last=""
+for a in "$@"; do last="$a"; done
+case " $* " in
+  *" ls-files "*)
+    case "$last" in
+      ${SHIM_LS_FAIL:-__none__})
+        [ "${SHIM_LS_OUT:-}" = partial ] && printf '%s\n' "$last/partial.md"
+        echo "fatal: index file corrupt" >&2
+        exit 128 ;;
+    esac ;;
+  *" rev-parse --show-toplevel "*)
+    if [ "${SHIM_DUBIOUS:-}" = 1 ]; then
+      echo "fatal: detected dubious ownership in repository at '/x'" >&2
+      exit 128
+    fi ;;
+esac
+exec "$SHIM_REAL" "$@"
+SHIM_EOF
+chmod +x "$SHIM/git"
+export SHIM_REAL
+
+# "Git absent": a PATH of links to the tools the movers and hook use, no git.
+NOGIT="$T/nogit-bin"
+mkdir -p "$NOGIT"
+for tool in bash sh cat mkdir mv rm rmdir find cksum awk tr sed grep sort head readlink cp chmod dirname basename uname date env jq ls; do
+  p="$(command -v "$tool" 2>/dev/null)" && [ -n "$p" ] && ln -s "$p" "$NOGIT/$tool"
+done
+check "git absent: no git on the symlink-farm PATH" '! env PATH="$NOGIT" "$NOGIT/bash" -c "command -v git" >/dev/null 2>&1'
+check "git absent: the farm still runs tools (mv found)" 'env PATH="$NOGIT" "$NOGIT/bash" -c "command -v mv" >/dev/null 2>&1'
+
+# macOS developer-tools stub: /usr/bin/git exists but every command fails,
+# --version included. Counts as git absent.
+STUB="$T/stub-bin"
+mkdir -p "$STUB"
+printf '%s\n' '#!/bin/sh' 'echo "xcrun: error: invalid active developer path, missing xcrun" >&2' 'exit 1' > "$STUB/git"
+chmod +x "$STUB/git"
+
+# ws_fixture / notes_fixture: old folders with untracked files.
+ws_fixture() { mkdir -p "$D/Projects/Acme" "$D/Chats/c1" "$D/Inbox/Personal"; echo a > "$D/Projects/Acme/a.md"; echo c > "$D/Chats/c1/c.md"; echo p > "$D/Inbox/Personal/p.md"; }
+notes_fixture() { mkdir -p "$D/Notes/sub"; echo n > "$D/Notes/n.md"; echo s > "$D/Notes/sub/s.md"; }
+
+# fail_closed LABEL PREFIX ENV...: the mover for PREFIX runs interactively
+# (exit 1) and in hook mode (exit 0) under ENV; nothing changes either time.
+fail_closed() {
+  local label="$1" prefix="$2" before
+  shift 2
+  before="$(snap)"
+  if [ "$prefix" = "$NFAIL" ]; then
+    OUT=$(env "$@" bash "$D/Vault/Scripts/migrate-notes-to-inbox.sh" 2>&1); CODE=$?
+  else
+    OUT=$(env "$@" bash "$D/Vault/Scripts/migrate-to-workspace.sh" 2>&1); CODE=$?
+  fi
+  expect "$label: interactive exits 1" 1 "$prefix"
+  lacks "$label: not called tracked files" "still tracks"
+  lacks "$label: not called a clash" "clash"
+  check "$label: nothing changed (interactive)" '[ "$(snap)" = "$before" ]'
+  if [ "$prefix" = "$NFAIL" ]; then
+    OUT=$(env "$@" bash "$D/Vault/Scripts/migrate-notes-to-inbox.sh" --hook 2>&1); CODE=$?
+  else
+    rm -f "$STATE"
+    OUT=$(env "$@" bash "$D/Vault/Scripts/migrate-to-workspace.sh" --hook 2>&1); CODE=$?
+  fi
+  expect "$label: hook mode exits 0" 0 "$prefix"
+  check "$label: nothing changed (hook)" '[ "$(snap)" = "$before" ]'
+}
+
+# ls-files exits 128 with empty, then partial, stdout; on every root.
+newcase gitfail-ws-empty; ws_fixture
+fail_closed "ws ls-files 128 empty" "$WFAIL" PATH="$SHIM:$PATH" SHIM_LS_FAIL='*'
+expect "ws ls-files 128 empty: names the first root" 0 "check Projects/"
+newcase gitfail-ws-partial; ws_fixture
+fail_closed "ws ls-files 128 partial" "$WFAIL" PATH="$SHIM:$PATH" SHIM_LS_FAIL='*' SHIM_LS_OUT=partial
+newcase gitfail-notes-empty; notes_fixture
+fail_closed "notes ls-files 128 empty" "$NFAIL" PATH="$SHIM:$PATH" SHIM_LS_FAIL='*'
+expect "notes ls-files 128 empty: names Notes/" 0 "check Notes/"
+newcase gitfail-notes-partial; notes_fixture
+fail_closed "notes ls-files 128 partial" "$NFAIL" PATH="$SHIM:$PATH" SHIM_LS_FAIL='*' SHIM_LS_OUT=partial
+
+# Failure on a later Workspace root after Projects/ and Chats/ checked fine.
+newcase gitfail-ws-later; ws_fixture
+fail_closed "ws later root fails" "$WFAIL" PATH="$SHIM:$PATH" SHIM_LS_FAIL=Inbox
+expect "ws later root fails: names Inbox/" 0 "check Inbox/"
+lacks "ws later root fails: does not name Projects/" "check Projects/"
+newcase gitfail-ws-later-partial; ws_fixture
+fail_closed "ws later root fails partial" "$WFAIL" PATH="$SHIM:$PATH" SHIM_LS_FAIL=Inbox SHIM_LS_OUT=partial
+
+# Restoring Git: the same folders then move, exactly once.
+newcase gitfail-restore; ws_fixture; notes_fixture
+fail_closed "restore ws first fails" "$WFAIL" PATH="$SHIM:$PATH" SHIM_LS_FAIL='*'
+fail_closed "restore notes first fails" "$NFAIL" PATH="$SHIM:$PATH" SHIM_LS_FAIL='*'
+notes_run
+expect "restore: notes migrate once Git works" 0 "moved 2 item(s); Notes/ removed."
+run
+expect "restore: workspace migrates once Git works" 0 "moved 5 item(s)"
+check "restore: every file arrived once" '[ -f "$D/Workspace/Projects/Acme/a.md" ] && [ -f "$D/Workspace/Chats/c1/c.md" ] && [ -f "$D/Workspace/Inbox/p.md" ] && [ -f "$D/Workspace/Inbox/n.md" ] && [ -f "$D/Workspace/Inbox/sub/s.md" ] && [ ! -e "$D/Projects" ] && [ ! -e "$D/Notes" ]'
+run
+expect "restore: re-run is a no-op" 0 empty
+
+# Tracked contents still take the existing skip path (exit 0).
+newcase gitok-notes-tracked; notes_fixture
+git -C "$D" add Notes/n.md
+before="$(snap)"
+notes_run
+expect "notes tracked: skipped, exit 0" 0 "skipped. Git still tracks files under Notes/"
+check "notes tracked: nothing changed" '[ "$(snap)" = "$before" ]'
+newcase gitok-ws-tracked-via-shim; ws_fixture
+git -C "$D" add Chats/c1/c.md
+PATH="$SHIM:$PATH" SHIM_LS_FAIL=__none__ run
+expect "ws tracked through the shim: skipped, exit 0" 0 "skipped. Git still tracks files under Chats/"
+
+# Malformed and unreadable .git metadata.
+newcase gitbad-ws-file; ws_fixture
+rm -rf "$D/.git"; echo garbage > "$D/.git"
+fail_closed "ws malformed .git file" "$WFAIL"
+newcase gitbad-notes-file; notes_fixture
+rm -rf "$D/.git"; echo "gitdir: $EXT/nowhere" > "$D/.git"
+fail_closed "notes broken .git link file" "$NFAIL"
+newcase gitbad-ws-index; ws_fixture
+echo junk > "$D/.git/index"
+fail_closed "ws corrupt index" "$WFAIL"
+newcase gitbad-notes-index; notes_fixture
+echo junk > "$D/.git/index"
+fail_closed "notes corrupt index" "$NFAIL"
+newcase gitbad-ws-dangling; ws_fixture
+rm -rf "$D/.git"; ln -s "$EXT/missing-git" "$D/.git"
+fail_closed "ws dangling .git link" "$WFAIL"
+newcase gitbad-unreadable; ws_fixture; notes_fixture
+chmod 000 "$D/.git"
+if [ -r "$D/.git" ]; then
+  echo "SKIP (not run): unreadable .git cases (permissions not enforced for this user)"
+else
+  fail_closed "notes unreadable .git" "$NFAIL"
+  fail_closed "ws unreadable .git" "$WFAIL"
+fi
+chmod 755 "$D/.git"
+
+# Developer-tools stub git: with a .git, fail closed; without one, migrate.
+newcase stub-ws-repo; ws_fixture
+fail_closed "stub git, ws repo" "$WFAIL" PATH="$STUB:$PATH"
+newcase stub-notes-repo; notes_fixture
+fail_closed "stub git, notes repo" "$NFAIL" PATH="$STUB:$PATH"
+newcase stub-ws-copy; ws_fixture
+rm -rf "$D/.git"
+PATH="$STUB:$PATH" run
+expect "stub git, ws copy: migrates" 0 "moved 3 item(s)"
+newcase stub-notes-copy; notes_fixture
+rm -rf "$D/.git"
+PATH="$STUB:$PATH" notes_run
+expect "stub git, notes copy: migrates" 0 "Notes/ removed."
+
+# Git absent from PATH: with a .git, fail closed; without one, migrate.
+newcase nogit-ws-repo; ws_fixture
+fail_closed "git absent, ws repo" "$WFAIL" PATH="$NOGIT"
+newcase nogit-notes-repo; notes_fixture
+fail_closed "git absent, notes repo" "$NFAIL" PATH="$NOGIT"
+newcase nogit-ws-copy; ws_fixture
+rm -rf "$D/.git"
+PATH="$NOGIT" run
+expect "git absent, ws copy: migrates" 0 "moved 3 item(s)"
+newcase nogit-notes-copy; notes_fixture
+rm -rf "$D/.git"
+PATH="$NOGIT" notes_run
+expect "git absent, notes copy: migrates" 0 "Notes/ removed."
+
+# No .git and no repository above: a folder-only copy migrates as today.
+if git -C "$T" rev-parse --show-toplevel >/dev/null 2>&1; then
+  echo "SKIP (not run): no-Git copy, enclosing-repository and dubious-ownership cases ($T sits inside a repository)"
+else
+  newcase copy-ws; ws_fixture
+  rm -rf "$D/.git"
+  run
+  expect "folder copy, ws: migrates" 0 "moved 3 item(s)"
+  newcase copy-notes; notes_fixture
+  rm -rf "$D/.git"
+  notes_run
+  expect "folder copy, notes: migrates" 0 "Notes/ removed."
+
+  # A refusal that is not "not a git repository" (safe.directory) stops.
+  newcase dubious-ws; ws_fixture
+  rm -rf "$D/.git"
+  fail_closed "dubious ownership, ws" "$WFAIL" PATH="$SHIM:$PATH" SHIM_DUBIOUS=1
+  newcase dubious-notes; notes_fixture
+  rm -rf "$D/.git"
+  fail_closed "dubious ownership, notes" "$NFAIL" PATH="$SHIM:$PATH" SHIM_DUBIOUS=1
+
+  # Inside an enclosing repository: inspected there; untracked moves,
+  # tracked skips, a failed inspection stops.
+  newcase encl-ok/vault; ws_fixture; notes_fixture
+  rm -rf "$D/.git"; git init -q "$T/encl-ok" 2>/dev/null
+  notes_run
+  expect "enclosing repo, notes untracked: migrates" 0 "Notes/ removed."
+  run
+  expect "enclosing repo, ws untracked: migrates" 0 "moved 5 item(s)"
+  newcase encl-tracked/vault; ws_fixture; notes_fixture
+  rm -rf "$D/.git"; git init -q "$T/encl-tracked" 2>/dev/null
+  git -C "$T/encl-tracked" add vault/Notes/n.md vault/Chats/c1/c.md
+  notes_run
+  expect "enclosing repo, notes tracked: skipped" 0 "skipped. Git still tracks"
+  run
+  expect "enclosing repo, ws tracked: skipped" 0 "skipped. Git still tracks files under Chats/"
+  newcase encl-fail/vault; ws_fixture; notes_fixture
+  rm -rf "$D/.git"; git init -q "$T/encl-fail" 2>/dev/null
+  fail_closed "enclosing repo, notes ls-files fails" "$NFAIL" PATH="$SHIM:$PATH" SHIM_LS_FAIL='*'
+  fail_closed "enclosing repo, ws ls-files fails" "$WFAIL" PATH="$SHIM:$PATH" SHIM_LS_FAIL='*'
+fi
+
+# Inherited GIT_DIR / GIT_WORK_TREE / GIT_INDEX_FILE cannot redirect the check.
+newcase gitenv-other; echo x > "$D/x"; git -C "$D" add x
+OTHER="$D/.git"
+newcase gitenv; notes_fixture
+git -C "$D" add Notes/n.md
+before="$(snap)"
+OUT=$(env GIT_DIR="$OTHER" GIT_WORK_TREE="$T/gitenv-other" GIT_INDEX_FILE="$OTHER/index" bash "$D/Vault/Scripts/migrate-notes-to-inbox.sh" 2>&1); CODE=$?
+expect "inherited GIT_DIR ignored: notes still tracked here" 0 "skipped. Git still tracks"
+check "inherited GIT_DIR ignored: nothing changed" '[ "$(snap)" = "$before" ]'
+newcase gitenv-ws; ws_fixture
+git -C "$D" add Chats/c1/c.md
+before="$(snap)"
+OUT=$(env GIT_DIR="$OTHER" GIT_WORK_TREE="$T/gitenv-other" GIT_INDEX_FILE="$OTHER/index" bash "$D/Vault/Scripts/migrate-to-workspace.sh" 2>&1); CODE=$?
+expect "inherited GIT_DIR ignored: ws still tracked here" 0 "skipped. Git still tracks files under Chats/"
+check "inherited GIT_DIR ignored: ws nothing changed" '[ "$(snap)" = "$before" ]'
+
+# SessionStart hook: inspection failures reach the right notice, once.
+if ! command -v jq >/dev/null 2>&1; then
+  echo "SKIP (not run): SessionStart Git-inspection cases need jq"
+else
+  hookcase hook-gitfail-notes; notes_fixture
+  before="$(snap)"
+  PATH="$SHIM:$PATH" SHIM_LS_FAIL='*' hook_run
+  check "hook notes gitfail: exits 0" '[ "$CODE" -eq 0 ]'
+  check "hook notes gitfail: mover ran and stopped" 'grep -qF "$NFAIL" "$LOG"'
+  expect "hook notes gitfail: notice says Git could not check" 0 "Notes/ wasn't moved to Inbox/ because Git couldn't check"
+  lacks "hook notes gitfail: not called tracked files" "git still tracks"
+  lacks "hook notes gitfail: not called a link" "link to another folder"
+  lacks "hook notes gitfail: not called a clash" "same names"
+  check "hook notes gitfail: nothing changed" '[ "$(snap)" = "$before" ]'
+  PATH="$SHIM:$PATH" SHIM_LS_FAIL='*' hook_run
+  lacks "hook notes gitfail: repeat run is quiet" "Notes/"
+  check "hook notes gitfail: logged once" '[ "$(grep -cF "$NFAIL" "$LOG")" -eq 1 ]'
+  hook_run
+  check "hook notes gitfail: restored Git moves Notes/ on" '[ -f "$D/Workspace/Inbox/n.md" ] && [ -f "$D/Workspace/Inbox/sub/s.md" ] && [ ! -e "$D/Notes" ] && [ ! -e "$NSTATE" ]'
+
+  hookcase hook-gitfail-ws; ws_fixture
+  before="$(snap)"
+  PATH="$SHIM:$PATH" SHIM_LS_FAIL=Inbox hook_run
+  check "hook ws gitfail: exits 0" '[ "$CODE" -eq 0 ]'
+  expect "hook ws gitfail: notice says Git could not check" 0 "weren't moved into Workspace/ because Git couldn't check"
+  lacks "hook ws gitfail: not called tracked files" "git still tracks"
+  lacks "hook ws gitfail: not called a clash" "clash"
+  check "hook ws gitfail: nothing changed" '[ "$(snap)" = "$before" ]'
+  check "hook ws gitfail: logged" '[ "$(grep -cF "$WFAIL" "$LOG")" -eq 1 ]'
+  PATH="$SHIM:$PATH" SHIM_LS_FAIL=Inbox hook_run
+  check "hook ws gitfail: repeat exits 0" '[ "$CODE" -eq 0 ]'
+  expect "hook ws gitfail: repeat run is quiet" 0 empty
+  check "hook ws gitfail: still logged once" '[ "$(grep -cF "$WFAIL" "$LOG")" -eq 1 ]'
+  hook_run
+  expect "hook ws gitfail: restored Git moves once" 0 "Moved your projects, chats and inbox into Workspace/."
+  check "hook ws gitfail: files arrived" '[ -f "$D/Workspace/Projects/Acme/a.md" ] && [ -f "$D/Workspace/Chats/c1/c.md" ] && [ -f "$D/Workspace/Inbox/p.md" ] && [ ! -e "$D/Projects" ] && [ ! -e "$D/Inbox" ]'
+  hook_run
+  expect "hook ws gitfail: then quiet" 0 empty
+fi
+
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s), $passes passed)"; exit 1
 fi
