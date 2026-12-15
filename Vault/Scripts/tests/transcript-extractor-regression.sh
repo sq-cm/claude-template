@@ -25,7 +25,7 @@ bad() { echo "FAIL  $1: $2"; failures=$((failures + 1)); }
 # Helpers for session bodies. Each session opens with over 500 harmless characters.
 cat > "$T/builder.js" <<'JS'
 const rows = [];
-const row = (type, content) => rows.push({ type, cwd: process.argv[3], message: { content } });
+const row = (type, content, extra = {}) => rows.push({ type, cwd: process.argv[3], message: { content }, ...extra });
 const user = (text) => row('user', text);
 const assistant = (text) => row('assistant', [{ type: 'text', text }]);
 let toolId = 0;
@@ -368,6 +368,49 @@ JS
 export CLAUDE_CODE_PROJECT_DIR_NAME=shared
 pick "split character in cwd" "own" 0 --project-dir "$D"
 unset CLAUDE_CODE_PROJECT_DIR_NAME
+
+# Compaction summaries (plan 253). Only the isCompactSummary flag marks one, never its wording.
+
+# (q) A flagged summary in each shape a user record can take, among genuine records.
+newcase compact
+session compact <<'JS'
+const flagged = { isCompactSummary: true };
+row('user', 'Generated recap as a string', flagged);
+row('user', '<command-name>/demo</command-name><command-args>Generated recap as a command</command-args>', flagged);
+row('user', [{ type: 'text', text: 'Generated recap as a text array' }], flagged);
+tool('AskUserQuestion', { questions: [{ question: 'Which day?' }] });
+row('user', [{ type: 'tool_result', tool_use_id: `t${toolId}`, content: 'Generated recap as an answer' }], flagged);
+answer('Genuine answer, Tuesday');
+user('This session is being continued from a previous conversation. Genuine unflagged record');
+row('user', 'Genuine record flagged false', { isCompactSummary: false });
+row('user', '<command-name>/demo</command-name><command-args>genuine command</command-args>');
+assistant('Genuine assistant text');
+row('user', 'Synthetic meta record', { isMeta: true });
+row('user', 'Synthetic sidechain prompt', { isSidechain: true });
+row('assistant', [{ type: 'text', text: 'Synthetic sidechain reply' }], { isSidechain: true });
+user(`Marker password=${SECRET}`);
+JS
+extract "compact" 1
+line "compact, survives: unflagged record" "USER: This session is being continued from a previous conversation. Genuine unflagged record"
+line "compact, survives: isCompactSummary false" "USER: Genuine record flagged false"
+line "compact, survives: command" "USER (command): /demo genuine command"
+line "compact, survives: answer" "USER (answer): Genuine answer, Tuesday"
+line "compact, survives: assistant text" "ASSISTANT: Genuine assistant text"
+TXT="$TXT $(cat "$T/stdout" "$T/stderr")"
+for shape in "a string" "a command" "a text array" "an answer"; do
+  lacks "compact, excluded: summary as $shape" "Generated recap as $shape"
+done
+lacks "compact, excluded: meta and sidechain records" "Synthetic"
+
+# (r) A session holding only a long summary has no evidence left, so it is sparse.
+newcase compact.only
+session only-summary <<'JS'
+rows.length = 0;
+row('user', 'Generated recap. ' + 'The quick brown fox jumps over the lazy dog. '.repeat(14), { isCompactSummary: true });
+JS
+run "compact only" 0
+GOT=$(field '[m.sessions, m.skippedSparse.length, m.droppedForkDuplicates.length, ...m.skippedSparse].join(" ")')
+if [ "$GOT" = "0 1 0 only-summary" ]; then ok "compact only: reported as sparse"; else bad "compact only: reported as sparse" "sessions/sparse/dropped/ids: '$GOT', want '0 1 0 only-summary'"; fi
 
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s))"; exit 1
