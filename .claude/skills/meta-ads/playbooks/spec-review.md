@@ -24,7 +24,9 @@ For each compliance issue:
 
 - **What:** the exact words or element, quoted.
 - **Why it's a risk:** the rule or policy, named.
-- **Path forward:** what would make it acceptable, or what Lex needs to decide.
+- **Path forward:** a proposed risk mitigation, such as a reword, an added disclosure or a removed claim. It is not a legal determination. Where the open question is whether the claim is legally defensible, say so and flag it to the user or client for qualified counsel.
 - **Route:** @{LegalComplianceWriter} before the client sees it.
+
+Lex's review and the QA Gate after it are not legal clearance.
 
 A compliance assessment going to the client passes Lex and then the QA Gate.
