@@ -88,22 +88,26 @@ if [ -d "$DIR/.git" ] \
 fi
 
 MIGRATE_STATE="$DIR/Vault/Memory/.notes-migration-state"
-if [ -d "$DIR/Notes" ] && [ -f "$DIR/Vault/Scripts/migrate-notes-to-inbox.sh" ]; then
+# A linked or dangling Notes/ still reaches the script, which refuses it.
+if { [ -d "$DIR/Notes" ] || [ -L "$DIR/Notes" ]; } && [ -f "$DIR/Vault/Scripts/migrate-notes-to-inbox.sh" ]; then
   MIGRATE_OUT="$(bash "$DIR/Vault/Scripts/migrate-notes-to-inbox.sh" --hook 2>&1)"
-  if [ -d "$DIR/Notes" ]; then
+  if [ -d "$DIR/Notes" ] || [ -L "$DIR/Notes" ]; then
     MIGRATE_SIG="$(printf '%s\n' "$MIGRATE_OUT" | grep -v 'moved [0-9]* item' | cksum | awk '{print $1}')"
     if [ "$(cat "$MIGRATE_STATE" 2>/dev/null)" != "$MIGRATE_SIG" ]; then
       log_error "Notes/ -> Inbox/ migration incomplete: $MIGRATE_OUT"
       mkdir -p "$DIR/Vault/Memory" 2>/dev/null || true
       printf '%s\n' "$MIGRATE_SIG" > "$MIGRATE_STATE" 2>/dev/null || true
       case "$MIGRATE_OUT" in
+        *"Inbox: skipped, nothing moved."*)
+          MIGRATE_LINKS="$(printf '%s\n' "$MIGRATE_OUT" | sed -n 's/^  link: //p' | tr '\n' ' ')"
+          MIGRATE_NOTICE="Notes/ wasn't moved to Inbox/ because a folder is a link to another folder: ${MIGRATE_LINKS% }. Move its contents by hand, or remove the link, then run: bash Vault/Scripts/migrate-notes-to-inbox.sh" ;;
         *"skipped."*) MIGRATE_NOTICE="Notes/ wasn't moved to Inbox/ because git still tracks files in it. Run /update, then: bash Vault/Scripts/migrate-notes-to-inbox.sh" ;;
         *) MIGRATE_NOTICE="Some files in Notes/ couldn't move to Inbox/ because the same names already exist there. Sort them out, then run: bash Vault/Scripts/migrate-notes-to-inbox.sh" ;;
       esac
     fi
   fi
 fi
-[ -d "$DIR/Notes" ] || rm -f "$MIGRATE_STATE" 2>/dev/null
+[ -d "$DIR/Notes" ] || [ -L "$DIR/Notes" ] || rm -f "$MIGRATE_STATE" 2>/dev/null
 
 # Projects/, Work/, Chats/, Inbox/ -> Workspace/ (plan 241). Runs after the
 # Notes/ move above, which fills Inbox/. The script keeps its own state file
