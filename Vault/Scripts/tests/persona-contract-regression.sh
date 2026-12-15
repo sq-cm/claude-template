@@ -196,6 +196,18 @@ mutations = [
      swap(skill, "\n## Review\n", "\n### Review\n"), playbook, persona),
     ("playbook Compliance flag format heading missing", "playbook-heading-compliance-flag-format",
      skill, swap(playbook, "\n## Compliance flag format\n", "\n### Compliance flag format\n"), persona),
+    ("skill Studio rules heading missing", "skill-heading-studio-rules",
+     swap(skill, "\n## Studio rules\n", "\n### Studio rules\n"), playbook, persona),
+    ("flag bullet renamed", "skill-flag-bullet-present",
+     swap(skill, "- **Flag, don't adjudicate.**", "- **Flag with care.**"), playbook, persona),
+    ("counsel question no longer flagged to the user or client", "skill-counsel-flagged-to-user-or-client",
+     swap(skill, "flagged to the user or client", "parked"), playbook, persona),
+    ("finding no longer names the issue", "skill-finding-names-issue-rule-way-forward",
+     swap(skill, "names the issue", "mentions something"), playbook, persona),
+    ("playbook flag loses its quoted wording", "playbook-flag-keeps-what-and-why",
+     skill, sub_line(playbook, "- **What:**", "- **Words:** a summary."), persona),
+    ("playbook drops legal review before QA", "playbook-legal-review-then-qa",
+     skill, swap(playbook, "passes Lex and then the QA Gate", "passes the QA Gate"), persona),
 ]
 
 for label, expected, m_skill, m_playbook, m_persona in mutations:
