@@ -149,17 +149,31 @@ else
     log_error "update-check fetch failed (offline or unreachable origin)"
   else
     FETCH_RESULT="ok"
-    ORIGIN_SHA="$(git rev-parse origin/main 2>/dev/null || echo "")"
+    INSPECT_FAILED=""
+    ORIGIN_SHA="$(git rev-parse --verify 'refs/remotes/origin/main^{commit}' 2>/dev/null)" || ORIGIN_SHA=""
+    [ -n "$ORIGIN_SHA" ] || INSPECT_FAILED="git rev-parse origin/main"
 
-    BEHIND="$(git rev-list --count main..origin/main 2>/dev/null)"
-    [ -z "$BEHIND" ] && BEHIND=0
+    BEHIND="$(git rev-list --count main..origin/main 2>/dev/null)" || BEHIND=""
+    case "$BEHIND" in
+      ''|*[!0-9]*) INSPECT_FAILED="${INSPECT_FAILED:-git rev-list --count main..origin/main}" ;;
+    esac
 
     PENDING=false
     ANC_RC=0
     git merge-base --is-ancestor main local/main 2>/dev/null || ANC_RC=$?
     [ "$ANC_RC" -eq 1 ] && PENDING=true
+    [ "$ANC_RC" -le 1 ] || INSPECT_FAILED="${INSPECT_FAILED:-git merge-base --is-ancestor main local/main}"
 
-    if { [ "$BEHIND" -gt 0 ] || [ "$PENDING" = true ]; } && [ -f "Vault/Scripts/update.sh" ]; then
+    # A failed inspection here, or exit 1 from update.sh, is logged and
+    # notified; a failed fetch in update.sh (exit 6) is only logged.
+    if [ -n "$INSPECT_FAILED" ]; then
+      FETCH_RESULT="failed"
+      log_error "template check failed — '$INSPECT_FAILED' did not give a usable answer"
+      TEMPLATE_CTX="Template update check failed — see below.
+
+$(fence_data "TEMPLATE UPDATE — check failed" "'$INSPECT_FAILED' did not give a usable answer, so the check cannot tell whether an update is available. No branch was moved. It will be tried again after an hour; if this keeps happening, run /update.")
+"
+    elif { [ "$BEHIND" -gt 0 ] || [ "$PENDING" = true ]; } && [ -f "Vault/Scripts/update.sh" ]; then
       # noclobber makes the create-or-fail atomic.
       LOCK="$GITDIR/.update-template.lock"
       LOCK_HELD=false
@@ -198,16 +212,25 @@ else
 
 $(fence_data "TEMPLATE UPDATE — update.sh result (exit $UPDATE_RC)" "$UPDATE_OUT")
 "
+        case "$UPDATE_RC" in
+          1|6)
+            FETCH_RESULT="failed"
+            log_error "template update failed — update.sh exit $UPDATE_RC"
+            [ "$UPDATE_RC" -eq 6 ] && TEMPLATE_CTX=""
+            ;;
+        esac
         rm -f "$LOCK" 2>/dev/null
       fi
     fi
   fi
 fi
 
-# A failed fetch keeps the 1 h pre-stamp; a skipped check keeps the previous
-# origin with the normal 24 h window.
+# A failed fetch or inspection keeps the previous origin and the 1 h retry,
+# stamped again because update.sh can write its own state before it fails; a
+# skipped check keeps the previous origin with the normal 24 h window.
 case "$FETCH_RESULT" in
   ok)      stamp_state "$ORIGIN_SHA" ;;
+  failed)  stamp_state "$PREV_ORIGIN" 3600 ;;
   skipped) stamp_state "$PREV_ORIGIN" ;;
 esac
 
