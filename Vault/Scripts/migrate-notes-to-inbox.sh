@@ -15,6 +15,28 @@ finish() {
   exit "$1"
 }
 
+# A linked Notes/ or Inbox/ (symlink, dangling link, or a Windows junction
+# that resolves elsewhere) points at someone's real folder; moving into or out
+# of it would change that folder. Refuse before anything moves. An existing
+# folder that cannot be resolved counts as a link (fail closed).
+if [ -L "$SRC" ] || [ -d "$SRC" ]; then
+  ROOT_REAL="$(cd "$PROJECT_ROOT" 2>/dev/null && pwd -P)" || ROOT_REAL=""
+  links=""
+  for rel in Notes Inbox; do
+    p="$PROJECT_ROOT/$rel"
+    if [ -L "$p" ] \
+      || { [ -d "$p" ] && { [ -z "$ROOT_REAL" ] || [ "$(cd "$p" 2>/dev/null && pwd -P)" != "$ROOT_REAL/$rel" ]; }; }; then
+      links="$links
+  link: $rel/"
+    fi
+  done
+  if [ -n "$links" ]; then
+    echo "Notes → Inbox: skipped, nothing moved. These folders are each a link to another folder:$links
+Move their contents by hand, or remove the links, then re-run: bash Vault/Scripts/migrate-notes-to-inbox.sh"
+    finish 1
+  fi
+fi
+
 [ -d "$SRC" ] || exit 0
 
 if [ -n "$(git -C "$PROJECT_ROOT" ls-files -- Notes 2>/dev/null)" ]; then

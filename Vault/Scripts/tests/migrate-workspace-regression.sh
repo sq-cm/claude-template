@@ -10,6 +10,14 @@ SRC_SCRIPT="${MIGRATE_WORKSPACE_SCRIPT:-Vault/Scripts/migrate-to-workspace.sh}"
 [ -f "$SRC_SCRIPT" ] || { echo "Cannot find $SRC_SCRIPT. Run this from the repo root."; exit 2; }
 command -v git >/dev/null 2>&1 || { echo "git not found; the script needs it."; exit 2; }
 SRC_SCRIPT="$(cd "$(dirname "$SRC_SCRIPT")" && pwd)/$(basename "$SRC_SCRIPT")"
+# Plan 243: the Notes -> Inbox mover and the SessionStart hook that runs both.
+NOTES_SCRIPT="${MIGRATE_NOTES_SCRIPT:-Vault/Scripts/migrate-notes-to-inbox.sh}"
+HOOK_SCRIPT="${ONBOARDING_HOOK:-.claude/hooks/session-start-onboarding.sh}"
+[ -f "$NOTES_SCRIPT" ] || { echo "Cannot find $NOTES_SCRIPT. Run this from the repo root."; exit 2; }
+[ -f "$HOOK_SCRIPT" ] || { echo "Cannot find $HOOK_SCRIPT. Run this from the repo root."; exit 2; }
+NOTES_SCRIPT="$(cd "$(dirname "$NOTES_SCRIPT")" && pwd)/$(basename "$NOTES_SCRIPT")"
+HOOK_SCRIPT="$(cd "$(dirname "$HOOK_SCRIPT")" && pwd)/$(basename "$HOOK_SCRIPT")"
+unset CLAUDE_TEMPLATE_MAINTAINER
 
 T=$(mktemp -d "${TMPDIR:-/tmp}/migrate-workspace-regression.XXXXXX") || exit 2
 trap 'rm -rf "$T"' EXIT
@@ -25,7 +33,8 @@ bad() { echo "FAIL  $1: $2"; failures=$((failures + 1)); }
 newcase() {
   D="$T/$1"
   mkdir -p "$D/Vault/Scripts" "$D/Vault/Memory" "$D/Workspace/Projects/Template" "$D/Workspace/Chats" "$D/Workspace/Inbox"
-  cp "$SRC_SCRIPT" "$D/Vault/Scripts/"
+  cp "$SRC_SCRIPT" "$NOTES_SCRIPT" "$D/Vault/Scripts/"
+  EXT="$T/ext-$1"
   echo tracked > "$D/Workspace/Projects/Template/README.md"
   echo tracked > "$D/Workspace/Chats/README.md"
   echo tracked > "$D/Workspace/Inbox/README.md"
@@ -53,7 +62,16 @@ check() { if eval "$2"; then ok "$1"; else bad "$1" "failed: $2"; fi; }
 # Snapshot of every path in the old and new folders (links listed, not
 # followed), plus file contents. Vault/Memory is left out: the state file
 # changes there by design.
-snap() { (cd "$D" && find Projects Work Chats Inbox Workspace -print 2>/dev/null | LC_ALL=C sort; find Projects Work Chats Inbox Workspace -type f -exec cksum {} + 2>/dev/null | LC_ALL=C sort); }
+snap() { (cd "$D" && find Projects Work Chats Inbox Workspace -print 2>/dev/null | LC_ALL=C sort; find Projects Work Chats Inbox Workspace -type f -exec cksum {} + 2>/dev/null | LC_ALL=C sort); nsnap; }
+
+# Notes/ and Inbox/ (with their link targets), plus the case's external
+# fixtures under $EXT and their contents.
+nsnap() {
+  (cd "$D" && find Notes Inbox -print 2>/dev/null | LC_ALL=C sort; find Notes Inbox -type f -exec cksum {} + 2>/dev/null | LC_ALL=C sort
+   for l in Notes Inbox; do [ -L "$l" ] && echo "$l -> $(readlink "$l")"; done)
+  find "$EXT" -print 2>/dev/null | LC_ALL=C sort
+  find "$EXT" -type f -exec cksum {} + 2>/dev/null | LC_ALL=C sort
+}
 
 # Fresh clone: no old folders at all.
 newcase fresh
@@ -227,6 +245,182 @@ echo b > "$D/Projects/Beta/b.md"
 run --hook
 expect "resume: moves the rest" 0 "moved: Projects/Beta"
 check "resume: Beta arrived, Projects/ removed" '[ -f "$D/Workspace/Projects/Beta/b.md" ] && [ ! -e "$D/Projects" ]'
+
+# ---- Notes -> Inbox mover (plan 243): a linked Notes/ or Inbox/ root is
+# refused before anything moves; ordinary folders still merge.
+REFUSE="Notes → Inbox: skipped, nothing moved."
+notes_run() { OUT=$(bash "$D/Vault/Scripts/migrate-notes-to-inbox.sh" "$@" 2>&1); CODE=$?; }
+
+# Ordinary folders: merge into Inbox/, keep clashes, move a nested link as a link.
+newcase notes-plain
+mkdir -p "$D/Notes/sub" "$D/Inbox/sub" "$EXT/shared"
+echo a > "$D/Notes/a.md"; echo h > "$D/Notes/.hidden"; echo x > "$D/Notes/sub/x.md"
+echo mine > "$D/Notes/clash.md"; echo keep > "$D/Inbox/clash.md"; echo y > "$D/Inbox/sub/y.md"
+echo s > "$EXT/shared/s.md"
+ln -s "$EXT/shared" "$D/Notes/ln"
+notes_run
+expect "notes plain: clash kept, exits 1" 1 "moved 4 item(s); 1 left in Notes/"
+check "notes plain: merged into Inbox/" '[ -f "$D/Inbox/a.md" ] && [ -f "$D/Inbox/.hidden" ] && [ -f "$D/Inbox/sub/x.md" ] && [ -f "$D/Inbox/sub/y.md" ]'
+check "notes plain: clash preserved both sides" '[ "$(cat "$D/Inbox/clash.md")" = keep ] && [ "$(cat "$D/Notes/clash.md")" = mine ]'
+check "notes plain: nested link moved as a link" '[ -L "$D/Inbox/ln" ] && [ "$(readlink "$D/Inbox/ln")" = "$EXT/shared" ] && [ -f "$EXT/shared/s.md" ] && [ ! -e "$D/Inbox/s.md" ]'
+rm -f "$D/Notes/clash.md"
+notes_run
+expect "notes plain: re-run finishes" 0 "Notes/ removed."
+check "notes plain: Notes/ gone" '[ ! -e "$D/Notes" ] && [ ! -L "$D/Notes" ]'
+
+# Notes/ is a live link, then a dangling link: one refusal text, nothing touched.
+newcase notes-link
+mkdir -p "$EXT/notes-target/sub"
+echo n > "$EXT/notes-target/n.md"; echo m > "$EXT/notes-target/sub/m.md"
+ln -s "$EXT/notes-target" "$D/Notes"
+before="$(nsnap)"
+notes_run
+expect "notes link: refused, exits 1" 1 "$REFUSE"
+expect "notes link: names Notes/" 1 "link: Notes/"
+LIVE_OUT="$OUT"
+check "notes link: nothing changed" '[ "$(nsnap)" = "$before" ]'
+check "notes link: Inbox/ not created" '[ ! -e "$D/Inbox" ] && [ ! -L "$D/Inbox" ]'
+notes_run --hook
+expect "notes link: hook mode exits 0 and refuses" 0 "$REFUSE"
+check "notes link: still nothing changed" '[ "$(nsnap)" = "$before" ]'
+
+newcase notes-dangling
+ln -s "$EXT/missing" "$D/Notes"
+before="$(nsnap)"
+notes_run
+expect "notes dangling: refused, exits 1" 1 "link: Notes/"
+check "notes dangling: same refusal text as a live link" '[ "$OUT" = "$LIVE_OUT" ]'
+check "notes dangling: nothing created" '[ "$(nsnap)" = "$before" ] && [ ! -e "$D/Inbox" ] && [ ! -e "$EXT/missing" ]'
+notes_run --hook
+expect "notes dangling: hook mode exits 0" 0 "$REFUSE"
+
+# Inbox/ is a live link, then a dangling link, with a real Notes/.
+newcase inbox-link
+mkdir -p "$D/Notes" "$EXT/inbox-target"
+echo n > "$D/Notes/n.md"; echo i > "$EXT/inbox-target/i.md"
+ln -s "$EXT/inbox-target" "$D/Inbox"
+before="$(nsnap)"
+notes_run
+expect "inbox link: refused, exits 1" 1 "$REFUSE"
+expect "inbox link: names Inbox/" 1 "link: Inbox/"
+lacks "inbox link: does not blame Notes/" "link: Notes/"
+check "inbox link: nothing changed" '[ "$(nsnap)" = "$before" ] && [ ! -e "$EXT/inbox-target/n.md" ]'
+notes_run --hook
+expect "inbox link: hook mode exits 0" 0 "link: Inbox/"
+
+newcase inbox-dangling
+mkdir -p "$D/Notes"
+echo n > "$D/Notes/n.md"
+ln -s "$EXT/missing" "$D/Inbox"
+before="$(nsnap)"
+notes_run
+expect "inbox dangling: refused, exits 1" 1 "link: Inbox/"
+check "inbox dangling: nothing created" '[ "$(nsnap)" = "$before" ] && [ ! -e "$EXT/missing" ] && [ -f "$D/Notes/n.md" ]'
+
+# The whole project reached through a symlinked ancestor: still migrates.
+newcase anc-real/vault
+mkdir -p "$D/Notes"
+echo a > "$D/Notes/a.md"
+ln -s "$T/anc-real" "$T/anc-link"
+D="$T/anc-link/vault"
+notes_run
+expect "symlinked ancestor: ordinary folders migrate" 0 "Notes/ removed."
+check "symlinked ancestor: file arrived" '[ -f "$T/anc-real/vault/Inbox/a.md" ] && [ ! -e "$T/anc-real/vault/Notes" ]'
+
+# Windows junctions at the roots.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    newcase junction-notes
+    mkdir -p "$EXT/jt"; echo j > "$EXT/jt/j.md"
+    if cmd //c mklink //J "$(cygpath -w "$D/Notes")" "$(cygpath -w "$EXT/jt")" >/dev/null 2>&1; then
+      before="$(nsnap)"
+      notes_run
+      expect "junction: Notes/ refused" 1 "link: Notes/"
+      check "junction: Notes/ target untouched" '[ "$(nsnap)" = "$before" ] && [ ! -e "$D/Inbox" ]'
+    else
+      bad "junction: Notes/" "could not create a junction"
+    fi
+    newcase junction-inbox
+    mkdir -p "$D/Notes" "$EXT/jt"; echo n > "$D/Notes/n.md"
+    if cmd //c mklink //J "$(cygpath -w "$D/Inbox")" "$(cygpath -w "$EXT/jt")" >/dev/null 2>&1; then
+      before="$(nsnap)"
+      notes_run
+      expect "junction: Inbox/ refused" 1 "link: Inbox/"
+      check "junction: Inbox/ target untouched" '[ "$(nsnap)" = "$before" ]'
+    else
+      bad "junction: Inbox/" "could not create a junction"
+    fi
+    ;;
+  *) echo "SKIP (not run): junction linked-root cases need Windows" ;;
+esac
+
+# ---- SessionStart hook: dispatch reaches the mover and the notice is right.
+hookcase() { newcase "$1"; mkdir -p "$D/.claude/agents"; : > "$D/AGENTS.md"; LOG="$D/Vault/Memory/onboarding-errors.md"; NSTATE="$D/Vault/Memory/.notes-migration-state"; }
+hook_run() {
+  local out
+  out=$(CLAUDE_PROJECT_DIR="$D" CLAUDE_CONFIG_DIR="$EXT-config" CLAUDE_CODE_PLUGIN_CACHE_DIR="" bash "$HOOK_SCRIPT" 2>/dev/null); CODE=$?
+  OUT=$(printf '%s' "$out" | jq -r '.systemMessage // empty' 2>/dev/null)
+}
+ran() { grep -qF "$REFUSE" "$LOG" 2>/dev/null; }
+
+if ! command -v jq >/dev/null 2>&1; then
+  echo "SKIP (not run): SessionStart hook cases need jq"
+else
+  # Linked Notes/: refused; Workspace stage still moves an unrelated root.
+  hookcase hook-notes-link
+  mkdir -p "$EXT/nt" "$D/Projects/Acme"
+  echo n > "$EXT/nt/n.md"; echo a > "$D/Projects/Acme/a.md"
+  ln -s "$EXT/nt" "$D/Notes"
+  before="$(nsnap)"
+  hook_run
+  check "hook notes link: exits 0" '[ "$CODE" -eq 0 ]'
+  check "hook notes link: mover ran and refused" 'ran'
+  expect "hook notes link: notice names the link" 0 "link to another folder"
+  expect "hook notes link: notice names Notes/" 0 "another folder: Notes/."
+  lacks "hook notes link: not called tracked files" "git still tracks"
+  lacks "hook notes link: not called a clash" "same names"
+  check "hook notes link: Notes and target untouched" '[ "$(nsnap)" = "$before" ]'
+  check "hook notes link: Workspace stage still moved Projects/" '[ -f "$D/Workspace/Projects/Acme/a.md" ] && [ ! -e "$D/Projects" ]'
+  hook_run
+  lacks "hook notes link: repeat run is quiet" "Notes/"
+  check "hook notes link: refusal logged once" '[ "$(grep -cF "$REFUSE" "$LOG")" -eq 1 ]'
+  check "hook notes link: state kept" '[ -f "$NSTATE" ]'
+
+  # Dangling Notes/ link: dispatch still happens, notice once, state kept.
+  hookcase hook-notes-dangling
+  ln -s "$EXT/missing" "$D/Notes"
+  hook_run
+  check "hook notes dangling: exits 0" '[ "$CODE" -eq 0 ]'
+  check "hook notes dangling: mover ran and refused" 'ran'
+  expect "hook notes dangling: notice names the link" 0 "link to another folder"
+  check "hook notes dangling: state kept" '[ -f "$NSTATE" ]'
+  hook_run
+  lacks "hook notes dangling: repeat run is quiet" "Notes/"
+  check "hook notes dangling: refusal logged once" '[ "$(grep -cF "$REFUSE" "$LOG")" -eq 1 ]'
+  check "hook notes dangling: nothing created" '[ ! -e "$EXT/missing" ] && [ -L "$D/Notes" ]'
+
+  # Linked Inbox/ with a real Notes/: both stages refuse; nothing moves.
+  hookcase hook-inbox-link
+  mkdir -p "$D/Notes" "$EXT/it"
+  echo n > "$D/Notes/n.md"; echo i > "$EXT/it/i.md"
+  ln -s "$EXT/it" "$D/Inbox"
+  before="$(nsnap)"
+  hook_run
+  check "hook inbox link: exits 0" '[ "$CODE" -eq 0 ]'
+  check "hook inbox link: mover ran and refused" 'ran'
+  expect "hook inbox link: notice names Inbox/" 0 "another folder: Inbox/."
+  lacks "hook inbox link: not called a clash" "same names"
+  check "hook inbox link: nothing changed" '[ "$(nsnap)" = "$before" ]'
+
+  # Ordinary Notes/: moved to Inbox/, then on into Workspace/Inbox/.
+  hookcase hook-plain
+  mkdir -p "$D/Notes"
+  echo a > "$D/Notes/a.md"
+  hook_run
+  check "hook plain: exits 0" '[ "$CODE" -eq 0 ]'
+  lacks "hook plain: no Notes notice" "Notes/ wasn't moved"
+  check "hook plain: file reached Workspace/Inbox/" '[ -f "$D/Workspace/Inbox/a.md" ] && [ ! -e "$D/Notes" ] && [ ! -e "$NSTATE" ]'
+fi
 
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s), $passes passed)"; exit 1
