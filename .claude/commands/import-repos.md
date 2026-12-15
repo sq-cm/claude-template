@@ -24,7 +24,77 @@ It succeeds on a **teammate clone**: a copy set up by `install.sh`, which can't 
 | Rows appended to | `Resources/Git/INDEX.md` and `Resources/Git/README.md` | `Resources/Git/INDEX.local.md` only |
 | Cleared after the run | `Resources/Git/IMPORT.md` | `Resources/Git/IMPORT.local.md` |
 
-On a teammate clone, never write `IMPORT.md`, `INDEX.md` or `Resources/Git/README.md`. They're tracked, so editing them stops the clone's updates. The local files are git-ignored. Create them when absent:
+On a teammate clone, never write `IMPORT.md`, `INDEX.md` or `Resources/Git/README.md`. They're tracked, so editing them stops the clone's updates.
+
+**Credential preflight (before anything else).** Run this block verbatim from the vault root, as one Bash call. Don't Read or `git diff` any queue file, create a file, move rows, append, restore, clear or clone until it exits 0. It reads the input files itself: the queue for this copy, and the tracked `IMPORT.md` when `git status` shows it changed. It scans every line, the commented sample block included, and prints only `<file>:<line>: rejected (<reason>)`, never the URL or the line.
+
+```bash
+# import-preflight:repos (run verbatim, do not edit)
+(
+IMPORT_KIND=repos; IMPORT_MODE=normal; export IMPORT_KIND IMPORT_MODE
+d=Resources/Git
+set --
+if [ "$(git remote get-url --push origin 2>/dev/null)" = "no_push" ]; then
+  [ -f "$d/IMPORT.local.md" ] && set -- "$d/IMPORT.local.md"
+  s=$(git status --porcelain -- "$d/IMPORT.md") || exit 3
+  [ -n "$s" ] && [ -f "$d/IMPORT.md" ] && set -- "$@" "$d/IMPORT.md"
+else
+  [ -f "$d/IMPORT.md" ] && set -- "$d/IMPORT.md"
+fi
+[ "$#" -gt 0 ] || exit 0
+awk '
+function hex(c) { return index("0123456789abcdef", tolower(c)) - 1 }
+function dec(s,   o, i, c, h, l) {
+  o = ""
+  for (i = 1; i <= length(s); i++) {
+    c = substr(s, i, 1); h = hex(substr(s, i + 1, 1)); l = hex(substr(s, i + 2, 1))
+    if (c == "%" && h >= 0 && l >= 0) { o = o sprintf("%c", h * 16 + l); i += 2 } else o = o c
+  }
+  return o
+}
+function host(s,   p) { p = match(s, /[\/?#]/); return p ? substr(s, 1, p - 1) : s }
+function userinfo(t,   s, q) {
+  s = t; sub(/^[`"(<\[]+/, "", s)
+  if (index(host(s), "@") > 1) return 1
+  while ((q = index(t, "://")) > 0) { t = substr(t, q + 3); if (index(host(t), "@")) return 1 }
+  return 0
+}
+function badparam(t,   p, n, a, i, e) {
+  if (!(p = match(t, /[?#]/))) return 0
+  n = split(substr(t, p + 1), a, /[?#&;\/]/)
+  for (i = 1; i <= n; i++)
+    if ((e = index(a[i], "=")) && tolower(dec(substr(a[i], 1, e - 1))) ~ /token|key|sig|signature|secret|password|passwd|pass|pwd|auth|credential|session|x-amz-|x-goog-|sas|code|jwt/) return 1
+  return 0
+}
+function queryfrag(t,   q) { return (q = index(t, "://")) && match(substr(t, q + 3), /[?#]/) }
+BEGIN {
+  kind = ENVIRON["IMPORT_KIND"]
+  if (kind != "refs" && kind != "repos") { print "preflight: IMPORT_KIND must be refs or repos" > "/dev/stderr"; bad = 2; exit }
+}
+{
+  n = split($0, tok, /[ \t\r]+/); why = ""
+  for (i = 1; i <= n && why == ""; i++) {
+    if (tok[i] == "") continue
+    if (userinfo(tok[i])) why = "userinfo"
+    else if (badparam(tok[i])) why = "credential parameter"
+    else if (kind == "repos" && queryfrag(tok[i])) why = "query or fragment"
+  }
+  if (why != "") { print FILENAME ":" FNR ": rejected (" why ")"; bad = 1 }
+}
+END { exit bad }
+' "$@"
+)
+```
+
+If it prints anything or exits non-zero, stop the command there. Create no file, and move, append, restore, clear or clone nothing. Don't open the flagged file to look. A non-zero exit with no `rejected` line means the preflight itself failed: say so and stop. Otherwise show the user the printed lines as they are and tell them:
+
+- each flagged line holds, or looks like it holds, a URL with credentials in it (userinfo such as `user:token@`, or a token-bearing parameter), or a query string or fragment, which a GitHub repo URL never needs. The check matches patterns, so it can flag a harmless line too. This command never clones a flagged line. Replace it with the plain `https://github.com/owner/repo` form, or reword the line if it was harmless, and run `/import-repos` again;
+- for a private repo, authenticate outside the URL: `gh auth login` or a git credential helper;
+- rotate the credential if it may already have been saved, committed or shared.
+
+Never quote a flagged URL or line in a prompt, report or log.
+
+The local files are git-ignored. Once the preflight passes, create them when absent:
 
 - `IMPORT.local.md`: these four lines, exactly:
 
@@ -52,7 +122,7 @@ On a teammate clone, never write `IMPORT.md`, `INDEX.md` or `Resources/Git/READM
 
 ### 1. Read the queue
 
-Read the queue file from Step 0. Extract all GitHub URLs (one per line, skip blank lines and comment lines starting with `#`).
+Read the queue file from Step 0. Extract all GitHub URLs, one per line: take only lines that start with `https://`, and skip everything else (blank lines, comment lines starting with `#`, and any other line, which isn't a URL).
 
 If the queue is empty or has no valid URLs, report "The import queue is empty — nothing to process." and stop.
 
@@ -71,7 +141,7 @@ Extract the repo name from the URL (last path segment, no `.git`). If a folder w
 git clone --depth 1 -- [url] Resources/Git/[repo-name]
 ```
 
-If clone fails: log to `Vault/Logs/clone-failures.md` (create it if missing, with the title `# Clone failures`) using this format and skip to next URL; strip any `user:token@` userinfo and query string from the URL before logging it — keep the full URL only in the ephemeral clone attempt:
+If clone fails: log to `Vault/Logs/clone-failures.md` (create it if missing, with the title `# Clone failures`) using this format and skip to next URL; strip any `user:token@` userinfo, query string and fragment from the URL before logging it. This is defence in depth: the Step 0 preflight already rejected any such URL, and none is ever cloned:
 ```
 ## YYYY-MM-DD — [repo-name]
 - URL attempted: [url]
@@ -125,7 +195,7 @@ Skip this step if `INDEX.md` or `INDEX.local.md` already has a row with the same
 
 Escape any literal `|` in the repo name, description, or URL as `\|` before insertion so the table's column count is preserved — the description is derived from untrusted README content, so this is load-bearing, not cosmetic.
 
-If the clone URL contains embedded credentials (`https://user:token@...`) or a query-string token, strip them before persisting — write only the credential-free canonical form (`https://github.com/owner/repo`) to every file this command writes — and tell the user the original may need rotation if it was already committed anywhere.
+The Step 0 preflight rejects credentialled URLs before any clone. As defence in depth, if a URL here still contains embedded credentials (`https://user:token@...`) or a query-string token, strip them before persisting — write only the credential-free canonical form (`https://github.com/owner/repo`) to every file this command writes — and tell the user the original may need rotation if it was already committed anywhere.
 
 ### 3. Clear the queue
 
@@ -153,4 +223,4 @@ https://github.com/owner/repo-name
 https://github.com/another/repo
 ```
 
-Staged URLs must not contain embedded credentials. On a maintainer copy, `Resources/Git/README.md` and `Resources/Git/INDEX.md` are git-tracked, so a committed credential is burned even after deletion. The local files and `Vault/Logs/clone-failures.md` are git-ignored, but the canonical-form rule still applies.
+Staged URLs must not contain embedded credentials, a query string or a fragment. The Step 0 preflight rejects the whole run until each one is replaced with a clean URL. On a maintainer copy, `Resources/Git/README.md` and `Resources/Git/INDEX.md` are git-tracked, so a committed credential is burned even after deletion. The local files and `Vault/Logs/clone-failures.md` are git-ignored, but the canonical-form rule still applies.
