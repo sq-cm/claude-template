@@ -136,6 +136,24 @@ if (sessions.length === 0) {
   process.exit(1);
 }
 
+const CREDENTIAL = '[REDACTED:credential]';
+// Labels are compared lower-cased, with separators dropped.
+const SENSITIVE_LABEL =
+  /^(credentials?|tokens)$|(password|passwd|passphrase|secrets?|apikey|accesskey|token|privatekey|secretkey|cookie|authorization)$/;
+const PAGING_LABEL = /^(pagetoken|nextpagetoken|nexttoken|continuationtoken|synctoken)$/;
+function isSensitiveLabel(label) {
+  const name = label.toLowerCase().replace(/[-_]/g, '');
+  return SENSITIVE_LABEL.test(name) && !PAGING_LABEL.test(name);
+}
+
+// "label": "value" in text. A harmless value is searched for pairs of its own.
+// The value match is lazy: a greedy one overflows the regex stack on multi-MB values.
+const QUOTED_PAIR = /(["'])([\w.-]+)\1(\s*:\s*)(["'])((?:\\.|[^\\])*?)\4/g;
+function maskQuotedPair(_, q, label, sep, vq, value) {
+  const masked = isSensitiveLabel(label) ? CREDENTIAL : value.replace(QUOTED_PAIR, maskQuotedPair);
+  return q + label + q + sep + vq + masked + vq;
+}
+
 const REDACTIONS = [
   [/-----BEGIN [A-Z ]+-----[\s\S]*?-----END [A-Z ]+-----/g, '[REDACTED:pem]'],
   [/\bsk-[A-Za-z0-9_-]{10,}\b/g, '[REDACTED:api-key]'],
@@ -144,7 +162,9 @@ const REDACTIONS = [
   [/\bAKIA[A-Z0-9]{16}\b/g, '[REDACTED:aws-key]'],
   [/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9._-]{10,}\b/g, '[REDACTED:jwt]'],
   [/\b(bearer)\s+[A-Za-z0-9._~+/=-]{15,}/gi, '$1 [REDACTED:token]'],
-  [/\b((?:api[_-]?key|access[_-]?token|auth[_-]?token|secret|password|passwd|token)\s*[=:]\s*)["']?[^\s"']{8,}/gi, '$1[REDACTED:credential]'],
+  [QUOTED_PAIR, maskQuotedPair],
+  // The lookahead leaves an already masked quoted value alone.
+  [/\b((?:api[_-]?key|access[_-]?token|auth[_-]?token|secret|password|passwd|token)["']?\s*[=:]\s*)["']?(?!\[REDACTED:credential\]["'])[^\s"']{8,}/gi, `$1${CREDENTIAL}`],
   [/\b[A-Fa-f0-9]{48,}\b/g, '[REDACTED:hex]'],
   [/\b(?=[A-Za-z0-9/]*[+=])[A-Za-z0-9+/]{64,}={0,2}(?![A-Za-z0-9+/=])/g, '[REDACTED:base64]'],
 ];
@@ -152,6 +172,22 @@ function redact(text) {
   let out = text;
   for (const [re, sub] of REDACTIONS) out = out.replace(re, sub);
   return out;
+}
+// Masked copy of a tool input. A credential cut short no longer matches
+// REDACTIONS, so this runs before anything is serialised or truncated.
+function redactInput(value) {
+  if (typeof value === 'string') return redact(value);
+  if (Array.isArray(value)) return value.map(redactInput);
+  if (value === null || typeof value !== 'object') return value;
+  const namesSecret = Object.entries(value).some(
+    ([k, v]) => /^(name|key)$/i.test(k) && typeof v === 'string' && isSensitiveLabel(v)
+  );
+  return Object.fromEntries(
+    Object.entries(value).map(([k, v]) => [
+      k,
+      isSensitiveLabel(k) || (namesSecret && /^value$/i.test(k)) ? CREDENTIAL : redactInput(v),
+    ])
+  );
 }
 
 function stripNoise(text) {
@@ -166,7 +202,8 @@ const TRUNC = 200;
 function firstLine(s) {
   return String(s ?? '').split('\n')[0].slice(0, TRUNC);
 }
-function toolDigest(name, input = {}) {
+function toolDigest(name, rawInput = {}) {
+  const input = redactInput(rawInput);
   switch (name) {
     case 'Bash':
     case 'PowerShell':
@@ -240,7 +277,7 @@ for (const s of sessions) {
                   ? rc.filter((x) => x.type === 'text').map((x) => x.text).join(' ')
                   : ''
             );
-            if (text) out.push(`USER (answer): ${text.slice(0, 500)}`);
+            if (text) out.push(`USER (answer): ${redact(text).slice(0, 500)}`);
           }
         }
       }
@@ -259,7 +296,9 @@ for (const s of sessions) {
     }
   }
 
-  extracted.push({ session: s, body: redact(out.join('\n\n')) + '\n' });
+  // Per entry: a quote left open by a cut summary must not pair with one in a later entry.
+  // The PEM pattern then runs on the joined body, for a block split across two entries.
+  extracted.push({ session: s, body: out.map(redact).join('\n\n').replace(REDACTIONS[0][0], REDACTIONS[0][1]) + '\n' });
 }
 
 const MIN_EXTRACTED = 500;
