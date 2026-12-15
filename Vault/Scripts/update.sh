@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Exit codes:
 #   0 success (rebase clean)      5 dirty working tree
-#   1 unexpected failure          6 fetch failed
+#   1 unexpected failure,         6 fetch failed
+#     or Git inspection failed
 #   2 not a git repository        7 main could not be updated safely
 #   3 local/main (or main) missing 8 rebase conflict (left mid-rebase)
 #   4 rebase/merge already in progress
@@ -22,6 +23,28 @@ fail() {
     printf '%s\n' "$line"
   done
   exit "$code"
+}
+
+inspection_failed() {
+  fail 1 "Unexpected failure: '$1' did not give a usable answer, so /update cannot tell what needs updating. No branch was moved." \
+    "Re-run /update. If this persists and looks like local repo corruption, try: git fetch --refetch origin"
+}
+
+# count_commits <range>: fails unless git succeeds and prints a plain number.
+count_commits() {
+  local n
+  n="$(git rev-list --count "$1" 2>/dev/null)" || return 1
+  case "$n" in ''|*[!0-9]*) return 1 ;; esac
+  printf '%s\n' "$n"
+}
+
+stamp_state() {
+  mkdir -p "Vault/Memory" 2>/dev/null || true
+  NOW_EPOCH="$(date +%s 2>/dev/null || echo 0)"
+  {
+    printf 'last_check=%s\n' "$NOW_EPOCH"
+    printf 'last_seen_origin=%s\n' "$ORIGIN_SHA"
+  } > "$STATE_FILE" 2>/dev/null || true
 }
 
 TOPLEVEL="$(git rev-parse --show-toplevel 2>/dev/null)"
@@ -101,34 +124,60 @@ if ! (
     "If this persists and looks like local repo corruption, try: git fetch --refetch origin"
 fi
 
-mkdir -p "Vault/Memory" 2>/dev/null || true
-ORIGIN_SHA="$(git rev-parse origin/main 2>/dev/null || echo "")"
-NOW_EPOCH="$(date +%s 2>/dev/null || echo 0)"
-{
-  printf 'last_check=%s\n' "$NOW_EPOCH"
-  printf 'last_seen_origin=%s\n' "$ORIGIN_SHA"
-} > "$STATE_FILE" 2>/dev/null || true
+# Inspect before moving anything: up to the last stamp_state below every step
+# only reads, and a failed one leaves the branches and the state file alone.
+ORIGIN_SHA="$(git rev-parse --verify 'refs/remotes/origin/main^{commit}' 2>/dev/null)" || ORIGIN_SHA=""
+[ -n "$ORIGIN_SHA" ] || inspection_failed "git rev-parse origin/main"
+OLD_MAIN="$(git rev-parse main 2>/dev/null)" || inspection_failed "git rev-parse main"
 
-AHEAD="$(git rev-list --count origin/main..main 2>/dev/null)"
-[ -z "$AHEAD" ] && AHEAD=0
+AHEAD="$(count_commits origin/main..main)" || inspection_failed "git rev-list --count origin/main..main"
 if [ "$AHEAD" -gt 0 ]; then
-  ORIGIN_PAST="$(git reflog show --format='^%H' origin/main 2>/dev/null)"
+  # An absent reflog is empty with status 0: no history to compare.
+  ORIGIN_PAST="$(git reflog show --format='^%H' origin/main 2>/dev/null)" || inspection_failed "git reflog show origin/main"
   if [ -n "$ORIGIN_PAST" ]; then
-    if NOT_UPSTREAM="$(printf '%s\n' "$ORIGIN_PAST" | git rev-list -1 --stdin main 2>/dev/null)" && [ -z "$NOT_UPSTREAM" ]; then
+    NOT_UPSTREAM="$(printf '%s\n' "$ORIGIN_PAST" | git rev-list -1 --stdin main 2>/dev/null)" || inspection_failed "git rev-list --stdin main"
+    if [ -z "$NOT_UPSTREAM" ]; then
+      stamp_state
       fail 7 "The template's history on origin/main was rewritten, so /update has not moved any branch." \
         "Your own commits on local/main are untouched. Ask the template maintainer how to realign this clone, then re-run /update."
     fi
   fi
-  if ! git merge-base --is-ancestor main local/main 2>/dev/null; then
+  ANC_RC=0
+  git merge-base --is-ancestor main local/main 2>/dev/null || ANC_RC=$?
+  [ "$ANC_RC" -le 1 ] || inspection_failed "git merge-base --is-ancestor main local/main"
+  if [ "$ANC_RC" -eq 1 ]; then
+    stamp_state
     fail 7 "Local main has commits that are not on local/main, so /update has not moved any branch." \
       "To keep those commits, run these two commands, then re-run /update:" \
       "  git checkout local/main" \
       "  git merge --no-edit main"
   fi
-  MAIN_BASE="$(git merge-base main origin/main 2>/dev/null)"
+  MB_RC=0
+  MAIN_BASE="$(git merge-base main origin/main 2>/dev/null)" || MB_RC=$?
+  [ "$MB_RC" -le 1 ] || inspection_failed "git merge-base main origin/main"
   if [ -z "$MAIN_BASE" ]; then
     fail 1 "Unexpected failure: local main and origin/main share no history, so main cannot be realigned."
   fi
+  OLD_MAIN="$MAIN_BASE"
+fi
+
+# From here OLD_MAIN is main's tip once any realignment is done.
+BEHIND="$(count_commits "$OLD_MAIN..origin/main")" || inspection_failed "git rev-list --count main..origin/main"
+PENDING=false
+ANC_RC=0
+git merge-base --is-ancestor "$OLD_MAIN" local/main 2>/dev/null || ANC_RC=$?
+[ "$ANC_RC" -le 1 ] || inspection_failed "git merge-base --is-ancestor main local/main"
+[ "$ANC_RC" -eq 1 ] && PENDING=true
+LIST_BASE="$OLD_MAIN"
+if [ "$PENDING" = "true" ]; then
+  MB_RC=0
+  LIST_BASE="$(git merge-base "$OLD_MAIN" local/main 2>/dev/null)" || MB_RC=$?
+  [ "$MB_RC" -le 1 ] || inspection_failed "git merge-base main local/main"
+  [ -n "$LIST_BASE" ] || LIST_BASE="$OLD_MAIN"
+fi
+stamp_state
+
+if [ "$AHEAD" -gt 0 ]; then
   # git branch -f refuses to move the checked-out branch.
   if [ "$(git symbolic-ref --short -q HEAD 2>/dev/null || echo "")" = "main" ]; then
     if ! git checkout local/main >/dev/null 2>&1; then
@@ -143,21 +192,11 @@ if [ "$AHEAD" -gt 0 ]; then
   echo "Realigned main with the template; no commits were lost (they are on local/main)."
 fi
 
-BEHIND="$(git rev-list --count main..origin/main 2>/dev/null)"
-[ -z "$BEHIND" ] && BEHIND=0
-PENDING=false
-ANC_RC=0
-git merge-base --is-ancestor main local/main 2>/dev/null || ANC_RC=$?
-[ "$ANC_RC" -eq 1 ] && PENDING=true
 if [ "$BEHIND" -eq 0 ] && [ "$PENDING" != "true" ]; then
   fail 9 "Already up to date. No template changes to pull."
 fi
 
-OLD_MAIN="$(git rev-parse main 2>/dev/null)"
-LIST_BASE="$OLD_MAIN"
 if [ "$PENDING" = "true" ]; then
-  LIST_BASE="$(git merge-base main local/main 2>/dev/null)"
-  [ -n "$LIST_BASE" ] || LIST_BASE="$OLD_MAIN"
   echo "Finishing an earlier update whose rebase was cancelled."
 fi
 
