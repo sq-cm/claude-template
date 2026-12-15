@@ -308,13 +308,26 @@ def failures(hire, drift, demo):
     family = line_with(step, "`FAMILY_MAP`") or ""
     check("hire-names-family-map", "`FAMILY_MAP`" in family)
     check("hire-family-map-uses-existing-families-key", "existing `FAMILIES` key" in family)
-    check("hire-names-displayed-roster-totals", "Displayed roster totals" in step)
-    check("hire-names-last-synced", "`LAST_SYNCED`" in step)
+    totals = line_with(step, "Displayed roster totals") or ""
+    check("hire-names-displayed-roster-totals", "Displayed roster totals" in totals)
+    check("hire-roster-totals-specialists-and-full-roster", "(N)" in totals and "(N+1)" in totals)
+    stamp = [line for line in step.split("\n") if line.lstrip().startswith("- `LAST_SYNCED`")]
+    check("hire-names-last-synced", len(stamp) == 1)
+    check("hire-last-synced-set-to-planned-commit-date",
+          len(stamp) == 1 and "planned commit date" in stamp[0] and "author date" in stamp[0])
 
     # /hire Step 4: README headcount and the validator's counters.
     readme = line_with(step, "`README.md`") or ""
     check("hire-readme-roster-row", "roster table row" in readme)
     check("hire-readme-team-member-count", "team members" in readme)
+    check("hire-readme-requirements-and-fallback-figures",
+          "under Requirements" in readme and "`.claude/agents/senior-adviser.md`" in readme
+          and "`OPUS55_PIN_COUNT=16`" in readme)
+    onboarding = line_with(step, "Onboarding headcounts") or ""
+    check("hire-names-onboarding-headcounts",
+          "`Resources/Onboarding/SETUP.md`" in onboarding
+          and "`Resources/Onboarding/team-onboarding-guide.md`" in onboarding
+          and "`Resources/Onboarding/minimum-viable-roster.md`" in onboarding)
     check("hire-names-validator-file", "`Vault/Scripts/validate.sh`" in step)
     for counter in COUNTERS:
         check("hire-counter-" + counter, "`" + counter + "`" in step)
@@ -419,6 +432,23 @@ mutations += [
      within(hire, STEP4, lambda b: remove_all(b, "`LAST_SYNCED`")), drift, demo),
     ("roster totals dropped from /hire", "hire-names-displayed-roster-totals",
      swap(hire, "Displayed roster totals", "Other figures"), drift, demo),
+    ("LAST_SYNCED sub-bullet deleted from /hire", "hire-names-last-synced",
+     within(hire, STEP4, lambda b: "\n".join(
+         line for line in b.split("\n") if not line.lstrip().startswith("- `LAST_SYNCED`"))), drift, demo),
+    ("LAST_SYNCED no longer tied to the commit date", "hire-last-synced-set-to-planned-commit-date",
+     swap(hire, "set it to the planned commit date", "set it to any date"), drift, demo),
+    ("full-roster total dropped from /hire", "hire-roster-totals-specialists-and-full-roster",
+     swap(hire, " and the full-roster count that includes the Orchestrator (N+1)", ""), drift, demo),
+    ("README roster row dropped from /hire", "hire-readme-roster-row",
+     swap(hire, "the roster table row, ", ""), drift, demo),
+    ("fallback figures dropped from /hire", "hire-readme-requirements-and-fallback-figures",
+     swap(hire, "`OPUS55_PIN_COUNT=16`", "the counters"), drift, demo),
+    ("onboarding headcounts dropped from /hire", "hire-names-onboarding-headcounts",
+     swap(hire, "`Resources/Onboarding/team-onboarding-guide.md`", "the guide"), drift, demo),
+    ("interim freshness warning no longer expected", "hire-interim-freshness-warning-expected",
+     swap(hire, "is expected at this point", "must be fixed now"), drift, demo),
+    ("re-check after rebase or squash dropped", "hire-recheck-after-rebase-or-squash",
+     swap(hire, "rebase or squash-merge", "long weekend"), drift, demo),
     ("README headcount dropped from /hire", "hire-readme-team-member-count",
      within(hire, STEP4, lambda b: remove_all(b, "team members")), drift, demo),
     ("announcement posted before validation", "hire-order-approve-apply-validate-commit-announce",
