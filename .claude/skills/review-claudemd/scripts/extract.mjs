@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { StringDecoder } from 'node:string_decoder';
 
 const args = process.argv.slice(2);
 function argVal(name, fallback) {
@@ -41,7 +42,7 @@ if (Number.isNaN(MIN_SIZE) || MIN_SIZE < 0) {
 // (sessions.md). The hash rule is undocumented, so when the exact name is missing
 // this lookup scans for folders sharing the slug's first 100 characters (half the
 // documented cutoff, so the match does not hinge on its exact value) and keeps the
-// one whose transcript records a "cwd" equal to PROJECT_DIR.
+// first one holding a transcript of this project (isOwnTranscript).
 const slug = PROJECT_DIR.replace(/[^a-zA-Z0-9]/g, '-');
 const configDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 const projectsDir = path.join(configDir, 'projects');
@@ -50,41 +51,45 @@ const namedDir =
     ? path.join(projectsDir, process.env.CLAUDE_CODE_PROJECT_DIR_NAME)
     : null;
 const PREFIX_LEN = 100;
-// First string "cwd" in a transcript, read line by line in chunks so a large
-// file is not loaded whole; null when no line has one.
+// First "cwd" recorded in a transcript, read line by line in chunks so a large
+// file is not loaded whole; undefined when no line has one.
 function fileCwd(file) {
   const fd = fs.openSync(file, 'r');
   try {
     const buf = Buffer.alloc(64 * 1024);
+    const decoder = new StringDecoder('utf8');
     let rest = '';
     let n;
     while ((n = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
-      const lines = (rest + buf.toString('utf8', 0, n)).split('\n');
+      // Only the new chunk is split, so a very long line is not rescanned per chunk.
+      const lines = decoder.write(buf.subarray(0, n)).split('\n');
+      lines[0] = rest + lines[0];
       rest = lines.pop();
       for (const line of lines) {
         if (!line.includes('"cwd"')) continue;
         try {
           const cwd = JSON.parse(line).cwd;
-          if (typeof cwd === 'string') return cwd;
+          if (cwd !== undefined) return cwd;
         } catch {}
       }
     }
     try {
-      const cwd = JSON.parse(rest).cwd;
-      if (typeof cwd === 'string') return cwd;
+      return JSON.parse(rest).cwd;
     } catch {}
-    return null;
+    return undefined;
   } finally {
     fs.closeSync(fd);
   }
 }
-// Tries each transcript until one yields a cwd.
-function transcriptCwd(dir) {
-  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl'))) {
-    const cwd = fileCwd(path.join(dir, f));
-    if (cwd !== null) return cwd;
+// Different paths can share a slug, so the folder does not prove whose transcript it
+// is. The first recorded cwd does; later ones change when the session moves.
+function isOwnTranscript(file) {
+  try {
+    const cwd = fileCwd(file);
+    return path.isAbsolute(cwd) && path.resolve(cwd) === PROJECT_DIR;
+  } catch {
+    return false; // unreadable, or the cwd is missing or not a string
   }
-  return null;
 }
 let convoDir = namedDir && fs.existsSync(namedDir) ? namedDir : path.join(projectsDir, slug);
 if (!fs.existsSync(convoDir) && slug.length > PREFIX_LEN && fs.existsSync(projectsDir)) {
@@ -95,7 +100,7 @@ if (!fs.existsSync(convoDir) && slug.length > PREFIX_LEN && fs.existsSync(projec
     .find((dir) => {
       // An unreadable or vanished candidate is skipped, not fatal.
       try {
-        return fs.statSync(dir).isDirectory() && transcriptCwd(dir) === PROJECT_DIR;
+        return fs.readdirSync(dir).some((f) => f.endsWith('.jsonl') && isOwnTranscript(path.join(dir, f)));
       } catch {
         return false;
       }
@@ -113,16 +118,28 @@ if (SINCE && Number.isNaN(sinceMs)) {
   console.error(`error: --since must be YYYY-MM-DD, got: ${SINCE}`);
   process.exit(1);
 }
+let excludedOtherProject = 0;
 const sessions = fs
   .readdirSync(convoDir)
   .filter((f) => f.endsWith('.jsonl'))
-  .map((f) => {
-    const st = fs.statSync(path.join(convoDir, f));
+  .flatMap((f) => {
+    let st;
+    try {
+      st = fs.statSync(path.join(convoDir, f));
+    } catch {
+      return []; // vanished, or a broken link
+    }
     return { id: f.replace(/\.jsonl$/, ''), file: path.join(convoDir, f), size: st.size, mtimeMs: st.mtimeMs };
   })
   .filter((s) => s.id !== EXCLUDED_SESSION_ID)
   .filter((s) => s.size >= MIN_SIZE)
   .filter((s) => (sinceMs ? s.mtimeMs >= sinceMs : true))
+  // Before the size limit, whose message prints the file path.
+  .filter((s) => {
+    if (isOwnTranscript(s.file)) return true;
+    excludedOtherProject++;
+    return false;
+  })
   .filter((s) => {
     if (s.size <= MAX_SIZE) return true;
     console.error(`skipping ${s.file}: ${(s.size / 1024 / 1024).toFixed(1)} MB exceeds the ${MAX_SIZE / 1024 / 1024} MB limit`);
@@ -132,7 +149,11 @@ const sessions = fs
   .slice(0, COUNT);
 
 if (sessions.length === 0) {
-  console.error('error: no sessions matched the filters');
+  console.error(
+    excludedOtherProject > 0
+      ? `error: no transcript confirmed as this project's matched the filters; excluded ${excludedOtherProject} whose first recorded cwd is another folder, missing or unreadable`
+      : 'error: no sessions matched the filters'
+  );
   process.exit(1);
 }
 
@@ -332,7 +353,7 @@ for (const { session: s, body } of kept) {
 
 console.log(
   JSON.stringify(
-    { transcriptDir: convoDir, sessions: manifest.length, skippedSparse: sparse, droppedForkDuplicates: dropped, files: manifest },
+    { transcriptDir: convoDir, sessions: manifest.length, skippedSparse: sparse, droppedForkDuplicates: dropped, excludedOtherProject, files: manifest },
     null,
     2
   )
