@@ -1,7 +1,7 @@
 # IMPORT.md — Repo import queue
 
 Drop GitHub URLs here, one per line, then run `/import-repos`. On a teammate clone (push URL `no_push`), stage them in `IMPORT.local.md` instead; this file is tracked and editing it stops your updates.
-Blank lines and lines starting with `#` are ignored.
+Blank lines, lines starting with `#` and URLs inside `<!-- … -->` (such as the samples below) are ignored.
 This file is cleared automatically after each import run.
 
 <!-- TEMPLATE: Sample links to get started
