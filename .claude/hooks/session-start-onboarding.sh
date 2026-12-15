@@ -101,6 +101,7 @@ if { [ -d "$DIR/Notes" ] || [ -L "$DIR/Notes" ]; } && [ -f "$DIR/Vault/Scripts/m
         *"Inbox: skipped, nothing moved."*)
           MIGRATE_LINKS="$(printf '%s\n' "$MIGRATE_OUT" | sed -n 's/^  link: //p' | tr '\n' ' ')"
           MIGRATE_NOTICE="Notes/ wasn't moved to Inbox/ because a folder is a link to another folder: ${MIGRATE_LINKS% }. Move its contents by hand, or remove the link, then run: bash Vault/Scripts/migrate-notes-to-inbox.sh" ;;
+        *"Inbox: not started. Git could not check"*) MIGRATE_NOTICE="Notes/ wasn't moved to Inbox/ because Git couldn't check it for tracked files. Make sure Git works in this folder, then run: bash Vault/Scripts/migrate-notes-to-inbox.sh" ;;
         *"skipped."*) MIGRATE_NOTICE="Notes/ wasn't moved to Inbox/ because git still tracks files in it. Run /update, then: bash Vault/Scripts/migrate-notes-to-inbox.sh" ;;
         *) MIGRATE_NOTICE="Some files in Notes/ couldn't move to Inbox/ because the same names already exist there. Sort them out, then run: bash Vault/Scripts/migrate-notes-to-inbox.sh" ;;
       esac
@@ -125,6 +126,7 @@ if [ -f "$DIR/Vault/Scripts/migrate-to-workspace.sh" ]; then
     case "$WS_OUT" in
       "") ;;
       "Workspace move: skipped, nothing moved. These folders are each a link"*) WS_NOTICE="Your old folders weren't moved into Workspace/ because one of them is a link to another folder. Move its contents by hand, or remove the link, then run: $WS_RERUN" ;;
+      "Workspace move: not started. Git could not check"*) WS_NOTICE="Your old folders weren't moved into Workspace/ because Git couldn't check them for tracked files. Make sure Git works in this folder, then run: $WS_RERUN" ;;
       "Workspace move: skipped. Git still tracks"*) WS_NOTICE="Your old folders weren't moved into Workspace/ because git still tracks files in them. Run /update, then: $WS_RERUN" ;;
       "Workspace move: stopped, nothing moved."*) WS_NOTICE="Nothing was moved into Workspace/: some names clash. Run this to see them, sort them out, then run it again: $WS_RERUN" ;;
       "Workspace move: could not create"*|*"$WS_NL  could not move: "*) WS_NOTICE="Some items couldn't move into Workspace/. Close anything using them, then run: $WS_RERUN" ;;

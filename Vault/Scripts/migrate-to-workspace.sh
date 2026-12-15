@@ -91,11 +91,36 @@ Move their contents by hand, or remove the links, then re-run: $RERUN"
   finish 1
 fi
 
+# Plan 244: Git must say whether each walked folder is tracked before anything
+# moves. Only a positive "no Git here" (nothing named .git at the root, and
+# git missing or reporting "not a git repository") skips the check; an
+# enclosing repository is asked as usual. A failed check on any folder, even
+# after earlier ones passed, stops the run with nothing moved.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+git_mode() {
+  local err
+  if exists .git; then echo inspect; return; fi
+  # A git that cannot report its version (the macOS developer-tools stub) is absent.
+  { command -v git && git --version; } >/dev/null 2>&1 || { echo none; return; }
+  if err="$(LC_ALL=C git -C "$PROJECT_ROOT" rev-parse --show-toplevel 2>&1 >/dev/null)"; then echo inspect; return; fi
+  case "$err" in *"not a git repository (or any"*) echo none ;; *) echo fail ;; esac
+}
+GIT_MODE="$(git_mode)"
 tracked=()
+unchecked=""
 for rel in $WALKED; do
   is_dir "$rel" || continue
-  [ -n "$(git -C "$PROJECT_ROOT" ls-files -- "$rel" 2>/dev/null)" ] && tracked+=("$rel/")
+  [ "$GIT_MODE" = none ] && continue
+  if [ "$GIT_MODE" != inspect ] || ! ls_out="$(git -C "$PROJECT_ROOT" ls-files -- "$rel" 2>/dev/null)"; then
+    unchecked="$rel"
+    break
+  fi
+  [ -n "$ls_out" ] && tracked+=("$rel/")
 done
+if [ -n "$unchecked" ]; then
+  report "Workspace move: not started. Git could not check $unchecked/ for tracked files, so nothing moved. Make sure Git works in this folder, then re-run: $RERUN"
+  finish 1
+fi
 if [ "${#tracked[@]}" -gt 0 ]; then
   report "Workspace move: skipped. Git still tracks files under ${tracked[*]}, so pull the template update first."
   finish 0
