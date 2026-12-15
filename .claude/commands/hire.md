@@ -41,11 +41,20 @@ Before starting, run the [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%
 2. Walk the touchpoint checklist with the user:
    - `Vault/Memory/theme-name-map.md` — both surfaces: YAML name map AND file-path table.
    - New `.claude/agents/[role-slug].md` file on disk (written at Step 3 approval).
-   - `Resources/Learn/index.html` `TEAM` JS array — add the new member's row (name, role, token, expertise, constraints) by hand; no SOP check or `validate.sh` check covers this surface.
-   - `Vault/Scripts/validate.sh` `FABLE_PIN_COUNT` — update ONLY for a hire pinned to `claude-fable-5-2`, the Gatekeeper-tier default (the tier is defined by gatekeeping authority G=5; a new Gatekeeper defaults to `claude-fable-5-2` at effort `high` unless ruled otherwise at hire time), so such a hire bumps `FABLE_PIN_COUNT` and the matching effort constant (`HIGH_EFFORT_COUNT` by default). `OPUS55_PIN_COUNT` and `MEDIUM_EFFORT_COUNT` — increment both for every default-tier hire: the Production default pins `claude-opus-5-5` at `effort: medium`, so a standard hire always bumps both constants.
+   - `Resources/Learn/index.html` — four surfaces, all by hand. `validate.sh` checks only the `LAST_SYNCED` stamp; no SOP check covers the rest.
+     - `TEAM` JS array — a complete record for the new member: `name`, `role`, `token`, `core`, `tags`, `desc`, `prompt`, `expertise`, `constraints`.
+     - `FAMILY_MAP` — the member's token mapped to an existing `FAMILIES` key. A member with no entry stops the page from loading.
+     - Displayed roster totals — the specialist count (N) and the full-roster count that includes the Orchestrator (N+1).
+     - `LAST_SYNCED` — set it to the planned commit date, which is the commit's author date.
+   - `README.md` — the roster table row, the "N team members" line in the folder tree and the role count in the introduction. A default-tier hire also changes the model-count sentence under Requirements, and the fallback figures quoted there and in `.claude/agents/senior-adviser.md`'s Model note (`OPUS55_PIN_COUNT=16` and the counters beside it).
+   - Onboarding headcounts — `Resources/Onboarding/SETUP.md`, `Resources/Onboarding/team-onboarding-guide.md` and `Resources/Onboarding/minimum-viable-roster.md` each state the team size.
+   - `Vault/Scripts/validate.sh` `TRIPWIRE_AGENT_COUNT` — add one for every hire, or the validator hard-fails on the live agent count.
+   - `Vault/Scripts/validate.sh` `FABLE_PIN_COUNT` — update ONLY for a hire pinned to `claude-fable-5-2`, the Gatekeeper-tier default (the tier is defined by gatekeeping authority G=5; a new Gatekeeper defaults to `claude-fable-5-2` at effort `high` unless ruled otherwise at hire time), so such a hire bumps `FABLE_PIN_COUNT` and the matching effort constant (`HIGH_EFFORT_COUNT` by default). `OPUS55_PIN_COUNT` and `MEDIUM_EFFORT_COUNT` — increment both for every default-tier hire: the Production default pins `claude-opus-5-5` at `effort: medium`, so a standard hire always bumps both constants. `XHIGH_EFFORT_COUNT` — only for a hire ruled to `effort: xhigh` at hire time.
    - `.claude/skills/README.md` dispatch lists are role-CLASS scoped — NOT a per-hire touchpoint; do not edit them per hire.
-3. **[PAUSE 4 — final roster-commit confirmation.]** Present the full diff set and stop. Only on explicit confirmation, apply the roster changes and post the announcement.
-4. Re-run the [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md) checks to confirm the roster is clean after the commit.
+3. **[PAUSE 4 — final roster-commit confirmation.]** Present the full diff set and stop. Only on explicit confirmation, apply the roster changes; do not commit or announce yet.
+4. Run `bash Vault/Scripts/validate.sh`. Fix every failure and every roster warning before committing. One warning cannot clear yet: Check 17 compares `LAST_SYNCED` with the author date of the last commit that touched `Resources/Learn/index.html`, so `Learn page LAST_SYNCED … ≠ last commit touching it` is expected at this point and is the only new warning allowed to remain.
+5. Commit, then run `bash Vault/Scripts/validate.sh` again and require that warning gone. Check once more after a rebase or squash-merge if the author date changed. Then post the announcement.
+6. Re-run the [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md) checks to confirm the roster is clean after the commit.
 
 ## Abandoned hires
 

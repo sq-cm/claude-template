@@ -19,11 +19,15 @@ Drift = the two sources disagree.
 
 ### Adjunct — Learn guide `TEAM` array (per-hire touchpoint)
 
-The `TEAM` JS array in `Resources/Learn/index.html` carries a row per team member (name, role, token, expertise, constraints) and must be updated on every hire and fire. It is not covered by the four checks below or by `validate.sh` — `/hire` Step 4 and manual hires alike must update it by hand.
+`Resources/Learn/index.html` carries four roster surfaces, and every hire and fire must update all of them: the `TEAM` JS array, with a complete record per team member (`name`, `role`, `token`, `core`, `tags`, `desc`, `prompt`, `expertise`, `constraints`); `FAMILY_MAP`, where the member's token points to an existing `FAMILIES` key (a member with no entry stops the page from loading); the displayed roster totals, both the specialist count and the full-roster count that includes the Orchestrator; and the `LAST_SYNCED` stamp. `README.md`'s roster table row and team-member count change with them.
+
+The four checks below cover none of these. `validate.sh` checks only the README team-member count and the `LAST_SYNCED` stamp, so `/hire` Step 4 and manual hires alike must update the rest by hand and run `bash Vault/Scripts/validate.sh` before committing. The stamp is compared with the author date of the last commit that touched the page: set it to the planned commit date, expect that one warning until the commit exists, and re-run the validator afterwards to see it gone.
 
 ### Adjunct: `TRIPWIRE_AGENT_COUNT` (per-roster-change touchpoint)
 
 `Vault/Scripts/validate.sh`'s `TRIPWIRE_AGENT_COUNT` constant must match the live count of `.claude/agents/*.md` files. It is not covered by the four checks below: any hire, fire, or roster trim must update it by hand, or the validator hard-fails on the live-count mismatch. Never soften or remove the check itself; it is the roster-drift tripwire, and documenting the constant is the fix, not disabling it.
+
+A hire or fire also moves the model-pin and effort counters beside it: `FABLE_PIN_COUNT` or `OPUS55_PIN_COUNT`, and `XHIGH_EFFORT_COUNT`, `HIGH_EFFORT_COUNT` or `MEDIUM_EFFORT_COUNT`, by the persona's tier. `/hire` Step 4 says which.
 
 ---
 

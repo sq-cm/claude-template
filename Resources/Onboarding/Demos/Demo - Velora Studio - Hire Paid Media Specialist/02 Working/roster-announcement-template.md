@@ -22,7 +22,15 @@ Draft roster update for Reed. In this demo it stays in this file and the live `V
 |---|---|---|---|
 | `@{PaidMediaSpecialist}` | Reed | Paid Media Specialist | .claude/agents/paid-media-specialist.md |
 
-*(Name-map entry: `PaidMediaSpecialist: Reed`. File-path table row: the row above. A real hire adds both to `Vault/Memory/theme-name-map.md`, the only file to update. Root `AGENTS.md`'s `## Theme & Roster` section just points to the name map and never changes per-hire.)*
+*(Name-map entry: `PaidMediaSpecialist: Reed`. File-path table row: the row above. A real hire adds both to `Vault/Memory/theme-name-map.md`, and that is not the only file: see the checklist below. Root `AGENTS.md`'s `## Theme & Roster` section just points to the name map and never changes per-hire.)*
+
+Simulated touchpoint checklist. A real hire walks these in `/hire` Step 4; this demo changes none of them:
+
+- [ ] `Vault/Memory/theme-name-map.md`: the name-map entry and the file-path table row
+- [ ] `Resources/Learn/index.html`: a complete `TEAM` record, the `FAMILY_MAP` entry, the roster totals and `LAST_SYNCED`
+- [ ] `README.md`: the roster table row and the team-member count
+- [ ] `Vault/Scripts/validate.sh`: `TRIPWIRE_AGENT_COUNT` and the model and effort counters for the persona's tier
+- [ ] `bash Vault/Scripts/validate.sh` run before the commit, and again after it
 
 ---
 
