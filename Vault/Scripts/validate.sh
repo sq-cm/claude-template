@@ -29,6 +29,10 @@ pass() {
     echo -e "${GREEN}  PASS: $1${NC}"
 }
 
+# Windows jq ends each output line with CRLF. This strips that one CR, keeps any
+# CR inside a value, and returns jq's exit status.
+jq_lines() ( set -o pipefail; jq -r "$@" | LC_ALL=C sed $'s/\r$//' )
+
 echo ""
 echo "=== Template Vault Validator ==="
 echo "    Project root: $PROJECT_ROOT"
@@ -729,7 +733,7 @@ else
             case "$key" in
                 tier2_plugin_*)
                     name=$(echo "${key#tier2_plugin_}" | tr '_' '-')
-                    enabled=$(jq -r --arg n "$name" '.enabledPlugins | to_entries[] | select(.key | startswith($n + "@")) | .value' "$SETTINGS_FILE")
+                    enabled=$(jq_lines --arg n "$name" '.enabledPlugins | to_entries[] | select(.key | startswith($n + "@")) | .value' "$SETTINGS_FILE")
                     if [ -z "$enabled" ]; then
                         fail "REQUIRED_KEYS flag $key has no matching enabledPlugins entry (tried name '$name')"
                         check14_pass=false
@@ -1277,7 +1281,7 @@ elif command -v jq >/dev/null 2>&1; then
     done <<EOF
 $CHECK25_REGS
 EOF
-    check25_window=$(jq -r '.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW // empty' "$SETTINGS_FILE" 2>/dev/null)
+    check25_window=$(jq_lines '.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW // empty' "$SETTINGS_FILE" 2>/dev/null)
     case "$check25_window" in
         ''|*[!0-9]*|0) fail "settings.json env CLAUDE_CODE_AUTO_COMPACT_WINDOW is unset or not a positive integer (got '${check25_window}')"; check25_pass=false ;;
     esac

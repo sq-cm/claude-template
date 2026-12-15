@@ -23,6 +23,10 @@ log_error() {
     >> "$ERROR_LOG" 2>/dev/null || true
 }
 
+# Windows jq ends each output line with CRLF. This strips that one CR, keeps any
+# CR inside a value, and returns jq's exit status.
+jq_lines() ( set -o pipefail; jq -r "$@" | LC_ALL=C sed $'s/\r$//' )
+
 strip_sentinels() {
   local s="${1:-}"
   s="${s//<<<BEGIN REFERENCE DATA/(sentinel removed)}"
@@ -75,14 +79,14 @@ fi
 RECORD="$PLUGIN_ROOT/installed_plugins.json"
 KNOWN="$PLUGIN_ROOT/known_marketplaces.json"
 [ -f "$RECORD" ] || exit 0
-if [ "$(jq -r '.version // empty' "$RECORD" 2>/dev/null)" != "2" ] \
-  || [ "$(jq -r '.plugins | type' "$RECORD" 2>/dev/null)" != "object" ]; then
+if [ "$(jq_lines '.version // empty' "$RECORD" 2>/dev/null)" != "2" ] \
+  || [ "$(jq_lines '.plugins | type' "$RECORD" 2>/dev/null)" != "object" ]; then
   log_error "installed_plugins.json is not a recognised v2 record — check skipped"
   exit 0
 fi
 [ -f "$KNOWN" ] || KNOWN=/dev/null
 
-PLUGINS="$(jq -r --arg vault "$VAULT_PATH" \
+PLUGINS="$(jq_lines --arg vault "$VAULT_PATH" \
   --slurpfile inst "$RECORD" --slurpfile known "$KNOWN" '
   (.extraKnownMarketplaces // {}) as $extra
   | ($known[0] // {}) as $km
@@ -133,7 +137,7 @@ while IFS='|' read -r NAME MKT REPO VER SHA SCOPE <&3; do
     fetch "$RAW/.claude-plugin/marketplace.json" "$MF" || : > "$MF.fail"
   fi
   [ -s "$MF" ] || continue
-  ENTRY="$(jq -r --arg n "$NAME" 'first(.plugins[]? | select(.name == $n))
+  ENTRY="$(jq_lines --arg n "$NAME" 'first(.plugins[]? | select(.name == $n))
     | (.source | if type == "string" then ["path", (ltrimstr("./") | rtrimstr("/"))] else ["remote", ""] end)
       + [.version // ""] | join("|")' "$MF" 2>/dev/null)"
   if [ -z "$ENTRY" ]; then
@@ -151,7 +155,7 @@ EOF2
     # plugin is behind only if a file under its own path changed since then.
     [ "$KIND" = path ] && is_plain_version_or_sha "$SHA" || continue
     fetch "https://api.github.com/repos/$REPO/compare/$SHA...HEAD" "$TMPD/cmp.json" || continue
-    STATUS="$(jq -r --arg p "$SRC" '(.files // []) as $f
+    STATUS="$(jq_lines --arg p "$SRC" '(.files // []) as $f
       | if any($f[]; $p == "" or (.filename | startswith($p + "/"))) then "behind"
         elif ($f | length) >= 300 then "unknown" else "current" end' "$TMPD/cmp.json" 2>/dev/null)"
     [ "$STATUS" = "unknown" ] && log_error "$NAME@$MKT: compare list truncated at 300 files — result unknown"
@@ -164,7 +168,7 @@ EOF2
     if [ "$KIND" = path ]; then
       PJ="${SRC:+$SRC/}.claude-plugin/plugin.json"
       fetch "$RAW/$PJ" "$TMPD/plugin.json" \
-        && UP="$(jq -r '.version // empty' "$TMPD/plugin.json" 2>/dev/null)"
+        && UP="$(jq_lines '.version // empty' "$TMPD/plugin.json" 2>/dev/null)"
     fi
     [ -n "$UP" ] || UP="$MVER"
     is_plain_version_or_sha "$UP" || continue

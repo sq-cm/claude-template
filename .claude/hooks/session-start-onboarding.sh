@@ -46,6 +46,10 @@ log_error() {
     >> "$DIR/Vault/Memory/onboarding-errors.md" 2>/dev/null || true
 }
 
+# Windows jq ends each output line with CRLF. This strips that one CR, keeps any
+# CR inside a value, and returns jq's exit status.
+jq_lines() ( set -o pipefail; jq -r "$@" | LC_ALL=C sed $'s/\r$//' )
+
 # Google Drive for desktop drops POSIX mode bits on any file it downloads
 # from another device (not in Google's docs; observed in this vault), so git
 # skips a hook that lands as -rw------- with "hook was ignored".
@@ -210,11 +214,11 @@ else
   PLUGIN_RECORD="$PLUGIN_ROOT/installed_plugins.json"
   if [ -f "$PLUGIN_RECORD" ]; then
     # A v2 record is {"version": 2, "plugins": {"<id>": [ ... ]}}.
-    if [ "$(jq -r '.version // empty' "$PLUGIN_RECORD" 2>/dev/null)" = "2" ] \
-      && [ "$(jq -r '.plugins | type' "$PLUGIN_RECORD" 2>/dev/null)" = "object" ]; then
+    if [ "$(jq_lines '.version // empty' "$PLUGIN_RECORD" 2>/dev/null)" = "2" ] \
+      && [ "$(jq_lines '.plugins | type' "$PLUGIN_RECORD" 2>/dev/null)" = "object" ]; then
       PLUGIN_RECORD_STATE="ok"
       # Empty entry arrays do occur.
-      INSTALLED_IDS=$(jq -r '.plugins | to_entries[] | select(.value | length > 0) | .key' "$PLUGIN_RECORD" 2>/dev/null)
+      INSTALLED_IDS=$(jq_lines '.plugins | to_entries[] | select(.value | length > 0) | .key' "$PLUGIN_RECORD" 2>/dev/null)
     else
       PLUGIN_RECORD_STATE="unrecognised"
       log_error "installed_plugins.json is not a recognised v2 record — plugin keys fall back to flags-file semantics"
@@ -222,7 +226,7 @@ else
   fi
 fi
 
-ENABLED_IDS=$(jq -r '.enabledPlugins | keys[]' "$DIR/.claude/settings.json" 2>/dev/null || echo "")
+ENABLED_IDS=$(jq_lines '.enabledPlugins | keys[]' "$DIR/.claude/settings.json" 2>/dev/null || echo "")
 
 # Cache layout: cache/<marketplace>/<name>/<version>/.
 plugin_cached() {
@@ -275,7 +279,7 @@ SNOOZE_UNTIL=$(jq -rn '(now + 30 * 86400) | strftime("%Y-%m-%d")' 2>/dev/null | 
 snooze_active() {
   local s
   [ -n "$TODAY" ] || return 1
-  s=$(printf '%s' "$ONBOARDED_JSON" | jq -r --arg k "$1" '.[$k] | if type == "object" and (.snoozed_until | type) == "string" and (.snoozed_until | length) == 10 then .snoozed_until else "" end' 2>/dev/null)
+  s=$(printf '%s' "$ONBOARDED_JSON" | jq_lines --arg k "$1" '.[$k] | if type == "object" and (.snoozed_until | type) == "string" and (.snoozed_until | length) == 10 then .snoozed_until else "" end' 2>/dev/null)
   case "$s" in
     [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
     *) return 1 ;;
@@ -285,13 +289,13 @@ snooze_active() {
 }
 
 FIRST_RUN=false
-[ "$(printf '%s' "$ONBOARDED_JSON" | jq -r 'if type == "object" then length else 0 end' 2>/dev/null)" = "0" ] && FIRST_RUN=true
+[ "$(printf '%s' "$ONBOARDED_JSON" | jq_lines 'if type == "object" then length else 0 end' 2>/dev/null)" = "0" ] && FIRST_RUN=true
 
 all_complete=true
 missing=""
 missing_plugins=""
 for k in $REQUIRED_KEYS; do
-  v=$(printf '%s' "$ONBOARDED_JSON" | jq -r --arg k "$k" '.[$k] // false | if type == "object" then "{}" else tostring end' 2>/dev/null)
+  v=$(printf '%s' "$ONBOARDED_JSON" | jq_lines --arg k "$k" '.[$k] // false | if type == "object" then "{}" else tostring end' 2>/dev/null)
   case "$k" in
     tier2_plugin_*)
       plugin_key_present "$k" && continue
