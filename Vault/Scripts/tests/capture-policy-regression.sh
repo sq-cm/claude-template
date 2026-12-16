@@ -14,6 +14,12 @@
 # inspects only the capture written there. Session keys are generated at run
 # time; no key is stored in this file.
 #
+# Plan 268 section: checks the Git remote and config rules in
+# .claude/settings.json (CAPTURE_SETTINGS overrides the path) against the
+# Checkpoint A rule table, with a jq-and-case model of the rule order, and finds
+# every agent-run teammate-clone check in tracked files. A model only; the host
+# probe in Vault/Plans/268-narrow-git-read-grants.md is the host evidence.
+#
 # Exit 0 = every check passed, 1 = a check failed, 2 = a prerequisite is
 # missing (not run, never a pass). Bash 3.2 safe.
 
@@ -25,6 +31,9 @@ HOOK="$(cd "$(dirname "$HOOK")" && pwd)/$(basename "$HOOK")"
 command -v jq >/dev/null 2>&1 || { echo "jq not found (the hook exits silently without it, so the hook leg cannot run)"; exit 2; }
 command -v od >/dev/null 2>&1 || { echo "od not found (needed to generate synthetic session keys)"; exit 2; }
 [ -r /dev/urandom ] || { echo "/dev/urandom is not readable (needed to generate synthetic session keys)"; exit 2; }
+SETTINGS="${CAPTURE_SETTINGS:-.claude/settings.json}"
+[ -f "$SETTINGS" ] || { echo "Cannot find $SETTINGS. Run this from the repo root."; exit 2; }
+jq -e '.permissions | type == "object"' "$SETTINGS" >/dev/null 2>&1 || { echo "jq cannot read a permissions object in $SETTINGS (plan 268 checks cannot run)"; exit 2; }
 
 # The hook leg is isolated only while the hook takes its capture root from
 # CLAUDE_PROJECT_DIR. If that changes, refuse to run it rather than let it
@@ -342,6 +351,390 @@ done
 if [ "$GNU_RAN" = no ]; then
   echo "NOTE: GNU sed was not run (no gsed found); this is not counted as a pass."
 fi
+
+# ===========================================================================
+# Plan 268: narrow pre-approved Git configuration and remote reads.
+#
+# This section is a MODEL of the permission rule table. It reads the Bash(...)
+# patterns from the settings file with jq and matches command strings with
+# bash `case` patterns (* is the only wildcard), in the order deny, ask,
+# allow, else "classifier" (no rule matches; the auto-mode classifier judges
+# it). It does NOT show what Claude Code does: the host's handling of compound
+# commands, quoting, redirects and rule order is not modelled. The evidence for
+# host behaviour is the host probe recorded in
+# Vault/Plans/268-narrow-git-read-grants.md.
+#
+# Checks: (1) settings shape, (2) the rule-table model on command strings,
+# (3) discovery of every agent-run teammate-clone check in tracked files, and
+# self-checks on copies under $T/p268: a copy with the plan's table applied
+# must pass, and four broken copies must be reported.
+# ===========================================================================
+
+echo "NOTE: plan 268 checks are a model of the rule table in $SETTINGS, not evidence of what Claude Code does; the host probe in Vault/Plans/268-narrow-git-read-grants.md is that evidence."
+
+P268="$T/p268"
+mkdir -p "$P268"
+P268_CHECK='git remote get-url --push origin'
+# Discovery anchor: also catches script forms such as `git -C "$DIR" remote ...`.
+P268_ANCHOR='remote get-url --push origin'
+P268_BARE='[ "$(git remote get-url --push origin 2>/dev/null)" = "no_push" ]'
+P268_IF='if [ "$(git remote get-url --push origin 2>/dev/null)" = "no_push" ]; then q=$d/IMPORT.local.md; else q=$d/IMPORT.md; fi'
+
+cat > "$P268/want-allow" <<'EOF'
+Bash(git remote)
+Bash(git remote get-url --push origin)
+Bash(git remote set-url --push origin no_push)
+Bash(git config --get core.hooksPath)
+EOF
+cat > "$P268/broad-allow" <<'EOF'
+Bash(git remote -v)
+Bash(git remote get-url *)
+Bash(git config --get *)
+Bash(git config --list)
+EOF
+cat > "$P268/want-ask-edit" <<'EOF'
+Edit(Vault/Scripts/**)
+Edit(.githooks/**)
+Edit(Vault/Rules/**)
+EOF
+cat > "$P268/want-ask" <<'EOF'
+Bash(git remote -v*)
+Bash(git remote --verbose*)
+Bash(git remote show*)
+Bash(git remote get-url origin*)
+Bash(git remote get-url --all*)
+Bash(git remote get-url --push --all*)
+Bash(git -C * remote *)
+Bash(git config --list*)
+Bash(git config -l*)
+Bash(git config list*)
+Bash(git config --get-regexp*)
+Bash(git config --get-all*)
+Bash(git config --get-urlmatch*)
+Bash(git config *remote.*)
+Bash(git config *url.*)
+Bash(git config *http.*)
+Bash(git config *credential*)
+Bash(git -C * config *)
+EOF
+cat > "$P268/want-deny" <<'EOF'
+Bash(git log *--output*)
+Bash(git diff *--output*)
+Bash(git show *--output*)
+Bash(git diff *--no-index*)
+Bash(git blame *--con*)
+EOF
+# Allow entries outside Git remote and config that must stay. Not the full
+# list: the count below pins the rest.
+cat > "$P268/keep-allow" <<'EOF'
+Bash(git fetch origin main)
+Bash(git status *)
+Bash(git log *)
+Bash(git ls-files *)
+Bash(printenv CLAUDE_CODE_ENTRYPOINT)
+Read
+WebFetch(domain:code.claude.com)
+Edit(Vault/**)
+Edit(Workspace/Chats/**)
+EOF
+# Update P268_OTHER_ALLOW when an allow entry outside Git remote and config is
+# deliberately added or removed; update P268_DENY_COUNT likewise for deny.
+P268_OTHER_ALLOW=48
+P268_DENY_COUNT=31
+
+# Expected answers from the model, one "want<TAB>command" per line.
+cat > "$P268/want-model" <<'EOF'
+allow	git remote get-url --push origin
+allow	git remote
+allow	git remote set-url --push origin no_push
+allow	git config --get core.hooksPath
+ask	git remote -v
+ask	git remote --verbose
+ask	git remote show origin
+ask	git remote get-url origin
+ask	git remote get-url --all origin
+ask	git remote get-url --push --all origin
+ask	git -C Resources/Git/some-repo remote get-url origin
+ask	git config --list
+ask	git config -l
+ask	git config list
+ask	git config --get-regexp url
+ask	git config --get-all remote.origin.url
+ask	git config --get-urlmatch http https://example.invalid
+ask	git config --get remote.origin.url
+ask	git config --get url.https://example.invalid/.insteadOf
+ask	git config --get http.extraHeader
+ask	git config --get credential.helper
+ask	git -C . config --list
+classifier	git config --get user.name
+classifier	git remote get-url upstream
+classifier	git config --get HTTP.extraHeader
+EOF
+# Strings that no ask or deny pattern may match.
+printf '%s\n' "$P268_CHECK" "$P268_CHECK 2>/dev/null" "$P268_BARE" "$P268_IF" > "$P268/never-ask"
+
+p268_ok() { printf 'ok\t%s\n' "$1"; }
+p268_bad() { printf 'bad\t%s\n' "$1"; }
+
+# p268_load SETTINGS DIR: writes DIR/allow, DIR/ask, DIR/deny (every entry, one
+# per line), DIR/defaultMode, and DIR/<kind>.glob (the Bash(...) bodies with
+# backslash, ? and [ escaped, so * is the only wildcard in `case`).
+p268_load() {
+  pl_s=$1
+  pl_d=$2
+  mkdir -p "$pl_d" || return 1
+  for pl_k in allow ask deny; do
+    jq -r --arg k "$pl_k" '(.permissions[$k] // [])[]' "$pl_s" > "$pl_d/$pl_k" || return 1
+    : > "$pl_d/$pl_k.glob"
+    while IFS= read -r pl_e; do
+      case "$pl_e" in 'Bash('*')') ;; *) continue ;; esac
+      pl_g=${pl_e#'Bash('}
+      pl_g=${pl_g%')'}
+      pl_g=${pl_g//\\/\\\\}
+      pl_g=${pl_g//\?/\\?}
+      pl_g=${pl_g//\[/\\[}
+      printf '%s\n' "$pl_g" >> "$pl_d/$pl_k.glob"
+    done < "$pl_d/$pl_k"
+  done
+  jq -r '.permissions.defaultMode // ""' "$pl_s" > "$pl_d/defaultMode" || return 1
+}
+
+# p268_decide RULESDIR COMMAND: deny, ask, allow or classifier.
+p268_decide() {
+  for pd_k in deny ask allow; do
+    while IFS= read -r pd_g; do
+      case "$2" in $pd_g) echo "$pd_k"; return 0 ;; esac
+    done < "$1/$pd_k.glob"
+  done
+  echo classifier
+}
+
+# p268_hits RULESDIR KIND COMMAND: every KIND pattern that matches COMMAND.
+p268_hits() {
+  while IFS= read -r ph_g; do
+    case "$3" in $ph_g) printf '%s\n' "$ph_g" ;; esac
+  done < "$1/$2.glob"
+}
+
+# p268_shape RULESDIR: settings-shape assertions as ok/bad lines.
+p268_shape() {
+  ps_d=$1
+  while IFS= read -r ps_e; do
+    if grep -qxF -- "$ps_e" "$ps_d/allow"; then p268_ok "settings: allow holds $ps_e"
+    else p268_bad "settings: allow holds $ps_e: missing; wanted this exact grant"; fi
+  done < "$P268/want-allow"
+  while IFS= read -r ps_e; do
+    if grep -qxF -- "$ps_e" "$ps_d/allow"; then p268_bad "settings: allow drops broad $ps_e: still present; wanted it removed"
+    else p268_ok "settings: allow drops broad $ps_e"; fi
+  done < "$P268/broad-allow"
+  ps_x=$(grep -E '^Bash\(git (remote|config)' "$ps_d/allow" | grep -vxF -f "$P268/want-allow" | tr '\n' '|')
+  if [ -z "$ps_x" ]; then p268_ok "settings: no other allow entry starts Bash(git remote or Bash(git config"
+  else p268_bad "settings: no other allow entry starts Bash(git remote or Bash(git config: found ${ps_x%|}"; fi
+  if [ "$(sed -n '1,3p' "$ps_d/ask")" = "$(cat "$P268/want-ask-edit")" ]; then p268_ok "settings: ask starts with the three Edit entries in order"
+  else p268_bad "settings: ask starts with the three Edit entries in order: first three are $(sed -n '1,3p' "$ps_d/ask" | tr '\n' '|')"; fi
+  while IFS= read -r ps_e; do
+    if grep -qxF -- "$ps_e" "$ps_d/ask"; then p268_ok "settings: ask holds $ps_e"
+    else p268_bad "settings: ask holds $ps_e: missing; wanted this prompt rule"; fi
+  done < "$P268/want-ask"
+  ps_x=$(grep -vxF -f "$P268/want-ask-edit" -f "$P268/want-ask" "$ps_d/ask" | tr '\n' '|')
+  if [ -z "$ps_x" ]; then p268_ok "settings: ask holds nothing beyond the three Edit entries and the 18 Git entries"
+  else p268_bad "settings: ask holds nothing beyond the three Edit entries and the 18 Git entries: found ${ps_x%|}"; fi
+  ps_m=$(cat "$ps_d/defaultMode")
+  if [ "$ps_m" = auto ]; then p268_ok "settings: defaultMode is auto"
+  else p268_bad "settings: defaultMode is auto: found '$ps_m'"; fi
+  while IFS= read -r ps_e; do
+    if grep -qxF -- "$ps_e" "$ps_d/deny"; then p268_ok "settings: deny holds $ps_e"
+    else p268_bad "settings: deny holds $ps_e: missing"; fi
+  done < "$P268/want-deny"
+  ps_n=$(grep -c '' "$ps_d/deny")
+  if [ "$ps_n" -eq "$P268_DENY_COUNT" ]; then p268_ok "settings: deny has $P268_DENY_COUNT entries"
+  else p268_bad "settings: deny has $P268_DENY_COUNT entries: found $ps_n; wanted the deny list unchanged"; fi
+  ps_n=$(grep -vcE '^Bash\(git (remote|config)' "$ps_d/allow")
+  if [ "$ps_n" -eq "$P268_OTHER_ALLOW" ]; then p268_ok "settings: $P268_OTHER_ALLOW allow entries outside Git remote and config"
+  else p268_bad "settings: $P268_OTHER_ALLOW allow entries outside Git remote and config: found $ps_n; wanted them unchanged (update the count only for a deliberate change)"; fi
+  while IFS= read -r ps_e; do
+    if grep -qxF -- "$ps_e" "$ps_d/allow"; then p268_ok "settings: allow keeps $ps_e"
+    else p268_bad "settings: allow keeps $ps_e: missing"; fi
+  done < "$P268/keep-allow"
+}
+
+# p268_model RULESDIR: rule-table model assertions as ok/bad lines.
+p268_model() {
+  while IFS="$TAB" read -r pm_w pm_c; do
+    pm_d=$(p268_decide "$1" "$pm_c")
+    if [ "$pm_d" = "$pm_w" ]; then p268_ok "model: '$pm_c' -> $pm_w"
+    else
+      case "$pm_w" in
+        allow) pm_y="wanted the approved exact read to run without a prompt" ;;
+        ask) pm_y="wanted a prompt from an ask rule" ;;
+        *) pm_y="documented residual: wanted no rule to match, leaving it to the classifier" ;;
+      esac
+      p268_bad "model: '$pm_c' -> $pm_w: got $pm_d; $pm_y"
+    fi
+  done < "$P268/want-model"
+  while IFS= read -r pm_c; do
+    pm_h=$( { p268_hits "$1" ask "$pm_c"; p268_hits "$1" deny "$pm_c"; } | tr '\n' '|')
+    if [ -z "$pm_h" ]; then p268_ok "model: no ask or deny pattern matches '$pm_c'"
+    else p268_bad "model: no ask or deny pattern matches '$pm_c': matched ${pm_h%|}"; fi
+  done < "$P268/never-ask"
+}
+
+# p268_discover ROOT LISTFILE RULESDIR: finds the teammate check in the files
+# named in LISTFILE (paths relative to ROOT). Lines: ok/bad, or "script" for
+# occurrences in .sh and .bat files, which scripts run, not the agent.
+p268_discover() {
+  pv_rules=$3
+  pv_files=0
+  pv_seen="|"
+  if [ -s "$2" ]; then
+    (cd "$1" && tr '\n' '\0' < "$2" | xargs -0 grep -nHIF -e "$P268_ANCHOR" -e '= "no_push" ]' -- 2>/dev/null) > "$pv_rules.hits"
+  else
+    : > "$pv_rules.hits"
+  fi
+  while IFS= read -r pv_l; do
+    pv_f=${pv_l%%:*}
+    pv_r=${pv_l#*:}
+    pv_n=${pv_r%%:*}
+    pv_t=${pv_r#*:}
+    case "$pv_t" in
+      *"$P268_ANCHOR"*)
+        case "$pv_seen" in *"|$pv_f|"*) ;; *) pv_seen="$pv_seen$pv_f|"; pv_files=$((pv_files + 1)) ;; esac
+        ;;
+    esac
+    case "$pv_f" in *.sh|*.bat) printf 'script\t%s:%s\n' "$pv_f" "$pv_n"; continue ;; esac
+    # The settings file: only the exact allow entry, as a JSON string with an
+    # optional trailing comma, is a known kind ("permission rule").
+    case "$pv_f" in
+      .claude/settings.json|*/.claude/settings.json)
+        pv_s=${pv_t%$'\r'}
+        pv_s=${pv_s#"${pv_s%%[! $TAB]*}"}
+        pv_s=${pv_s%"${pv_s##*[! $TAB]}"}
+        pv_s=${pv_s%,}
+        if [ "$pv_s" = "\"Bash($P268_CHECK)\"" ]; then
+          printf 'rule\t%s:%s\n' "$pv_f" "$pv_n"
+        else
+          p268_bad "discovery: $pv_f:$pv_n (permission rule): mentions the teammate lookup in something other than the exact allow entry \"Bash($P268_CHECK)\""
+        fi
+        continue
+        ;;
+    esac
+    case "$pv_t" in
+      *'[ "$('*')" = "no_push" ]'*) ;;
+      *) p268_bad "discovery: $pv_f:$pv_n (unknown form): mentions the teammate check outside the bare [ ... ] or if [ ... ]; then form, and is not a script (.sh, .bat)"; continue ;;
+    esac
+    pv_rest=$pv_t
+    while :; do
+      case "$pv_rest" in *'[ "$('*')" = "no_push" ]'*) ;; *) break ;; esac
+      pv_pre=${pv_rest%%'[ "$('*}
+      case "$pv_pre" in *'if ') pv_form='if ... then' ;; *) pv_form=bare ;; esac
+      pv_x=${pv_rest#*'[ "$('}
+      pv_c=${pv_x%%')" = "no_push" ]'*}
+      pv_rest=${pv_x#*')" = "no_push" ]'}
+      pv_c=${pv_c%' 2>/dev/null'}
+      pv_d=$(p268_decide "$pv_rules" "$pv_c")
+      if [ "$pv_c" = "$P268_CHECK" ] && [ "$pv_d" = allow ]; then
+        p268_ok "discovery: $pv_f:$pv_n ($pv_form) runs '$P268_CHECK', which the model allows"
+      else
+        p268_bad "discovery: $pv_f:$pv_n ($pv_form) runs '$pv_c' (model: $pv_d); wanted exactly '$P268_CHECK', answered allow"
+      fi
+    done
+  done < "$pv_rules.hits"
+  if [ "$pv_files" -gt 0 ]; then p268_ok "discovery: $pv_files file(s) hold '$P268_ANCHOR'"
+  else p268_bad "discovery: found no file holding '$P268_ANCHOR'; wanted at least one (zero is a failure, not a skip)"; fi
+}
+
+# p268_report FILE: turns ok/bad/script lines into pass/fail/NOTE output.
+p268_report() {
+  while IFS="$TAB" read -r pr_k pr_m; do
+    case "$pr_k" in
+      ok) pass "plan 268 $pr_m" ;;
+      bad) fail "plan 268 $pr_m" ;;
+      script) echo "NOTE  plan 268 discovery: $pr_m is script-run, not subject to permission rules" ;;
+      rule) echo "NOTE  plan 268 discovery: $pr_m is the exact permission rule for the lookup, not a check the agent runs" ;;
+    esac
+  done < "$1"
+}
+
+# p268_expect_bad FILE LABEL SELF: passes SELF when FILE reports LABEL as bad.
+p268_expect_bad() {
+  if grep -qF -- "bad$TAB$2" "$1"; then pass "plan 268 self-check: $3"
+  else fail "plan 268 self-check: $3: not reported; wanted a failure starting '$2'"; fi
+}
+
+# (1) and (2) against the real settings file.
+p268_load "$SETTINGS" "$P268/real" || { echo "jq could not read the permissions in $SETTINGS."; exit 2; }
+p268_shape "$P268/real" > "$P268/real.shape"
+p268_report "$P268/real.shape"
+p268_model "$P268/real" > "$P268/real.model"
+p268_report "$P268/real.model"
+
+# (3) Discovery over tracked files, tests and the changelog left out.
+git ls-files -z 2>/dev/null | tr '\0' '\n' | grep -v -e '^Vault/Scripts/tests/' -e '^CHANGELOG\.md$' > "$P268/tracked"
+p268_discover . "$P268/tracked" "$P268/real" > "$P268/real.discover"
+p268_report "$P268/real.discover"
+
+# Self-check: a copy with the plan 268 table applied must pass (1) and (2).
+jq -R . "$P268/want-allow" | jq -s . > "$P268/want-allow.json" \
+  && jq -R . "$P268/broad-allow" | jq -s . > "$P268/broad-allow.json" \
+  && jq -R . "$P268/want-ask" | jq -s . > "$P268/want-ask.json" \
+  && jq --slurpfile keep "$P268/want-allow.json" --slurpfile broad "$P268/broad-allow.json" --slurpfile ask "$P268/want-ask.json" '
+      ($keep[0] + $broad[0]) as $drop
+      | .permissions.allow = $keep[0] + (.permissions.allow | map(. as $e | select(($drop | map(. == $e) | any) | not)))
+      | .permissions.ask = ((.permissions.ask | map(. as $e | select(($ask[0] | map(. == $e) | any) | not))) + $ask[0])
+    ' "$SETTINGS" > "$P268/target.json" \
+  && jq '.permissions.ask += ["Bash(git remote get-url *)"]' "$P268/target.json" > "$P268/neg-a.json" \
+  && jq '.permissions.allow += ["Bash(git config --get *)"]' "$P268/target.json" > "$P268/neg-b.json" \
+  && jq '.permissions.ask -= ["Bash(git config *credential*)"]' "$P268/target.json" > "$P268/neg-c.json" \
+  || { echo "jq could not build the plan 268 settings copies."; exit 2; }
+for p268_c in target neg-a neg-b neg-c; do
+  p268_load "$P268/$p268_c.json" "$P268/$p268_c" || { echo "jq could not read the $p268_c copy."; exit 2; }
+  { p268_shape "$P268/$p268_c"; p268_model "$P268/$p268_c"; } > "$P268/$p268_c.out"
+done
+p268_x=$(grep "^bad$TAB" "$P268/target.out" | cut -f2 | head -3 | tr '\n' '|')
+if [ -z "$p268_x" ]; then pass "plan 268 self-check: a copy with the plan 268 table applied passes every settings and model check"
+else fail "plan 268 self-check: a copy with the plan 268 table applied passes every settings and model check: ${p268_x%|}"; fi
+
+# (4a) A wildcard get-url ask rule would catch the teammate lookup.
+p268_x=$(p268_decide "$P268/neg-a" "$P268_CHECK")
+if [ "$p268_x" = ask ]; then pass "plan 268 self-check (a): with Bash(git remote get-url *) in ask, the model answers ask for '$P268_CHECK'"
+else fail "plan 268 self-check (a): with Bash(git remote get-url *) in ask, the model answers ask for '$P268_CHECK': got $p268_x"; fi
+p268_expect_bad "$P268/neg-a.out" "model: '$P268_CHECK' -> allow" "(a) the model check reports the wildcard get-url ask rule"
+# (4b) The broad config read put back in allow.
+p268_expect_bad "$P268/neg-b.out" "settings: allow drops broad Bash(git config --get *)" "(b) the settings check reports Bash(git config --get *) back in allow"
+# (4c) One of the 18 ask entries removed.
+p268_expect_bad "$P268/neg-c.out" "settings: ask holds Bash(git config *credential*)" "(c) the settings check reports a missing ask entry"
+p268_expect_bad "$P268/neg-c.out" "model: 'git config --get credential.helper' -> ask" "(c) the model check reports the credential read no longer prompting"
+
+# (4d) A document copy whose check reads `git remote get-url origin`, beside a
+# correct check and a mention outside any known form.
+mkdir -p "$P268/doc/.claude/commands"
+{
+  printf '%s\n' '[ "$(git remote get-url origin 2>/dev/null)" = "no_push" ]'
+  printf '%s\n' "$P268_BARE"
+  printf '%s\n' "Run $P268_CHECK by hand."
+} > "$P268/doc/.claude/commands/teammate.md"
+printf '%s\n' '.claude/commands/teammate.md' > "$P268/doc.list"
+p268_discover "$P268/doc" "$P268/doc.list" "$P268/target" > "$P268/doc.out"
+p268_expect_bad "$P268/doc.out" "discovery: .claude/commands/teammate.md:1 (bare) runs 'git remote get-url origin'" "(d) discovery reports a check that reads 'git remote get-url origin'"
+p268_expect_bad "$P268/doc.out" "discovery: .claude/commands/teammate.md:3 (unknown form)" "(d) discovery reports a mention outside a known form"
+if grep -qF -- "ok${TAB}discovery: .claude/commands/teammate.md:2 (bare)" "$P268/doc.out"; then pass "plan 268 self-check: (d) discovery accepts the correct check in the same copy"
+else fail "plan 268 self-check: (d) discovery accepts the correct check in the same copy: not accepted"; fi
+# Settings-file occurrences: the exact allow entry is accepted; a different
+# rule string mentioning the lookup (here with a trailing wildcard) is not.
+{
+  printf '      "Bash(%s)",\n' "$P268_CHECK"
+  printf '      "Bash(%s *)",\n' "$P268_CHECK"
+} > "$P268/doc/.claude/settings.json"
+printf '%s\n' '.claude/settings.json' > "$P268/rule.list"
+p268_discover "$P268/doc" "$P268/rule.list" "$P268/target" > "$P268/rule.out"
+if grep -qxF -- "rule${TAB}.claude/settings.json:1" "$P268/rule.out" && ! grep -qF -- "bad${TAB}discovery: .claude/settings.json:1 " "$P268/rule.out"; then
+  pass "plan 268 self-check: discovery accepts the exact allow entry in a settings copy as a permission rule"
+else
+  fail "plan 268 self-check: discovery accepts the exact allow entry in a settings copy as a permission rule: not accepted"
+fi
+p268_expect_bad "$P268/rule.out" "discovery: .claude/settings.json:2 (permission rule)" "discovery reports a different rule string that mentions the lookup"
+p268_discover "$P268/doc" "$P268/doc.list" "$P268/neg-a" > "$P268/doc-a.out"
+p268_expect_bad "$P268/doc-a.out" "discovery: .claude/commands/teammate.md:2 (bare) runs '$P268_CHECK' (model: ask)" "(a) discovery reports the correct check once a wildcard get-url ask rule exists"
 
 if [ "$FAILS" -eq 0 ]; then
   echo "RESULT: PASS ($PASSES checks, sed legs: $LEGS)"
