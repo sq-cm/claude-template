@@ -429,6 +429,49 @@ check "rebase cannot start: exit 8, reported" '[ "$CODE" -eq 8 ] && says "Rebase
 check "rebase cannot start: main rolled back, nothing moved" 'unchanged && [ "$(now main)" != "$TIP" ]'
 check "rebase cannot start: only the guard called, state file stamped" '[ "$STUBS" = "$DFS_STUB" ] && stamped'
 
+fixture rebase-fails-unattended
+upstream template.md two
+run_shim "rebase main" --unattended
+check "unattended rebase startup fails: exit 8, rolled back as before" '[ "$(shim_hits)" = 1 ] && [ "$CODE" -eq 8 ] && says "Rebase could not start" && unchanged'
+
+# --- Exit 1, manual: git could not start the checkout or the rebase ---
+# Both start on topic, so the final branch shows whether the checkout ran.
+# startup_failed <label> <command named in the diagnostic> <branch HEAD ends on>
+startup_failed() {
+  local want="$2" head="$3"
+  check "$1: exit 1, command named" '[ "$CODE" -eq 1 ] && says "$want"'
+  check "$1: says which branch moved and how to finish" 'says "main has the new template" && says "local/main is unchanged" && says "re-run /update"'
+  check "$1: no conflict, continue, abort, rollback or nothing-moved claim" '! printf "%s\n" "$OUT" | grep -qiE "conflict|continue|abort|roll|no branch was moved|nothing"'
+  check "$1: main at the fetched template tip" '[ "$(now main)" = "$TIP" ] && [ "$(vg rev-parse origin/main)" = "$TIP" ] && [ "$(was main)" != "$TIP" ]'
+  check "$1: local/main tip and files unchanged" '[ "$(now local)" = "$(was local)" ] && [ "$(now files)" = "$(was files)" ]'
+  check "$1: HEAD on $3, no rebase in progress" '[ "$(now branch)" = "$head" ] && [ "$(now progress)" = none ]'
+  check "$1: only the guard called, state file stamped" '[ "$STUBS" = "$DFS_STUB" ] && stamped'
+}
+# startup_retried <label>
+startup_retried() {
+  check "$1, retry: finishes the pending update, exit 0" '[ "$CODE" -eq 0 ] && says "Finishing an earlier update" && replayed 1 && [ "$(now main)" = "$TIP" ]'
+  check "$1, retry: on local/main, nothing in progress" '[ "$(now branch)" = local/main ] && [ "$(now progress)" = none ]'
+}
+
+fixture rebase-fails-manual
+upstream template.md two
+vg checkout -q -b topic
+run_shim "rebase main"
+check "manual rebase startup fails: reached git rebase main" '[ "$(shim_hits)" = 1 ]'
+startup_failed "manual rebase startup fails" "git rebase main" local/main
+run
+startup_retried "manual rebase startup fails"
+
+fixture checkout-blocked
+upstream template.md two
+vg checkout -q -b topic
+: > "$V/.git/index.lock"
+run
+startup_failed "manual checkout blocked" "git checkout local/main" topic
+rm -f "$V/.git/index.lock"
+run
+startup_retried "manual checkout blocked"
+
 # --- Exit 1: a failed Git inspection moves nothing and keeps the state file ---
 # lose_origin_main <fixture>: the next fetch succeeds but leaves no origin/main.
 lose_origin_main() {
