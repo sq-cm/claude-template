@@ -27,6 +27,16 @@ BIND_HOST="127.0.0.1"
 URL_HOST=""
 IDLE_TIMEOUT_MINUTES=""
 while [[ $# -gt 0 ]]; do
+  # These options need a value. `shift 2` with one argument left shifts nothing,
+  # so a missing value would loop forever.
+  case "$1" in
+    --project-dir|--host|--url-host|--idle-timeout-minutes)
+      if [[ -z "$2" || "$2" == --* ]]; then
+        echo "{\"error\": \"$1 requires a value\"}"
+        exit 1
+      fi
+      ;;
+  esac
   case "$1" in
     --project-dir)
       PROJECT_DIR="$2"
@@ -114,11 +124,23 @@ umask 077
 SESSION_ID="$$-$(date +%s)"
 
 if [[ -n "$PROJECT_DIR" ]]; then
-  SESSION_DIR="${PROJECT_DIR}/.superpowers/brainstorm/${SESSION_ID}"
+  # Resolve to an absolute path now, because the server starts from SCRIPT_DIR.
+  # PROJECT_DIR stays as typed for the retry hint below.
+  PROJECT_ROOT="$PROJECT_DIR"
+  # `cd -- -` means the previous directory, not a folder named "-".
+  if [[ "$PROJECT_ROOT" == "-" ]]; then
+    PROJECT_ROOT="./-"
+  fi
+  if ! mkdir -p -- "$PROJECT_ROOT" 2>/dev/null ||
+     ! PROJECT_ROOT="$(CDPATH= cd -- "$PROJECT_ROOT" 2>/dev/null && pwd -P)"; then
+    echo '{"error": "Project directory could not be created or opened"}'
+    exit 1
+  fi
+  SESSION_DIR="${PROJECT_ROOT}/.superpowers/brainstorm/${SESSION_ID}"
   # Persist the bound port and key per project so a restart reuses them and an
   # already-open browser tab reconnects to the same URL with a valid cookie.
-  export BRAINSTORM_PORT_FILE="${PROJECT_DIR}/.superpowers/brainstorm/.last-port"
-  export BRAINSTORM_TOKEN_FILE="${PROJECT_DIR}/.superpowers/brainstorm/.last-token"
+  export BRAINSTORM_PORT_FILE="${PROJECT_ROOT}/.superpowers/brainstorm/.last-port"
+  export BRAINSTORM_TOKEN_FILE="${PROJECT_ROOT}/.superpowers/brainstorm/.last-token"
 else
   SESSION_DIR="/tmp/brainstorm-${SESSION_ID}"
 fi
@@ -129,7 +151,10 @@ LOG_FILE="${STATE_DIR}/server.log"
 SERVER_ID_FILE="${STATE_DIR}/server-instance-id"
 
 # Create fresh session directory with content and state peers
-mkdir -p "${SESSION_DIR}/content" "$STATE_DIR"
+if ! mkdir -p "${SESSION_DIR}/content" "$STATE_DIR" 2>/dev/null; then
+  echo '{"error": "Session directories could not be created"}'
+  exit 1
+fi
 
 SERVER_ID=""
 if [[ -r /dev/urandom ]]; then
