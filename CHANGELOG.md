@@ -6,6 +6,7 @@ This log tracks the **template itself** — structural changes clones inherit on
 
 ## 2026-12-17
 
+- fix(vault): three fixes to the brainstorm visual companion (plans 274, 275 and 298). `start-server.sh` no longer loops when `--project-dir`, `--host`, `--url-host` or `--idle-timeout-minutes` has no value; a missing or empty value, or one that starts with two hyphens, gives a JSON error. A relative `--project-dir` such as `.` is resolved to its physical path first, so session files land in the project. The companion's pages no longer load a logo from `primeradiant.com`. Tested on macOS only and not proven on real Windows, where a `C:/` path now depends on the shell's path conversion. (#506)
 - feat(vault)!: the five demo projects under `Resources/Onboarding/Demos/` and the test that checked them are removed (plan 301). `README.md`, `SETUP.md`, the team onboarding guide, the Learn page, `/hire` and the Project Folder SOP no longer point to them, and `/onboard` ends at Step 11. Validator Check 4 no longer fails when the folder is missing and still skips one named `Demos`. On the next `/update` the folder disappears from a clone; copies in `Workspace/Projects/` are untouched, and the `/update` command says how to resolve a conflict on an edited demo file. Tested on macOS only; `/update` was not run on a real teammate clone. (#505)
 
 ## 2026-12-16
