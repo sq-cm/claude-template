@@ -283,7 +283,7 @@ If `$STATE_DIR/events` doesn't exist, the user didn't interact with the browser 
 scripts/stop-server.sh $SESSION_DIR
 ```
 
-If the session used `--project-dir`, mockup files persist in `.superpowers/brainstorm/` for later reference. Only `/tmp` sessions get deleted on stop.
+If the session used `--project-dir`, mockup files persist in `.superpowers/brainstorm/` for later reference, including when the project itself lives under `/tmp`. Stopping deletes only a session the launcher made without `--project-dir`: a real directory named `brainstorm-<pid>-<epoch>` directly under `/tmp`.
 
 ## Reference
 
