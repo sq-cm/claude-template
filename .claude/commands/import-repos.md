@@ -99,12 +99,12 @@ The local files are git-ignored. Once the preflight passes, create them when abs
 - `IMPORT.local.md`: these four lines, exactly:
 
   ```
-  # IMPORT.local.md — Repo import queue (this machine only)
+  # IMPORT.local.md — Repo import queue (git-ignored)
 
   One URL per line, then run `/import-repos`. Blank lines and lines starting with `#` are ignored.
-  This file is git-ignored and stays on this machine. It is cleared after each import run.
+  This file is git-ignored, so Git does not commit it, but Google Drive or another folder sync service may still copy it. It is cleared after each import run.
   ```
-- `INDEX.local.md`: the title line `# Resources/Git — Local Repo Index (this machine only)`, a blank line, `## Domain Index`, a blank line, then the two table-header lines of `INDEX.md`'s `## Domain Index` table.
+- `INDEX.local.md`: the title line `# Resources/Git — Local Repo Index (git-ignored)`, a blank line, `## Domain Index`, a blank line, then the two table-header lines of `INDEX.md`'s `## Domain Index` table.
 
 **Move rows staged in the tracked file (teammate clone only).** If `git status --porcelain -- Resources/Git/IMPORT.md` prints anything, the user staged URLs in the old place:
 
@@ -261,7 +261,7 @@ Skipped:  [n] repos (see Vault/Logs/clone-failures.md)
 [list of imported repo names]
 ```
 
-On a teammate clone, add: "Saved to `INDEX.local.md` on this machine only. Ask the maintainer to add it to the shared index if the team needs it."
+On a teammate clone, add: "Saved to `INDEX.local.md`, which is git-ignored, so Git does not commit it; Google Drive or another folder sync service may still copy it. Ask the maintainer to add it to the shared index if the team needs it."
 
 ## IMPORT.md format reference
 

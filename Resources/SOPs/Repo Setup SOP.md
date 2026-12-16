@@ -73,7 +73,7 @@ Log format for `Vault/Logs/clone-failures.md`:
 
 ## Adding a new repo to the index
 
-1. Stage the GitHub URL and run `/import-repos`. On a maintainer copy it writes `Resources/Git/INDEX.md`. On a teammate clone (push URL `no_push`) it writes `Resources/Git/INDEX.local.md` on that machine only. The Senior Researcher can also add a row (Repo, Description, Tags, GitHub URL) to `Resources/Git/INDEX.md` by hand on a maintainer copy.
+1. Stage the GitHub URL and run `/import-repos`. On a maintainer copy it writes `Resources/Git/INDEX.md`. On a teammate clone (push URL `no_push`) it writes `Resources/Git/INDEX.local.md`, which is git-ignored: Git does not commit it, but Google Drive or another folder sync service may still copy it. The Senior Researcher can also add a row (Repo, Description, Tags, GitHub URL) to `Resources/Git/INDEX.md` by hand on a maintainer copy.
 2. If the repo is core-set (`best-practices` or `claude-code` tag), the Orchestrator clones it immediately using the clone procedure above.
 3. If on-demand, no clone is needed until first use.
 4. If GitHub URL is unknown, mark the URL cell `⚠️ verify` — the Senior Researcher resolves before the repo can be cloned.
