@@ -145,10 +145,6 @@ One word up top; the detail in the current-truths file.
 
 `Workspace/Projects/Template/` is reserved as a blank scaffold for reference. The Orchestrator never uses it as a working project folder — always create a new named folder. It also carries the blank `README.md`, `HISTORY.md` and `CONTEXT.md` skeletons that seed every new project folder.
 
-## Demo projects
-
-The template originals of the demo projects (for learning the system) live under `Resources/Onboarding/Demos/`. Before any work on a demo, the Orchestrator copies its folder into `Workspace/Projects/`, so the originals stay untouched. The index is in [Resources/Onboarding/Demos/README.md](../Onboarding/Demos/README.md).
-
 ---
 
 ## Handoff

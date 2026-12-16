@@ -114,17 +114,11 @@ all_known_tokens=$(echo "$yaml_lines" | while IFS= read -r line; do
     echo "$token"
 done)
 
-DEMOS_DIR="$PROJECT_ROOT/Resources/Onboarding/Demos"
-if [ ! -d "$DEMOS_DIR" ]; then
-    fail "Hardcoded excluded path does not exist: $DEMOS_DIR — exclusion rule is broken (typo or directory moved)"
-    check4_pass=false
-fi
-
 governance_tokens=$(
     {
         grep -rEho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/.claude/" 2>/dev/null
         grep -rEho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/Resources/" \
-            --exclude-dir="$(basename "$DEMOS_DIR")" --exclude-dir=Research 2>/dev/null
+            --exclude-dir=Demos --exclude-dir=Research 2>/dev/null
         grep -Eho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/AGENTS.md" \
             "$PROJECT_ROOT/Vault/Rules/all-agents.md" \
             "$PROJECT_ROOT/Vault/Memory/AGENTS.md" \

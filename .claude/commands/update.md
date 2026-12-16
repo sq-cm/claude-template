@@ -33,6 +33,8 @@ Relay its stdout to the user verbatim.
   > git add <resolved-files>
   > git rebase --continue
   > ```
+  > If the conflicts are under `Resources/Onboarding/Demos/`, the template has removed its demo projects. Copy anything you want to keep into `Workspace/Projects/`, then use `git rm <file>` in place of `git add`.
+  >
   > To cancel for now (your files go back to how they were; the next `/update`, or the daily check, picks the update up again):
   > ```bash
   > git rebase --abort

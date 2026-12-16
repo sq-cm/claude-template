@@ -371,14 +371,6 @@
   .ref-when strong{color:var(--text);}
   .cmd-note{font-size:0.85rem; color:var(--text-muted); margin-top:14px;}
 
-  .project-row{border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; background:var(--surface-2); margin-bottom:12px;}
-  .project-row:last-child{margin-bottom:0;}
-  .project-header{display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; margin-bottom:6px;}
-  .project-num{font-weight:800; color:var(--accent); font-family:"SFMono-Regular", Consolas, monospace;}
-  .project-name{font-weight:700; font-size:1rem;}
-  .project-star{font-size:0.7rem; font-weight:700; color:var(--fam-strategy); background:var(--fam-strategy-tint); padding:2px 8px; border-radius:999px;}
-  .project-teaches{font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;}
-  .project-prompt{background:var(--code-bg); border:1px solid var(--border); border-radius:6px; padding:9px 11px; font-family:"SFMono-Regular", Consolas, monospace; font-size:0.8rem; margin-bottom:8px;}
   .real-task-note{margin-top:6px; padding:14px 16px; background:var(--surface-2); border:1px solid var(--border-strong); border-radius:var(--radius-sm); font-size:0.88rem; color:var(--text-muted);}
   .real-task-note strong{color:var(--text);}
 
@@ -408,9 +400,9 @@
 
 <a class="skip-link" href="#main-content">Skip to content</a>
 
-<!-- ═══════════ DATA (single source of truth, edit here when roster, commands, projects or FAQ change) ═══════════ -->
+<!-- ═══════════ DATA (single source of truth, edit here when roster, commands or FAQ change) ═══════════ -->
 <script>
-const LAST_SYNCED = "2026-12-11";
+const LAST_SYNCED = "2026-12-17";
 
 const TEAM = [
   {
@@ -607,7 +599,7 @@ const SLASH_COMMANDS = [
   { name: "/grill-me", type: "skill", category: "Everyday", desc: "Interrogates you relentlessly about a plan or design until you reach a shared understanding, working through the design tree in rounds with a recommended answer for every question.", when: "Before starting any complex task. Forces you to think through edge cases before work begins." },
   { name: "/prompt-review", type: "skill", category: "Everyday", desc: "Scores a draft prompt against the vault's 5-slot prompt formula and rewrites it in the same order, preserving your own wording wherever a slot is already filled.", when: "Before sending a prompt to a persona or an external model, when you want it sharper without an interview." },
   { name: "/humaniser", type: "skill", category: "Everyday", desc: "Rewrites text that reads as AI-generated while keeping your facts, meaning, and voice, cutting inflated claims, sales language, vague sources, repetitive structure, stock AI words, passive voice, filler, and chatbot artefacts. The patterns come from Wikipedia's 'Signs of AI writing'.", when: "Before sending any written deliverable to a client. Run on Finn's copy, Sage's briefs, any AI-generated text." },
-  { name: "/hire", type: "command", category: "Everyday", desc: "Guides a persona hire end to end: gap note, research brief, persona draft, roster update. Automates the file scaffolding and roster diffs but holds four hard pauses where you decide — role justification, brief sign-off, draft approval, and final roster commit. Orchestrator-run, never delegated.", when: "When the team has a genuine capability gap no existing persona covers and you want to add a new team member. Run the Velora Studio demo first if you haven't — it teaches the same pipeline by hand." },
+  { name: "/hire", type: "command", category: "Everyday", desc: "Guides a persona hire end to end: gap note, research brief, persona draft, roster update. Automates the file scaffolding and roster diffs but holds four hard pauses where you decide — role justification, brief sign-off, draft approval, and final roster commit. Orchestrator-run, never delegated.", when: "When the team has a genuine capability gap no existing persona covers and you want to add a new team member." },
   { name: "/wait-what", type: "skill", category: "Everyday", desc: "Tells Sam the last reply did not land and gets it re-pitched from a different angle, rather than repeated in the same words.", when: "The moment an answer is confusing, too long, or pitched at the wrong level. Faster than re-asking your original question." },
   { name: "qualify-brief", type: "skill", autoInvoked: true, category: "Everyday", desc: "Checks a client brief or request for quote before it is scoped: what is missing, what is assumed, where the scope ends, the commercial risk signals, and a Go, Go-with-conditions or No-go recommendation, written up as a qualified brief. Sam runs short briefs itself and sends a helper for a big RFQ. Anything other than a clean Go gets a review from Odin first.", when: "Ask Sam to qualify a brief, check an RFQ for gaps, or say whether a client request is ready to scope." },
   { name: "meta-ads", type: "skill", autoInvoked: true, category: "Everyday", desc: "Checks Meta (Facebook and Instagram) ads against Meta's specs and Australian financial-services rules, flags compliance issues with the rule behind them, and writes creative briefs with a test hypothesis. Legal calls go to Lex and campaign results to Dex. Financial-services briefs get a review from Odin first.", when: "Ask Sam to check an ad against Meta specs, brief creative for a Meta campaign, or plan an A/B test." },
@@ -623,7 +615,7 @@ const SLASH_COMMANDS = [
   { name: "/recall", type: "command", category: "Session & memory", desc: "Searches your captured session history, both the raw per-turn capture logs the capture-log Stop hook writes automatically and the curated /log-session summaries, all in Vault/Logs/Sessions/. Indexes them on demand, then returns cited snippets, session id, turn, and timestamp for raw captures, or file path and heading for curated logs. Keyword-fuzzy (BM25 plus stemming), not semantic search, so your query needs some wording overlap with the original.", when: "When you need to find what was said or decided in an earlier session and grepping for the exact filename won't cut it." },
 
   // ── Setup & sync ──
-  { name: "/onboard", type: "command", category: "Setup & sync", desc: "Runs first-time workspace setup: locks the repo to pull-only on a personal local/main branch, offers to link extra folders into Workspace/ with /link-folder, sets the VS Code git setting, creates .env and seeds your local memory (Vault/Memory/context.md) and personal scratchpad (Workspace/Inbox/Notes.md) if absent, optionally creates .mcp.json, verifies SOP paths, installs Caveman and claude-mem, installs the recommended plugin roster (canonical list: .claude/settings.json enabledPlugins), then opens the onboarding guide and offers sample projects.", when: "Runs automatically at session start on a new vault. Run it yourself to finish a setup that did not complete or to retry plugin installs that failed; re-running is safe." },
+  { name: "/onboard", type: "command", category: "Setup & sync", desc: "Runs first-time workspace setup: locks the repo to pull-only on a personal local/main branch, offers to link extra folders into Workspace/ with /link-folder, sets the VS Code git setting, creates .env and seeds your local memory (Vault/Memory/context.md) and personal scratchpad (Workspace/Inbox/Notes.md) if absent, optionally creates .mcp.json, verifies SOP paths, installs Caveman and claude-mem, installs the recommended plugin roster (canonical list: .claude/settings.json enabledPlugins), then opens the onboarding guide.", when: "Runs automatically at session start on a new vault. Run it yourself to finish a setup that did not complete or to retry plugin installs that failed; re-running is safe." },
   { name: "/link-folder", type: "skill", category: "Setup & sync", desc: "Links a folder from outside the vault into Workspace/, for example your team's shared projects folder, so Claude can open it beside your own projects. You type the folder path and choose a name. /link-folder add makes a link, /link-folder list shows them, and /link-folder remove deletes a link without touching the folder it points to. Links are per-clone and git-ignored, and an edit through one changes the real folder.", when: "When you want Claude to work in a folder that lives elsewhere, like a shared drive. /onboard offers it once during setup. If your editor misbehaves after linking, remove the link." },
   { name: "/update", type: "command", category: "Setup & sync", desc: "Pulls latest template changes from origin/main using the two-branch rebase model: fast-forwards main as upstream mirror, rebases local/main on top. Guards against missing local/main and uncommitted changes. Surfaces any conflicts with --continue / --abort instructions. The SessionStart hook runs this same update automatically once a day.", when: "Whenever the template repo receives updates you want to pull in. Safe to re-run." },
   { name: "/import-repos", type: "command", category: "Setup & sync", desc: "Imports GitHub repositories listed in Resources/Git/IMPORT.md into the local Git reference library for team consultation.", when: "During setup, or whenever you add new reference repos to the vault." },
@@ -672,44 +664,6 @@ const SLASH_COMMANDS = [
 ];
 
 const COMMAND_CATEGORY_ORDER = ["Everyday", "Session & memory", "Setup & sync", "Deliverables & learning", "Creative & generation", "AI Cinema pipeline", "Maintainer/meta", "Output styles"];
-
-const SAMPLE_PROJECTS = [
-  {
-    num: 1,
-    name: "Demo - Bloom Bakery - SEO Audit",
-    star: null,
-    teaches: "Standard audit pipeline: Sam → Alex → Quinn → Deliverables",
-    prompt: "I'd like to continue the Bloom Bakery SEO audit."
-  },
-  {
-    num: 2,
-    name: "Demo - Meridian Law - Homepage UX Review",
-    star: null,
-    teaches: "Cross-functional handoff: Jordan + Finn + Quinn, multi-file report assembly",
-    prompt: "I want to continue the Meridian Law UX review."
-  },
-  {
-    num: 3,
-    name: "Demo - NovaStar Gym - Social Media Calendar",
-    star: null,
-    teaches: "Multi-specialist creative: Sage → social-publishing skill → brand-visuals skill, calendar format",
-    prompt: "Continue the NovaStar Gym social calendar, I need Weeks 2 through 4."
-  },
-  {
-    num: 4,
-    name: "Demo - Thornwood Coffee - Brand Copywriting",
-    star: "teaches Odin checkpoints",
-    teaches: "Core orchestration mechanic: Senior Adviser Checkpoint A + B, repo consultation",
-    prompt: "Continue the Thornwood Coffee brand copy, I need Remi to finish the audience section, then Finn to complete the headlines."
-  },
-  {
-    num: 5,
-    name: "Demo - Velora Studio - Hire Paid Media Specialist",
-    star: "teaches the hiring pipeline",
-    teaches: "Full hiring pipeline: Sam gap → Ryan brief → Harper persona → roster update",
-    prompt: "I want to run the Velora Studio hiring demo for a paid media specialist."
-  }
-];
 
 const FAQ = [
   {
@@ -977,7 +931,7 @@ const FAMILY_MAP = {
     <div class="block-head">
       <p class="block-kicker">Keep digging, on your terms</p>
       <h2>Reference</h2>
-      <p>Commands, sample projects and troubleshooting live here, collapsed by default. Open only what you need, or follow a link straight to a section, it opens and scrolls automatically.</p>
+      <p>Commands and troubleshooting live here, collapsed by default. Open only what you need, or follow a link straight to a section, it opens and scrolls automatically.</p>
     </div>
 
     <details class="ref-block" id="commands">
@@ -991,22 +945,6 @@ const FAMILY_MAP = {
       <div class="ref-body">
         <div id="commandsGrid"></div>
         <p class="cmd-note">The entries above are this vault's custom skills and workflows, plus a set of marketplace-plugin skills the team can call on, and the two output styles that change how every reply reads. For Claude Code's own built-ins, keyboard shortcuts, native slash commands, MCP setup, release changelog, see the community-maintained <a href="https://cc.storyfox.cz/" target="_blank" rel="noopener">Claude Code Cheat Sheet</a>, updated with each release.</p>
-      </div>
-    </details>
-
-    <details class="ref-block" id="start">
-      <summary>
-        <span class="ref-summary-text">
-          <span style="font-weight:700; font-size:1.02rem;">Start here, sample projects</span>
-          <span>5 half-finished projects, each teaching a different workflow layer.</span>
-        </span>
-        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </summary>
-      <div class="ref-body">
-        <div id="projectsGrid"></div>
-        <div class="real-task-note">
-          <strong>Ready to work on a real client?</strong> You don't need to run the sample projects first. Just describe what you need, Sam will route it. The sample projects are here when you want to learn the system mechanics without stakes.
-        </div>
       </div>
     </details>
 
@@ -1041,7 +979,7 @@ const FAMILY_MAP = {
 </main>
 
 <footer class="site-footer">
-  <div class="container">The Studio Guide. AI Team Onboarding. Content and the four data arrays (roster, commands, sample projects, troubleshooting) are the single source of truth, edit them in the data block at the top of this file.</div>
+  <div class="container">The Studio Guide. AI Team Onboarding. Content and the three data arrays (roster, commands, troubleshooting) are the single source of truth, edit them in the data block at the top of this file.</div>
 </footer>
 
 <div id="liveRegion" aria-live="polite"></div>
@@ -1275,27 +1213,6 @@ const FAMILY_MAP = {
     });
   }
 
-  /* ---- Render sample projects ---- */
-  function buildProjects(){
-    var grid=document.getElementById('projectsGrid');
-    SAMPLE_PROJECTS.forEach(function(p){
-      var row=document.createElement('div');
-      row.className='project-row';
-      var starHtml=p.star?'<span class="project-star">★ '+p.star+'</span>':'';
-      row.innerHTML=
-        '<div class="project-header">'+
-          '<span class="project-num">'+p.num+'.</span>'+
-          '<span class="project-name">'+p.name+'</span>'+starHtml+
-        '</div>'+
-        '<div class="project-teaches">Teaches: '+p.teaches+'</div>'+
-        '<div class="project-prompt">'+p.prompt+'</div>'+
-        '<button type="button" class="copy-btn" data-copy="'+encodeURIComponent(p.prompt)+'">Copy prompt</button>';
-      var btn=row.querySelector('.copy-btn');
-      btn.addEventListener('click', function(){ copyText(p.prompt,btn); });
-      grid.appendChild(row);
-    });
-  }
-
   /* ---- Render FAQ ---- */
   function buildFaq(){
     var list=document.getElementById('faqList');
@@ -1320,11 +1237,10 @@ const FAMILY_MAP = {
   }
 
   buildCommands();
-  buildProjects();
   buildFaq();
 
   /* ---- Deep-link + browser-find safety net: opens any <details> ancestor of a
-         hash target and scrolls to it. Covers #commands, #start, #faq, #reference,
+         hash target and scrolls to it. Covers #commands, #faq, #reference,
          and any id nested inside them (correction 5). Native <details> already lets
          Chrome/Firefox in-page Find (Ctrl+F) auto-expand on a text match; this
          handles direct hash navigation and older engines that don't. ---- */
