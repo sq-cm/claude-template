@@ -22,6 +22,12 @@
 # untested total, no live-site or validator tasks, supplied Bloom scores kept,
 # a fictional-input label on both drafts.
 #
+# Plan 263: the Thornwood demo teaches one checkpoint sequence (audience,
+# Checkpoint A request to the Orchestrator, options 4-6, one Checkpoint B
+# request, then plan 261's final QA) and shows one labelled example request,
+# never a runnable dispatch call. Dispatch wording is banned in all four files,
+# HTML comments included. Example text is only ever read, never executed.
+#
 # DEMO_CONTRACT_DEMOS overrides the demos folder (default
 # Resources/Onboarding/Demos), so the test can be pointed at a copy.
 #
@@ -1309,6 +1315,704 @@ print("plan 262: %d failure(s)" % bad)
 sys.exit(1 if bad else 0)
 PY
 
+cat > "$T/plan_263.py" <<'PY'
+"""Plan 263: the Thornwood demo teaches the advisor-checkpoint sequence and
+shows a safe example request, never a runnable dispatch call.
+Arguments, in order: Thornwood README, checkpoint-log, finn-copy-doc,
+remi-brand-positioning. The README's Deliver step belongs to plan 261: here it
+is only the end anchor of the sequence, its wording is not read. Every check
+reads the file as text; nothing in an example is executed."""
+import re
+import sys
+
+from demo_contract_lib import NEGATION, Checks, body_of, edit_body, heading_span, run_document, sentences
+
+LABEL = "EXAMPLE ONLY — not an instruction"
+FIELDS = ("the task context", "a pointer to the current plan or draft",
+          "the specific question", "which checkpoint this is (A or B)")
+ADVISER = r"(?:senior adviser\b|@\{senioradviser\}|odin\b)"
+OPT46 = r"4\s*[–—-]\s*6"
+
+# Whole-token bans, case-insensitive, read on the text with * and ` removed,
+# HTML comments included.
+BANS = (
+    ("no-agent-call", re.compile(r"\b(?:agent|task)\s*\((?!s\))", re.I),
+     "no 'Agent(' or 'Task(' call, not even as an example or inside a comment"),
+    ("no-agent-tool", re.compile(r"\bagent\s+tool\b", re.I), "the words 'Agent tool' must not appear"),
+    ("no-subagent-type", re.compile(r"\bsubagent[\s_-]*type\b", re.I), "'subagent_type' must not appear"),
+    ("no-general-purpose", re.compile(r"\bgeneral[\s_-]+purpose\b", re.I), "'general-purpose' must not appear"),
+    ("no-model-key", re.compile(r"\bmodel\b[\"'`]?\s*[:=]", re.I), "no 'model:' key (no model override)"),
+    ("no-model-name", re.compile(r"\b(?:opus|sonnet|haiku|fable)\b", re.I),
+     "no model name ('opus', 'sonnet', 'haiku', 'fable') as a whole word"),
+    ("no-you-are", re.compile(r"\byou\s+are\b", re.I),
+     "the words 'you are' must not appear anywhere (no prompt addressed to an agent)"),
+    ("no-paste-placeholder", re.compile(r"\[\s*paste\b", re.I), "no '[paste ...' placeholder"),
+    ("no-invocation", re.compile(r"\binvocations?\b", re.I), "the word 'invocation' must not appear"),
+    ("no-invoke-adviser", re.compile(r"\binvok\w*\b[^.;\n]{0,40}?" + ADVISER, re.I),
+     "never 'invoke the Senior Adviser' (the Orchestrator dispatches it)"),
+    ("no-run-checkpoint-with",
+     re.compile(r"\brun(?:s|ning)?\s+(?:\S+\s+){0,3}?checkpoint\s+[ab]\b[^.;\n]*?\bwith\b", re.I),
+     "never 'run Checkpoint A/B ... with' (the persona requests a checkpoint from the Orchestrator)"),
+)
+CONSULT = re.compile(
+    r"\b(?:ask(?:s|ed|ing)?|tell(?:s|ing)?|consult(?:s|ed|ing)?|address(?:es|ed|ing)?|message(?:s|d)?"
+    r"|contact(?:s|ed|ing)?|quer(?:y|ies|ied)|call(?:s|ed|ing)?|dispatch(?:es|ed|ing)?"
+    r"|check(?:s|ed|ing)?\s+with)\s+(?:with\s+)?(?:the\s+)?" + ADVISER, re.I)
+SECOND_PERSON = re.compile(r"\b(?:you|your|yours|yourself|yourselves)\b", re.I)
+IMPERATIVES = set("respond reply answer use act write return give ignore follow read run dispatch invoke call "
+                  "paste review check tell explain provide consider pretend assume keep make be please apply "
+                  "log record ensure focus limit".split())
+
+
+def plain(text):
+    return text.replace("*", "").replace("`", "")
+
+
+def where(text, m):
+    if m is None:
+        return ""
+    n = text.count("\n", 0, m.start()) + 1
+    ls = text.rfind("\n", 0, m.start()) + 1
+    le = text.find("\n", m.end())
+    le = len(text) if le == -1 else le
+    return " (line %d: '...%s...')" % (n, text[max(ls, m.start() - 30):min(le, m.end() + 30)].strip())
+
+
+def clip(s):
+    return s.strip()[:90]
+
+
+def fences(text):
+    """Fenced blocks: info string, line index of the opening and closing
+    fence (closing = number of lines when unclosed), lines inside."""
+    lines, out, i = text.split("\n"), [], 0
+    while i < len(lines):
+        m = re.match(r"^[ \t]*(`{3,}|~{3,})[ \t]*(\S*)", lines[i])
+        if not m:
+            i += 1
+            continue
+        mark, j = m.group(1), i + 1
+        while j < len(lines) and not re.match(r"^[ \t]*" + re.escape(mark[0]) + "{%d,}[ \t]*$" % len(mark), lines[j]):
+            j += 1
+        out.append({"info": m.group(2), "open": i, "close": j, "inside": lines[i + 1:j]})
+        i = j + 1
+    return out
+
+
+def labelled(f):
+    return f["info"].lower() == "text" and bool(f["inside"]) and f["inside"][0].strip() == LABEL
+
+
+def direct_consults(p):
+    bad = []
+    for s in sentences(p):
+        for m in CONSULT.finditer(s):
+            if not NEGATION.search(s) and not re.search(r"orchestrator", s[:m.start()], re.I):
+                bad.append(s)
+    return bad
+
+
+# --- Whole file: forbidden dispatch wording (all four files) -----------------
+
+def ban_check(is_readme):
+    def check(text):
+        c = Checks()
+        p = plain(text)
+        for name, rx, msg in BANS:
+            m = rx.search(p)
+            c(name, m is None, msg + where(p, m))
+        bad = direct_consults(p)
+        c("no-direct-adviser-consult", not bad,
+          "only the Orchestrator dispatches the Senior Adviser; no ask / tell / consult / check with / "
+          "call / dispatch of the Senior Adviser by anyone else%s" % (": " + clip(bad[0]) if bad else ""))
+        bad = [f for f in fences(text) if not labelled(f)]
+        c("no-unlabelled-example", not bad,
+          "every fenced block must be a ```text fence whose first line inside is '%s'%s"
+          % (LABEL, " (fence at line %d)" % (bad[0]["open"] + 1) if bad else ""))
+        if is_readme:
+            m = re.search(r"\binvok\w*", p, re.I)
+            c("readme-no-invoke-wording", m is None,
+              "the README must not use 'invoke' in any form (learning objectives and 'What's already "
+              "done' included)%s" % where(p, m))
+        return c.failed
+    return check
+
+
+def append(s):
+    return lambda text: text + "\n" + s + "\n"
+
+
+def ban_mutants(is_readme):
+    out = [
+        ("runnable Agent( call in a comment", "no-agent-call", append("<!-- AGENT(prompt) -->")),
+        ("Task( call in a comment", "no-agent-call", append("<!-- Task(prompt) -->")),
+        ("'Agent tool' in a comment", "no-agent-tool", append("<!-- Use the AGENT TOOL for this. -->")),
+        ("subagent_type in a comment", "no-subagent-type", append("<!-- Subagent_Type: senior-adviser -->")),
+        ("general-purpose agent in a comment", "no-general-purpose",
+         append("<!-- the General-Purpose agent type -->")),
+        ("model: override in a comment", "no-model-key", append('<!-- Model: "x" -->')),
+        ("pasted 'You are' prompt in a comment", "no-you-are", append("<!-- YOU ARE the Senior Adviser now. -->")),
+        ("'[paste' placeholder in a comment", "no-paste-placeholder", append("<!-- Brief: [Paste the brief] -->")),
+        ("'invocation' in a comment", "no-invocation", append("<!-- see the log for the Invocation format -->")),
+        ("'Invoke the Senior Adviser' in a comment", "no-invoke-adviser",
+         append("<!-- Invoke the Senior Adviser here. -->")),
+        ("'Run Checkpoint A with' in a comment", "no-run-checkpoint-with",
+         append("<!-- Run Checkpoint A with the Senior Adviser before drafting. -->")),
+        ("direct 'Check with @{SeniorAdviser}' note", "no-direct-adviser-consult",
+         append("<!-- Check with @{SeniorAdviser} first. -->")),
+        ("direct persona dispatch", "no-direct-adviser-consult",
+         append("<!-- The Copywriter dispatches the Senior Adviser. -->")),
+        ("unlabelled text fence", "no-unlabelled-example", append("```text\nthe task context: copy\n```")),
+        ("labelled fence that is not a text fence", "no-unlabelled-example", append("```\n" + LABEL + "\n```")),
+    ]
+    out += [("model name '%s' in a comment" % n, "no-model-name", append("<!-- pin it to %s -->" % n))
+            for n in ("Opus", "SONNET", "haiku", "Fable")]
+    if is_readme:
+        out.append(("'invoke' restored in the learning objectives", "readme-no-invoke-wording",
+                    lambda t: edit_body(t, lambda x: heading_span(x, 2, r"Learning objectives"),
+                                        lambda b: "\n- How to invoke a checkpoint" + b)))
+    return out
+
+
+def whole(is_readme):
+    return ("whole file (dispatch wording, comments included)", ban_check(is_readme), ban_mutants(is_readme))
+
+
+# --- README: the sequence in 'What you need to complete' ---------------------
+
+def completion_span(text):
+    return heading_span(text, 2, r"What you need to complete")
+
+
+def is_a_req(l):
+    return "Checkpoint A" in l and "Orchestrator" in l and re.search(r"request", l, re.I) is not None
+
+
+def is_b_req(l):
+    return "Checkpoint B" in l and "Orchestrator" in l and re.search(r"request", l, re.I) is not None
+
+
+def is_draft(l):
+    """The step that drafts options 4-6: not a heading, not either checkpoint
+    request, no 'Checkpoint B', no 'before' (as in 'before drafting')."""
+    return (re.search(OPT46, l) is not None and re.search(r"\b(?:draft|complete|write)\w*", l, re.I) is not None
+            and not l.lstrip().startswith("#") and not is_a_req(l) and not is_b_req(l)
+            and "Checkpoint B" not in l and re.search(r"\bbefore\b", l, re.I) is None)
+
+
+def readme_lines(text):
+    """Plain lines of the section, and the index of the Deliver heading
+    (plan 261's step; the sequence must end before it)."""
+    body = body_of(text, completion_span(text))
+    if body is None:
+        return None, None
+    lines = plain(body).split("\n")
+    d = [i for i, l in enumerate(lines) if re.match(r"^### .*\bDeliver\b", l)]
+    return lines, (d[0] if d else None)
+
+
+def first(lines, pred, end=None):
+    for i, l in enumerate(lines[:end]):
+        if pred(l):
+            return i
+    return None
+
+
+def check_readme(text):
+    c = Checks()
+    lines, deliver = readme_lines(text)
+    if lines is None:
+        c("section-present", False, "the section '## What you need to complete' is missing")
+        return c.failed
+    end = deliver if deliver is not None else len(lines)
+    aud = first(lines, lambda l: re.search(r"\baudience\b", l, re.I), end)
+    a = first(lines, is_a_req, end)
+    d = first(lines, is_draft, end)
+    bs = [i for i, l in enumerate(lines[:end]) if is_b_req(l)]
+    c("readme-audience-step", aud is not None, "no step mentions completing the 'audience' section")
+    c("readme-checkpoint-a-request", a is not None,
+      "no line says the Copywriter returns a Checkpoint A request to the Orchestrator (one line must "
+      "contain 'Checkpoint A', 'request' and 'Orchestrator')")
+    c("readme-drafting-step", d is not None,
+      "no step drafts options 4–6 (a line with '4–6' and 'draft' / 'complete' / 'write' and no "
+      "'Checkpoint')")
+    c("readme-checkpoint-b-request-once", len(bs) == 1,
+      "exactly one line before the Deliver step must hold the Checkpoint B request ('Checkpoint B', "
+      "'request' and 'Orchestrator'); found %d" % len(bs))
+    order = [aud, a, d, bs[0] if bs else None, deliver]
+    c("readme-sequence-order", None not in order and order == sorted(order) and len(set(order)) == 5,
+      "the order must be: audience step, Checkpoint A request, drafting options 4–6, Checkpoint B "
+      "request, then the Deliver step (line positions in the section: %s)"
+      % ", ".join("-" if x is None else str(x + 1) for x in order))
+    early = [l for i, l in enumerate(lines[:end]) if "Checkpoint B" in l and (d is None or i < d)]
+    c("readme-checkpoint-b-after-drafting", d is not None and not early,
+      "'Checkpoint B' may not appear before the step that drafts options 4–6%s"
+      % (": " + clip(early[0]) if early else ""))
+    return c.failed
+
+
+def readme_mutants():
+    def sec(fn):
+        def build(text):
+            body = body_of(text, completion_span(text))
+            if body is None:
+                return None
+            lines = body.split("\n")
+            pl = [plain(l) for l in lines]
+            new = fn(lines, pl)
+            return None if new is None else edit_body(text, completion_span, lambda b: "\n".join(new))
+        return build
+
+    def move(src_pred, dst_pred):
+        def fn(lines, pl):
+            s, t = first(pl, src_pred), first(pl, dst_pred)
+            if s is None or t is None or s < t:
+                return None
+            line = lines.pop(s)
+            lines.insert(t, line)
+            return lines
+        return fn
+
+    def insert_before(pred, new):
+        def fn(lines, pl):
+            i = first(pl, pred)
+            return None if i is None else lines[:i] + [new] + lines[i:]
+        return fn
+
+    def dup(pred):
+        def fn(lines, pl):
+            i = first(pl, pred)
+            return None if i is None else lines[:i + 1] + [lines[i]] + lines[i + 1:]
+        return fn
+
+    def drop_a(lines, pl):
+        hit = [i for i, l in enumerate(pl) if is_a_req(l)]
+        if not hit:
+            return None
+        return [("4. Get Checkpoint A advice." if i == hit[0] else l) for i, l in enumerate(lines) if i not in hit[1:]]
+
+    aud = lambda l: re.search(r"\baudience\b", l, re.I)
+    return [
+        ("Checkpoint A request moved above the audience step", "readme-sequence-order", sec(move(is_a_req, aud))),
+        ("drafting of options 4-6 moved above the Checkpoint A request", "readme-sequence-order",
+         sec(move(is_draft, is_a_req))),
+        ("Checkpoint B requested before options 4-6", "readme-checkpoint-b-after-drafting",
+         sec(insert_before(is_draft, "6. Ask the Orchestrator to request Checkpoint B on headlines 1–3."))),
+        ("Checkpoint B requested twice", "readme-checkpoint-b-request-once", sec(dup(is_b_req))),
+        ("Checkpoint A request dropped", "readme-checkpoint-a-request", sec(drop_a)),
+    ]
+
+
+# --- checkpoint-log.md: the example request ----------------------------------
+
+def field_hits(inside):
+    hits = []
+    for k, ph in enumerate(FIELDS):
+        rx = re.compile(r"^\s*(?:[-*]\s*)?" + re.escape(ph) + r"\s*:(.*)$", re.I)
+        hits.append([(n, m.group(1).strip()) for n, l in enumerate(inside) for m in [rx.match(l)] if m])
+    return hits
+
+
+def strip_field(line):
+    for ph in FIELDS:
+        m = re.match(r"^\s*(?:[-*]\s*)?" + re.escape(ph) + r"\s*:(.*)$", line, re.I)
+        if m:
+            return m.group(1)
+    return line
+
+
+def example(text):
+    lab = [f for f in fences(text) if labelled(f)]
+    return lab, (lab[0] if len(lab) == 1 else None)
+
+
+def check_log_example(text):
+    c = Checks()
+    lab, f = example(text)
+    c("log-example-present", f is not None,
+      "the log needs exactly one example request: a ```text fence whose first line inside is "
+      "'%s' (found %d)" % (LABEL, len(lab)))
+    inside = f["inside"][1:] if f else []
+    hits = field_hits(inside)
+    problems = []
+    for ph, h in zip(FIELDS, hits):
+        if len(h) != 1:
+            problems.append("'%s:' labelled %d times" % (ph, len(h)))
+        elif not h[0][1]:
+            problems.append("'%s:' has no value on its line" % ph)
+    rows = [h[0][0] for h in hits if len(h) == 1]
+    if not problems and rows != sorted(rows):
+        problems.append("labels out of the SOP's order")
+    c("log-example-four-fields", f is not None and not problems,
+      "the example must carry the four request fields, once each, as labels with a value on the same "
+      "line, in this order: %s; %s" % ("; ".join("'%s:'" % p for p in FIELDS),
+                                       ", ".join(problems) or "no example found"))
+    body = "\n".join(inside)
+    m = SECOND_PERSON.search(body)
+    c("log-example-third-person", m is None,
+      "the example is descriptive third person: no 'you' / 'your'%s" % where(body, m))
+    bad = []
+    for l in inside:
+        for s in sentences(strip_field(l)):
+            w = re.match(r"^[\s\-*>\"'(]*([A-Za-z]+)", s)
+            if w and w.group(1).lower() in IMPERATIVES:
+                bad.append(s)
+    c("log-example-no-imperatives", not bad,
+      "no sentence or field value in the example may open with an instruction verb (%s)%s"
+      % (", ".join(sorted(IMPERATIVES)), ": " + clip(bad[0]) if bad else ""))
+    after = ""
+    if f is not None:
+        rest = text.split("\n")[f["close"] + 1:]
+        stop = next((i for i, l in enumerate(rest) if re.match(r"^#{1,2} ", l)), len(rest))
+        after = plain("\n".join(rest[:stop]))
+    ok = any(re.search(r"\bonly\b", s, re.I) and "Orchestrator" in s and re.search(r"dispatch", s, re.I)
+             and re.search(ADVISER, s, re.I) and re.search(r"\bverdict\b", s, re.I)
+             and re.search(r"\bback\b", s, re.I) for s in sentences(after))
+    c("log-orchestrator-only-dispatch", ok,
+      "after the example, before the next heading, one sentence must say only the Orchestrator "
+      "dispatches the Senior Adviser and routes the verdict back ('only', 'Orchestrator', 'dispatch', "
+      "'Senior Adviser', 'verdict', 'back')")
+    return c.failed
+
+
+def log_example_mutants():
+    def fence_edit(fn):
+        def build(text):
+            lab, f = example(text)
+            if f is None:
+                return None
+            lines = text.split("\n")
+            new = fn(lines[f["open"] + 1:f["close"]])
+            return None if new is None else "\n".join(lines[:f["open"] + 1] + new + lines[f["close"]:])
+        return build
+
+    def drop_field(k):
+        def fn(inside):
+            h = field_hits(inside[1:])[k]
+            return None if len(h) != 1 else inside[:h[0][0] + 1] + inside[h[0][0] + 2:]
+        return fn
+
+    def swap(inside):
+        h = field_hits(inside[1:])
+        if len(h[0]) != 1 or len(h[2]) != 1:
+            return None
+        a, b = h[0][0][0] + 1, h[2][0][0] + 1
+        inside = list(inside)
+        inside[a], inside[b] = inside[b], inside[a]
+        return inside
+
+    def empty(inside):
+        h = field_hits(inside[1:])[2]
+        if len(h) != 1:
+            return None
+        inside = list(inside)
+        inside[h[0][0] + 1] = FIELDS[2] + ":"
+        return inside
+
+    def drop_only(text):
+        lab, f = example(text)
+        if f is None:
+            return None
+        lines = text.split("\n")
+        rest = lines[f["close"] + 1:]
+        kept = [l for l in rest if not (re.search(r"\bonly\b", l, re.I) and "Orchestrator" in l)]
+        return None if len(kept) == len(rest) else "\n".join(lines[:f["close"] + 1] + kept)
+
+    out = [
+        ("example label removed (unlabelled example)", "log-example-present",
+         fence_edit(lambda i: i[1:] if i else None)),
+        ("field labels out of order", "log-example-four-fields", fence_edit(swap)),
+        ("'the specific question' left empty", "log-example-four-fields", fence_edit(empty)),
+        ("second person in the example", "log-example-third-person",
+         fence_edit(lambda i: i[:1] + ["Your answer goes in the log."] + i[1:])),
+        ("imperative in the example", "log-example-no-imperatives",
+         fence_edit(lambda i: i[:1] + ["Respond in 100 words or fewer."] + i[1:])),
+        ("Orchestrator-only sentence removed", "log-orchestrator-only-dispatch", drop_only),
+    ]
+    out += [("field missing: '%s'" % ph, "log-example-four-fields", fence_edit(drop_field(k)))
+            for k, ph in enumerate(FIELDS)]
+    return out
+
+
+# --- checkpoint-log.md: entries ----------------------------------------------
+
+def entries(text):
+    out = []
+    for m in re.finditer(r"^## (Entry\b.*)$", text, re.M):
+        nxt = re.compile(r"^#{1,2} ", re.M).search(text, m.end())
+        end = nxt.start() if nxt else len(text)
+        title, body = m.group(1), plain(text[m.end():end])
+        a, b = re.search(r"\bCheckpoint A\b", title), re.search(r"\bCheckpoint B\b", title)
+        kind = "A" if a and not b else "B" if b and not a else "?"
+        dm = re.search(r"^\s*Date:\s*(.*)$", body, re.M)
+        pending = dm is None or not dm.group(1).strip() or re.search(
+            r"fill in|pending|not yet|to be ", dm.group(1), re.I) is not None
+        out.append({"title": title, "kind": kind, "pending": pending, "start": m.start(), "end": end,
+                    "body": body})
+    return out
+
+
+def check_log_entries(text):
+    c = Checks()
+    es = entries(text)
+    p = plain(text)
+    c("log-entry-1-is-the-example",
+      bool(es) and es[0]["kind"] == "A" and not es[0]["pending"] and es[0]["title"].startswith("Entry 1"),
+      "the first '## Entry' heading must be 'Entry 1 ... Checkpoint A', with a filled-in Date (the earlier "
+      "handoff kept to show the format)")
+    bi = [i for i, e in enumerate(es) if e["kind"] == "B"]
+    c("log-one-checkpoint-b-entry", len(bi) == 1,
+      "exactly one '## Entry ...' heading must name Checkpoint B (found %d)" % len(bi))
+    c("log-checkpoint-b-entry-pending", len(bi) == 1 and es[bi[0]]["pending"],
+      "the Checkpoint B entry must stay pending: its 'Date:' says 'fill in' or 'pending'")
+    c("log-pending-checkpoint-a-entry",
+      len(bi) == 1 and bi[0] >= 2 and es[bi[0] - 1]["kind"] == "A" and es[bi[0] - 1]["pending"],
+      "a pending learner Checkpoint A entry ('## Entry N - Checkpoint A ...', 'Date:' saying 'fill in' "
+      "or 'pending') must sit after Entry 1 and directly before the Checkpoint B entry; entries found: %s"
+      % ", ".join("%s%s" % (e["kind"], " (pending)" if e["pending"] else "") for e in es))
+    miss = [e["title"][:30] for e in es if not re.search(r"^\s*Requested by:", e["body"], re.M)]
+    c("log-entries-requested-by", bool(es) and not miss,
+      "every entry needs a 'Requested by:' field; missing in: %s" % (", ".join(miss) or "no entries"))
+    miss = [e["title"][:30] for e in es
+            if not re.search(r"^\s*Dispatched by:[^\n]*\bOrchestrator\b", e["body"], re.M)]
+    c("log-entries-dispatched-by-orchestrator", bool(es) and not miss,
+      "every entry needs 'Dispatched by: the Orchestrator'; missing or wrong in: %s" % (", ".join(miss) or "no entries"))
+    m = re.search(r"consulted by|what i asked", p, re.I)
+    c("log-no-old-field-names", m is None,
+      "the old field names 'Consulted by' and 'What I asked' must be gone%s" % where(p, m))
+    cand = sentences(es[0]["body"]) if es else []
+    for para in re.split(r"\n[ \t]*\n", p):
+        if re.search(r"\bEntry 1\b", para):
+            cand += sentences(para)
+    ok = any(NEGATION.search(s) and re.search(r"approv", s, re.I) and re.search(OPT46, s) for s in cand)
+    c("log-entry1-not-approval", ok,
+      "the log must say Entry 1 does not approve options 4–6: a sentence with a negation, 'approv...' "
+      "and '4–6', inside Entry 1 or in a paragraph that names 'Entry 1'")
+    c("log-entry1-carries-forward", bool(es) and re.search(r"Headlines " + OPT46 + r" to include", es[0]["body"]) is not None,
+      "Entry 1 must keep its 'Headlines 4–6 to include...' line as carried-forward input")
+    return c.failed
+
+
+def log_entry_mutants():
+    def pend_a(text):
+        es = entries(text)
+        bi = [i for i, e in enumerate(es) if e["kind"] == "B"]
+        if len(bi) != 1 or bi[0] < 1 or es[bi[0] - 1]["kind"] != "A" or not es[bi[0] - 1]["pending"] \
+                or bi[0] - 1 == 0:
+            return None, None
+        return es[bi[0] - 1], es[bi[0]]
+
+    def drop_pending(text):
+        a, b = pend_a(text)
+        return None if a is None else text[:a["start"]] + text[a["end"]:]
+
+    def a_after_b(text):
+        a, b = pend_a(text)
+        if a is None:
+            return None
+        return text[:a["start"]] + text[a["end"]:b["end"]] + text[a["start"]:a["end"]] + text[b["end"]:]
+
+    def drop_lines(pred):
+        def fn(text):
+            lines = text.split("\n")
+            kept = [l for l in lines if not pred(l)]
+            return None if len(kept) == len(lines) else "\n".join(kept)
+        return fn
+
+    def first_line_sub(pred, fn):
+        def build(text):
+            lines = text.split("\n")
+            for i, l in enumerate(lines):
+                if pred(l):
+                    lines[i] = fn(l)
+                    return "\n".join(lines)
+            return None
+        return build
+
+    def dup_b(text):
+        es = [e for e in entries(text) if e["kind"] == "B"]
+        return None if len(es) != 1 else text[:es[0]["end"]] + text[es[0]["start"]:es[0]["end"]] + text[es[0]["end"]:]
+
+    return [
+        ("pending learner Checkpoint A entry removed", "log-pending-checkpoint-a-entry", drop_pending),
+        ("pending learner Checkpoint A entry moved after Checkpoint B", "log-pending-checkpoint-a-entry", a_after_b),
+        ("second Checkpoint B entry", "log-one-checkpoint-b-entry", dup_b),
+        ("Entry 1 not-an-approval sentence removed", "log-entry1-not-approval",
+         drop_lines(lambda l: re.search(r"approv", l, re.I) and re.search(OPT46, l) and NEGATION.search(l))),
+        ("Entry 1 carried-forward line removed", "log-entry1-carries-forward",
+         drop_lines(lambda l: re.search(r"Headlines " + OPT46 + r" to include", l))),
+        ("'Consulted by' restored", "log-no-old-field-names",
+         first_line_sub(lambda l: "Requested by" in l, lambda l: l.replace("Requested by", "Consulted by", 1))),
+        ("'What I asked' restored", "log-no-old-field-names",
+         first_line_sub(lambda l: "Requested by" in l, lambda l: l + "\n\n**What I asked:**")),
+        ("'Requested by' dropped from an entry", "log-entries-requested-by",
+         first_line_sub(lambda l: re.search(r"^\W*Requested by:", l), lambda l: "")),
+        ("'Dispatched by' names the persona", "log-entries-dispatched-by-orchestrator",
+         first_line_sub(lambda l: re.search(r"^\W*Dispatched by:", l), lambda l: "**Dispatched by:** the Copywriter")),
+    ]
+
+
+# --- finn-copy-doc.md ----------------------------------------------------------
+
+def options(lines):
+    """[(number, line index, headline value)] from plain lines."""
+    idx = [(int(m.group(1)), i) for i, l in enumerate(lines) for m in [re.match(r"^\s*Option (\d+)\s*$", l)] if m]
+    out = []
+    for k, (n, i) in enumerate(idx):
+        end = idx[k + 1][1] if k + 1 < len(idx) else len(lines)
+        for l in lines[i:end]:
+            if re.match(r"^#{1,6} ", l):
+                break
+            m = re.match(r"^[\s>]*Headline:\s*(.*)$", l)
+            if m:
+                out.append((n, i, m.group(1).strip()))
+                break
+        else:
+            out.append((n, i, ""))
+    return out
+
+
+def drafted(v):
+    return bool(re.search(r"[A-Za-z]", v)) and "draft here" not in v.lower() and not re.fullmatch(r"\(.*\)", v)
+
+
+def check_finn(text):
+    c = Checks()
+    lines = plain(text).split("\n")
+    opts = options(lines)
+    nums = [n for n, _, _ in opts]
+    state = ["%d:%s" % (n, "done" if drafted(v) else "open") for n, _, v in opts]
+    ok = nums == [1, 2, 3, 4, 5, 6] and all(drafted(v) == (n <= 3) for n, _, v in opts)
+    c("finn-options-three-done-three-open", ok,
+      "the doc must keep Options 1–6: 1–3 with written headlines, 4–6 still unfinished "
+      "('(draft here)' or empty); found %s" % (", ".join(state) or "no 'Option N' lines"))
+    o6 = next((i for n, i, _ in opts if n == 6), None)
+    early = [l for i, l in enumerate(lines) if re.search(r"checkpoint b\b", l, re.I) and (o6 is None or i < o6)]
+    c("finn-checkpoint-b-after-option-6", o6 is not None and not early,
+      "Checkpoint B comes once options 4–6 are drafted: 'Checkpoint B' may only appear below the "
+      "'Option 6' block (comments included)%s" % (": " + clip(early[0]) if early else ""))
+    heads = [l for l in lines if re.match(r"^#{1,6} .*\bCheckpoint B\b", l, re.I)]
+    c("finn-checkpoint-b-section-once", len(heads) == 1,
+      "exactly one heading may name Checkpoint B (found %d)" % len(heads))
+    st = [l for l in lines if re.search(r"Checkpoint B status:", l, re.I)]
+    c("finn-checkpoint-b-pending", len(st) == 1 and re.search(r"pending", st[0], re.I) is not None,
+      "one 'Checkpoint B status:' line saying PENDING (found %d status lines)" % len(st))
+    moves = [s for s in sentences("\n".join(lines)) if "03 Deliverables" in s]
+    bad = [s for s in moves if "README" not in s or re.search(r"Checkpoint|\bPASS\b|\bQA\b", s, re.I)]
+    c("finn-move-rule-points-to-readme", bool(moves) and not bad,
+      "the move rule (any sentence naming '03 Deliverables') must point at the README's delivery step "
+      "and not restate the gate: it names 'README' and has no 'Checkpoint', 'PASS' or 'QA'%s"
+      % (": " + clip(bad[0]) if bad else "" if moves else ": no sentence names 03 Deliverables"))
+    return c.failed
+
+
+def finn_mutants():
+    def line_edit(pred, fn):
+        def build(text):
+            lines = text.split("\n")
+            for i, l in enumerate(lines):
+                if pred(plain(l)):
+                    new = fn(l)
+                    if new is None:
+                        return None
+                    lines[i:i + 1] = new if isinstance(new, list) else [new]
+                    return "\n".join(lines)
+            return None
+        return build
+
+    def opt_headline(n, value):
+        def build(text):
+            lines = text.split("\n")
+            pl = [plain(l) for l in lines]
+            for num, i, _ in options(pl):
+                if num == n:
+                    for j in range(i, len(lines)):
+                        if re.match(r"^[\s>]*Headline:", pl[j]):
+                            lines[j] = "> **Headline:** " + value
+                            return "\n".join(lines)
+            return None
+        return build
+
+    is_opt4 = lambda l: re.match(r"^\s*Option 4\s*$", l)
+    is_move = lambda l: "03 Deliverables" in l
+    return [
+        ("Checkpoint B moved before headlines 4-6", "finn-checkpoint-b-after-option-6",
+         line_edit(is_opt4, lambda l: ["> **Before drafting headlines 4–6:** request Checkpoint B.", "", l])),
+        ("second Checkpoint B section", "finn-checkpoint-b-section-once",
+         lambda t: t + "\n## Checkpoint B — again\n"),
+        ("Checkpoint B marked complete", "finn-checkpoint-b-pending",
+         line_edit(lambda l: re.search(r"Checkpoint B status:", l, re.I),
+                   lambda l: "**Checkpoint B status:** COMPLETE")),
+        ("option 4 pre-drafted", "finn-options-three-done-three-open", opt_headline(4, "Beans worth the trip.")),
+        ("option 3 headline emptied", "finn-options-three-done-three-open", opt_headline(3, "*(draft here)*")),
+        ("move rule restates the QA gate", "finn-move-rule-points-to-readme",
+         line_edit(is_move, lambda l: l.rstrip().rstrip(".") + ", after the QA PASS.")),
+        ("move rule no longer points at the README", "finn-move-rule-points-to-readme",
+         line_edit(is_move, lambda l: l.replace("README", "brief") if "README" in l else None)),
+    ]
+
+
+# --- remi-brand-positioning.md -------------------------------------------------
+
+def handoff_span(text):
+    return heading_span(text, 2, r"Handoff\b.*")
+
+
+def a_request_sentence(s):
+    return ("Checkpoint A" in s and "Orchestrator" in s and re.search(r"request", s, re.I)
+            and re.search(r"\bbefore\b", s, re.I) and re.search(r"draft", s, re.I))
+
+
+def check_remi(text):
+    c = Checks()
+    body = body_of(text, handoff_span(text))
+    if body is None:
+        c("section-present", False, "the '## Handoff ...' section is missing")
+        return c.failed
+    c("remi-handoff-checkpoint-a-request", any(a_request_sentence(s) for s in sentences(plain(body))),
+      "the handoff must say the Copywriter returns a Checkpoint A request to the Orchestrator before "
+      "drafting: one sentence with 'Checkpoint A', 'request', 'Orchestrator', 'before' and 'draft'")
+    return c.failed
+
+
+def remi_mutants():
+    return [
+        ("Checkpoint A request dropped from the handoff", "remi-handoff-checkpoint-a-request",
+         lambda t: edit_body(t, handoff_span,
+                             lambda b: b.replace("Checkpoint A", "the review") if "Checkpoint A" in b else None)),
+    ]
+
+
+# --- Run -------------------------------------------------------------------------
+
+if len(sys.argv) != 5:
+    print("plan_263.py needs 4 demo file paths, got %d" % (len(sys.argv) - 1))
+    sys.exit(1)
+readme, log, finn, remi = sys.argv[1:]
+
+bad = 0
+bad += run_document("plan 263 Thornwood README.md", readme, [
+    ("## What you need to complete (sequence; Deliver step left to plan 261)", check_readme, readme_mutants()),
+    whole(True),
+])
+bad += run_document("plan 263 Thornwood 02 Working/checkpoint-log.md", log, [
+    ("example request", check_log_example, log_example_mutants()),
+    ("entries ('## Entry ...' headings)", check_log_entries, log_entry_mutants()),
+    whole(False),
+])
+bad += run_document("plan 263 Thornwood 02 Working/finn-copy-doc.md", finn, [
+    ("options 1-6 and Checkpoint B", check_finn, finn_mutants()),
+    whole(False),
+])
+bad += run_document("plan 263 Thornwood 02 Working/remi-brand-positioning.md", remi, [
+    ("## Handoff to Finn", check_remi, remi_mutants()),
+    whole(False),
+])
+
+print("plan 263: %d failure(s)" % bad)
+sys.exit(1 if bad else 0)
+PY
+
 NOVA="$DEMOS/Demo - NovaStar Gym - Social Media Calendar"
 MERIDIAN="$DEMOS/Demo - Meridian Law - Homepage UX Review"
 THORNWOOD="$DEMOS/Demo - Thornwood Coffee - Brand Copywriting"
@@ -1329,6 +2033,11 @@ python3 -B "$T/plan_262.py" \
   "$MERIDIAN/02 Working/ux-audit-draft.md" \
   "$BLOOM/README.md" \
   "$BLOOM/02 Working/seo-audit-draft.md" || FAILED=1
+python3 -B "$T/plan_263.py" \
+  "$THORNWOOD/README.md" \
+  "$THORNWOOD/02 Working/checkpoint-log.md" \
+  "$THORNWOOD/02 Working/finn-copy-doc.md" \
+  "$THORNWOOD/02 Working/remi-brand-positioning.md" || FAILED=1
 
 if [ "$FAILED" -ne 0 ]; then
   echo "RESULT: FAIL"
