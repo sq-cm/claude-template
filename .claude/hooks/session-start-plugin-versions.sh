@@ -62,12 +62,17 @@ if ! command -v jq >/dev/null 2>&1; then
 fi
 
 # A non-empty CLAUDE_CODE_PLUGIN_CACHE_DIR replaces the whole plugins root
-# (plugins/loading.md).
+# (plugins/loading.md). The home is the one validator Check 23 uses: USERPROFILE
+# first on Windows (Node's os.homedir(), not a custom Git Bash HOME), HOME first
+# elsewhere.
 PLUGIN_ROOT="${CLAUDE_CODE_PLUGIN_CACHE_DIR:-}"
 if [ -z "$PLUGIN_ROOT" ]; then
   CONFIG_DIR="${CLAUDE_CONFIG_DIR:-}"
   if [ -z "$CONFIG_DIR" ]; then
-    PLUGIN_HOME="${HOME:-${USERPROFILE:-}}"
+    case "$(uname -s 2>/dev/null)" in
+      MINGW*|MSYS*|CYGWIN*) PLUGIN_HOME="${USERPROFILE:-${HOME:-}}" ;;
+      *) PLUGIN_HOME="${HOME:-${USERPROFILE:-}}" ;;
+    esac
     [ -n "$PLUGIN_HOME" ] && CONFIG_DIR="$PLUGIN_HOME/.claude"
   fi
   [ -n "$CONFIG_DIR" ] && PLUGIN_ROOT="$CONFIG_DIR/plugins"

@@ -4,6 +4,9 @@
 
 set -u
 
+# Install rows record the project path in Claude Code's own form, so keep the
+# unconverted value for comparing against them.
+PROJECT_PATH="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 DIR="${CLAUDE_PROJECT_DIR:-.}"
 if command -v cygpath >/dev/null 2>&1; then
   DIR=$(cygpath -u "$DIR" 2>/dev/null || echo "$DIR")
@@ -190,16 +193,22 @@ fi
 # startup read races the trust-prompt auto-install.
 PLUGIN_RECORD_STATE="absent"
 INSTALLED_IDS=""
+FOREIGN_ONLY_IDS=""
 # Plugins root: a non-empty CLAUDE_CODE_PLUGIN_CACHE_DIR replaces it outright,
 # not just cache/ (plugins/loading.md). Otherwise it is plugins/ under the config
 # dir: CLAUDE_CONFIG_DIR when set, which moves the whole config tree
-# (env-vars.md) so neither HOME nor USERPROFILE is consulted; else $HOME/.claude,
-# with USERPROFILE as the Windows fallback.
+# (env-vars.md) so neither HOME nor USERPROFILE is consulted; else .claude under
+# the home Claude Code itself resolves, as validator Check 23 does: USERPROFILE
+# first on Windows (Node's os.homedir(), not a custom Git Bash HOME), HOME first
+# elsewhere.
 PLUGIN_ROOT="${CLAUDE_CODE_PLUGIN_CACHE_DIR:-}"
 if [ -z "$PLUGIN_ROOT" ]; then
   PLUGIN_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-}"
   if [ -z "$PLUGIN_CONFIG_DIR" ]; then
-    PLUGIN_HOME="${HOME:-${USERPROFILE:-}}"
+    case "$(uname -s 2>/dev/null)" in
+      MINGW*|MSYS*|CYGWIN*) PLUGIN_HOME="${USERPROFILE:-${HOME:-}}" ;;
+      *) PLUGIN_HOME="${HOME:-${USERPROFILE:-}}" ;;
+    esac
     [ -n "$PLUGIN_HOME" ] && PLUGIN_CONFIG_DIR="$PLUGIN_HOME/.claude"
   fi
   [ -n "$PLUGIN_CONFIG_DIR" ] && PLUGIN_ROOT="$PLUGIN_CONFIG_DIR/plugins"
@@ -219,6 +228,14 @@ else
       PLUGIN_RECORD_STATE="ok"
       # Empty entry arrays do occur.
       INSTALLED_IDS=$(jq_lines '.plugins | to_entries[] | select(.value | length > 0) | .key' "$PLUGIN_RECORD" 2>/dev/null)
+      # Foreign-only: every row is local or project scope for another project.
+      # Those plugins are not installed here, whatever the shared cache holds.
+      FOREIGN_ONLY_IDS=$(jq_lines --arg here "$PROJECT_PATH" '.plugins | to_entries[]
+        | select(.value | type == "array" and length > 0
+            and all((.scope == "local" or .scope == "project")
+              and (.projectPath | type == "string" and length > 0)
+              and .projectPath != $here))
+        | .key' "$PLUGIN_RECORD" 2>/dev/null)
     else
       PLUGIN_RECORD_STATE="unrecognised"
       log_error "installed_plugins.json is not a recognised v2 record — plugin keys fall back to flags-file semantics"
@@ -244,7 +261,8 @@ PLUGINS_PRESENT=""
 ALL_PLUGINS_INSTALLED=true
 for p in $PLUGIN_NAMES caveman; do
   pid=$(printf '%s\n' "$ENABLED_IDS" | grep -m1 -e "^$p@" || echo "")
-  if [ -n "$pid" ] && { { [ "$PLUGIN_RECORD_STATE" = "ok" ] && printf '%s\n' "$INSTALLED_IDS" | grep -qxF "$pid"; } || plugin_cached "$pid"; }; then
+  if [ -n "$pid" ] && ! printf '%s\n' "$FOREIGN_ONLY_IDS" | grep -qxF "$pid" \
+    && { { [ "$PLUGIN_RECORD_STATE" = "ok" ] && printf '%s\n' "$INSTALLED_IDS" | grep -qxF "$pid"; } || plugin_cached "$pid"; }; then
     PLUGINS_PRESENT="$PLUGINS_PRESENT $p"
   else
     ALL_PLUGINS_INSTALLED=false
