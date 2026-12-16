@@ -18,11 +18,14 @@ HOOK="${UPDATE_CHECK_HOOK:-.claude/hooks/update-check.sh}"
 [ -f "$SUBJECT" ] && [ -f "$HOOK" ] || { echo "Cannot find $SUBJECT or $HOOK. Run this from the repo root."; exit 2; }
 HOOK="$(cd "$(dirname "$HOOK")" && pwd)/$(basename "$HOOK")"
 command -v jq >/dev/null 2>&1 || { echo "jq not found (the hook needs it to reach the fetch)"; exit 2; }
+# On macOS /usr/bin/git is a launcher that doubles the cost of every call.
+if [ "$(uname -s)" = Darwin ]; then PATH="$(git --exec-path):$PATH"; fi
 REAL_GIT="$(command -v git)" || { echo "git not found"; exit 2; }
 
 T=$(mktemp -d "${TMPDIR:-/tmp}/update-transaction-regression.XXXXXX") || exit 2
 T="$(cd "$T" && pwd -P)"
-trap 'rm -rf "$T"' EXIT
+PARTS=""
+trap 'kill $PARTS 2>/dev/null; rm -rf "$T"' EXIT
 
 # No user or system Git config, no hooks, signing, editor or background gc,
 # and no transport except local files.
@@ -256,7 +259,7 @@ unchanged() { [ "$BEFORE" = "$AFTER" ]; }
 says() { case "$OUT" in *"$1"*) return 0 ;; *) return 1 ;; esac; }
 state_key() { sed -n "s/^$1=//p" "$STATE"; }
 state_keys() { if [ -f "$STATE" ]; then sed 's/=.*//' "$STATE" | tr '\n' ' '; else echo absent; fi; }
-# The fetch succeeded, so the state file holds exactly two keys.
+# The daily stamp: the fetch succeeded, so the file holds exactly two keys.
 stamped() {
   [ "$(state_keys)" = "last_check last_seen_origin " ] \
     && [ "$(state_key last_seen_origin)" = "$(vg rev-parse origin/main)" ] \
@@ -267,10 +270,11 @@ last_seen_origin=1111111111111111111111111111111111111111
 retry_after=3600"
 old_state() { printf '%s\n' "$OLD_STATE" > "$STATE"; }
 state_kept() { [ "$(cat "$STATE")" = "$OLD_STATE" ]; }
-# The hook checked again and failed: old_state's origin, one-hour retry.
+# retrying [origin]: the check failed, so the file keeps the previous origin
+# (old_state's unless given) with a one-hour retry.
 retrying() {
   [ "$(state_keys)" = "last_check last_seen_origin retry_after " ] \
-    && [ "$(state_key last_seen_origin)" = 1111111111111111111111111111111111111111 ] \
+    && [ "$(state_key last_seen_origin)" = "${1-1111111111111111111111111111111111111111}" ] \
     && [ "$(state_key retry_after)" = 3600 ] && [ "$(state_key last_check)" -gt 1 ]
 }
 # age_state <seconds>: move last_check back that far; sets AGED to it.
@@ -289,6 +293,50 @@ replayed() { [ "$(vg merge-base main local/main)" = "$(now main)" ] && [ "$(vg r
 
 ALL_STUBS="git-dfs-guard.sh;migrate-notes-to-inbox.sh --hook;migrate-to-workspace.sh --hook;"
 DFS_STUB="git-dfs-guard.sh;"
+
+# inspection_failed <label> <command named in the diagnostic>
+inspection_failed() {
+  local want="$2"
+  check "$1: exit 1, command named" '[ "$CODE" -eq 1 ] && says "$want" && says "No branch was moved."'
+  check "$1: main, local/main, HEAD and files unchanged" 'unchanged'
+  check "$1: previous origin kept, one-hour retry" 'retrying'
+}
+
+# rewrite_upstream <file>: replace the last template commit with another.
+rewrite_upstream() {
+  git -C "$UP" reset -q --hard HEAD~1
+  commit_in "$UP" "$1" rewritten
+  git -C "$UP" push -qf origin main || setup_failed "force push"
+}
+
+# hook_failed <label> <text in both the log and the notification>
+hook_failed() {
+  local want="$2"
+  check "$1: exit 0, notified" '[ "$CODE" -eq 0 ] && notified "$want"'
+  check "$1: logged" 'logged "$want"'
+  check "$1: previous origin kept, one-hour retry" 'retrying'
+  check "$1: nothing moved" 'unchanged'
+}
+
+# won <label>: the background run finished the update and released its lock.
+won() {
+  AFTER="$(snapshot)"
+  check "$1: exit 0, both branches updated" '[ "$BG_CODE" -eq 0 ] && [ "$(now main)" = "$TIP" ] && replayed 1 && [ "$(now progress)" = none ]'
+  check "$1: lock released" '[ -z "$(lock_id)" ]'
+}
+
+MUTATION="update-ref -m"
+UPDATER_FETCH="-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 fetch origin"
+TAKE="update-ref refs/vault/update-lock"
+UPDATER=Vault/Scripts/update.sh
+
+# Three parts run side by side, because validate.sh stops a test after 120 s.
+# The first two run in the background with their own logs. The last one sends
+# signals, so it runs in the foreground: background jobs start with INT ignored.
+own_logs() { STUB_LOG="$T/$1-stubs.log"; SHIM_LOG="$T/$1-shim.log"; SHIM_SEEN="$T/$1-shim-seen.log"; }
+
+( # Part 1: exit paths and the session-start hook
+own_logs paths
 
 # --- The isolation guard itself ---
 fixture guard
@@ -345,7 +393,7 @@ upstream template.md two
 echo new > "$V/untracked.md"
 run --unattended
 check "dirty untracked file, unattended: exit 5, file named" '[ "$CODE" -eq 5 ] && says "?? untracked.md"'
-check "dirty untracked file, unattended: nothing moved, no state file" 'unchanged && [ "$(state_keys)" = absent ]'
+check "dirty untracked file, unattended: nothing moved, daily stamp" 'unchanged && stamped'
 
 # --- Exit 4: rebase or merge already in progress ---
 for op in rebase merge; do
@@ -363,12 +411,12 @@ fixture fetch-failed
 vg remote set-url origin "$T/fetch-failed/missing.git"
 run
 check "fetch failure: exit 6" '[ "$CODE" -eq 6 ] && says "Failed to fetch from origin"'
-check "fetch failure: nothing moved, no state file" 'unchanged && [ "$(state_keys)" = absent ]'
+check "fetch failure: nothing moved, one-hour retry with no previous origin" 'unchanged && retrying ""'
 check "fetch failure: only the guard called" '[ "$STUBS" = "$DFS_STUB" ]'
 old_state
 run --unattended
 check "fetch failure, unattended: exit 6, nothing moved" '[ "$CODE" -eq 6 ] && unchanged'
-check "fetch failure, unattended: existing state file kept as is" '[ "$(cat "$STATE")" = "$OLD_STATE" ]'
+check "fetch failure, unattended: previous origin kept, one-hour retry" 'retrying'
 
 # --- Exit 10: unattended away from local/main ---
 for where in main topic detached; do
@@ -381,7 +429,7 @@ for where in main topic detached; do
   esac
   run --unattended
   check "unattended on $where: exit 10, place named" '[ "$CODE" -eq 10 ] && says "this vault is on $label"'
-  check "unattended on $where: nothing moved, nothing called, no state file" 'unchanged && [ -z "$STUBS" ] && [ "$(state_keys)" = absent ]'
+  check "unattended on $where: nothing moved, only the guard called, daily stamp" 'unchanged && [ "$STUBS" = "$DFS_STUB" ] && stamped'
 done
 
 # --- Exit 7: main cannot be moved safely ---
@@ -506,7 +554,7 @@ startup_failed() {
   check "$1: main at the fetched template tip" '[ "$(now main)" = "$TIP" ] && [ "$(vg rev-parse origin/main)" = "$TIP" ] && [ "$(was main)" != "$TIP" ]'
   check "$1: local/main tip and files unchanged" '[ "$(now local)" = "$(was local)" ] && [ "$(now files)" = "$(was files)" ]'
   check "$1: HEAD on $3, no rebase in progress" '[ "$(now branch)" = "$head" ] && [ "$(now progress)" = none ]'
-  check "$1: only the guard called, state file stamped" '[ "$STUBS" = "$DFS_STUB" ] && stamped'
+  check "$1: only the guard called, one-hour retry" '[ "$STUBS" = "$DFS_STUB" ] && retrying ""'
 }
 # startup_retried <label>
 startup_retried() {
@@ -533,18 +581,11 @@ rm -f "$V/.git/index.lock"
 run
 startup_retried "manual checkout blocked"
 
-# --- Exit 1: a failed Git inspection moves nothing and keeps the state file ---
+# --- Exit 1: a failed Git inspection moves nothing and is retried in an hour ---
 # lose_origin_main <fixture>: the next fetch succeeds but leaves no origin/main.
 lose_origin_main() {
   git -C "$T/$1/origin.git" branch -m main trunk && vg update-ref -d refs/remotes/origin/main \
     || setup_failed "lose origin/main in $1"
-}
-# inspection_failed <label> <command named in the diagnostic>
-inspection_failed() {
-  local want="$2"
-  check "$1: exit 1, command named" '[ "$CODE" -eq 1 ] && says "$want" && says "No branch was moved."'
-  check "$1: main, local/main, HEAD and files unchanged" 'unchanged'
-  check "$1: existing state file kept as is" 'state_kept'
 }
 
 for mode in manual unattended; do
@@ -573,22 +614,22 @@ while IFS='|' read -r graph label skip code out call named; do
   inspection_failed "$label" "$named"
 done <<'EOF'
 behind|origin commit empty|0|0||rev-parse*origin/main|git rev-parse
-behind|ahead count fails|0|128||rev-list --count origin/main..main|git rev-list
-behind|ahead count empty|0|0||rev-list --count origin/main..main|git rev-list
-behind|ahead count malformed|0|0|1x|rev-list --count origin/main..main|git rev-list
-behind|behind count fails|0|128||rev-list --count *..origin/main|git rev-list
-behind|behind count fails after printing 0|0|128|0|rev-list --count *..origin/main|git rev-list
-behind|behind count empty|0|0||rev-list --count *..origin/main|git rev-list
-behind|behind count malformed|0|0|1x|rev-list --count *..origin/main|git rev-list
+behind|ahead count fails|0|128||rev-list --count *..main|git rev-list
+behind|ahead count empty|0|0||rev-list --count *..main|git rev-list
+behind|ahead count malformed|0|0|1x|rev-list --count *..main|git rev-list
+behind|behind count fails|0|128||rev-list --count *..[0-9a-f]|git rev-list
+behind|behind count fails after printing 0|0|128|0|rev-list --count *..[0-9a-f]|git rev-list
+behind|behind count empty|0|0||rev-list --count *..[0-9a-f]|git rev-list
+behind|behind count malformed|0|0|1x|rev-list --count *..[0-9a-f]|git rev-list
 behind|ancestry status 128|0|128||merge-base --is-ancestor|git merge-base --is-ancestor
 behind|rollback tip fails|0|128||rev-parse main|git rev-parse
-ahead|ahead count fails|0|128||rev-list --count origin/main..main|git rev-list
+ahead|ahead count fails|0|128||rev-list --count *..main|git rev-list
 ahead|reflog fails|0|128||reflog|git reflog
 ahead|rewrite comparison fails|0|128||rev-list -1 --stdin|git rev-list
 ahead|ancestry status 128|0|128||merge-base --is-ancestor|git merge-base --is-ancestor
-ahead|merge base fails|0|128||merge-base main origin/main|git merge-base
-ahead|late behind count fails|0|128||rev-list --count *..origin/main|git rev-list
-ahead|late behind count malformed|0|0|1x|rev-list --count *..origin/main|git rev-list
+ahead|merge base fails|0|128||merge-base main [0-9a-f]|git merge-base
+ahead|late behind count fails|0|128||rev-list --count *..[0-9a-f]|git rev-list
+ahead|late behind count malformed|0|0|1x|rev-list --count *..[0-9a-f]|git rev-list
 ahead|late ancestry status 128|1|128||merge-base --is-ancestor|git merge-base --is-ancestor
 EOF
 
@@ -610,12 +651,6 @@ check "pending, ancestry status 1: finished, exit 0" '[ "$CODE" -eq 0 ] && says 
 
 # --- An absent origin/main reflog is empty, not failed: the run continues ---
 drop_reflog() { rm -f "$V/.git/logs/refs/remotes/origin/main"; }
-# rewrite_upstream <file>: replace the last template commit with another.
-rewrite_upstream() {
-  git -C "$UP" reset -q --hard HEAD~1
-  commit_in "$UP" "$1" rewritten
-  git -C "$UP" push -qf origin main || setup_failed "force push"
-}
 
 fixture no-reflog
 vg branch -f main local/main
@@ -643,13 +678,13 @@ drop_reflog
 old_state
 run
 check "no shared history: exit 1, reported" '[ "$CODE" -eq 1 ] && says "share no history"'
-check "no shared history: nothing moved, state file kept" 'unchanged && state_kept'
+check "no shared history: nothing moved, one-hour retry" 'unchanged && retrying'
 
 # --- The session-start hook ---
 fixture hook-same
 old_state
 hook
-check "hook, nothing to pull: exit 0, silent, updater not called" '[ "$CODE" -eq 0 ] && [ -z "$OUT" ] && [ "$STUBS" = "$DFS_STUB" ]'
+check "hook, nothing to pull: exit 0, silent, one scan" '[ "$CODE" -eq 0 ] && [ -z "$OUT" ] && [ "$STUBS" = "$DFS_STUB" ]'
 check "hook, nothing to pull: daily stamp" 'stamped'
 
 fixture hook-update
@@ -676,22 +711,13 @@ hook
 check "hook, exit 7 (main not on local/main): exit 0, notified" '[ "$CODE" -eq 0 ] && notified "update.sh result (exit 7)" && notified "not on local/main"'
 check "hook, exit 7 (main not on local/main): nothing moved, daily stamp" 'unchanged && stamped'
 
-# hook_failed <label> <text in both the log and the notification>
-hook_failed() {
-  local want="$2"
-  check "$1: exit 0, notified" '[ "$CODE" -eq 0 ] && notified "$want"'
-  check "$1: logged" 'logged "$want"'
-  check "$1: previous origin kept, one-hour retry" 'retrying'
-  check "$1: nothing moved" 'unchanged'
-}
-
-# The hook's own inspection fails. A called updater would run the guard again.
+# The inspection fails. A second scan would show up as a second guard call.
 fixture hook-no-origin-main
 lose_origin_main hook-no-origin-main
 old_state
 hook
 hook_failed "hook, no origin/main" "git rev-parse"
-check "hook, no origin/main: updater not called" '[ "$STUBS" = "$DFS_STUB" ]'
+check "hook, no origin/main: one scan" '[ "$STUBS" = "$DFS_STUB" ]'
 age_state 1800
 hook
 check "hook, no origin/main, 30 min later: throttled" '[ "$CODE" -eq 0 ] && [ -z "$OUT$STUBS" ] && [ "$(state_key last_check)" = "$AGED" ]'
@@ -709,25 +735,24 @@ while IFS='|' read -r label code out call named; do
   old_state
   SHIM_CODE="$code" SHIM_OUT="$out" hook_shim "$call"
   hook_failed "hook, $label" "$named"
-  check "hook, $label: updater not called" '[ "$(shim_hits)" = 1 ] && [ "$STUBS" = "$DFS_STUB" ]'
+  check "hook, $label: one scan" '[ "$(shim_hits)" = 1 ] && [ "$STUBS" = "$DFS_STUB" ]'
 done <<'EOF'
 origin commit empty|0||rev-parse*origin/main|git rev-parse
-behind count fails|128||rev-list --count main..origin/main|git rev-list
-behind count fails after printing 0|128|0|rev-list --count main..origin/main|git rev-list
-behind count empty|0||rev-list --count main..origin/main|git rev-list
-behind count malformed|0|1x|rev-list --count main..origin/main|git rev-list
+behind count fails|128||rev-list --count *..[0-9a-f]|git rev-list
+behind count fails after printing 0|128|0|rev-list --count *..[0-9a-f]|git rev-list
+behind count empty|0||rev-list --count *..[0-9a-f]|git rev-list
+behind count malformed|0|1x|rev-list --count *..[0-9a-f]|git rev-list
 ancestry status 128|128||merge-base --is-ancestor|git merge-base --is-ancestor
 EOF
 
-# The hook's inspection succeeds, then the updater it calls fails.
 fixture hook-updater-inspection
 upstream template.md two
 old_state
-SHIM_CODE=128 hook_shim "rev-list --count origin/main..main"
+SHIM_CODE=128 hook_shim "rev-list --count *..main"
 hook_failed "hook, updater inspection fails" "exit 1"
 check "hook, updater inspection fails: diagnostic passed on" 'notified "No branch was moved."'
 
-# Here the updater has already written its own daily stamp.
+# Here the inspection has succeeded, so only the exit code keeps the retry.
 fixture hook-updater-realign
 vg branch -f main local/main
 upstream template.md two
@@ -751,7 +776,7 @@ old_state
 hook
 hook_failed "hook, no updater, no origin/main" "git rev-parse"
 
-# --- One update at a time ---
+# --- Every exit path releases the lock ---
 check "every run so far released its lock" '[ -z "$LEAKS" ]'
 fixture no-local-main
 vg branch -m local/main other
@@ -768,22 +793,348 @@ check "outside a repository: fixture is not one" '! (cd "$T/home" && git rev-par
 OUT="$(cd "$T/home" && "$BASH" "$T/seed/vault/Vault/Scripts/update.sh" 2>&1)"; CODE=$?
 check "outside a repository: exit 2, no cleanup noise" '[ "$CODE" -eq 2 ] && [ "$OUT" = "Not a git repository — /update cannot run." ]'
 
-MUTATION="fetch . origin/main:main"
-UPDATER_FETCH="-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 fetch origin"
-TAKE="update-ref refs/vault/update-lock"
-UPDATER=Vault/Scripts/update.sh
+echo "$passes $failures" > "$T/paths.tally"
+) > "$T/paths.out" 2>&1 &
+PATHS=$!; PARTS="$PATHS"
 
+( # Part 2: the outcome map
+own_logs outcomes
+
+# --- One scan, one fetch, one state file ---
+# counted <run or hook> [args]: the shim notes every fetch and fails none.
+counted() { SHIM_SKIP=999 with_shim "*fetch" "$@"; }
+# Local "git fetch ." calls do not count.
+remote_fetches() { grep -v 'fetch [.] ' "$SHIM_SEEN" | grep -c fetch; }
+scans() { grep -c git-dfs-guard "$STUB_LOG"; }
+# The hook skipped the check: old_state's origin, 24 h window.
+skipped() {
+  [ "$(state_keys)" = "last_check last_seen_origin " ] \
+    && [ "$(state_key last_seen_origin)" = 1111111111111111111111111111111111111111 ] && [ "$(state_key last_check)" -gt 1 ]
+}
+silent() { [ "$CODE" -eq 0 ] && [ -z "$OUT" ]; }
+
+main_ahead() { vg branch -qf main local/main || setup_failed "main ahead"; }
+leave_local_main() { vg checkout -q -b topic || setup_failed topic; }
+set_up() {
+  case "$1" in *update*|*dirty-pending*|*off-pending*|*ahead-pending*) upstream template.md two ;; esac
+  case "$1" in *ahead*) main_ahead ;; esac
+  case "$1" in *off*) leave_local_main ;; esac
+  case "$1" in *dirty*) echo new > "$V/untracked.md" ;; esac
+  case "$1" in
+    rewritten) rewrite_upstream template.md ;;
+    diverged) vg checkout -q main; commit_in "$V" main-only.md stray; vg checkout -q local/main ;;
+    conflict) commit_in "$V" shared.md local; upstream shared.md template ;;
+    unreachable) vg remote set-url origin "$T/$2/missing.git" ;;
+  esac
+}
+# The outcome map. Each row runs update.sh --unattended, then the hook, in two
+# fixtures set up the same way: exit code, notification, state file, movement.
+while IFS='|' read -r name code told state moves; do
+  for via in updater hook; do
+    fixture "map-$name-$via"
+    set_up "$name" "map-$name-$via"
+    old_state
+    label="map, $name, $via"
+    if [ "$via" = updater ]; then
+      counted run --unattended
+      check "$label: exit $code" '[ "$CODE" -eq "$code" ]'
+    else
+      counted hook
+      case "$told" in
+        notify) check "$label: notified with exit $code" '[ "$CODE" -eq 0 ] && notified "update.sh result (exit $code)"' ;;
+        log)    check "$label: silent, logged" 'silent && logged "exit $code"' ;;
+        silent) check "$label: silent, nothing logged" 'silent && [ ! -e "$ERRLOG" ]' ;;
+      esac
+    fi
+    check "$label: $state state" '"$state"'
+    check "$label: one DFS scan" '[ "$(scans)" = 1 ]'
+    check "$label: one remote fetch" '[ "$(remote_fetches)" = 1 ]'
+    case "$moves" in
+      still)   check "$label: no ref, HEAD or file moved" 'unchanged' ;;
+      updated) check "$label: updated" '[ "$(now main)" = "$TIP" ] && replayed 1' ;;
+      realign) check "$label: main realigned, nothing else moved" '[ "$(now main)" = "$(vg rev-parse origin/main)" ] && [ "$(was main)" != "$(now main)" ] && [ "$(now local)" = "$(was local)" ] && [ "$(now head)" = "$(was head)" ] && [ "$(now files)" = "$(was files)" ]' ;;
+    esac
+  done
+done <<'EOF'
+update|0|notify|stamped|updated
+ahead-pending|0|notify|stamped|updated
+quiet|9|silent|stamped|still
+quiet-dirty|9|silent|stamped|still
+quiet-off|9|silent|stamped|still
+quiet-off-dirty|9|silent|stamped|still
+ahead|9|silent|stamped|realign
+dirty-pending|5|notify|stamped|still
+dirty-ahead|5|notify|stamped|still
+off-pending|10|notify|stamped|still
+off-ahead|10|notify|stamped|still
+off-ahead-pending|10|notify|stamped|still
+rewritten|7|notify|stamped|still
+diverged|7|notify|stamped|still
+conflict|8|notify|stamped|still
+unreachable|6|log|retrying|still
+EOF
+
+# A failed fetch keeps its one-hour retry.
+age_state 1800
+hook
+check "hook, fetch failed 30 min ago: throttled" 'silent && [ -z "$STUBS" ] && [ "$(state_key last_check)" = "$AGED" ]'
+age_state 7200
+hook
+check "hook, fetch failed 2 h ago: tries again" 'silent && [ "$STUBS" = "$DFS_STUB" ] && [ "$(state_key last_check)" != "$AGED" ] && retrying'
+
+# Exit 1 rows that the inspection table above does not have.
+for mode in manual unattended; do
+  arg=""; [ "$mode" = manual ] || arg=--unattended
+  fixture "status-fails-$mode"
+  upstream template.md two
+  old_state
+  SHIM_CODE=128 run_shim "status --porcelain" $arg
+  inspection_failed "git status fails, $mode" "git status"
+
+  fixture "realign-fails-$mode"
+  main_ahead
+  old_state
+  run_shim "branch -f main" $arg
+  check "realign fails, $mode: exit 1, nothing moved, one-hour retry" '[ "$CODE" -eq 1 ] && says "could not realign main" && unchanged && retrying'
+
+  fixture "fast-forward-fails-$mode"
+  upstream template.md two
+  old_state
+  run_shim "update-ref -m" $arg
+  check "fast-forward fails, $mode: exit 7, nothing moved, daily stamp" '[ "$CODE" -eq 7 ] && says "Could not fast-forward main" && unchanged && stamped'
+
+  fixture "pre-stamp-$mode"
+  upstream template.md two
+  old_state
+  spawn "pre-stamp-$mode" "$UPDATER_FETCH" "" "$UPDATER" $arg
+  check "$mode: one-hour retry in place before the fetch" 'await 1 && retrying'
+  open_gate 1
+  finish
+  won "$mode, after the pre-stamp"
+  check "$mode, after the pre-stamp: daily stamp" 'stamped'
+
+  # Moving this main would leave the other worktree's files behind.
+  fixture "main-in-worktree-$mode"
+  upstream template.md two
+  vg worktree add -q "$T/main-in-worktree-$mode/linked" main || setup_failed worktree
+  run $arg
+  check "main checked out in another worktree, $mode: exit 7, nothing moved" '[ "$CODE" -eq 7 ] && says "Could not fast-forward main" && unchanged && stamped'
+  check "main checked out in another worktree, $mode: that worktree is still clean" '[ -z "$(git -C "$T/main-in-worktree-$mode/linked" status --porcelain)" ]'
+done
+fixture status-fails-hook
+upstream template.md two
+old_state
+SHIM_CODE=128 hook_shim "status --porcelain"
+hook_failed "hook, git status fails" "git status"
+
+# Manual runs: the stamps the checks further up do not cover.
+fixture manual-dirty
+upstream template.md two
+echo edited > "$V/shared.md"
+old_state
+counted run
+check "manual, dirty: exit 5 before any fetch, state file as it was" '[ "$CODE" -eq 5 ] && [ "$(remote_fetches)" = 0 ] && state_kept'
+fixture manual-unreachable
+vg remote set-url origin "$T/manual-unreachable/missing.git"
+old_state
+run
+check "manual, fetch failed: exit 6, one-hour retry" '[ "$CODE" -eq 6 ] && retrying'
+fixture manual-realign-checkout
+main_ahead
+vg checkout -q main
+: > "$V/.git/index.lock"
+old_state
+run
+check "manual, checkout before realigning fails: exit 1, nothing moved, one-hour retry" '[ "$CODE" -eq 1 ] && says "could not check out local/main" && unchanged && retrying'
+for arg in "" --unattended; do
+  fixture "mid-rebase-state$arg"
+  commit_in "$V" shared.md local; upstream shared.md template
+  vg fetch -q origin; vg rebase origin/main >/dev/null 2>&1
+  old_state
+  run $arg
+  check "mid-rebase${arg:+, unattended}: exit 4, state file as it was" '[ "$CODE" -eq 4 ] && state_kept'
+done
+
+# origin/main moves once update.sh has resolved it. The verified commit is then
+# on no ref at all, and is still the one applied.
+while IFS='|' read -r where arg graph; do
+  label="tracking ref moves, ${arg:-manual} on $where, main $graph"
+  fixture "moved-$where$arg-$graph"
+  upstream template.md two
+  [ "$graph" = behind ] || main_ahead
+  case "$where" in main) vg checkout -q main ;; topic) leave_local_main ;; esac
+  spawn "$label" "rev-list --count *..main" "" "$UPDATER" $arg
+  check "$label: held after the fetch" 'await 1 && [ "$(vg rev-parse origin/main)" = "$TIP" ]'
+  OTHER="$(vg commit-tree -p "origin/main~1" -m other "origin/main~1^{tree}")" \
+    && vg update-ref refs/remotes/origin/main "$OTHER" || setup_failed "move origin/main"
+  check "$label: verified commit is on no ref" '[ -z "$(vg for-each-ref --contains "$TIP")" ]'
+  open_gate 1
+  finish
+  won "$label"
+  check "$label: files match, clean, on local/main" '[ "$(cat "$V/template.md")" = two ] && [ -z "$(vg status --porcelain)" ] && [ "$(now branch)" = local/main ]'
+  check "$label: state file names the verified commit" '[ "$(state_key last_seen_origin)" = "$TIP" ] && [ "$(state_keys)" = "last_check last_seen_origin " ]'
+done <<'EOF'
+local|--unattended|behind
+local|--unattended|ahead
+topic||behind
+main||behind
+main||ahead
+EOF
+
+# Someone commits to main between the inspection and the fast-forward.
+fixture main-moves
+upstream template.md two
+spawn main-moves "update-ref -m" "" "$UPDATER" --unattended
+check "main moves before the fast-forward: held" 'await 1'
+OTHER="$(vg commit-tree -p main -m other "main^{tree}")" && vg update-ref refs/heads/main "$OTHER" || setup_failed "move main"
+open_gate 1
+finish
+check "main moves before the fast-forward: exit 7, the new commit is kept" '[ "$BG_CODE" -eq 7 ] && [ "$(vg rev-parse main)" = "$OTHER" ]'
+
+# --- The hook and update.sh's exit codes ---
+# The hook skips, so it never calls update.sh. Two of these have no repository
+# or no origin for the isolation guard to read, so they only check the folder.
+for why in maintainer no-repository no-local-main mid-rebase no-origin; do
+  fixture "skip-$why"
+  commit_in "$V" shared.md local; upstream shared.md template
+  case "$why" in
+    no-repository) rm -rf "$V/.git" ;;
+    no-local-main) vg branch -m local/main other ;;
+    mid-rebase) vg fetch -q origin; vg rebase origin/main >/dev/null 2>&1 ;;
+    no-origin) vg remote remove origin ;;
+  esac
+  old_state
+  under_t "$V" || { echo "ISOLATION FAILED: $V"; exit 1; }
+  : > "$STUB_LOG"; : > "$SHIM_SEEN"
+  [ "$why" != maintainer ] || export CLAUDE_TEMPLATE_MAINTAINER=1
+  OUT=$(cd "$V" && SHIM_FAIL="*fetch" SHIM_SKIP=999 CLAUDE_PROJECT_DIR="$V" PATH="$T/shim:$PATH" "$BASH" "$HOOK" 2>&1 </dev/null); CODE=$?
+  unset CLAUDE_TEMPLATE_MAINTAINER
+  check "hook skips, $why: silent, no scan, no fetch" 'silent && [ "$(scans)" = 0 ] && [ "$(remote_fetches)" = 0 ]'
+  check "hook skips, $why: previous origin, 24 h" 'skipped'
+done
+
+# The vault changes between the hook's checks and update.sh's own: a skip.
+while IFS='|' read -r code skip call; do
+  fixture "race-exit-$code"
+  upstream template.md two
+  old_state
+  SHIM_CODE=128 SHIM_SKIP="$skip" hook_shim "$call"
+  check "hook, update.sh exit $code: silent, logged" 'silent && [ "$(shim_hits)" = 1 ] && logged "update.sh exit $code"'
+  check "hook, update.sh exit $code: nothing moved, previous origin, 24 h" 'unchanged && skipped'
+done <<'EOF'
+2|0|rev-parse --show-toplevel
+3|1|rev-parse --verify local/main
+EOF
+
+# An update.sh that only prints a line and exits with the given code.
+for code in 4 42 126; do
+  fixture "fake-exit-$code"
+  printf '%s\n' 'echo "partial output"' "exit $code" > "$V/Vault/Scripts/update.sh"
+  vg commit -qam "fake update.sh" || setup_failed "fake update.sh"
+  old_state
+  hook
+  if [ "$code" = 4 ]; then
+    check "hook, update.sh exit 4: silent, logged, previous origin, 24 h" 'silent && logged "update.sh exit 4" && skipped'
+  else
+    hook_failed "hook, unlisted exit $code" "exit $code"
+    check "hook, unlisted exit $code: says it stopped early, passes its output on" 'notified "stopped before it finished" && notified "partial output"'
+  fi
+done
+
+fixture hook-killed
+upstream template.md two
+old_state
+spawn hook-killed "$MUTATION" "" "$HOOK"
+check "hook, update.sh killed: it holds the lock" 'await 1 && [ -n "$(lock_id)" ]'
+kill -s KILL "$(vg cat-file blob "$LOCK" | sed -n 's/^pid=//p')"
+open_gate 1
+finish
+OUT="$(cat "$GATE/out")"
+check "hook, update.sh killed: exit 0, notified, logged" '[ "$BG_CODE" -eq 0 ] && notified "exit 137" && notified "stopped before it finished" && logged "exit 137"'
+check "hook, update.sh killed: one-hour retry" 'retrying'
+plant_lock "$DEAD" "$(ago 3700)"
+age_state 3700
+hook
+check "hook, update.sh killed, an hour later: finishes the update" 'notified "Template updated automatically." && [ "$(now main)" = "$TIP" ] && replayed 1 && stamped'
+
+# Nothing is scanned, fetched or written before the lock is taken.
+fixture hook-lock-first
+upstream template.md two
+old_state
+: > "$STUB_LOG"
+spawn hook-lock-first "$TAKE" "$UPDATER_FETCH" "$HOOK"
+check "hook, before the lock: no scan, no new commits, state file as it was" 'await 1 && [ ! -s "$STUB_LOG" ] && [ "$(vg rev-parse origin/main)" != "$TIP" ] && state_kept'
+open_gate 1
+check "hook, at the fetch: lock held, scanned once" 'await 2 && [ -n "$(lock_id)" ] && [ "$(scans)" = 1 ]'
+open_gate 2
+finish
+won "hook, lock first"
+
+# Leftover lock files that make a plain git fetch fail.
+for what in junk-copy missing-object empty; do
+  fixture "hook-lock-$what"
+  upstream template.md two
+  old_state
+  mkdir -p "$V/.git/refs/vault" || setup_failed "lock $what"
+  case "$what" in
+    junk-copy) vg rev-parse HEAD > "$V/.git/$LOCK 2" ;;
+    missing-object) echo 1111111111111111111111111111111111111111 > "$V/.git/$LOCK" ;;
+    empty) : > "$V/.git/$LOCK" ;;
+  esac
+  check "hook, lock $what: a plain git fetch fails" '! vg fetch -q origin 2>/dev/null'
+  hook
+  if [ "$what" = empty ]; then
+    hook_failed "hook, lock empty" "exit 1"
+    check "hook, lock empty: says which files to delete" "notified \"delete the files whose names start with 'update-lock'\""
+  else
+    check "hook, lock $what: updates without a manual run" 'notified "Template updated automatically." && [ "$(now main)" = "$TIP" ] && replayed 1 && stamped && [ -z "$(lock_id)" ]'
+  fi
+done
+
+# What the DFS guard prints is logged unless it found nothing, and reaches the
+# user only with an update result.
+ZERO="git-dfs-guard: removed 0 junk refs, 0 twin duplicates"
+while IFS='|' read -r name told; do
+  for found in nothing twin; do
+    fixture "guard-$name-$found"
+    set_up "$name"
+    printf '%s\n' '#!/usr/bin/env bash' > "$V/Vault/Scripts/git-dfs-guard.sh"
+    if [ "$found" = twin ]; then
+      echo "echo 'find: refs: Permission denied' >&2; echo 'git-dfs-guard: kept a 2.md'; echo '$ZERO; kept 1 that differ'" >> "$V/Vault/Scripts/git-dfs-guard.sh"
+    else
+      echo "echo '$ZERO'" >> "$V/Vault/Scripts/git-dfs-guard.sh"
+    fi
+    vg commit -qam "guard output" || setup_failed "guard output"
+    old_state
+    hook
+    label="guard found $found, $name"
+    if [ "$found" = twin ]; then check "$label: logged in full" 'logged "kept a 2.md" && logged "find: refs: Permission denied" && logged "kept 1 that differ"'
+    else check "$label: not logged" '! logged git-dfs-guard'; fi
+    case "$told" in
+      silent)  check "$label: silent" 'silent' ;;
+      without) check "$label: notified without the guard lines" 'notified "update.sh result" && ! notified "git-dfs-guard" && ! notified "Permission denied"' ;;
+      with)    check "$label: notified with the guard lines" 'notified "update.sh result" && notified "removed 0 junk refs"' ;;
+    esac
+  done
+done <<'EOF'
+quiet|silent
+off-pending|without
+update|with
+EOF
+
+check "every run in this part released its lock" '[ -z "$LEAKS" ]'
+
+echo "$passes $failures" > "$T/outcomes.tally"
+) > "$T/outcomes.out" 2>&1 &
+OUTCOMES=$!; PARTS="$PARTS $OUTCOMES"
+
+# Part 3
+# --- One update at a time ---
 # contended <label>: the run that just ended lost to the one holding $HELD.
 contended() {
   check "$1: exit 11, says another update is running" '[ "$CODE" -eq 11 ] && says "Another template update is already running" && says "Run /update again in a few minutes."'
   check "$1: nothing moved, nothing called" 'unchanged && [ -z "$STUBS" ]'
   check "$1: the other lock is left alone" '[ -n "$HELD" ] && [ "$(lock_id)" = "$HELD" ]'
-}
-# won <label>: the background run finished the update and released its lock.
-won() {
-  AFTER="$(snapshot)"
-  check "$1: exit 0, both branches updated" '[ "$BG_CODE" -eq 0 ] && [ "$(now main)" = "$TIP" ] && replayed 1 && [ "$(now progress)" = none ]'
-  check "$1: lock released" '[ -z "$(lock_id)" ]'
 }
 
 for pair in manual/manual manual/unattended unattended/manual; do
@@ -1101,7 +1452,8 @@ for state in present unterminated absent; do
     unterminated) printf '%s' "$OLD_STATE" > "$STATE" ;;
   esac
   [ "$state" = absent ] || cp "$STATE" "$T/state-before"
-  spawn "hook-loses-$state" "$UPDATER_FETCH" "" "$UPDATER"
+  # Held after it takes the lock and before it writes the state file.
+  spawn "hook-loses-$state" "rev-parse --verify local/main" "" "$UPDATER"
   check "hook loses, state $state: manual run holds the lock" 'await 1 && [ -n "$(lock_id)" ]'
   HELD="$(lock_id)"
   hook
@@ -1114,20 +1466,21 @@ for state in present unterminated absent; do
   won "hook loses, state $state, manual run"
 done
 
-# The manual run stamps the state file after the hook's provisional stamp.
+# The manual run starts after the hook has decided to check, but takes the lock first.
 fixture hook-loses-late
 upstream template.md two
 old_state
-spawn hook-late "merge-base --is-ancestor" "" "$HOOK"; HOOK_RUN="$GATE $BG"
-check "hook loses late: hook has stamped provisionally" 'await 1 && retrying'
+spawn hook-late "remote get-url origin" "" "$HOOK"; HOOK_RUN="$GATE $BG"
+check "hook loses late: hook has passed its throttle, state file untouched" 'await 1 && state_kept'
 spawn manual-late "$MUTATION" "" "$UPDATER"; MANUAL_RUN="$GATE $BG"
-check "hook loses late: manual run has stamped" 'await 1 && stamped'
+check "hook loses late: manual run has stamped" 'await 1 && retrying'
 cp "$STATE" "$T/state-before"
 use_run $HOOK_RUN; open_gate 1; finish
 check "hook loses late: exit 0, silent, logged" '[ "$BG_CODE" -eq 0 ] && [ ! -s "$GATE/out" ] && logged "another update holds the lock"'
 check "hook loses late: the manual stamp survives" 'cmp -s "$STATE" "$T/state-before"'
 use_run $MANUAL_RUN; open_gate 1; finish
 won "hook loses late, manual run"
+check "hook loses late, manual run: daily stamp" 'stamped'
 
 fixture hook-wins
 upstream template.md two
@@ -1149,6 +1502,18 @@ old_state
 printf 'pid=%s\nepoch=%s\n' "$$" "$(date +%s)" > "$V/.git/.update-template.lock"
 hook
 check "old lock file left behind: hook still updates" '[ "$CODE" -eq 0 ] && notified "Template updated automatically." && [ "$(now main)" = "$TIP" ] && stamped'
+
+wait "$PATHS"; PATHS_RC=$?
+wait "$OUTCOMES"; OUTCOMES_RC=$?
+PARTS=""
+cat "$T/paths.out" "$T/outcomes.out"
+# A part that stopped early has already said why.
+[ "$PATHS_RC" -eq 0 ] || exit "$PATHS_RC"
+[ "$OUTCOMES_RC" -eq 0 ] || exit "$OUTCOMES_RC"
+for part in paths outcomes; do
+  read -r p f < "$T/$part.tally" || exit 1
+  passes=$((passes + p)); failures=$((failures + f))
+done
 
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s), $passes passed)"; exit 1

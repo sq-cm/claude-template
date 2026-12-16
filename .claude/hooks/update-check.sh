@@ -55,21 +55,19 @@ fence_data() {
 stamp_state() {
   mkdir -p "Vault/Memory" 2>/dev/null || true
   NOW_EPOCH="$(date +%s 2>/dev/null || echo 0)"
-  STAMP="last_check=$NOW_EPOCH
-last_seen_origin=${1:-}"
-  if [ -n "${2:-}" ]; then STAMP="$STAMP
-retry_after=$2"; fi
-  printf '%s\n' "$STAMP" > "$STATE_FILE" 2>/dev/null || true
+  {
+    printf 'last_check=%s\n' "$NOW_EPOCH"
+    printf 'last_seen_origin=%s\n' "${1:-}"
+    [ -z "${2:-}" ] || printf 'retry_after=%s\n' "$2"
+  } > "$STATE_FILE" 2>/dev/null || true
 }
 
-# Undo the provisional stamp, unless another update has stamped since.
-restore_state() {
-  [ "$(cat "$STATE_FILE" 2>/dev/null)" = "$STAMP" ] || return 0
-  if [ "$HAD_STATE" = true ]; then
-    printf '%s' "$SAVED_STATE" > "$STATE_FILE" 2>/dev/null || true
-  else
-    rm -f "$STATE_FILE" 2>/dev/null || true
-  fi
+# log_guard <output>: log what git-dfs-guard printed, unless it found nothing.
+log_guard() {
+  case "$1" in
+    ''|*"removed 0 junk refs, 0 twin duplicates") : ;;
+    *) log_error "git-dfs-guard: $1" ;;
+  esac
 }
 
 PREV_ORIGIN=""
@@ -78,8 +76,8 @@ if [ -f "$STATE_FILE" ]; then
   LAST_CHECK="$(sed -n 's/^last_check=//p' "$STATE_FILE" 2>/dev/null | head -1)"
   LAST_CHECK="${LAST_CHECK%$'\r'}"
   case "$LAST_CHECK" in ''|*[!0-9]*) LAST_CHECK=0 ;; esac
-  # retry_after is written only after a failed check; update.sh writes just
-  # the two keys above, so an absent or non-numeric value means 24 h.
+  # retry_after stays only after a failed or unfinished check; a finished one
+  # has just the two other keys, so an absent or non-numeric value means 24 h.
   RETRY_AFTER="$(sed -n 's/^retry_after=//p' "$STATE_FILE" 2>/dev/null | head -1)"
   RETRY_AFTER="${RETRY_AFTER%$'\r'}"
   case "$RETRY_AFTER" in ''|*[!0-9]*) RETRY_AFTER=86400 ;; esac
@@ -100,18 +98,9 @@ if ! command -v jq >/dev/null 2>&1; then
   emit_silent
 fi
 
-# Pre-stamp a 1 h retry before the fetch, so a hung or failed fetch is
-# retried after an hour rather than every session or only after 24 h.
-# Keep the old content first (the x protects its final newline).
-HAD_STATE=false
-[ -f "$STATE_FILE" ] && HAD_STATE=true
-SAVED_STATE="$(cat "$STATE_FILE" 2>/dev/null; printf x)"
-SAVED_STATE="${SAVED_STATE%x}"
-stamp_state "$PREV_ORIGIN" 3600
-
 TEMPLATE_CTX=""
 ORIGIN_SHA=""
-FETCH_RESULT="skipped"
+CHECK_RESULT="skipped"
 
 if [ "${CLAUDE_TEMPLATE_MAINTAINER:-}" = "1" ]; then
   :
@@ -123,13 +112,54 @@ elif GITDIR="$(git rev-parse --git-dir 2>/dev/null)" && [ -n "$GITDIR" ] && { [ 
   log_error "template section skipped — repo is mid-rebase/merge (run git rebase --continue or --abort to clear, then /update)"
 elif ! git remote get-url origin >/dev/null 2>&1; then
   :
+elif [ -f "Vault/Scripts/update.sh" ]; then
+  # update.sh takes the update lock, then does the whole check: one scan, one
+  # fetch, the inspection, the update and the state file.
+  UPDATE_OUT="$(bash Vault/Scripts/update.sh --unattended 2>/dev/null)"
+  UPDATE_RC=$?
+  log_guard "$(printf '%s\n' "$UPDATE_OUT" | LC_ALL=C sed -n '/^git-dfs-guard: /p')"
+  UPDATE_MSG="$(printf '%s\n' "$UPDATE_OUT" | LC_ALL=C sed '/^git-dfs-guard: /d')"
+
+  CHECK_RESULT="stamped"
+  UPDATE_LEAD=""
+  case "$UPDATE_RC" in
+    0)        UPDATE_LEAD="Template updated automatically." ;;
+    5|7|8|10) UPDATE_LEAD="Template update available but not applied automatically — see below." ;;
+    9)        ;;
+    2|3|4)
+      CHECK_RESULT="skipped"
+      log_error "template check skipped — update.sh exit $UPDATE_RC"
+      ;;
+    6)  log_error "template update failed — update.sh exit 6 (fetch failed: offline or unreachable origin)" ;;
+    11) log_error "template update skipped — another update holds the lock" ;;
+    *)
+      # Exit 1, or a code update.sh never returns, such as a killed run's.
+      CHECK_RESULT="failed"
+      log_error "template update failed — update.sh exit $UPDATE_RC: $(printf '%s' "$UPDATE_MSG" | LC_ALL=C tr '\n' ' ')"
+      UPDATE_LEAD="Template update check failed — see below. It will be tried again after an hour."
+      [ "$UPDATE_RC" -eq 1 ] || UPDATE_MSG="update.sh stopped before it finished, so an update may be half done. If this keeps happening, run /update.
+$UPDATE_MSG"
+      ;;
+  esac
+
+  # These results show the guard's lines too: a twin it kept can be what made
+  # the tree dirty.
+  case "$UPDATE_RC" in 0|5|7|8) UPDATE_MSG="$UPDATE_OUT" ;; esac
+
+  if [ -n "$UPDATE_LEAD" ]; then
+    TEMPLATE_CTX="$UPDATE_LEAD
+
+$(fence_data "TEMPLATE UPDATE — update.sh result (exit $UPDATE_RC)" "$UPDATE_MSG")
+"
+  fi
 else
+  # No update.sh: check only, so a failure is still reported. Pre-stamp a 1 h
+  # retry before the fetch, so a hung or failed fetch is retried after an hour
+  # rather than every session or only after 24 h.
+  stamp_state "$PREV_ORIGIN" 3600
+
   if [ -f "Vault/Scripts/git-dfs-guard.sh" ]; then
-    DFS_OUT="$(bash Vault/Scripts/git-dfs-guard.sh 2>&1)"
-    case "$DFS_OUT" in
-      *"removed 0 junk refs, 0 twin duplicates") : ;;
-      *) [ -n "$DFS_OUT" ] && log_error "git-dfs-guard: $DFS_OUT" ;;
-    esac
+    log_guard "$(bash Vault/Scripts/git-dfs-guard.sh 2>&1)"
   fi
 
   # Bounded-hang fetch (offline machines must not block session start). The
@@ -160,10 +190,10 @@ else
     GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never GIT_ASKPASS= \
       git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 fetch --quiet origin >/dev/null 2>&1
   ); then
-    FETCH_RESULT="failed"
+    CHECK_RESULT="failed"
     log_error "update-check fetch failed (offline or unreachable origin)"
   else
-    FETCH_RESULT="ok"
+    CHECK_RESULT="ok"
     INSPECT_FAILED=""
     ORIGIN_SHA="$(git rev-parse --verify 'refs/remotes/origin/main^{commit}' 2>/dev/null)" || ORIGIN_SHA=""
     [ -n "$ORIGIN_SHA" ] || INSPECT_FAILED="git rev-parse origin/main"
@@ -173,61 +203,30 @@ else
       ''|*[!0-9]*) INSPECT_FAILED="${INSPECT_FAILED:-git rev-list --count main..origin/main}" ;;
     esac
 
-    PENDING=false
     ANC_RC=0
     git merge-base --is-ancestor main local/main 2>/dev/null || ANC_RC=$?
-    [ "$ANC_RC" -eq 1 ] && PENDING=true
     [ "$ANC_RC" -le 1 ] || INSPECT_FAILED="${INSPECT_FAILED:-git merge-base --is-ancestor main local/main}"
 
-    # A failed inspection here, or exit 1 from update.sh, is logged and
-    # notified; a failed fetch in update.sh (exit 6) is only logged.
     if [ -n "$INSPECT_FAILED" ]; then
-      FETCH_RESULT="failed"
+      CHECK_RESULT="failed"
       log_error "template check failed — '$INSPECT_FAILED' did not give a usable answer"
       TEMPLATE_CTX="Template update check failed — see below.
 
 $(fence_data "TEMPLATE UPDATE — check failed" "'$INSPECT_FAILED' did not give a usable answer, so the check cannot tell whether an update is available. No branch was moved. It will be tried again after an hour; if this keeps happening, run /update.")
 "
-    elif { [ "$BEHIND" -gt 0 ] || [ "$PENDING" = true ]; } && [ -f "Vault/Scripts/update.sh" ]; then
-      # update.sh takes the update lock itself and exits 11 if it is held.
-      UPDATE_OUT="$(bash Vault/Scripts/update.sh --unattended 2>/dev/null)"
-      UPDATE_RC=$?
-
-      case "$UPDATE_RC" in
-        0)          UPDATE_LEAD="Template updated automatically." ;;
-        5|7|8|10)   UPDATE_LEAD="Template update available but not applied automatically — see below." ;;
-        *)          UPDATE_LEAD="Template update attempted — see below." ;;
-      esac
-
-      TEMPLATE_CTX="$UPDATE_LEAD
-
-$(fence_data "TEMPLATE UPDATE — update.sh result (exit $UPDATE_RC)" "$UPDATE_OUT")
-"
-      case "$UPDATE_RC" in
-        1|6)
-          FETCH_RESULT="failed"
-          log_error "template update failed — update.sh exit $UPDATE_RC"
-          [ "$UPDATE_RC" -eq 6 ] && TEMPLATE_CTX=""
-          ;;
-        11)
-          FETCH_RESULT="locked"
-          log_error "template update skipped — another update holds the lock"
-          TEMPLATE_CTX=""
-          ;;
-      esac
     fi
   fi
 fi
 
-# A failed fetch or inspection keeps the previous origin and the 1 h retry,
-# stamped again because update.sh can write its own state before it fails; a
-# skipped check keeps the previous origin with the normal 24 h window. A run
-# that found another update in progress leaves the state as it was.
-case "$FETCH_RESULT" in
+# With update.sh present it has written the state file, or left it alone on
+# exit 11. The hook stamps only what update.sh could not: a skipped check
+# (previous origin, 24 h) and a failure, which can come before update.sh holds
+# the lock (previous origin, 1 h retry).
+case "$CHECK_RESULT" in
   ok)      stamp_state "$ORIGIN_SHA" ;;
   failed)  stamp_state "$PREV_ORIGIN" 3600 ;;
   skipped) stamp_state "$PREV_ORIGIN" ;;
-  locked)  restore_state ;;
+  stamped) ;;
 esac
 
 if [ -z "$TEMPLATE_CTX" ]; then

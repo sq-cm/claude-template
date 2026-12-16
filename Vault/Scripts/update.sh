@@ -10,6 +10,11 @@
 #  10 not on local/main (unattended mode only)
 #  11 another update holds the lock (nothing changed)
 # INT, TERM and HUP release the lock and exit 130, 143 and 129.
+#
+# State file, written only while the lock is held: a one-hour retry that keeps
+# the previous origin before the fetch, replaced by the fetched origin with the
+# daily window on exit 0, 5, 7, 8, 9 or 10. A manual run that stops on a dirty
+# tree does so before the fetch and writes nothing.
 
 set -u
 
@@ -17,6 +22,7 @@ UNATTENDED=false
 [ "${1:-}" = "--unattended" ] && UNATTENDED=true
 
 STATE_FILE="Vault/Memory/.update-check-state"
+ORIGIN_SHA=""
 
 fail() {
   code="$1"
@@ -47,13 +53,51 @@ count_commits() {
   printf '%s\n' "$n"
 }
 
+# stamp_state <origin> [retry_after]: without retry_after the next check is daily.
 stamp_state() {
   mkdir -p "Vault/Memory" 2>/dev/null || true
-  NOW_EPOCH="$(date +%s 2>/dev/null || echo 0)"
   {
-    printf 'last_check=%s\n' "$NOW_EPOCH"
-    printf 'last_seen_origin=%s\n' "$ORIGIN_SHA"
+    printf 'last_check=%s\n' "$(date +%s 2>/dev/null || echo 0)"
+    printf 'last_seen_origin=%s\n' "$1"
+    [ -z "${2:-}" ] || printf 'retry_after=%s\n' "$2"
   } > "$STATE_FILE" 2>/dev/null || true
+}
+
+stamp_retry() {
+  stamp_state "$PREV_ORIGIN" 3600
+}
+
+# stop_if_dirty: exit 5 if the working tree has uncommitted changes.
+stop_if_dirty() {
+  local dirty
+  dirty="$(git status --porcelain 2>/dev/null)" || { stamp_retry; inspection_failed "git status"; }
+  [ -n "$dirty" ] || return 0
+  echo "You have uncommitted changes. Commit or stash them before updating, then re-run /update."
+  echo ""
+  echo "$dirty" | head -20
+  echo ""
+  case "$dirty" in
+    *".vscode/settings.json"*)
+      echo "Note: .vscode/settings.json was edited by an older onboarding step (retired by plan 185). If 'git diff -- .vscode/settings.json' shows only a \"git.enabled\" line, clear it with: git checkout -- .vscode/settings.json"
+      ;;
+  esac
+  echo "Note: if a file shows as modified here but 'git diff -- <file>' is empty, it is a Google Drive sync phantom — clear it with: git checkout -- <file>"
+  exit 5
+}
+
+# fast_forward_main: move main to the verified commit. Moving only the ref of a
+# checked-out branch would leave its index and files behind, so a main checked
+# out here is merged, and one checked out in another worktree is refused.
+fast_forward_main() {
+  local worktrees
+  if [ "$(git symbolic-ref --short -q HEAD 2>/dev/null)" = "main" ]; then
+    git merge --ff-only "$ORIGIN_SHA" >/dev/null 2>&1
+    return
+  fi
+  worktrees="$(git worktree list --porcelain 2>/dev/null)" || return 1
+  if printf '%s\n' "$worktrees" | grep -qx 'branch refs/heads/main'; then return 1; fi
+  git merge-base --is-ancestor "$OLD_MAIN" "$ORIGIN_SHA" 2>/dev/null \
+    && git update-ref -m "update.sh: fast-forward" refs/heads/main "$ORIGIN_SHA" "$OLD_MAIN" 2>/dev/null
 }
 
 # One update at a time, manual or automatic. The lock is a Git ref pointing at a
@@ -112,8 +156,18 @@ take_lock() {
     "Re-run /update. If it fails again and no other git process is running, delete the files whose names start with 'update-lock' in $COMMON_DIR/refs/vault, then re-run /update."
 }
 
-release_lock() {
+# finish_run: the EXIT trap, so a run cannot end on one of these codes without
+# the daily stamp. ORIGIN_SHA is empty until the fetch has succeeded.
+finish_run() {
+  local code=$?
   trap '' INT TERM HUP
+  case "$code" in
+    0|5|7|8|9|10) [ -z "$ORIGIN_SHA" ] || stamp_state "$ORIGIN_SHA" ;;
+  esac
+  release_lock
+}
+
+release_lock() {
   [ -n "$LOCK_ID" ] || return 0
   git update-ref -d "$LOCK_REF" "$LOCK_ID" 2>/dev/null && return 0
   read_lock
@@ -139,7 +193,7 @@ fi
 COMMON_DIR="$(git rev-parse --git-common-dir 2>/dev/null)" || COMMON_DIR="$GITDIR"
 
 # Nothing above this line writes, and nothing below it runs without the lock.
-trap release_lock EXIT
+trap finish_run EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
@@ -169,34 +223,25 @@ if ! git rev-parse --verify local/main >/dev/null 2>&1 || ! git rev-parse --veri
   fail 3 "local/main branch not found. Run /onboard first to set up the two-branch model, then re-run /update."
 fi
 
-if [ "$UNATTENDED" = "true" ]; then
-  HEAD_BRANCH="$(git symbolic-ref --short -q HEAD 2>/dev/null || echo "")"
-  if [ "$HEAD_BRANCH" != "local/main" ]; then
-    fail 10 "Automatic update skipped — this vault is on '${HEAD_BRANCH:-a detached HEAD}', not local/main. Switch back and run /update when convenient."
-  fi
-fi
+PREV_ORIGIN="$(sed -n 's/^last_seen_origin=//p' "$STATE_FILE" 2>/dev/null | head -1)"
+PREV_ORIGIN="${PREV_ORIGIN%$'\r'}"
+
+# A run that hangs, fails or is killed from here on is retried after an hour.
+if [ "$UNATTENDED" = "true" ]; then stamp_retry; fi
 
 if [ -f "Vault/Scripts/git-dfs-guard.sh" ]; then
   DFS_OUT="$(bash Vault/Scripts/git-dfs-guard.sh 2>&1)"
-  printf '%s\n' "$DFS_OUT"
+  # The SessionStart hook picks the guard's lines out by this prefix.
+  [ -z "$DFS_OUT" ] || printf '%s\n' "$DFS_OUT" | LC_ALL=C sed -e 's/^git-dfs-guard: //' -e 's/^/git-dfs-guard: /'
 fi
 
-DIRTY="$(git status --porcelain 2>/dev/null)"
-if [ -n "$DIRTY" ]; then
-  echo "You have uncommitted changes. Commit or stash them before updating, then re-run /update."
-  echo ""
-  echo "$DIRTY" | head -20
-  echo ""
-  case "$DIRTY" in
-    *".vscode/settings.json"*)
-      echo "Note: .vscode/settings.json was edited by an older onboarding step (retired by plan 185). If 'git diff -- .vscode/settings.json' shows only a \"git.enabled\" line, clear it with: git checkout -- .vscode/settings.json"
-      ;;
-  esac
-  echo "Note: if a file shows as modified here but 'git diff -- <file>' is empty, it is a Google Drive sync phantom — clear it with: git checkout -- <file>"
-  exit 5
+if [ "$UNATTENDED" != "true" ]; then
+  stop_if_dirty
+  stamp_retry
 fi
 
-# Bounded-hang fetch — same speed floor the SessionStart hook uses, so an
+# Bounded-hang fetch — same speed floor as the SessionStart hook's own fetch
+# (which runs only when this script is missing), so an
 # unreachable origin fails in seconds instead of stalling a session start.
 # The fetch also refuses to prompt, because /update is run by the agent
 # without a terminal as well as by the hook. GIT_TERMINAL_PROMPT=0
@@ -226,20 +271,20 @@ if ! (
     "If this persists and looks like local repo corruption, try: git fetch --refetch origin"
 fi
 
-# Inspect before moving anything: up to the last stamp_state below every step
-# only reads, and a failed one leaves the branches and the state file alone.
+# Inspect before moving anything: down to the realignment below every step only
+# reads, and a failed one leaves the branches alone. From here the template is
+# ORIGIN_SHA, never origin/main again, because another fetch could move that.
 ORIGIN_SHA="$(git rev-parse --verify 'refs/remotes/origin/main^{commit}' 2>/dev/null)" || ORIGIN_SHA=""
 [ -n "$ORIGIN_SHA" ] || inspection_failed "git rev-parse origin/main"
 OLD_MAIN="$(git rev-parse main 2>/dev/null)" || inspection_failed "git rev-parse main"
 
-AHEAD="$(count_commits origin/main..main)" || inspection_failed "git rev-list --count origin/main..main"
+AHEAD="$(count_commits "$ORIGIN_SHA..main")" || inspection_failed "git rev-list --count origin/main..main"
 if [ "$AHEAD" -gt 0 ]; then
   # An absent reflog is empty with status 0: no history to compare.
   ORIGIN_PAST="$(git reflog show --format='^%H' origin/main 2>/dev/null)" || inspection_failed "git reflog show origin/main"
   if [ -n "$ORIGIN_PAST" ]; then
     NOT_UPSTREAM="$(printf '%s\n' "$ORIGIN_PAST" | git rev-list -1 --stdin main 2>/dev/null)" || inspection_failed "git rev-list --stdin main"
     if [ -z "$NOT_UPSTREAM" ]; then
-      stamp_state
       fail 7 "The template's history on origin/main was rewritten, so /update has not moved any branch." \
         "Your own commits on local/main are untouched. Ask the template maintainer how to realign this clone, then re-run /update."
     fi
@@ -248,14 +293,13 @@ if [ "$AHEAD" -gt 0 ]; then
   git merge-base --is-ancestor main local/main 2>/dev/null || ANC_RC=$?
   [ "$ANC_RC" -le 1 ] || inspection_failed "git merge-base --is-ancestor main local/main"
   if [ "$ANC_RC" -eq 1 ]; then
-    stamp_state
     fail 7 "Local main has commits that are not on local/main, so /update has not moved any branch." \
       "To keep those commits, run these two commands, then re-run /update:" \
       "  git checkout local/main" \
       "  git merge --no-edit main"
   fi
   MB_RC=0
-  MAIN_BASE="$(git merge-base main origin/main 2>/dev/null)" || MB_RC=$?
+  MAIN_BASE="$(git merge-base main "$ORIGIN_SHA" 2>/dev/null)" || MB_RC=$?
   [ "$MB_RC" -le 1 ] || inspection_failed "git merge-base main origin/main"
   if [ -z "$MAIN_BASE" ]; then
     fail 1 "Unexpected failure: local main and origin/main share no history, so main cannot be realigned."
@@ -264,7 +308,7 @@ if [ "$AHEAD" -gt 0 ]; then
 fi
 
 # From here OLD_MAIN is main's tip once any realignment is done.
-BEHIND="$(count_commits "$OLD_MAIN..origin/main")" || inspection_failed "git rev-list --count main..origin/main"
+BEHIND="$(count_commits "$OLD_MAIN..$ORIGIN_SHA")" || inspection_failed "git rev-list --count main..origin/main"
 PENDING=false
 ANC_RC=0
 git merge-base --is-ancestor "$OLD_MAIN" local/main 2>/dev/null || ANC_RC=$?
@@ -277,7 +321,22 @@ if [ "$PENDING" = "true" ]; then
   [ "$MB_RC" -le 1 ] || inspection_failed "git merge-base main local/main"
   [ -n "$LIST_BASE" ] || LIST_BASE="$OLD_MAIN"
 fi
-stamp_state
+UP_TO_DATE=false
+if [ "$BEHIND" -eq 0 ] && [ "$PENDING" != "true" ]; then UP_TO_DATE=true; fi
+
+if [ "$AHEAD" -eq 0 ] && [ "$UP_TO_DATE" = "true" ]; then
+  fail 9 "Already up to date. No template changes to pull."
+fi
+
+# Unattended, these wait until there is something to apply, so a quiet day
+# stays quiet whatever state the vault is in.
+if [ "$UNATTENDED" = "true" ]; then
+  stop_if_dirty
+  HEAD_BRANCH="$(git symbolic-ref --short -q HEAD 2>/dev/null || echo "")"
+  if [ "$HEAD_BRANCH" != "local/main" ]; then
+    fail 10 "Automatic update skipped — this vault is on '${HEAD_BRANCH:-a detached HEAD}', not local/main. Switch back and run /update when convenient."
+  fi
+fi
 
 if [ "$AHEAD" -gt 0 ]; then
   # git branch -f refuses to move the checked-out branch.
@@ -294,7 +353,7 @@ if [ "$AHEAD" -gt 0 ]; then
   echo "Realigned main with the template; no commits were lost (they are on local/main)."
 fi
 
-if [ "$BEHIND" -eq 0 ] && [ "$PENDING" != "true" ]; then
+if [ "$UP_TO_DATE" = "true" ]; then
   fail 9 "Already up to date. No template changes to pull."
 fi
 
@@ -302,20 +361,12 @@ if [ "$PENDING" = "true" ]; then
   echo "Finishing an earlier update whose rebase was cancelled."
 fi
 
-CURRENT_BRANCH="$(git symbolic-ref --short -q HEAD 2>/dev/null || echo "")"
-if [ "$CURRENT_BRANCH" = "main" ]; then
-  if ! git merge --ff-only origin/main >/dev/null 2>&1; then
-    fail 7 "Could not fast-forward main to origin/main. Nothing was rebased and local/main is unchanged." \
-      "Re-run /update once no other git process is running. Inspect with: git log --oneline main..origin/main"
-  fi
-else
-  if ! git fetch . origin/main:main >/dev/null 2>&1; then
-    fail 7 "Could not fast-forward main to origin/main. Nothing was rebased and local/main is unchanged." \
-      "Re-run /update once no other git process is running. Inspect with: git log --oneline main..origin/main"
-  fi
+if ! fast_forward_main; then
+  fail 7 "Could not fast-forward main to origin/main. Nothing was rebased and local/main is unchanged." \
+    "Re-run /update once no other git process is running. Inspect with: git log --oneline main..origin/main"
 fi
 
-# Unattended only: skip the checkout. The exit-10 guard near the top already
+# Unattended only: skip the checkout. The exit-10 guard above already
 # proved HEAD is on local/main, and nothing between there and here moves
 # HEAD — so the checkout is redundant, and worse, it acquires index.lock
 # even when HEAD is already on the target branch (tested, git 2.54). With index.lock held by a
