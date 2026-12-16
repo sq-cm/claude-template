@@ -41,3 +41,9 @@ Carry these over any resync:
 - Presenting the design: "up to 200-300 words if nuanced" becomes "more where it is nuanced, and short enough that the user can judge it in one read".
 - User Review Gate: "spec review loop" becomes "spec self-review", matching the Spec Self-Review section.
 - The depth-1 guard (plan 025) no longer mentions "the reviewer sub-agents this skill mentions"; it tells a routed persona to return any fan-out as a spec. `spec-document-reviewer-prompt.md` is not referenced from `SKILL.md`; it is kept as upstream ships it (owner decision 11/12/2026).
+
+## Script adaptations 16/12/2026 (browser sessions)
+
+Carry these over any resync:
+
+- Plan 273 (16/12/2026), `scripts/stop-server.sh`: upstream deletes the session directory whenever its path starts with `/tmp/`, which wiped the kept mockups of a project stored under `/tmp`, and through a linked path with a trailing slash deleted the link's target. The vault version deletes only when all three hold: the path, with trailing slashes removed, is not a symbolic link; its name is `brainstorm-<digits>-<digits>`; and its physical parent is exactly `/tmp` or `/private/tmp` (macOS). Anything else is kept. The cleanup sentence in `visual-companion.md` § Cleaning Up says the same. Test: `Vault/Scripts/tests/brainstorm-session-regression.sh`. Tested on macOS only; not run on Linux or Git Bash.

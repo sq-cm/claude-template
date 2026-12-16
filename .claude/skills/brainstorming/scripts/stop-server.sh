@@ -2,9 +2,11 @@
 # Stop the brainstorm server and clean up
 # Usage: stop-server.sh <session_dir>
 #
-# Kills the server process. Only deletes session directory if it's
-# under /tmp (ephemeral). Persistent directories (.superpowers/) are
-# kept so mockups can be reviewed later.
+# Kills the server process. After that kill, deletes the session directory
+# only if it is a launcher-made ephemeral session: not a symbolic link,
+# basename brainstorm-<digits>-<digits>, physical parent exactly /tmp or
+# /private/tmp. Everything else (.superpowers/ projects included) is kept
+# so mockups can be reviewed later.
 
 SESSION_DIR="$1"
 
@@ -109,9 +111,23 @@ if [[ -f "$PID_FILE" ]]; then
   rm -f "$PID_FILE" "$SERVER_ID_FILE" "${STATE_DIR}/server.log"
   mark_stopped "stop-server.sh"
 
-  # Only delete ephemeral /tmp directories
-  if [[ "$SESSION_DIR" == /tmp/* ]]; then
-    rm -rf "$SESSION_DIR"
+  # Delete only a launcher-made ephemeral session (start-server.sh names it
+  # /tmp/brainstorm-<pid>-<epoch>): trailing slashes stripped, not a symbolic
+  # link, generated basename, physical parent exactly /tmp or /private/tmp.
+  # Anything that fails or cannot be checked is kept.
+  session_path="$SESSION_DIR"
+  while [[ "$session_path" == */ && "$session_path" != / ]]; do
+    session_path="${session_path%/}"
+  done
+  case "$session_path" in
+    */*) session_parent="${session_path%/*}"; [[ -n "$session_parent" ]] || session_parent=/ ;;
+    *) session_parent=. ;;
+  esac
+  physical_parent="$(CDPATH= cd -P -- "$session_parent" 2>/dev/null && pwd -P)" || physical_parent=""
+  if [[ ! -L "$session_path" ]] \
+    && [[ "${session_path##*/}" =~ ^brainstorm-[0-9]+-[0-9]+$ ]] \
+    && [[ "$physical_parent" == /tmp || "$physical_parent" == /private/tmp ]]; then
+    rm -rf "$session_path"
   fi
 
   echo '{"status": "stopped"}'
