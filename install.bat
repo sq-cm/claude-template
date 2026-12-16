@@ -76,23 +76,82 @@ if "%RESOLVED_HOOKS%"==".githooks" (
 :: 2b. Ignore working-tree exec-bit changes (stops phantom mode-diff noise on Windows).
 ::     Local-only config -- git can't version it, so each clone sets it here.
 git config core.fileMode false
-echo [OK] core.fileMode=false (exec-bit diff noise suppressed)
+set "RESOLVED_FILEMODE="
+for /f "delims=" %%i in ('git config --get core.fileMode') do set RESOLVED_FILEMODE=%%i
+if "%RESOLVED_FILEMODE%"=="false" (
+  echo [OK] core.fileMode=false ^(exec-bit diff noise suppressed^)
+) else (
+  echo [FAIL] core.fileMode NOT set -- got: '%RESOLVED_FILEMODE%' ^(expected 'false'^)
+  exit /b 1
+)
+
+:: Steps 3-3b check each operation before printing [OK]. Every check is its own
+:: top-level statement, gated by a flag set from "if not exist" on the
+:: destination (the SEED_NOTES pattern), for the reason in the comment above
+:: the push block. The size reads (the ~z modifier) give a file's size in
+:: bytes, or nothing when the file does not exist.
 
 :: 3. Copy env file if not present
-if not exist .env (
-  copy .env.example .env >nul
-  echo [OK] .env created -- open it and add your credentials
-) else (
-  echo      .env already exists, skipping
+set "SEED_ENV=no"
+if not exist .env set "SEED_ENV=yes"
+if "%SEED_ENV%"=="no" echo      .env already exists, skipping
+set "SAMPLE_SIZE="
+if "%SEED_ENV%"=="yes" for %%F in (".env.example") do set "SAMPLE_SIZE=%%~zF"
+if "%SEED_ENV%"=="yes" if "%SAMPLE_SIZE%"=="" (
+  echo [FAIL] .env.example is missing -- cannot create .env
+  exit /b 1
 )
+if "%SEED_ENV%"=="yes" if "%SAMPLE_SIZE%"=="0" (
+  echo [FAIL] .env.example is empty -- cannot create .env
+  exit /b 1
+)
+if "%SEED_ENV%"=="yes" copy ".env.example" ".env" >nul
+if "%SEED_ENV%"=="yes" if errorlevel 1 (
+  echo [FAIL] Could not copy .env.example to .env
+  exit /b 1
+)
+set "DEST_SIZE="
+if "%SEED_ENV%"=="yes" for %%F in (".env") do set "DEST_SIZE=%%~zF"
+if "%SEED_ENV%"=="yes" if "%DEST_SIZE%"=="" (
+  echo [FAIL] .env is missing after the copy
+  exit /b 1
+)
+if "%SEED_ENV%"=="yes" if "%DEST_SIZE%"=="0" (
+  echo [FAIL] .env is empty after the copy
+  exit /b 1
+)
+if "%SEED_ENV%"=="yes" echo [OK] .env created -- open it and add your credentials
 
 :: 3a. Seed per-clone local memory if not present (gitignored; MEMORY.md stays template-owned)
-if not exist "Vault\Memory\context.md" (
-  copy "Vault\Memory\context.example.md" "Vault\Memory\context.md" >nul
-  echo [OK] Vault\Memory\context.md created from template -- your local team memory
-) else (
-  echo      Vault\Memory\context.md already exists, skipping
+set "SEED_CTX=no"
+if not exist "Vault\Memory\context.md" set "SEED_CTX=yes"
+if "%SEED_CTX%"=="no" echo      Vault\Memory\context.md already exists, skipping
+set "SAMPLE_SIZE="
+if "%SEED_CTX%"=="yes" for %%F in ("Vault\Memory\context.example.md") do set "SAMPLE_SIZE=%%~zF"
+if "%SEED_CTX%"=="yes" if "%SAMPLE_SIZE%"=="" (
+  echo [FAIL] Vault\Memory\context.example.md is missing -- cannot create Vault\Memory\context.md
+  exit /b 1
 )
+if "%SEED_CTX%"=="yes" if "%SAMPLE_SIZE%"=="0" (
+  echo [FAIL] Vault\Memory\context.example.md is empty -- cannot create Vault\Memory\context.md
+  exit /b 1
+)
+if "%SEED_CTX%"=="yes" copy "Vault\Memory\context.example.md" "Vault\Memory\context.md" >nul
+if "%SEED_CTX%"=="yes" if errorlevel 1 (
+  echo [FAIL] Could not copy Vault\Memory\context.example.md to Vault\Memory\context.md
+  exit /b 1
+)
+set "DEST_SIZE="
+if "%SEED_CTX%"=="yes" for %%F in ("Vault\Memory\context.md") do set "DEST_SIZE=%%~zF"
+if "%SEED_CTX%"=="yes" if "%DEST_SIZE%"=="" (
+  echo [FAIL] Vault\Memory\context.md is missing after the copy
+  exit /b 1
+)
+if "%SEED_CTX%"=="yes" if "%DEST_SIZE%"=="0" (
+  echo [FAIL] Vault\Memory\context.md is empty after the copy
+  exit /b 1
+)
+if "%SEED_CTX%"=="yes" echo [OK] Vault\Memory\context.md created from template -- your local team memory
 
 :: 3b. Seed the scratchpad Workspace\Inbox\Notes.md if not present (gitignored; yours to edit freely).
 ::     Skipped while an old-layout Notes.md is waiting to be moved there: seeding would make the move stop on a clash.
@@ -106,11 +165,37 @@ if exist "Inbox\Notes.md" set "OLD_NOTES=Inbox\Notes.md"
 set "SEED_NOTES=yes"
 if defined OLD_NOTES set "SEED_NOTES=pending"
 if exist "Workspace\Inbox\Notes.md" set "SEED_NOTES=exists"
-if "%SEED_NOTES%"=="yes" (
-  if not exist "Workspace\Inbox" mkdir "Workspace\Inbox"
-  copy "Resources\Onboarding\Notes.example.md" "Workspace\Inbox\Notes.md" >nul
-  echo [OK] Workspace\Inbox\Notes.md created from template -- your personal scratchpad
+if "%SEED_NOTES%"=="yes" if not exist "Workspace\Inbox" mkdir "Workspace\Inbox"
+if "%SEED_NOTES%"=="yes" if not exist "Workspace\Inbox\" (
+  echo [FAIL] Could not create the folder Workspace\Inbox
+  exit /b 1
 )
+set "SAMPLE_SIZE="
+if "%SEED_NOTES%"=="yes" for %%F in ("Resources\Onboarding\Notes.example.md") do set "SAMPLE_SIZE=%%~zF"
+if "%SEED_NOTES%"=="yes" if "%SAMPLE_SIZE%"=="" (
+  echo [FAIL] Resources\Onboarding\Notes.example.md is missing -- cannot create Workspace\Inbox\Notes.md
+  exit /b 1
+)
+if "%SEED_NOTES%"=="yes" if "%SAMPLE_SIZE%"=="0" (
+  echo [FAIL] Resources\Onboarding\Notes.example.md is empty -- cannot create Workspace\Inbox\Notes.md
+  exit /b 1
+)
+if "%SEED_NOTES%"=="yes" copy "Resources\Onboarding\Notes.example.md" "Workspace\Inbox\Notes.md" >nul
+if "%SEED_NOTES%"=="yes" if errorlevel 1 (
+  echo [FAIL] Could not copy Resources\Onboarding\Notes.example.md to Workspace\Inbox\Notes.md
+  exit /b 1
+)
+set "DEST_SIZE="
+if "%SEED_NOTES%"=="yes" for %%F in ("Workspace\Inbox\Notes.md") do set "DEST_SIZE=%%~zF"
+if "%SEED_NOTES%"=="yes" if "%DEST_SIZE%"=="" (
+  echo [FAIL] Workspace\Inbox\Notes.md is missing after the copy
+  exit /b 1
+)
+if "%SEED_NOTES%"=="yes" if "%DEST_SIZE%"=="0" (
+  echo [FAIL] Workspace\Inbox\Notes.md is empty after the copy
+  exit /b 1
+)
+if "%SEED_NOTES%"=="yes" echo [OK] Workspace\Inbox\Notes.md created from template -- your personal scratchpad
 if "%SEED_NOTES%"=="exists" echo      Workspace\Inbox\Notes.md already exists, skipping
 if "%SEED_NOTES%"=="pending" echo      Workspace\Inbox\Notes.md not seeded -- your %OLD_NOTES% moves there at your next Claude Code session, or run: %MOVE_CMD%
 
