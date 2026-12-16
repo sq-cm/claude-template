@@ -53,6 +53,7 @@ redact() {
     -e "s#([Aa]uthorization[\"']?[[:space:]]*[:=]?[[:space:]]*[\"']?[Bb]asic[[:space:]]+)[A-Za-z0-9+/=]{8,}#\\1***REDACTED***#g" \
     -e "s/((^|[[:space:]])(-u|--user)[[:space:]]+[\"']?[^[:space:]:\"']+:)[^[:space:]\"']+/\\1***REDACTED***/g" \
     -e "s/([[:space:]=:\"'])(\\*\\*\\*REDACTED\\*\\*\\*).*/\\1***REDACTED***/" \
+    -e "s,(https?://([A-Za-z0-9.-]+|\\[[0-9A-Fa-f:.]+\\]):[0-9]+/[?]key=)[^][:space:]&#\"'<>)]+,\\1***REDACTED***,g" \
     2>/dev/null
 }
 
