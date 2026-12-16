@@ -40,4 +40,6 @@ Relay its stdout to the user verbatim.
   > Your personal files (Workspace/Projects/, Vault/Memory/, Workspace/Inbox/) are never affected by template updates — conflicts only appear when both you and the template edited the same core file.
   > If `CLAUDE.md` or `AGENTS.md` is among the conflicts, the template has moved its instructions: rules for every agent live in `Vault/Rules/all-agents.md`, and Orchestrator-only rules in `AGENTS.md`. Move each of your own edits into the file that matches who it is for, keep `CLAUDE.md` as the one-line `@Vault/Rules/all-agents.md` stub, then `git add` the files and continue the rebase.
 
+- **11** — another update is already running. Relay the script's output, tell the user to run `/update` again in a few minutes, and stop. Don't clear the lock yourself.
+
 - **1** — unexpected failure. Report it plainly and show the script's output; do not guess at a fix.

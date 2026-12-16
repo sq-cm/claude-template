@@ -6,6 +6,7 @@ This log tracks the **template itself** — structural changes clones inherit on
 
 ## 2026-12-16
 
+- fix(vault): only one template update can run at a time, manual or automatic (plan 259). `update.sh` takes a shared Git-ref lock before it writes anything; a run that finds another update in progress changes nothing and exits 11, and the session-start hook stays silent. Every exit and interrupt releases the lock, and Google Drive copies of it are cleared. Until plan 260, leftover lock files can still make the hook's own fetch fail; running `/update` clears most of them. Tested on macOS with a simulated Git Bash; not proven on real Windows, and not run on Linux. (#489)
 - fix(vault): a manual `/update` no longer reports merge conflicts when Git could not start the checkout or rebase (plan 258). It exits 1, names the command that failed, and says `main` has the new template, `local/main` is unchanged and re-running `/update` finishes the job. Real conflicts still exit 8, and unattended recovery is unchanged. Tested on macOS; not run on Linux or Windows. (#488)
 
 ## 2026-12-15

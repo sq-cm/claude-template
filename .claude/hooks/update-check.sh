@@ -55,11 +55,21 @@ fence_data() {
 stamp_state() {
   mkdir -p "Vault/Memory" 2>/dev/null || true
   NOW_EPOCH="$(date +%s 2>/dev/null || echo 0)"
-  {
-    printf 'last_check=%s\n' "$NOW_EPOCH"
-    printf 'last_seen_origin=%s\n' "${1:-}"
-    if [ -n "${2:-}" ]; then printf 'retry_after=%s\n' "$2"; fi
-  } > "$STATE_FILE" 2>/dev/null || true
+  STAMP="last_check=$NOW_EPOCH
+last_seen_origin=${1:-}"
+  if [ -n "${2:-}" ]; then STAMP="$STAMP
+retry_after=$2"; fi
+  printf '%s\n' "$STAMP" > "$STATE_FILE" 2>/dev/null || true
+}
+
+# Undo the provisional stamp, unless another update has stamped since.
+restore_state() {
+  [ "$(cat "$STATE_FILE" 2>/dev/null)" = "$STAMP" ] || return 0
+  if [ "$HAD_STATE" = true ]; then
+    printf '%s' "$SAVED_STATE" > "$STATE_FILE" 2>/dev/null || true
+  else
+    rm -f "$STATE_FILE" 2>/dev/null || true
+  fi
 }
 
 PREV_ORIGIN=""
@@ -92,6 +102,11 @@ fi
 
 # Pre-stamp a 1 h retry before the fetch, so a hung or failed fetch is
 # retried after an hour rather than every session or only after 24 h.
+# Keep the old content first (the x protects its final newline).
+HAD_STATE=false
+[ -f "$STATE_FILE" ] && HAD_STATE=true
+SAVED_STATE="$(cat "$STATE_FILE" 2>/dev/null; printf x)"
+SAVED_STATE="${SAVED_STATE%x}"
 stamp_state "$PREV_ORIGIN" 3600
 
 TEMPLATE_CTX=""
@@ -174,64 +189,45 @@ else
 $(fence_data "TEMPLATE UPDATE — check failed" "'$INSPECT_FAILED' did not give a usable answer, so the check cannot tell whether an update is available. No branch was moved. It will be tried again after an hour; if this keeps happening, run /update.")
 "
     elif { [ "$BEHIND" -gt 0 ] || [ "$PENDING" = true ]; } && [ -f "Vault/Scripts/update.sh" ]; then
-      # noclobber makes the create-or-fail atomic.
-      LOCK="$GITDIR/.update-template.lock"
-      LOCK_HELD=false
-      if ( set -o noclobber; printf 'pid=%s\nepoch=%s\n' "$$" "$(date +%s 2>/dev/null || echo 0)" > "$LOCK" ) 2>/dev/null; then
-        LOCK_HELD=true
-      else
-        LOCK_EPOCH="$(sed -n 's/^epoch=//p' "$LOCK" 2>/dev/null | head -1)"
-        LOCK_EPOCH="${LOCK_EPOCH%$'\r'}"
-        case "$LOCK_EPOCH" in ''|*[!0-9]*) LOCK_EPOCH=0 ;; esac
-        LOCK_NOW="$(date +%s 2>/dev/null || echo 0)"
-        # Same base-10 force as the epoch guard above — a leading-zero
-        # LOCK_EPOCH would otherwise be read as octal by $(( )).
-        if [ "$((LOCK_NOW - 10#$LOCK_EPOCH))" -lt 3600 ]; then
-          log_error "template update skipped — another session holds the lock"
-        else
-          rm -f "$LOCK" 2>/dev/null
-          if ( set -o noclobber; printf 'pid=%s\nepoch=%s\n' "$$" "$(date +%s 2>/dev/null || echo 0)" > "$LOCK" ) 2>/dev/null; then
-            LOCK_HELD=true
-          else
-            log_error "template update skipped — could not take over the stale lock"
-          fi
-        fi
-      fi
+      # update.sh takes the update lock itself and exits 11 if it is held.
+      UPDATE_OUT="$(bash Vault/Scripts/update.sh --unattended 2>/dev/null)"
+      UPDATE_RC=$?
 
-      if [ "$LOCK_HELD" = true ]; then
-        UPDATE_OUT="$(bash Vault/Scripts/update.sh --unattended 2>/dev/null)"
-        UPDATE_RC=$?
+      case "$UPDATE_RC" in
+        0)          UPDATE_LEAD="Template updated automatically." ;;
+        5|7|8|10)   UPDATE_LEAD="Template update available but not applied automatically — see below." ;;
+        *)          UPDATE_LEAD="Template update attempted — see below." ;;
+      esac
 
-        case "$UPDATE_RC" in
-          0)          UPDATE_LEAD="Template updated automatically." ;;
-          5|7|8|10)   UPDATE_LEAD="Template update available but not applied automatically — see below." ;;
-          *)          UPDATE_LEAD="Template update attempted — see below." ;;
-        esac
-
-        TEMPLATE_CTX="$UPDATE_LEAD
+      TEMPLATE_CTX="$UPDATE_LEAD
 
 $(fence_data "TEMPLATE UPDATE — update.sh result (exit $UPDATE_RC)" "$UPDATE_OUT")
 "
-        case "$UPDATE_RC" in
-          1|6)
-            FETCH_RESULT="failed"
-            log_error "template update failed — update.sh exit $UPDATE_RC"
-            [ "$UPDATE_RC" -eq 6 ] && TEMPLATE_CTX=""
-            ;;
-        esac
-        rm -f "$LOCK" 2>/dev/null
-      fi
+      case "$UPDATE_RC" in
+        1|6)
+          FETCH_RESULT="failed"
+          log_error "template update failed — update.sh exit $UPDATE_RC"
+          [ "$UPDATE_RC" -eq 6 ] && TEMPLATE_CTX=""
+          ;;
+        11)
+          FETCH_RESULT="locked"
+          log_error "template update skipped — another update holds the lock"
+          TEMPLATE_CTX=""
+          ;;
+      esac
     fi
   fi
 fi
 
 # A failed fetch or inspection keeps the previous origin and the 1 h retry,
 # stamped again because update.sh can write its own state before it fails; a
-# skipped check keeps the previous origin with the normal 24 h window.
+# skipped check keeps the previous origin with the normal 24 h window. A run
+# that found another update in progress leaves the state as it was.
 case "$FETCH_RESULT" in
   ok)      stamp_state "$ORIGIN_SHA" ;;
   failed)  stamp_state "$PREV_ORIGIN" 3600 ;;
   skipped) stamp_state "$PREV_ORIGIN" ;;
+  locked)  restore_state ;;
 esac
 
 if [ -z "$TEMPLATE_CTX" ]; then

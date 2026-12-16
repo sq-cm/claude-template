@@ -42,23 +42,39 @@ cat > "$GIT_CONFIG_GLOBAL" <<'EOF'
 	auto = false
 EOF
 export STUB_LOG="$T/stubs.log" SHIM_LOG="$T/shim.log" SHIM_SEEN="$T/shim-seen.log"
-export SHIM_FAIL="" SHIM_CODE=1 SHIM_OUT="" SHIM_SKIP=0
+export SHIM_FAIL="" SHIM_CODE=1 SHIM_OUT="" SHIM_SKIP=0 SHIM_MAX=999
+export SHIM_GATE="" SHIM_HOLD1="" SHIM_HOLD2=""
 
 # The Git shim answers calls whose arguments start with the glob $SHIM_FAIL:
 # it lets the first $SHIM_SKIP through, then prints $SHIM_OUT and exits
-# $SHIM_CODE. Every other call goes to the real git. Only with_shim puts it on
-# PATH.
+# $SHIM_CODE for the next $SHIM_MAX. It holds the first call that starts with
+# $SHIM_HOLD1 or $SHIM_HOLD2 until the test opens that gate (see spawn). Every
+# other call goes to the real git. Only with_shim and spawn put it on PATH.
 cat > "$T/shim/git" <<EOF
 #!/usr/bin/env bash
 case "\$*" in
-  \$SHIM_FAIL*)
+  \${SHIM_FAIL:-no call}*)
     echo "\$*" >> "\$SHIM_SEEN"
-    if [ "\$(wc -l < "\$SHIM_SEEN")" -gt "\$SHIM_SKIP" ]; then
+    n="\$(wc -l < "\$SHIM_SEEN")"
+    if [ "\$n" -gt "\$SHIM_SKIP" ] && [ "\$n" -le "\$((SHIM_SKIP + SHIM_MAX))" ]; then
       echo "\$*" >> "\$SHIM_LOG"
       [ -z "\$SHIM_OUT" ] || echo "\$SHIM_OUT"
       exit "\$SHIM_CODE"
     fi ;;
 esac
+hold() {
+  [ -n "\$2" ] || return 0
+  case "\$3" in \$2*) ;; *) return 0 ;; esac
+  mkdir "\$SHIM_GATE/\$1.ready" 2>/dev/null || return 0
+  echo "\$\$" > "\$SHIM_GATE/\$1.ready/pid"
+  i=0
+  while [ ! -f "\$SHIM_GATE/\$1.go" ]; do
+    [ "\$i" -lt 1200 ] || exit 99
+    i=\$((i + 1)); sleep 0.05
+  done
+}
+hold 1 "\$SHIM_HOLD1" "\$*"
+hold 2 "\$SHIM_HOLD2" "\$*"
 exec "$REAL_GIT" "\$@"
 EOF
 chmod +x "$T/shim/git"
@@ -158,9 +174,52 @@ snapshot() {
   echo "progress=$(in_progress)"
 }
 
+LOCK=refs/vault/update-lock
+lock_id() { vg rev-parse -q --verify "$LOCK" 2>/dev/null; }
+ago() { echo $(( $(date +%s) - $1 )); }
+# plant_lock <pid> <epoch>: put a lock in place; sets PLANTED to its ID.
+plant_lock() {
+  PLANTED="$(printf 'token=planted\npid=%s\nepoch=%s\n' "$1" "$2" | vg hash-object -w --stdin)" \
+    && vg update-ref "$LOCK" "$PLANTED" || setup_failed "plant lock"
+}
+# A PID that has ended.
+: & DEAD=$!
+wait "$DEAD"
+
+# spawn <name> <glob 1> <glob 2> <script> [args]: start update.sh or the hook in
+# the background. The shim holds its first git call that starts with each glob
+# until open_gate; it gives up after a minute. Sets GATE and BG.
+spawn() {
+  local one="$2" two="$3"
+  GATE="$T/gate-$(printf '%s' "$1" | tr -c 'A-Za-z0-9' -)"; shift 3
+  require_isolated
+  mkdir "$GATE" || setup_failed "gate $GATE"
+  # Job control, because a plain background job starts with INT ignored.
+  set -m
+  (
+    cd "$V" || exit 99
+    export CLAUDE_PROJECT_DIR="$V" PATH="$T/shim:$PATH" SHIM_GATE="$GATE" SHIM_HOLD1="$one" SHIM_HOLD2="$two"
+    exec "$BASH" "$@"
+  ) > "$GATE/out" 2>&1 </dev/null &
+  BG=$!
+  set +m
+}
+use_run() { GATE="$1"; BG="$2"; }
+# await <1|2>: wait until the run is held there; fails if it ends first.
+await() {
+  local i=0
+  while [ ! -d "$GATE/$1.ready" ]; do
+    kill -0 "$BG" 2>/dev/null && [ "$i" -lt 1200 ] || return 1
+    i=$((i + 1)); sleep 0.05
+  done
+}
+open_gate() { : > "$GATE/$1.go"; }
+finish() { BG_CODE=0; wait "$BG" || BG_CODE=$?; }
+
 RUN_PATH="$PATH"
-OUT=""; CODE=0; BEFORE=""; AFTER=""; STUBS=""
-# start <script> [args]: the only place update.sh or the hook is started.
+OUT=""; CODE=0; BEFORE=""; AFTER=""; STUBS=""; CODES=""; LEAKS=""
+# start <script> [args]: run update.sh or the hook. Records in LEAKS any run,
+# other than one that found the lock held, that left a lock behind.
 start() {
   require_isolated
   : > "$STUB_LOG"; : > "$SHIM_LOG"; : > "$SHIM_SEEN"
@@ -168,6 +227,8 @@ start() {
   OUT=$(cd "$V" && CLAUDE_PROJECT_DIR="$V" PATH="$RUN_PATH" "$BASH" "$@" 2>&1 </dev/null); CODE=$?
   AFTER="$(snapshot)"
   STUBS="$(tr '\n' ';' < "$STUB_LOG")"
+  CODES="$CODES $CODE"
+  [ "$CODE" -eq 11 ] || [ -z "$(lock_id)" ] || LEAKS="$LEAKS ${V#"$T"/}:$CODE"
 }
 run() { start Vault/Scripts/update.sh "$@"; }
 hook() { start "$HOOK"; }
@@ -689,6 +750,405 @@ lose_origin_main hook-no-updater
 old_state
 hook
 hook_failed "hook, no updater, no origin/main" "git rev-parse"
+
+# --- One update at a time ---
+check "every run so far released its lock" '[ -z "$LEAKS" ]'
+fixture no-local-main
+vg branch -m local/main other
+run 2>/dev/null
+check "no local/main: exit 3, lock released" '[ "$CODE" -eq 3 ] && unchanged && [ -z "$LEAKS" ]'
+for code in 0 1 3 4 5 6 7 8 9 10; do
+  check "exit $code was among the runs that released their lock" 'case "$CODES " in *" $code "*) true ;; *) false ;; esac'
+done
+
+fixture no-git-dir
+SHIM_CODE=128 run_shim "rev-parse --git-dir"
+check "no git dir: exit 1, no lock, no cleanup noise" '[ "$CODE" -eq 1 ] && [ "$OUT" = "Could not resolve .git directory." ] && [ -z "$(lock_id)" ]'
+check "outside a repository: fixture is not one" '! (cd "$T/home" && git rev-parse --git-dir) >/dev/null 2>&1'
+OUT="$(cd "$T/home" && "$BASH" "$T/seed/vault/Vault/Scripts/update.sh" 2>&1)"; CODE=$?
+check "outside a repository: exit 2, no cleanup noise" '[ "$CODE" -eq 2 ] && [ "$OUT" = "Not a git repository — /update cannot run." ]'
+
+MUTATION="fetch . origin/main:main"
+UPDATER_FETCH="-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 fetch origin"
+TAKE="update-ref refs/vault/update-lock"
+UPDATER=Vault/Scripts/update.sh
+
+# contended <label>: the run that just ended lost to the one holding $HELD.
+contended() {
+  check "$1: exit 11, says another update is running" '[ "$CODE" -eq 11 ] && says "Another template update is already running" && says "Run /update again in a few minutes."'
+  check "$1: nothing moved, nothing called" 'unchanged && [ -z "$STUBS" ]'
+  check "$1: the other lock is left alone" '[ -n "$HELD" ] && [ "$(lock_id)" = "$HELD" ]'
+}
+# won <label>: the background run finished the update and released its lock.
+won() {
+  AFTER="$(snapshot)"
+  check "$1: exit 0, both branches updated" '[ "$BG_CODE" -eq 0 ] && [ "$(now main)" = "$TIP" ] && replayed 1 && [ "$(now progress)" = none ]'
+  check "$1: lock released" '[ -z "$(lock_id)" ]'
+}
+
+for pair in manual/manual manual/unattended unattended/manual; do
+  fixture "contend-${pair%/*}-${pair#*/}"
+  mkdir "$V/.githooks" && echo '#!/bin/sh' > "$V/.githooks/pre-commit" && chmod +x "$V/.githooks/pre-commit" \
+    && vg add .githooks && vg commit -qm hook && vg config core.fileMode false || setup_failed "git hook"
+  upstream template.md two
+  winner=""; [ "${pair%/*}" = manual ] || winner=--unattended
+  loser=""; [ "${pair#*/}" = manual ] || loser=--unattended
+  spawn "$pair" "$MUTATION" "" "$UPDATER" $winner
+  check "$pair: first run reaches branch movement" 'await 1'
+  HELD="$(lock_id)"
+  chmod -x "$V/.githooks/pre-commit"
+  cp "$STATE" "$T/state-before"
+  run $loser
+  contended "$pair, second run"
+  check "$pair, second run: state file and git hook mode untouched" 'cmp -s "$STATE" "$T/state-before" && [ ! -x "$V/.githooks/pre-commit" ]'
+  open_gate 1
+  finish
+  AFTER="$(snapshot)"
+  check "$pair, first run: exit 0, both branches updated" '[ "$BG_CODE" -eq 0 ] && [ "$(now main)" = "$TIP" ] && replayed 2'
+  check "$pair, first run: lock released" '[ -z "$(lock_id)" ]'
+done
+
+# A linked worktree shares the lock, whichever side holds it.
+for side in checkout worktree; do
+  fixture "linked-$side"
+  upstream template.md two
+  MAIN_V="$V"; LINKED="$T/linked-$side/linked"
+  vg branch topic || setup_failed topic
+  if [ "$side" = checkout ]; then
+    vg worktree add -q "$LINKED" topic || setup_failed worktree
+    HOLDER="$MAIN_V"; OTHER="$LINKED"
+  else
+    vg checkout -q topic && vg worktree add -q "$LINKED" local/main || setup_failed worktree
+    HOLDER="$LINKED"; OTHER="$MAIN_V"
+  fi
+  V="$HOLDER"; spawn "linked-$side" "$MUTATION" "" "$UPDATER"
+  check "linked worktrees, $side holds the lock: reaches branch movement" 'await 1'
+  V="$OTHER"; HELD="$(lock_id)"
+  run
+  contended "linked worktrees, $side holds the lock, other side"
+  open_gate 1
+  finish
+  V="$HOLDER"
+  won "linked worktrees, $side holds the lock"
+done
+
+# Two runs that both read the lock as free, or as stale, before either takes it.
+# race <label> <free or stale> <directory of the second run>
+race() {
+  local label="$1" first first_code
+  if [ "$2" = stale ]; then plant_lock "$DEAD" "$(ago 7200)"; fi
+  spawn "$label-a" "$TAKE" "$MUTATION" "$UPDATER"
+  first="$GATE $BG"
+  check "$label: first run is about to take the lock" 'await 1'
+  MAIN_V="$V"; V="$3"
+  spawn "$label-b" "$TAKE" "$MUTATION" "$UPDATER"
+  V="$MAIN_V"
+  check "$label: second run is about to take the lock" 'await 1'
+  SECOND="$GATE $BG"
+  use_run $first; open_gate 1
+  check "$label: first run takes it and reaches branch movement" 'await 2'
+  HELD="$(lock_id)"
+  use_run $SECOND; open_gate 1
+  finish
+  check "$label: late second run exits 11 before any branch movement" '[ "$BG_CODE" -eq 11 ] && [ ! -d "$GATE/2.ready" ]'
+  check "$label: late second run leaves the new lock alone" '[ -n "$HELD" ] && [ "$(lock_id)" = "$HELD" ]'
+  open_gate 2
+  use_run $first; open_gate 2
+  finish
+  won "$label, first run"
+}
+for state in free stale; do
+  fixture "race-$state"
+  upstream template.md two
+  race "race, $state lock" "$state" "$V"
+  fixture "race-$state-linked"
+  upstream template.md two
+  vg branch topic && vg worktree add -q "$T/race-$state-linked/linked" topic || setup_failed worktree
+  race "race, $state lock, linked worktree" "$state" "$T/race-$state-linked/linked"
+done
+
+# The same race with both let go together, so either may win.
+fixture race-together
+upstream template.md two
+plant_lock "$DEAD" "$(ago 7200)"
+spawn together-a "$TAKE" "$MUTATION" "$UPDATER"; RUN_A="$GATE $BG"
+check "race, together: first run is about to take the lock" 'await 1'
+spawn together-b "$TAKE" "$MUTATION" "$UPDATER"; RUN_B="$GATE $BG"
+check "race, together: second run is about to take the lock" 'await 1'
+use_run $RUN_A; open_gate 1
+use_run $RUN_B; open_gate 1
+AT_MUTATION=0
+for r in "$RUN_A" "$RUN_B"; do use_run $r; if await 2; then AT_MUTATION=$((AT_MUTATION + 1)); fi; done
+check "race, together: exactly one reaches branch movement" '[ "$AT_MUTATION" -eq 1 ]'
+CODES_AB=""
+for r in "$RUN_A" "$RUN_B"; do use_run $r; open_gate 2; finish; CODES_AB="$CODES_AB $BG_CODE"; done
+check "race, together: one exits 0, the other 11" '[ "$CODES_AB" = " 0 11" ] || [ "$CODES_AB" = " 11 0" ]'
+AFTER="$(snapshot)"
+check "race, together: updated once, lock released" '[ "$(now main)" = "$TIP" ] && replayed 1 && [ -z "$(lock_id)" ]'
+
+# A signal ends the run, releases the lock and leaves the next run able to finish.
+while read -r sig want; do
+  fixture "signal-$sig"
+  upstream template.md two
+  spawn "signal-$sig" "$MUTATION" "" "$UPDATER"
+  check "$sig: run holds the lock" 'await 1 && [ -n "$(lock_id)" ]'
+  kill -s "$sig" "$BG"
+  open_gate 1
+  finish
+  check "$sig: exit $want, lock released" '[ "$BG_CODE" -eq "$want" ] && [ -z "$(lock_id)" ]'
+  run
+  check "$sig: next run finishes the update" '[ "$CODE" -eq 0 ] && replayed 1 && [ "$(now main)" = "$TIP" ]'
+done <<'EOF'
+INT 130
+TERM 143
+HUP 129
+EOF
+
+# The same while git is still taking the lock. The run must wait for that git
+# call to end, or the call could take the lock after the cleanup.
+while read -r sig want; do
+  fixture "signal-take-$sig"
+  upstream template.md two
+  spawn "signal-take-$sig" "$TAKE" "$MUTATION" "$UPDATER"
+  check "$sig while taking the lock: held before the lock exists" 'await 1 && [ -z "$(lock_id)" ]'
+  kill -s "$sig" "$BG"
+  open_gate 1
+  finish
+  check "$sig while taking the lock: exit $want, before any branch movement" '[ "$BG_CODE" -eq "$want" ] && [ ! -d "$GATE/2.ready" ]'
+  check "$sig while taking the lock: git call has ended, no lock left" '! kill -0 "$(cat "$GATE/1.ready/pid")" 2>/dev/null && [ -z "$(lock_id)" ]'
+done <<'EOF'
+INT 130
+TERM 143
+HUP 129
+EOF
+
+# The lock comes before every other check.
+for what in dirty mid-rebase; do
+  conflict_fixture "lock-first-$what"
+  if [ "$what" = dirty ]; then echo edited > "$V/shared.md"
+  else vg fetch -q origin; vg rebase origin/main >/dev/null 2>&1; fi
+  plant_lock "$DEAD" "$(ago 60)"; HELD="$PLANTED"
+  run
+  contended "recent lock, $what checkout"
+done
+
+# held_lock <label> and reclaimed <label>: what the last run did with $PLANTED.
+held_lock() { HELD="$PLANTED"; contended "$1"; }
+reclaimed() {
+  check "$1: taken over, update applied" '[ "$CODE" -eq 0 ] && [ "$(now main)" = "$TIP" ] && replayed 1'
+  check "$1: lock released" '[ -z "$(lock_id)" ]'
+}
+
+fixture lock-dead-owner
+upstream template.md two
+plant_lock "$DEAD" "$(ago 3500)"
+run
+held_lock "dead owner, under an hour old"
+check "dead owner, under an hour old: message names the process and the command to clear it" 'says "(process $DEAD)" && says "git update-ref -d refs/vault/update-lock $PLANTED"'
+plant_lock "$DEAD" "$(ago 3600)"
+run
+reclaimed "dead owner, an hour old"
+
+# An old lock whose owner still runs is kept. Replacing a running owner's lock
+# also shows that its cleanup leaves the replacement alone.
+fixture lock-live-owner
+upstream template.md two
+spawn live-owner "$MUTATION" "" "$UPDATER"
+check "live owner: holds the lock" 'await 1 && [ -n "$(lock_id)" ]'
+plant_lock "$BG" "$(ago 7200)"
+run
+held_lock "live owner, two hours old"
+open_gate 1
+finish
+check "replaced owner: finishes, leaves the replacement lock in place" '[ "$BG_CODE" -eq 0 ] && [ "$(lock_id)" = "$PLANTED" ] && [ "$(cat "$GATE/out" | grep -c "lock")" -eq 0 ]'
+run
+check "replaced owner, once it has ended: lock taken over and released" '[ "$CODE" -eq 9 ] && [ -z "$(lock_id)" ]'
+
+fixture lock-reused-pid
+upstream template.md two
+sleep 120 & OTHER_PID=$!
+plant_lock "$OTHER_PID" "$(ago 7200)"
+run
+check "old lock, PID now an unrelated process: it is still running" 'kill -0 "$OTHER_PID"'
+reclaimed "old lock, PID now an unrelated process"
+kill "$OTHER_PID"; wait "$OTHER_PID" 2>/dev/null
+
+# Simulated Git Bash: cygpath on PATH, not evidence from real Windows. The owner
+# is live and named update.sh, so macOS and Linux would keep its old lock.
+mkdir "$T/cygpath" "$T/owner" || exit 2
+printf '%s\n' '#!/usr/bin/env bash' 'for last; do :; done' 'echo "$last"' > "$T/cygpath/cygpath"
+chmod +x "$T/cygpath/cygpath"
+echo 'while [ -d "$1" ]; do sleep 1; done' > "$T/owner/update.sh"
+"$BASH" "$T/owner/update.sh" "$T/owner" >/dev/null 2>&1 & OWNER=$!
+fixture lock-windows
+upstream template.md two
+plant_lock "$OWNER" "$(ago 7200)"
+run
+held_lock "old lock, live owner, no cygpath"
+RUN_PATH="$T/cygpath:$PATH"
+plant_lock "$OWNER" "$(ago 3500)"
+run
+held_lock "simulated Git Bash, under an hour old"
+plant_lock "$OWNER" "$(ago 3600)"
+run
+RUN_PATH="$PATH"
+check "simulated Git Bash, an hour old: owner is still running" 'kill -0 "$OWNER"'
+reclaimed "simulated Git Bash, an hour old"
+kill "$OWNER"; wait "$OWNER" 2>/dev/null
+
+# An unreadable lock is taken over at once.
+for what in garbage no-pid octal-epoch missing-object not-a-blob; do
+  fixture "lock-$what"
+  upstream template.md two
+  case "$what" in
+    garbage) PLANTED="$(echo junk | vg hash-object -w --stdin)" ;;
+    no-pid) PLANTED="$(echo "epoch=$(ago 60)" | vg hash-object -w --stdin)" ;;
+    octal-epoch) PLANTED="$(printf 'pid=%s\nepoch=08\n' "$DEAD" | vg hash-object -w --stdin)" ;;
+    missing-object) PLANTED=1111111111111111111111111111111111111111 ;;
+    not-a-blob) PLANTED="$(vg rev-parse HEAD)" ;;
+  esac
+  mkdir -p "$V/.git/refs/vault" && echo "$PLANTED" > "$V/.git/$LOCK" || setup_failed "lock $what"
+  run
+  reclaimed "unreadable lock ($what)"
+done
+
+# Git failing to write the ref is not another update.
+for state in free stale; do
+  fixture "lock-stuck-$state"
+  upstream template.md two
+  old_state
+  if [ "$state" = stale ]; then plant_lock "$DEAD" "$(ago 7200)"; fi
+  mkdir -p "$V/.git/refs/vault" && : > "$V/.git/$LOCK.lock" || setup_failed "stuck lock"
+  run
+  check "ref lock file left behind, $state lock: exit 1, not 11" '[ "$CODE" -eq 1 ] && says "could not take the update lock" && ! says "already running"'
+  check "ref lock file left behind, $state lock: git error and folder shown" 'says "update-lock.lock" && says ".git/refs/vault, then re-run /update"'
+  check "ref lock file left behind, $state lock: nothing moved or called, state kept" 'unchanged && state_kept && [ -z "$STUBS" ]'
+  hook
+  check "ref lock file left behind, $state lock, hook: notified, one-hour retry" 'notified "exit 1" && retrying && unchanged'
+  rm -f "$V/.git/$LOCK.lock"
+  run
+  reclaimed "ref lock file removed, $state lock"
+done
+
+fixture take-retry
+upstream template.md two
+SHIM_MAX=1 run_shim "$TAKE"
+check "taking the lock fails once: retried" '[ "$(shim_hits)" = 1 ]'
+reclaimed "taking the lock fails once"
+
+fixture release-retry
+upstream template.md two
+SHIM_MAX=1 run_shim "update-ref -d"
+check "releasing the lock fails once: retried, result printed" '[ "$(shim_hits)" = 1 ] && says "released on the second try"'
+reclaimed "releasing the lock fails once"
+run_shim "update-ref -d"
+check "releasing the lock fails twice: exit code kept, command printed" '[ "$(shim_hits)" = 2 ] && [ "$CODE" -eq 9 ] && says "could not be released" && says "git update-ref -d refs/vault/update-lock $(lock_id)"'
+
+# Drive copies of the lock ref: git can still change the lock beside them, but
+# git fetch aborts on them, so update.sh has to clear them before it fetches.
+fixture lock-junk
+upstream template.md two
+plant_lock "$DEAD" "$(ago 7200)"
+JUNK="$V/.git/refs/vault/update-lock"
+echo "$PLANTED" > "$JUNK 2"; : > "$JUNK 13"; echo "$PLANTED" > "$JUNK (1)"; : > "$JUNK.lock 2"
+check "junk beside the lock: a plain git fetch fails" '! vg fetch -q origin 2>/dev/null'
+NEW="$(echo new | vg hash-object -w --stdin)"
+check "junk beside the lock: take-over, refusal, release and take still work" 'vg update-ref "$LOCK" "$NEW" "$PLANTED" && ! vg update-ref "$LOCK" "$PLANTED" "$PLANTED" 2>/dev/null && vg update-ref -d "$LOCK" "$NEW" && vg update-ref "$LOCK" "$PLANTED" ""'
+run
+reclaimed "junk beside the lock"
+check "junk beside the lock: cleared, plain git fetch works again" '[ -z "$(ls "$V/.git/refs/vault" 2>/dev/null)" ] && vg fetch -q origin'
+
+# Drive can copy the whole folder too, and git fetch aborts on that as well.
+fixture lock-folder-junk
+upstream template.md two
+REFS="$V/.git/refs"
+HEAD_ID="$(vg rev-parse HEAD)"
+mkdir "$REFS/vault 2" "$REFS/vault 13" || setup_failed "folder copies"
+echo "$HEAD_ID" > "$REFS/vault 2/update-lock"
+echo "$HEAD_ID" > "$REFS/vault 13/update-lock"; : > "$REFS/vault 13/update-lock 2"
+check "folder copies: a plain git fetch fails" '! vg fetch -q origin 2>/dev/null'
+run
+reclaimed "folder copies"
+check "folder copies: cleared, plain git fetch works again" '[ ! -e "$REFS/vault 2" ] && [ ! -e "$REFS/vault 13" ] && vg fetch -q origin'
+
+# Anything that is not purely a copy of the lock folder stays. Each case also
+# holds an update-lock file, which has to survive with the rest.
+for what in other-file other-suffix hidden-file subfolder not-a-number symlink; do
+  fixture "lock-folder-$what"
+  REFS="$V/.git/refs"; COPY="$REFS/vault 2"
+  [ "$what" != not-a-number ] || COPY="$REFS/vault 2b"
+  REAL="$COPY"
+  if [ "$what" = symlink ]; then REAL="$T/lock-folder-symlink/target"; fi
+  mkdir "$REAL" && vg rev-parse HEAD > "$REAL/update-lock" || setup_failed "folder copy"
+  case "$what" in
+    other-file) echo keep > "$REAL/other" ;;
+    other-suffix) echo keep > "$REAL/update-lock 2b" ;;
+    hidden-file) echo keep > "$REAL/.hidden" ;;
+    subfolder) mkdir "$REAL/update-lock 2" ;;
+    symlink) ln -s "$REAL" "$COPY" || setup_failed symlink ;;
+  esac
+  COPY_BEFORE="$(ls -lAR "$COPY" "$REAL/")"
+  run
+  check "folder copy kept ($what): contents untouched, lock released" '[ -n "$COPY_BEFORE" ] && [ "$(ls -lAR "$COPY" "$REAL/")" = "$COPY_BEFORE" ] && [ -f "$REAL/update-lock" ] && [ -z "$(lock_id)" ]'
+done
+
+# The hook loses to a manual run: logged, silent, state file exactly as it was.
+for state in present unterminated absent; do
+  fixture "hook-loses-$state"
+  upstream template.md two
+  case "$state" in
+    present) old_state ;;
+    unterminated) printf '%s' "$OLD_STATE" > "$STATE" ;;
+  esac
+  [ "$state" = absent ] || cp "$STATE" "$T/state-before"
+  spawn "hook-loses-$state" "$UPDATER_FETCH" "" "$UPDATER"
+  check "hook loses, state $state: manual run holds the lock" 'await 1 && [ -n "$(lock_id)" ]'
+  HELD="$(lock_id)"
+  hook
+  check "hook loses, state $state: exit 0, silent, logged" '[ "$CODE" -eq 0 ] && [ -z "$OUT" ] && logged "another update holds the lock"'
+  check "hook loses, state $state: nothing moved, lock left alone" 'unchanged && [ -n "$HELD" ] && [ "$(lock_id)" = "$HELD" ]'
+  if [ "$state" = absent ]; then check "hook loses, state absent: still absent" '[ "$(state_keys)" = absent ]'
+  else check "hook loses, state $state: same bytes" 'cmp -s "$STATE" "$T/state-before"'; fi
+  open_gate 1
+  finish
+  won "hook loses, state $state, manual run"
+done
+
+# The manual run stamps the state file after the hook's provisional stamp.
+fixture hook-loses-late
+upstream template.md two
+old_state
+spawn hook-late "merge-base --is-ancestor" "" "$HOOK"; HOOK_RUN="$GATE $BG"
+check "hook loses late: hook has stamped provisionally" 'await 1 && retrying'
+spawn manual-late "$MUTATION" "" "$UPDATER"; MANUAL_RUN="$GATE $BG"
+check "hook loses late: manual run has stamped" 'await 1 && stamped'
+cp "$STATE" "$T/state-before"
+use_run $HOOK_RUN; open_gate 1; finish
+check "hook loses late: exit 0, silent, logged" '[ "$BG_CODE" -eq 0 ] && [ ! -s "$GATE/out" ] && logged "another update holds the lock"'
+check "hook loses late: the manual stamp survives" 'cmp -s "$STATE" "$T/state-before"'
+use_run $MANUAL_RUN; open_gate 1; finish
+won "hook loses late, manual run"
+
+fixture hook-wins
+upstream template.md two
+old_state
+spawn hook-wins "$MUTATION" "" "$HOOK"
+check "hook wins: its updater reaches branch movement" 'await 1'
+HELD="$(lock_id)"
+run
+contended "hook wins, manual run"
+open_gate 1
+finish
+won "hook wins, hook"
+check "hook wins: daily stamp" 'stamped'
+
+# The lock file that older hooks used means nothing now.
+fixture old-lock-file
+upstream template.md two
+old_state
+printf 'pid=%s\nepoch=%s\n' "$$" "$(date +%s)" > "$V/.git/.update-template.lock"
+hook
+check "old lock file left behind: hook still updates" '[ "$CODE" -eq 0 ] && notified "Template updated automatically." && [ "$(now main)" = "$TIP" ] && stamped'
 
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s), $passes passed)"; exit 1
