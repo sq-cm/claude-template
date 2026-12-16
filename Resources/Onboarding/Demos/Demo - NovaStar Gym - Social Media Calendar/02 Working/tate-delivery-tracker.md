@@ -16,7 +16,8 @@
 | Week 2 — Copy + image prompts | the Orchestrator (`social-publishing` + `brand-visuals` skills) | 🔄 In progress | Complete copy first, then `brand-visuals` prompts | 2026-01-10 |
 | Week 3 — Copy + image prompts | the Orchestrator (`social-publishing` + `brand-visuals` skills) | ⏳ Not started | After Week 2 complete | 2026-01-12 |
 | Week 4 — Copy + image prompts | the Orchestrator (`social-publishing` + `brand-visuals` skills) | ⏳ Not started | After Week 3 complete | 2026-01-13 |
-| Move to Deliverables | the Orchestrator (`social-publishing` skill) | ⏳ Not started | When all 4 weeks done | 2026-01-14 |
+| Final QA | the QA Compliance Reviewer (dispatched by the Orchestrator) | ⏳ Not started | Review the finished calendar when all 4 weeks done | — |
+| Move to Deliverables | the Orchestrator (`social-publishing` skill) | ⏳ Not started | After the QA PASS is recorded here | 2026-01-14 |
 
 ---
 
@@ -28,7 +29,7 @@ Confirmed before pipeline entry:
 - **Deliverable format:** Complete 4-week calendar saved to `03 Deliverables/Social Media Calendar — NovaStar Gym.md`
 - **Deadline:** 2026-01-14
 - **Dependencies:** Client brief (`01 Briefs/`), Sage's strategy notes (`02 Working/content-strategy-notes.md`), Week 1 as format template
-- **QA requirement:** No compliance review flagged for this deliverable type — the Orchestrator to confirm if required
+- **QA requirement:** Final QA by the QA Compliance Reviewer, dispatched by the Orchestrator. The calendar moves to `03 Deliverables/` only after a recorded PASS
 
 ---
 

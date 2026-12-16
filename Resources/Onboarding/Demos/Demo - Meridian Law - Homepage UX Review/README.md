@@ -18,7 +18,11 @@ A partially complete UX audit for a law firm homepage. Cross-functional: the UX/
 1. Open `02 Working/ux-audit-draft.md`
 2. Complete sections 4–7: **Trust Signals**, **Mobile Experience**, **Page Speed Perception**, **Conversion Flow**
 3. Open `02 Working/quinn-wcag-checklist.md` — evaluate each item (Pass / Fail / N/A + notes)
-4. Compile both documents into a single final report: `03 Deliverables/UX Review Report — Meridian Law.md`
+4. Follow the **Compile Instructions** at the end of `02 Working/ux-audit-draft.md` to assemble the full report there
+5. Ask the Orchestrator for final QA. Once any Checkpoint B that applies is done, the Orchestrator dispatches the QA Compliance Reviewer to review the full report.
+6. If the reviewer returns FLAGGED, revise the report and resubmit it. If it returns BLOCKED, resolve the blockers and resubmit.
+7. When the reviewer returns PASS, the Project Manager records it. The verdict is not written into the report itself.
+8. Move the reviewed report, unchanged, to `03 Deliverables/UX Review Report — Meridian Law.md`
 
 ## How to start
 Tell the Orchestrator: *"I want to continue the Meridian Law UX review."*
