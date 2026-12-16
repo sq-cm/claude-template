@@ -75,11 +75,15 @@ The template flows one direction: maintainer → upstream → your clone. Your c
 
 ## Step 1 — Copy environment file
 
-The installers and the onboarding hook already create `.env` from `.env.example` when it is missing — if you were auto-onboarded, it exists and this step is a no-op. The copy below is guarded so re-running it never overwrites a populated `.env`:
+The installers and the onboarding hook already create `.env` from `.env.example` when it is missing — if you were auto-onboarded, it exists and this step is a no-op. If you need it, type the command below in your own terminal at the vault root; it is for a person to run, not for the agent. It is guarded so re-running it never overwrites a populated `.env` or writes through a broken link, and on macOS and Linux it creates the file readable by your account only (mode 0600); on Windows (Git Bash) the mode has no effect:
 
 ```bash
-[ -f .env ] || cp .env.example .env
+if [ ! -e .env ] && [ ! -L .env ]; then
+  (umask 077 && cp .env.example .env)
+fi
 ```
+
+If you already have a `.env` on macOS or Linux, check its permissions (`ls -l .env`), tighten them with `chmod 600 .env` where that suits your setup, and rotate any credential you know was exposed.
 
 Open `.env` and populate credentials for any services you'll use:
 - `ANTHROPIC_API_KEY` — **not** required for the vault's own AI team operations, which run through Claude Code's own authentication (a Max, Team or Pro plan, or the key you signed in with — see `README.md` § Requirements). Nothing in this repo reads this variable directly; populate it only if you add something outside Claude Code that calls the Anthropic API on its own.

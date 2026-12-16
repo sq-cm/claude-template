@@ -390,7 +390,7 @@ TIER1_ENV="no .env.example found"
 if [ -f "$DIR/.env" ]; then
   TIER1_ENV="exists"
 elif [ -f "$DIR/.env.example" ]; then
-  if cp "$DIR/.env.example" "$DIR/.env" 2>/dev/null; then
+  if [ ! -e "$DIR/.env" ] && [ ! -L "$DIR/.env" ] && (umask 077 && cp "$DIR/.env.example" "$DIR/.env") 2>/dev/null; then
     TIER1_ENV="created from .env.example"
   else
     TIER1_ENV="FAILED to copy"

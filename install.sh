@@ -42,7 +42,9 @@ find .claude/skills -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
 
 if [ -f .env ]; then
   echo "  .env already exists, skipping"
-elif [ -s .env.example ] && cp .env.example .env; then
+elif [ -e .env ] || [ -L .env ]; then
+  echo "⚠ .env not created — .env exists but is not a regular file (broken link or folder?). Fix or remove it, then re-run install.sh"
+elif [ ! -e .env ] && [ ! -L .env ] && [ -s .env.example ] && (umask 077 && cp .env.example .env); then
   echo "✓ .env created — open it and add your credentials"
 else
   echo "⚠ .env not created — .env.example is missing, empty or unreadable (partial pull?). Pull again, then re-run install.sh"

@@ -291,6 +291,226 @@ for EOL in LF CRLF; do
   in_text "$n: Check 25 fails" "$OUT" "$C25_FAIL (got '')"
 done
 
+# (e) Plan 265: every creation path makes the credential file owner-only (0600).
+# Three paths: a copy of install.sh, the first-run hook, and SETUP.md Step 1's
+# manual example (read from the document at run time, never retyped here). Each
+# runs in its own scratch vault under $T with synthetic 0644 samples, an
+# isolated HOME and Git config, and a stub git first on PATH. No real
+# credential file is read or written, nothing is installed, no network.
+CRED=${SAMPLE%".example"}   # the credential file's name, built from SAMPLE
+INSTALLER="install.sh"
+SETUP_DOC="Resources/Onboarding/SETUP.md"
+H265="$T/p265-home"
+GSTUB="$T/p265-gitstub"
+mkdir -p "$H265" "$GSTUB"
+cat > "$GSTUB/git" <<'STUB'
+#!/usr/bin/env bash
+# Answers the installer's git calls; touches no repository or config.
+case "$*" in
+  "config --get core.hooksPath") echo .githooks ;;
+  "remote get-url origin") exit 2 ;;
+esac
+exit 0
+STUB
+chmod +x "$GSTUB/git"
+
+# First field of ls -ld, without a trailing @ or + (extended attributes, ACLs).
+mode_of() { ls -ld "$1" 2>/dev/null | awk '{ print substr($1, 1, 10) }'; }
+
+# Mode probe: Git Bash on Windows ignores chmod, so the mode checks cannot run.
+MODES265=no
+: > "$T/p265-mode-probe"
+chmod 600 "$T/p265-mode-probe" 2>/dev/null
+[ "$(mode_of "$T/p265-mode-probe")" = "-rw-------" ] && MODES265=yes
+[ "$MODES265" = yes ] || echo "SKIP (not run): plan 265 mode checks ($T does not honour chmod, for example Git Bash on Windows)"
+
+[ -f "$INSTALLER" ] || bad "plan 265 installer" "want $INSTALLER at the repo root; not found"
+
+# SETUP.md Step 1: the first fenced bash block under the "## Step 1" heading.
+SNIP265="$T/p265-setup-step1.sh"
+SNIP_OK=no
+if [ -f "$SETUP_DOC" ] && awk '
+    /^## Step 1 / { step = 1; next }
+    step && /^## / { exit }
+    step && !block && /^```bash[[:space:]]*$/ { block = 1; next }
+    block && /^```/ { found = 1; exit }
+    block { print }
+    END { exit !found }
+  ' "$SETUP_DOC" > "$SNIP265" && [ -s "$SNIP265" ]; then
+  SNIP_OK=yes
+  ok "plan 265 SETUP.md: Step 1 manual example found"
+else
+  bad "plan 265 SETUP.md" "want a closed, non-empty fenced bash block under '## Step 1' in $SETUP_DOC holding the manual copy example; none found, so that path was not checked"
+fi
+
+# vault265 NAME: a scratch vault with synthetic 0644 samples.
+vault265() {
+  newcase "p265-$1"
+  mkdir -p "$D/.githooks" "$D/.git" "$D/Resources/Onboarding"
+  enable "claude-mem@right-mkt"
+  printf 'FAKE_API_KEY=synthetic-not-a-secret\n' > "$D/$SAMPLE"
+  printf '# Synthetic local memory seed\n' > "$D/Vault/Memory/context.example.md"
+  printf '# Synthetic notes seed\n' > "$D/Resources/Onboarding/Notes.example.md"
+  chmod 644 "$D/$SAMPLE" "$D/Vault/Memory/context.example.md" "$D/Resources/Onboarding/Notes.example.md"
+}
+
+# run265 WAY NAME: runs one creation path against $D. Sets OUT, CTX and CODE.
+run265() {
+  OUT=""; CTX=""; CODE=0
+  case "$1" in
+    install)
+      cp "$INSTALLER" "$D/install.sh"
+      OUT=$(cd "$D" && PATH="$GSTUB:$PATH" HOME="$H265" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL="$H265/gitconfig" bash ./install.sh 2>&1 </dev/null); CODE=$?
+      [ "$CODE" -eq 0 ] || bad "$2" "want the installer to finish (exit 0) and report through its own lines; it exited $CODE"
+      ;;
+    hook)
+      OUT=$(PATH="$GSTUB:$PATH" HOME="$H265" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL="$H265/gitconfig" CLAUDE_PROJECT_DIR="$D" CLAUDE_CONFIG_DIR="$C" CLAUDE_CODE_PLUGIN_CACHE_DIR="" bash "$HOOK" 2>/dev/null </dev/null); CODE=$?
+      CTX=$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null)
+      [ "$CODE" -eq 0 ] || bad "$2" "hook exited $CODE (must always exit 0)"
+      [ -n "$CTX" ] || bad "$2" "no additionalContext in the hook's output"
+      ;;
+    setup)
+      OUT=$(cd "$D" && PATH="$GSTUB:$PATH" HOME="$H265" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL="$H265/gitconfig" bash "$SNIP265" 2>&1 </dev/null); CODE=$?
+      ;;
+  esac
+}
+
+# no_report265 WAY NAME WHY: the run must not claim it created the credential
+# file. The installer's success line is "✓ <file> created"; the hook's Tier 1
+# line is "env=created from <sample>". The manual example prints nothing, so
+# its only report is its exit status.
+no_report265() {
+  case "$1" in
+    install)
+      case "$OUT" in
+        *"$CRED created"*) bad "$2" "want no '$CRED created' line when $3; the installer reported success" ;;
+        *) ok "$2: no creation reported" ;;
+      esac ;;
+    hook)
+      case "$CTX" in
+        *"env=created"*) bad "$2" "want the Tier 1 line not to say env=created when $3; the hook reported success" ;;
+        *) ok "$2: no creation reported" ;;
+      esac ;;
+    setup)
+      [ "$CODE" -ne 0 ] && ok "$2: non-zero exit" \
+        || bad "$2" "want a non-zero exit when $3, so the failure is not mistaken for success; got exit 0" ;;
+  esac
+}
+
+# New file, under umask 022 and 000. The umask is set here in the parent shell
+# and restored after; every assertion runs in the parent shell.
+SAVED_UMASK=$(umask)
+for MASK in 022 000; do
+  umask "$MASK"
+  for WAY in install hook setup; do
+    [ "$WAY" = setup ] && [ "$SNIP_OK" != yes ] && continue
+    n="plan 265 $WAY, umask $MASK, new file"
+    vault265 "$WAY-new-$MASK"
+    run265 "$WAY" "$n"
+    if [ -f "$D/$CRED" ] && [ ! -L "$D/$CRED" ]; then
+      ok "$n: credential file created"
+      cmp -s "$D/$SAMPLE" "$D/$CRED" && ok "$n: copy of the sample" \
+        || bad "$n" "want the new credential file to be a byte-for-byte copy of the sample; it differs"
+      if [ "$MODES265" = yes ]; then
+        got=$(mode_of "$D/$CRED")
+        [ "$got" = "-rw-------" ] && ok "$n: credential file is 0600" \
+          || bad "$n" "want the new credential file created owner-only, -rw------- (0600), whatever the caller's umask (here $MASK); got $got"
+      fi
+    else
+      bad "$n" "want the credential file created as a regular file from the sample; it was not"
+    fi
+    seed=""; seedsrc=""
+    case "$WAY" in
+      install)
+        in_text "$n: reports creation" "$OUT" "$CRED created"
+        seed=Vault/Memory/context.md; seedsrc=Vault/Memory/context.example.md ;;
+      hook)
+        in_text "$n: reports creation" "$CTX" "env=created from $SAMPLE"
+        seed=Workspace/Inbox/Notes.md; seedsrc=Resources/Onboarding/Notes.example.md ;;
+      setup)
+        is "$n: exit status" 0 "$CODE" ;;
+    esac
+    # Another seed from the same run keeps the caller's permissions: the
+    # owner-only mask applies to the credential file only.
+    if [ -n "$seed" ] && [ "$MODES265" = yes ]; then
+      rm -f "$T/p265-ref"; cp "$D/$seedsrc" "$T/p265-ref"
+      want=$(mode_of "$T/p265-ref"); got=$(mode_of "$D/$seed")
+      [ -n "$got" ] && [ "$got" = "$want" ] && ok "$n: $seed keeps the caller's permissions" \
+        || bad "$n" "want $seed created with the caller's umask $MASK ($want, as a plain cp gives), so only the credential file is made owner-only; got ${got:-no file}"
+    fi
+  done
+done
+
+umask 022
+for WAY in install hook setup; do
+  [ "$WAY" = setup ] && [ "$SNIP_OK" != yes ] && continue
+
+  # Existing file: bytes and mode stay as they were. No silent chmod.
+  n="plan 265 $WAY, existing file"
+  vault265 "$WAY-existing"
+  printf 'SENTINEL=keep-these-bytes\n' > "$D/$CRED"
+  printf 'SENTINEL=keep-these-bytes\n' > "$T/p265-sentinel"
+  chmod 644 "$D/$CRED"
+  run265 "$WAY" "$n"
+  cmp -s "$T/p265-sentinel" "$D/$CRED" && ok "$n: bytes unchanged" \
+    || bad "$n" "want an existing credential file left byte-for-byte as it was; it changed"
+  if [ "$MODES265" = yes ]; then
+    got=$(mode_of "$D/$CRED")
+    [ "$got" = "-rw-r--r--" ] && ok "$n: mode unchanged" \
+      || bad "$n" "want an existing credential file's mode left as it was (-rw-r--r--), no silent chmod; got $got"
+  fi
+  [ "$WAY" = setup ] || no_report265 "$WAY" "$n" "the credential file already exists"
+
+  # Dangling destination link: the copy must not follow it and create the
+  # target. The manual example prints nothing, so only the target is judged.
+  n="plan 265 $WAY, dangling link"
+  vault265 "$WAY-dangling"
+  TGT="$T/p265-$WAY-dangling/outside/target"
+  mkdir -p "$T/p265-$WAY-dangling/outside"
+  ln -s "$TGT" "$D/$CRED" 2>/dev/null
+  if [ -L "$D/$CRED" ] && [ ! -e "$TGT" ]; then
+    run265 "$WAY" "$n"
+    if [ -e "$TGT" ] || [ -L "$TGT" ]; then
+      bad "$n" "want a dangling credential-file link left alone; the copy followed it and created the link's target"
+    else
+      ok "$n: link target not created"
+    fi
+    [ "$WAY" = setup ] || no_report265 "$WAY" "$n" "the credential file's path is a dangling link"
+    if [ "$WAY" = install ]; then
+      case "$OUT" in
+        *"not a regular file"*) ok "$n: says the path is not a regular file" ;;
+        *) bad "$n" "want the installer to say the credential file's path exists but is not a regular file when it is a dangling link; it did not (the missing-sample warning is the wrong message here)" ;;
+      esac
+    fi
+  else
+    echo "SKIP (not run): $n (symbolic links not supported in $T)"
+  fi
+
+  # Missing sample: no credential file, no success report.
+  n="plan 265 $WAY, missing sample"
+  vault265 "$WAY-missing"
+  rm -f "$D/$SAMPLE"
+  run265 "$WAY" "$n"
+  if [ -e "$D/$CRED" ] || [ -L "$D/$CRED" ]; then
+    bad "$n" "want no credential file when the sample is missing; one was created"
+  else
+    ok "$n: no credential file"
+  fi
+  no_report265 "$WAY" "$n" "the sample is missing"
+
+  # Failed copy (unreadable sample): no success report.
+  n="plan 265 $WAY, failed copy"
+  vault265 "$WAY-unreadable"
+  chmod 000 "$D/$SAMPLE"
+  if [ "$MODES265" = yes ] && [ ! -r "$D/$SAMPLE" ]; then
+    run265 "$WAY" "$n"
+    no_report265 "$WAY" "$n" "the copy fails"
+  else
+    echo "SKIP (not run): $n (an unreadable sample is still readable here)"
+  fi
+done
+umask "$SAVED_UMASK"
+
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s))"; exit 1
 fi
