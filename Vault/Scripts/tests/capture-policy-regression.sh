@@ -20,6 +20,11 @@
 # every agent-run teammate-clone check in tracked files. A model only; the host
 # probe in Vault/Plans/268-narrow-git-read-grants.md is the host evidence.
 #
+# Plan 269 section: runs the real hook in a fixture tree under $T/r269 with aged
+# capture files to pin how cleanup really works (whole files, by modification
+# time, only when a new session's file is written), then checks that the root
+# README's "Be aware" bullet and Vault/README.md's Logs/ row say so.
+#
 # Exit 0 = every check passed, 1 = a check failed, 2 = a prerequisite is
 # missing (not run, never a pass). Bash 3.2 safe.
 
@@ -42,10 +47,26 @@ if ! grep -qF 'DIR="${CLAUDE_PROJECT_DIR:-.}"' "$HOOK" || ! grep -qF 'CAP_ROOT="
   echo "The hook no longer takes its capture root from CLAUDE_PROJECT_DIR; refusing to run it outside an isolated directory."
   exit 2
 fi
+# Plan 269 seeds aged files and relies on this exact cleanup line to prune them.
+if ! grep -qF 'find "$CAP_ROOT"' "$HOOK"; then
+  echo "The hook no longer prunes with find \"\$CAP_ROOT\"; plan 269's cleanup checks would not test what it does."
+  exit 2
+fi
 
 T=$(mktemp -d "${TMPDIR:-/tmp}/capture-policy-regression.XXXXXX") || exit 2
 T="$(cd "$T" && pwd -P)"
 trap 'rm -rf "$T"' EXIT
+
+# Plan 269 ages files with touch -t. Date arithmetic is -v on BSD and -d on GNU.
+# p269_ago DAYS FORMAT prints the UTC date DAYS days ago in FORMAT.
+p269_ago() {
+  TZ=UTC date -v-"$1"d +"$2" 2>/dev/null || TZ=UTC date -d "$1 days ago" +"$2" 2>/dev/null
+}
+p269_x=$(p269_ago 92 %Y%m%d%H%M)
+case "$p269_x" in
+  [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) ;;
+  *) echo "Neither date -v-92d nor date -d '92 days ago' works (plan 269 cannot age its fixture files)."; exit 2 ;;
+esac
 
 sed -n '/^redact() {/,/^}/p' "$HOOK" > "$T/fn.sh"
 [ -s "$T/fn.sh" ] || { echo "No redact() function found in $HOOK."; exit 2; }
@@ -735,6 +756,209 @@ fi
 p268_expect_bad "$P268/rule.out" "discovery: .claude/settings.json:2 (permission rule)" "discovery reports a different rule string that mentions the lookup"
 p268_discover "$P268/doc" "$P268/doc.list" "$P268/neg-a" > "$P268/doc-a.out"
 p268_expect_bad "$P268/doc-a.out" "discovery: .claude/commands/teammate.md:2 (bare) runs '$P268_CHECK' (model: ask)" "(a) discovery reports the correct check once a wildcard get-url ask rule exists"
+
+# ===========================================================================
+# Plan 269: document what capture cleanup really does.
+#
+# Behaviour: the real hook runs against a fixture tree under $T/r269 (never $T
+# itself, where plan 264's legs prune), with CLAUDE_PROJECT_DIR, TMPDIR and the
+# working directory all inside it. Seeds are aged 89 and 92 days, clear of the
+# 90-91 day boundary where BSD find rounds up and GNU find truncates.
+#
+# Documents: the root README bullet and the Vault/README.md Logs/ row, found by
+# the anchor text their line starts with, never by line number. Self-checks run
+# on synthetic copies under $T/r269 only.
+# ===========================================================================
+
+R269="$T/r269"
+P269_CAPS="$R269/proj/Vault/Logs/Sessions/Captures"
+mkdir -p "$R269/tmp" "$P269_CAPS" || { echo "Could not create the plan 269 fixture tree."; exit 2; }
+
+# p269_seed DAYS SESSION: writes a one-turn-old capture file aged DAYS days.
+p269_seed() {
+  ps_dir="$P269_CAPS/$(p269_ago "$1" %Y)"
+  ps_f="$ps_dir/$(p269_ago "$1" %Y-%m-%d)-$2.md"
+  mkdir -p "$ps_dir" && printf '# Session %s — captured turns\n\n' "$2" > "$ps_f" \
+    && TZ=UTC touch -t "$(p269_ago "$1" %Y%m%d%H%M)" "$ps_f" \
+    || { echo "Could not seed the plan 269 capture file for $2."; exit 2; }
+  printf '%s' "$ps_f"
+}
+
+# p269_run SESSION: runs the hook for one synthetic Stop turn of SESSION,
+# isolated to the fixture tree.
+p269_run() {
+  pr_tr="$R269/transcript-$1.jsonl"
+  jq -n -c '{type:"user",uuid:"u-1",message:{role:"user",content:"Synthetic plan 269 prompt."}}' > "$pr_tr" \
+    && jq -n -c '{type:"assistant",uuid:"a-1",message:{role:"assistant",content:[{type:"text",text:"Synthetic plan 269 reply."}]}}' >> "$pr_tr" \
+    && jq -n -c --arg s "$1" --arg p "$pr_tr" '{session_id:$s,transcript_path:$p,turn_number:3,hook_event_name:"Stop"}' > "$R269/in-$1.json" \
+    || { echo "jq could not build the plan 269 hook input."; exit 2; }
+  (
+    cd "$R269/proj" || exit 1
+    export CLAUDE_PROJECT_DIR="$R269/proj"
+    export TMPDIR="$R269/tmp"
+    bash "$HOOK" < "$R269/in-$1.json"
+  ) >/dev/null 2>&1
+}
+
+P269_OLD=$(p269_seed 92 "r269-unrelated-old")
+P269_KEEP=$(p269_seed 89 "r269-unrelated-recent")
+P269_RES=$(p269_seed 92 "r269-resumed")
+# p269_seed runs in a subshell, so its exit 2 only ends that; check the files here.
+for p269_f in "$P269_OLD" "$P269_KEEP" "$P269_RES"; do
+  [ -f "$p269_f" ] || { echo "Could not seed the plan 269 capture files."; exit 2; }
+done
+P269_DAY="$R269/one-day-ago"
+: > "$P269_DAY" && TZ=UTC touch -t "$(p269_ago 1 %Y%m%d%H%M)" "$P269_DAY" || { echo "Could not create the plan 269 reference file."; exit 2; }
+
+# The seeds must really sit either side of the cut-off, or the checks below prove nothing.
+p269_x=$(find "$P269_CAPS" -type f -name '*.md' -mtime +90 | wc -l | tr -d ' ')
+if [ "$p269_x" = 2 ] && [ -n "$(find "$P269_OLD" -mtime +90)" ] && [ -n "$(find "$P269_RES" -mtime +90)" ]; then
+  pass "plan 269 fixture: the two 92-day seeds are eligible under find -mtime +90 and the 89-day seed is not"
+else
+  fail "plan 269 fixture: wanted exactly the two 92-day seeds eligible under find -mtime +90; found $p269_x eligible"
+fi
+
+# Resume an existing session: the hook appends to its file and runs no cleanup.
+p269_run "r269-resumed"
+if [ -f "$P269_RES" ] && grep -qF "<!-- capture: turn=3 " "$P269_RES"; then
+  pass "plan 269 resume: the turn is appended to the resumed session's existing file"
+else
+  fail "plan 269 resume: the resumed session's file is missing or lacks the new turn; wanted the turn appended to the existing file"
+fi
+if [ -f "$P269_RES" ] && [ -n "$(find "$P269_RES" -newer "$P269_DAY")" ] && [ -z "$(find "$P269_RES" -mtime +90)" ]; then
+  pass "plan 269 resume: the resumed file's modification time is refreshed (no longer older than 90 days)"
+else
+  fail "plan 269 resume: the resumed file's modification time was not refreshed; wanted it modified within the last day"
+fi
+p269_x=$(find "$P269_CAPS" -type f -name '*.md' | wc -l | tr -d ' ')
+if [ "$p269_x" = 3 ]; then pass "plan 269 resume: no new capture file is written"
+else fail "plan 269 resume: wanted the 3 seeded files and no new one; found $p269_x"; fi
+if [ -f "$P269_OLD" ]; then
+  pass "plan 269 resume: the unrelated 92-day file survives (resuming runs no cleanup)"
+else
+  fail "plan 269 resume: the unrelated 92-day file was deleted; wanted it kept, because a resumed session writes no new file and so runs no cleanup"
+fi
+
+# A brand-new session: its first saved turn writes a new file and runs cleanup.
+p269_run "r269-new"
+p269_new=""
+for p269_f in "$P269_CAPS"/*/*r269-new.md; do
+  [ -f "$p269_f" ] && { p269_new=$p269_f; break; }
+done
+if [ -n "$p269_new" ]; then
+  pass "plan 269 new session: the hook writes a new capture file"
+  if [ ! -e "$P269_OLD" ]; then pass "plan 269 new session: the unrelated 92-day file is deleted"
+  else fail "plan 269 new session: the unrelated 92-day file survived; wanted it deleted when a new session's file is written"; fi
+  if [ -f "$P269_KEEP" ]; then pass "plan 269 new session: the 89-day file survives"
+  else fail "plan 269 new session: the 89-day file was deleted; wanted only files older than 90 days removed"; fi
+  if [ -f "$P269_RES" ]; then pass "plan 269 new session: the refreshed resumed file survives"
+  else fail "plan 269 new session: the refreshed resumed file was deleted; wanted it kept"; fi
+else
+  fail "plan 269 new session: the hook wrote no capture file for the new session; wanted one (cleanup not checked)"
+fi
+
+# p269_doc NAME FILE ANCHOR KIND: prints ok/bad lines for one document part.
+# KIND root also requires the separate transcript notice and no-off-switch text.
+P269_NEED="best-effort|modified more than 90 days ago|resumed session"
+P269_BAN="kept 90 days|90-day limit|when a new session starts"
+P269_KEEP_ROOT="cleanupPeriodDays|365|no off switch"
+p269_doc() {
+  pd_n=$(awk -v a="$3" 'index($0, a) == 1' "$2" 2>/dev/null | wc -l | tr -d ' ')
+  if [ "$pd_n" != 1 ]; then
+    printf 'bad\tdocs: %s: found %s lines starting %s; wanted exactly one\n' "$1" "$pd_n" "$3"
+    return
+  fi
+  printf 'ok\tdocs: %s: found once by its anchor\n' "$1"
+  pd_text=$(awk -v a="$3" 'index($0, a) == 1' "$2")
+  pd_old_ifs=$IFS
+  IFS='|'
+  for pd_p in $P269_NEED; do
+    if printf '%s\n' "$pd_text" | grep -qiF -- "$pd_p"; then printf 'ok\tdocs: %s says %s\n' "$1" "'$pd_p'"
+    else printf 'bad\tdocs: %s lacks %s\n' "$1" "'$pd_p'"; fi
+  done
+  for pd_p in $P269_BAN; do
+    if printf '%s\n' "$pd_text" | grep -qiF -- "$pd_p"; then printf 'bad\tdocs: %s still promises %s\n' "$1" "'$pd_p'"
+    else printf 'ok\tdocs: %s does not promise %s\n' "$1" "'$pd_p'"; fi
+  done
+  if [ "$4" = root ]; then
+    for pd_p in $P269_KEEP_ROOT; do
+      if printf '%s\n' "$pd_text" | grep -qF -- "$pd_p"; then printf 'ok\tdocs: %s keeps %s\n' "$1" "'$pd_p'"
+      else printf 'bad\tdocs: %s lost %s\n' "$1" "'$pd_p'"; fi
+    done
+  fi
+  IFS=$pd_old_ifs
+}
+
+p269_report() {
+  while IFS="$TAB" read -r pr_k pr_m; do
+    case "$pr_k" in
+      ok) pass "plan 269 $pr_m" ;;
+      bad) fail "plan 269 $pr_m" ;;
+    esac
+  done < "$1"
+}
+
+# p269_expect_bad FILE LABEL SELF: passes SELF when FILE reports LABEL as bad.
+p269_expect_bad() {
+  if grep -qF -- "bad$TAB$2" "$1"; then pass "plan 269 self-check: $3"
+  else fail "plan 269 self-check: $3: not reported; wanted a failure starting '$2'"; fi
+}
+
+P269_ROOT_ANCHOR='- Be aware: a Stop hook saves every turn'
+P269_ROW_ANCHOR='| `Logs/`'
+p269_doc "README.md Be aware bullet" README.md "$P269_ROOT_ANCHOR" root > "$R269/real-root.out"
+p269_report "$R269/real-root.out"
+p269_doc "Vault/README.md Logs/ row" Vault/README.md "$P269_ROW_ANCHOR" row > "$R269/real-row.out"
+p269_report "$R269/real-row.out"
+
+# Self-checks. Synthetic good text, written here, never Sam's wording.
+P269_B1="$P269_ROOT_ANCHOR as plain text. Cleanup is best-effort: when a new session's first turn is saved, the hook deletes whole capture files modified more than 90 days ago."
+P269_B2=" Each turn in a resumed session refreshes its file, so old turns can stay longer."
+P269_B3=" The hook has no off switch. This vault sets \`cleanupPeriodDays\` to 365."
+P269_W1="$P269_ROW_ANCHOR        | Logs. \`Sessions/Captures/\` holds captures (git-ignored; best-effort cleanup removes files modified more than 90 days ago"
+P269_W2=", and a resumed session keeps its file fresh"
+P269_W3="). |"
+# p269_copy FILE LINE...: writes a small document with filler around the lines.
+p269_copy() {
+  pc_f=$1; shift
+  { printf '# Synthetic copy\n\n- Another bullet.\n'; printf '%s\n' "$@"; printf -- '- A closing bullet.\n'; } > "$pc_f"
+}
+# p269_inject SRC ANCHOR SUFFIX DEST: appends SUFFIX to the anchor line.
+p269_inject() {
+  awk -v a="$2" -v s="$3" 'index($0, a) == 1 { $0 = $0 s } { print }' "$1" > "$4"
+}
+p269_copy "$R269/good-root.md" "$P269_B1$P269_B2$P269_B3"
+p269_copy "$R269/good-row.md" "$P269_W1$P269_W2$P269_W3"
+p269_copy "$R269/nores-root.md" "$P269_B1$P269_B3"
+p269_copy "$R269/nores-row.md" "$P269_W1$P269_W3"
+p269_copy "$R269/dup-root.md" "$P269_B1$P269_B2$P269_B3" "$P269_B1$P269_B2$P269_B3"
+p269_copy "$R269/none-row.md" "| \`Other/\` | $P269_W2 |"
+
+p269_doc "good bullet copy" "$R269/good-root.md" "$P269_ROOT_ANCHOR" root > "$R269/good-root.out"
+p269_doc "good row copy" "$R269/good-row.md" "$P269_ROW_ANCHOR" row > "$R269/good-row.out"
+for p269_c in root row; do
+  p269_x=$(grep "^bad$TAB" "$R269/good-$p269_c.out" | cut -f2 | head -3 | tr '\n' '|')
+  if [ -z "$p269_x" ] && grep -q "^ok$TAB" "$R269/good-$p269_c.out"; then pass "plan 269 self-check: a synthetic good $p269_c copy passes every document check"
+  else fail "plan 269 self-check: a synthetic good $p269_c copy passes every document check: ${p269_x%|}"; fi
+done
+
+for p269_c in root row; do
+  if [ "$p269_c" = root ]; then p269_a=$P269_ROOT_ANCHOR; p269_n="bullet"; else p269_a=$P269_ROW_ANCHOR; p269_n="row"; fi
+  p269_inject "$R269/good-$p269_c.md" "$p269_a" " (kept 90 days)" "$R269/kept-$p269_c.md"
+  p269_inject "$R269/good-$p269_c.md" "$p269_a" " Transcripts are outside the 90-day limit above." "$R269/limit-$p269_c.md"
+  p269_inject "$R269/good-$p269_c.md" "$p269_a" " Captures are deleted automatically when a new session starts." "$R269/start-$p269_c.md"
+  for p269_m in kept limit start nores; do
+    p269_doc "$p269_m $p269_n copy" "$R269/$p269_m-$p269_c.md" "$p269_a" "$p269_c" > "$R269/$p269_m-$p269_c.out"
+  done
+  p269_expect_bad "$R269/kept-$p269_c.out" "docs: kept $p269_n copy still promises 'kept 90 days'" "a $p269_n copy with '(kept 90 days)' put back is reported"
+  p269_expect_bad "$R269/limit-$p269_c.out" "docs: limit $p269_n copy still promises '90-day limit'" "a $p269_n copy with 'the 90-day limit' put back is reported"
+  p269_expect_bad "$R269/start-$p269_c.out" "docs: start $p269_n copy still promises 'when a new session starts'" "a $p269_n copy with 'when a new session starts' put back is reported"
+  p269_expect_bad "$R269/nores-$p269_c.out" "docs: nores $p269_n copy lacks 'resumed session'" "a $p269_n copy without 'resumed session' is reported"
+done
+p269_doc "duplicate bullet copy" "$R269/dup-root.md" "$P269_ROOT_ANCHOR" root > "$R269/dup-root.out"
+p269_expect_bad "$R269/dup-root.out" "docs: duplicate bullet copy: found 2 lines starting" "a copy with the bullet twice is reported"
+p269_doc "missing row copy" "$R269/none-row.md" "$P269_ROW_ANCHOR" row > "$R269/none-row.out"
+p269_expect_bad "$R269/none-row.out" "docs: missing row copy: found 0 lines starting" "a copy without the Logs/ row is reported"
 
 if [ "$FAILS" -eq 0 ]; then
   echo "RESULT: PASS ($PASSES checks, sed legs: $LEGS)"
