@@ -8,6 +8,8 @@
 #   4 rebase/merge already in progress
 #   9 already up to date
 #  10 not on local/main (unattended mode only)
+#  11 another update holds the lock (nothing changed)
+# INT, TERM and HUP release the lock and exit 130, 143 and 129.
 
 set -u
 
@@ -54,18 +56,111 @@ stamp_state() {
   } > "$STATE_FILE" 2>/dev/null || true
 }
 
+# One update at a time, manual or automatic. The lock is a Git ref pointing at a
+# blob of token, pid and epoch. Linked worktrees share it, and every change names
+# the value it replaces, so git refuses a takeover or a release that would remove
+# another run's lock.
+LOCK_REF="refs/vault/update-lock"
+LOCK_ID=""
+
+read_lock() {
+  LOCK_SEEN="$(git rev-parse -q --verify "$LOCK_REF" 2>/dev/null)" || LOCK_SEEN=""
+}
+
+# lock_held: the lock in LOCK_SEEN may not be taken over. An unreadable one may
+# be. A readable one is held for an hour, then for as long as its owner runs.
+lock_held() {
+  local blob epoch
+  [ -n "$LOCK_SEEN" ] || return 1
+  blob="$(git cat-file blob "$LOCK_SEEN" 2>/dev/null)" || return 1
+  LOCK_PID="$(printf '%s\n' "$blob" | sed -n 's/^pid=//p')"
+  epoch="$(printf '%s\n' "$blob" | sed -n 's/^epoch=//p')"
+  case "$LOCK_PID" in ''|*[!0-9]*) return 1 ;; esac
+  case "$epoch" in ''|*[!0-9]*) return 1 ;; esac
+  # 10# because $(( )) reads a leading zero as octal.
+  [ "$(($(date +%s 2>/dev/null || echo 0) - 10#$epoch))" -ge 3600 ] || return 0
+  # Git Bash PIDs are not Windows PIDs, so only the age counts there.
+  if command -v cygpath >/dev/null 2>&1; then return 1; fi
+  # Match the command too: after a reboot the PID can belong to anything.
+  # -ww stops ps cutting a long path short.
+  case "$(ps -ww -p "$LOCK_PID" -o args= 2>/dev/null)" in *update.sh*) return 0 ;; esac
+  return 1
+}
+
+take_lock() {
+  local try git_error=""
+  for try in 1 2 last-look; do
+    read_lock
+    if [ -n "$LOCK_ID" ] && [ "$LOCK_SEEN" = "$LOCK_ID" ]; then return 0; fi
+    if lock_held; then
+      LOCK_ID=""
+      fail 11 "Another template update is already running in this vault (process $LOCK_PID), so this run changed nothing." \
+        "Run /update again in a few minutes." \
+        "If it still says this after an hour and no update is running, you can clear the lock yourself in a terminal: git update-ref -d $LOCK_REF $LOCK_SEEN"
+    fi
+    [ "$try" != last-look ] || break
+    if [ -z "$LOCK_ID" ]; then
+      LOCK_ID="$(printf 'token=%s\npid=%s\nepoch=%s\n' "$$-$RANDOM$RANDOM" "$$" "$(date +%s 2>/dev/null || echo 0)" | git hash-object -w --stdin 2>/dev/null)" || LOCK_ID=""
+      [ -n "$LOCK_ID" ] || { git_error="git hash-object could not write to the repository"; continue; }
+    fi
+    # An empty LOCK_SEEN means the ref must not exist yet.
+    git_error="$(git update-ref "$LOCK_REF" "$LOCK_ID" "$LOCK_SEEN" 2>&1)" && return 0
+  done
+  LOCK_ID=""
+  fail 1 "Unexpected failure: could not take the update lock, so this run changed nothing. No other update was found running." \
+    "Git's error: $git_error" \
+    "Re-run /update. If it fails again and no other git process is running, delete the files whose names start with 'update-lock' in $COMMON_DIR/refs/vault, then re-run /update."
+}
+
+release_lock() {
+  trap '' INT TERM HUP
+  [ -n "$LOCK_ID" ] || return 0
+  git update-ref -d "$LOCK_REF" "$LOCK_ID" 2>/dev/null && return 0
+  read_lock
+  [ "$LOCK_SEEN" = "$LOCK_ID" ] || return 0
+  if git update-ref -d "$LOCK_REF" "$LOCK_ID" 2>/dev/null; then
+    echo "The update lock was released on the second try. Nothing to do."
+  else
+    echo "This run has finished, but its update lock could not be released, so /update will report another update running for up to an hour."
+    echo "To clear it now, run: git update-ref -d $LOCK_REF $LOCK_ID"
+  fi
+}
+
 TOPLEVEL="$(git rev-parse --show-toplevel 2>/dev/null)"
 if [ -z "$TOPLEVEL" ]; then
   fail 2 "Not a git repository — /update cannot run."
 fi
 cd "$TOPLEVEL" || fail 1 "Could not cd to repo root: $TOPLEVEL"
-# Drive for desktop drops the git hooks' exec bit; restore it on every run (plan 154).
-chmod +x .githooks/pre-commit .githooks/pre-push 2>/dev/null || true
 
 GITDIR="$(git rev-parse --git-dir 2>/dev/null)"
 if [ -z "$GITDIR" ]; then
   fail 1 "Could not resolve .git directory."
 fi
+COMMON_DIR="$(git rev-parse --git-common-dir 2>/dev/null)" || COMMON_DIR="$GITDIR"
+
+# Nothing above this line writes, and nothing below it runs without the lock.
+trap release_lock EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+take_lock
+# Drive leaves "update-lock 2" copies beside the lock, and git fetch aborts on
+# them. A ref name cannot contain a space, so these are never a real lock.
+rm -f "$COMMON_DIR/refs/vault/update-lock"*" "* 2>/dev/null || true
+# It can also copy the whole folder, as "vault 2". Remove such a copy only if
+# it is a real folder holding nothing but update-lock files. find prints
+# whatever else is there, or its own error, and either one keeps the folder.
+for copy in "$COMMON_DIR/refs/vault "[0-9]*; do
+  case "${copy##*/vault }" in *[!0-9]*) continue ;; esac
+  [ -d "$copy" ] && [ ! -L "$copy" ] || continue
+  [ -z "$(find "$copy" -mindepth 1 \( ! -type f -o ! -name update-lock ! -name 'update-lock [0-9]*' -o -name 'update-lock *[!0-9]*' \) 2>&1)" ] || continue
+  rm -f "$copy/update-lock" "$copy/update-lock "[0-9]* 2>/dev/null
+  rmdir "$copy" 2>/dev/null || true
+done
+
+# Drive for desktop drops the git hooks' exec bit; restore it on every run (plan 154).
+chmod +x .githooks/pre-commit .githooks/pre-push 2>/dev/null || true
+
 if [ -d "$GITDIR/rebase-merge" ] || [ -d "$GITDIR/rebase-apply" ] || [ -f "$GITDIR/MERGE_HEAD" ]; then
   fail 4 "A rebase or merge is already in progress. Resolve it (git rebase --continue / --abort, or git merge --continue / --abort) before re-running /update."
 fi
