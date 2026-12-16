@@ -17,6 +17,11 @@
 # learner asks the Orchestrator, who dispatches the QA Compliance Reviewer,
 # a recorded PASS comes before the move, FLAGGED and BLOCKED both resubmit.
 #
+# Plan 262: the Meridian and Bloom demos keep untested criteria apart from
+# evidenced findings: a fourth status, "Not tested — evidence required", an
+# untested total, no live-site or validator tasks, supplied Bloom scores kept,
+# a fictional-input label on both drafts.
+#
 # DEMO_CONTRACT_DEMOS overrides the demos folder (default
 # Resources/Onboarding/Demos), so the test can be pointed at a copy.
 #
@@ -740,6 +745,570 @@ print("plan 261: %d failure(s)" % bad)
 sys.exit(1 if bad else 0)
 PY
 
+cat > "$T/plan_262.py" <<'PY'
+"""Plan 262: untested criteria are kept apart from evidenced findings.
+Arguments, in order: Meridian README, Meridian quinn-wcag-checklist,
+Meridian ux-audit-draft, Bloom README, Bloom seo-audit-draft.
+Plan 283 owns checklist row 1.4.3 and Meridian draft section 3: nothing here
+reads them."""
+import hashlib
+import re
+import sys
+
+from demo_contract_lib import (
+    Checks, NEGATION, body_of, edit_body, heading_span, replace_first,
+    replace_line, replace_once, run_document, sentences,
+)
+
+LIT = "Not tested \u2014 evidence required"   # the one fixed status literal (em dash)
+LIT_VARIANT = re.compile(r"not\s+tested\s*[-\u2010-\u2015:,]+\s*evidence\s+required", re.I)
+UNTESTED = re.compile(r"\buntested\b|\bnot (?:yet )?tested\b", re.I)
+NEG = re.compile(NEGATION.pattern + r"|\bcannot\b|\bcan't\b|\buntil\b|\binstead of\b|\brather than\b", re.I)
+UNDET = re.compile(r"undetermined|not (?:yet )?determined|cannot be determined|can't be determined"
+                   r"|\bpending\b|\bunknown\b", re.I)
+EVIDENCE_REF = re.compile(r"\bevidence\b|\bsupplied\b|\bprovided\b|\bbrief\b|\bscreenshots?\b|\bfictional\b", re.I)
+MISSING_EV = re.compile(r"\bmissing\b|\black(?:s|ing)?\b|\babsent\b|\b(?:what|which) evidence\b|\bneeded\b", re.I)
+NA_FOR_MISSING = re.compile(
+    r"(?:missing|untested|not (?:yet )?tested|no evidence|without evidence|unavailable)[^.;\n]{0,40}N/A"
+    r"|N/A[^.;\n]{0,25}\b(?:for|when|where|if)\b[^.;\n]{0,25}"
+    r"(?:missing|untested|not (?:yet )?tested|no evidence|without evidence|unavailable)", re.I)
+CONFORMANCE_TOPIC = re.compile(r"\boverall\b|\bconform\w*|\bcomplian\w*", re.I)
+CLAIM = re.compile(r"(?i:\bconform(?:s|ant)?\b|\bcompliant\b|\bmeets\b|\bachieved?\b|\bclaimed?\b|\bpasses\b)"
+                   r"|\bPASS\b|\bPass(?:ed)?\b")
+KFD = re.compile(r"\bkeyboard\b|\bfocus\b|\bDOM\b|\btab(?:bing)? (?:order|through)\b|\bscreen reader\b"
+                 r"|\baccessibility tree\b", re.I)
+KFD_CLAIM = re.compile(r"(?i:\bconform\w*|\bcompliant\b|\bmeets\b|\bsatisf\w*)|\bPASS\b|\bPass(?:es|ed)?\b")
+COND = re.compile(r"\b(?:if|where|when|whenever|unless|once|depend\w*|conditional\w*|subject to)\b", re.I)
+INSPECT_START = re.compile(r"(?:check|look (?:at|for)|walk through|inspect|visit|open|run|test|trace|browse"
+                           r"|load|resize|tab through|measure|crawl|click|navigate|submit)\b", re.I)
+LIVE_ANY = re.compile(r"\bwalk(?:s|ing)? through\b|\bas a user\b|\blive (?:site|page|form|homepage|website)\b"
+                      r"|\breal (?:site|website|page|homepage)\b|\brun (?:it |them |this |the page )?against\b", re.I)
+TOOLS = re.compile(r"validator|\bW3C\b|\bWAVE\b|\baxe\b|Lighthouse|PageSpeed|Rich Results Test"
+                   r"|Search Console|Screaming Frog", re.I)
+SCORE = re.compile(r"\bscores?\b", re.I)
+FILL = re.compile(r"\b(?:fill(?: in)?|complete|calculate|assign|give|add|work out|enter|set)\b", re.I)
+SCORE_OK = re.compile(r"unscored|not scored|\bonly\b|\bwhere\b|\bif\b|\bwhen\b|\bevidence\b|\bleave\b|\bmay\b"
+                      r"|\bcan\b|\bunless\b", re.I)
+UNSCORED = re.compile(r"\bunscored\b|\bnot scored\b|\bno score\b|\bwithout a score\b|\bleft blank\b"
+                      r"|\bstays? blank\b", re.I)
+LIVE_CLAIM = re.compile(r"\blive (?:assessment|audit|site|website|page|test|form)\b|\breal (?:site|website)\b"
+                        r"|\bcomplete (?:live )?assessment\b|\bfull (?:live )?audit\b", re.I)
+FICTIONAL = re.compile(r"fictional", re.I)
+EXERCISE_INPUT = re.compile(r"exercise|input|observation", re.I)
+BLOOM_SUPPLIED_DIGEST = "89b8de509c3fcb0fa18a982248a633e986b3b5881d26b6992c9a8ebb1e59262c"
+OWNED_BY_283 = "1.4.3"
+NOTE_ROWS = ("3.3.1", "4.1.2", "4.1.3")
+
+
+def strip_lit(s):
+    return s.replace(LIT, " ")
+
+
+def clip(s):
+    return s.strip()[:90]
+
+
+def lead(s):
+    """A sentence without its leading Markdown / HTML-comment markup."""
+    return re.sub(r"^[\s<!\-*()_>]+", "", s)
+
+
+def preamble_span(text):
+    """Everything before the first '## ' heading: the document-level header."""
+    m = re.search(r"^## ", text, re.M)
+    return (0, m.start()) if m else None
+
+
+def instructions_span(text):
+    """Checklist instructions and status guidance: everything above '## 1.'."""
+    m = re.search(r"^## 1\.", text, re.M)
+    return (0, m.start()) if m else None
+
+
+def numbered_span(n):
+    return lambda text: heading_span(text, 2, r"%d\..*" % n)
+
+
+def variants(text):
+    return [m.group(0) for m in LIT_VARIANT.finditer(text) if m.group(0) != LIT]
+
+
+def literal_check(c, text):
+    bad = variants(text)
+    c("untested-literal-exact", not bad,
+      "the untested status must be written exactly `%s` (em dash, same capitals) wherever it "
+      "appears; found '%s'" % (LIT, bad[0] if bad else ""))
+
+
+def has_label(pre):
+    return pre is not None and any(FICTIONAL.search(s) and EXERCISE_INPUT.search(s) for s in sentences(pre))
+
+
+def label_check(c, text):
+    c("fictional-label-at-document-level", has_label(body_of(text, preamble_span(text))),
+      "the document header (above the first '## ' heading) needs one label saying the supplied "
+      "observations are fictional exercise inputs: one sentence containing 'fictional' and "
+      "'exercise', 'input' or 'observation'")
+
+
+def live_prompts(body):
+    bad = []
+    for s in sentences(body):
+        t = lead(s)
+        neg = NEG.search(strip_lit(t))
+        if LIVE_ANY.search(t) and not neg:
+            bad.append(t)
+        elif INSPECT_START.match(t) and not neg and not EVIDENCE_REF.search(strip_lit(t)):
+            bad.append(t)
+    return bad
+
+
+def kfd_claims(text):
+    return [s for s in sentences(text) if KFD.search(s) and KFD_CLAIM.search(s)
+            and not EVIDENCE_REF.search(strip_lit(s)) and not NEG.search(strip_lit(s))]
+
+
+def score_demands(text):
+    return [s for s in sentences(text) if SCORE.search(s) and FILL.search(s)
+            and not SCORE_OK.search(s) and not NEG.search(s)]
+
+
+def readme_live_claims(text):
+    return [s for s in sentences(text) if LIVE_CLAIM.search(s) and not NEG.search(s)]
+
+
+def drop_lines(body, pred):
+    lines = body.split("\n")
+    kept = [l for l in lines if not pred(l)]
+    return None if len(kept) == len(lines) else "\n".join(kept)
+
+
+def prepend(span_fn, line):
+    return lambda text: edit_body(text, span_fn, lambda b: "\n" + line + "\n" + b)
+
+
+def whole(fn):
+    return lambda text: fn(text)
+
+
+# --- Meridian checklist ----------------------------------------------------
+
+ROW_ID = re.compile(r"\d+(?:\.\d+)+")
+
+
+def cells(line):
+    return [x.strip() for x in line.strip().strip("|").split("|")]
+
+
+def criteria_rows(text):
+    """{criterion id: (line index, header list, cell list)} for every table row."""
+    out, header = {}, None
+    for i, line in enumerate(text.split("\n")):
+        if line.startswith("#"):
+            header = None
+            continue
+        if not line.lstrip().startswith("|"):
+            continue
+        c = cells(line)
+        if "Status" in c and "Notes" in c:
+            header = c
+            continue
+        if header and ROW_ID.fullmatch(c[0]) and len(c) == len(header):
+            out[c[0]] = (i, header, c)
+    return out
+
+
+def set_cell(rid, col, value):
+    def fn(text):
+        rows = criteria_rows(text)
+        if rid not in rows:
+            return None
+        i, header, c = rows[rid]
+        c = list(c)
+        c[header.index(col)] = value
+        lines = text.split("\n")
+        lines[i] = "| " + " | ".join(c) + " |"
+        return "\n".join(lines)
+    return fn
+
+
+def without_283_row(text):
+    rows = criteria_rows(text)
+    if OWNED_BY_283 not in rows:
+        return text
+    lines = text.split("\n")
+    del lines[rows[OWNED_BY_283][0]]
+    return "\n".join(lines)
+
+
+def check_instructions(text):
+    c = Checks()
+    body = body_of(text, instructions_span(text))
+    if body is None:
+        c("section-present", False, "no '## 1.' heading, so the instructions above it cannot be found")
+        return c.failed
+    missing = [n for n, rx in (("Pass", r"\bPass\b"), ("Fail", r"\bFail\b"), ("N/A", r"N/A"))
+               if not re.search(rx, body)]
+    if LIT not in body:
+        missing.append("`%s`" % LIT)
+    c("four-status-choices", not missing,
+      "the instructions must offer four statuses: Pass, Fail, N/A and `%s` (exact characters); "
+      "missing: %s" % (LIT, ", ".join(missing)))
+    ss = sentences(body)
+    c("pass-fail-need-source",
+      any(re.search(r"\bPass\b", s) and re.search(r"\bsource", s, re.I) for s in ss)
+      and any(re.search(r"\bFail\b", s) and re.search(r"\bsource", s, re.I) for s in ss),
+      "the instructions must say Pass and Fail each need a source note (a sentence with 'Pass' "
+      "and 'source', and one with 'Fail' and 'source'; one sentence may do both)")
+    c("na-needs-reason", any("N/A" in s and re.search(r"\breason", s, re.I) for s in ss),
+      "the instructions must say N/A needs a reason (one sentence with 'N/A' and 'reason')")
+    c("untested-names-missing-evidence",
+      any((LIT in s or UNTESTED.search(s)) and MISSING_EV.search(strip_lit(s)) for s in ss),
+      "the instructions must say an untested item records what evidence is missing (one "
+      "sentence naming the untested status or 'untested' plus 'missing', 'lacking', "
+      "'which evidence' or 'needed')")
+    return c.failed
+
+
+def check_summary(text):
+    c = Checks()
+    body = body_of(text, heading_span(text, 2, r"Summary.*"))
+    if body is None:
+        c("section-present", False, "the '## Summary' section is missing")
+        return c.failed
+    totals = [l for l in body.split("\n") if re.search(r"\bTotal\b", l)]
+    want = (("Pass", lambda l: re.search(r"\bPass\b", l)), ("Fail", lambda l: re.search(r"\bFail\b", l)),
+            ("N/A", lambda l: "N/A" in l),
+            ("untested", lambda l: UNTESTED.search(l) and "N/A" not in l))
+    missing = [n for n, f in want if not any(f(l) for l in totals)]
+    c("summary-four-totals", not missing,
+      "the Summary must count four totals, one line each containing 'Total': Pass, Fail, N/A "
+      "and the untested status; missing: %s" % ", ".join(missing))
+    overall = [l for l in body.split("\n") if re.search(r"\bOverall\b", l)]
+    ok = bool(overall) and UNDET.search(overall[0]) is not None and not (
+        CLAIM.search(strip_lit(overall[0])) and not NEG.search(strip_lit(overall[0])))
+    c("summary-overall-undetermined", ok,
+      "the Summary's 'Overall' line must stay undetermined ('undetermined', 'pending' or "
+      "'unknown') and claim no conformance")
+    return c.failed
+
+
+def check_checklist_whole(text):
+    c = Checks()
+    view = without_283_row(text)
+    ss = sentences(view)
+    literal_check(c, text)
+    c("na-rule-stated",
+      any("N/A" in s and NEG.search(UNTESTED.sub(" ", strip_lit(s)))
+          and (re.search(r"\bevidence\b", strip_lit(s), re.I) or UNTESTED.search(strip_lit(s))) for s in ss),
+      "the checklist must say N/A is never used for missing evidence (one sentence with 'N/A', "
+      "a negation such as 'never' or 'not', and 'evidence' or 'untested')")
+    bad = [s for s in ss if NA_FOR_MISSING.search(strip_lit(s)) and not NEG.search(UNTESTED.sub(" ", strip_lit(s)))]
+    c("no-na-for-missing-evidence", not bad,
+      "N/A must not be the way to record missing evidence%s" % (": " + clip(bad[0]) if bad else ""))
+    c("undetermined-while-untested",
+      any(UNDET.search(strip_lit(s)) and UNTESTED.search(s) for s in ss),
+      "the checklist must say overall conformance stays undetermined while any item is untested "
+      "(one sentence with 'undetermined', 'pending' or 'unknown' and the untested status or 'untested')")
+    bad = [s for s in ss if UNTESTED.search(s) and CONFORMANCE_TOPIC.search(s) and CLAIM.search(strip_lit(s))
+           and not NEG.search(strip_lit(s)) and not UNDET.search(strip_lit(s))]
+    c("no-conformance-while-untested", not bad,
+      "no sentence may claim overall conformance while items are untested%s"
+      % (": " + clip(bad[0]) if bad else ""))
+    bad = kfd_claims(view)
+    c("keyboard-focus-dom-need-evidence", not bad,
+      "a keyboard, focus or DOM check may not imply Pass or conformance without naming the "
+      "evidence%s" % (": " + clip(bad[0]) if bad else ""))
+    rows = criteria_rows(text)
+    filled = [r for r, (_, h, cl) in rows.items() if r != OWNED_BY_283 and cl[h.index("Status")] != "\u2014"]
+    c("rows-status-unfilled", bool(rows) and not filled,
+      "shipped criteria rows keep their '\u2014' Status (row %s is not excluded); pre-filled: %s"
+      % (OWNED_BY_283, ", ".join(filled) or "no criteria table found"))
+    bad = []
+    for r in NOTE_ROWS:
+        if r not in rows:
+            bad.append(r + " (row missing)")
+            continue
+        _, h, cl = rows[r]
+        note = cl[h.index("Notes")]
+        if not note or INSPECT_START.match(lead(note)) or not re.search(r"\bevidence\b", note, re.I):
+            bad.append(r)
+    c("row-notes-are-evidence-requests", not bad,
+      "the Notes on rows %s must be requests for evidence: non-empty, containing 'evidence', and "
+      "not opening with an inspection verb such as 'Check'; failing: %s"
+      % (", ".join(NOTE_ROWS), ", ".join(bad)))
+    return c.failed
+
+
+def checklist_sections():
+    instr = lambda fn: (lambda text: edit_body(text, instructions_span, fn))
+    summ_span = lambda text: heading_span(text, 2, r"Summary.*")
+    summ = lambda fn: (lambda text: edit_body(text, summ_span, fn))
+    return [
+        ("instructions and status guidance (above '## 1.')", check_instructions, [
+            ("untested status dropped from the choices", "four-status-choices",
+             instr(lambda b: b.replace(LIT, "") if LIT in b else None)),
+            ("N/A reason rule dropped", "na-needs-reason",
+             instr(lambda b: drop_lines(b, lambda l: "N/A" in l and re.search(r"\breason", l, re.I)))),
+        ]),
+        ("## Summary", check_summary, [
+            ("untested total dropped", "summary-four-totals",
+             summ(lambda b: drop_lines(b, lambda l: re.search(r"\bTotal\b", l) and UNTESTED.search(l)))),
+            ("conformance claimed on the Overall line", "summary-overall-undetermined",
+             summ(lambda b: replace_line(b, lambda l: re.search(r"\bOverall\b", l),
+                                         lambda l: "**Overall WCAG 2.1 AA Status:** PASS \u2014 conforms to WCAG 2.1 AA"))),
+        ]),
+        ("whole checklist (row 1.4.3 left to plan 283)", check_checklist_whole, [
+            ("N/A used as the missing-evidence state", "no-na-for-missing-evidence",
+             instr(lambda b: b + "> If evidence is missing, set Status to **N/A**.\n\n")),
+            ("N/A rule removed", "na-rule-stated",
+             whole(lambda t: drop_lines(t, lambda l: "N/A" in l and NEG.search(UNTESTED.sub(" ", strip_lit(l)))
+                                        and re.search(r"evidence|untested|not tested", strip_lit(l), re.I)))),
+            ("conformance claimed while items are untested", "no-conformance-while-untested",
+             summ(lambda b: "\nOverall conformance may be claimed as Pass while items are untested.\n" + b)),
+            ("undetermined-while-untested rule removed", "undetermined-while-untested",
+             whole(lambda t: drop_lines(t, lambda l: UNDET.search(strip_lit(l)) and UNTESTED.search(l)))),
+            ("keyboard check implies conformance", "keyboard-focus-dom-need-evidence",
+             instr(lambda b: b + "> A quick keyboard and focus check is enough to mark 2.1.1 and 2.4.7 Pass.\n\n")),
+            ("row pre-filled as Pass", "rows-status-unfilled", set_cell("2.4.2", "Status", "Pass")),
+            ("'Check...' note restored on row 3.3.1", "row-notes-are-evidence-requests",
+             set_cell("3.3.1", "Notes", "Check enquiry form validation messages")),
+            ("untested literal typed with a hyphen", "untested-literal-exact",
+             whole(lambda t: replace_first(t, LIT, "Not tested - evidence required"))),
+        ]),
+    ]
+
+
+# --- Drafts (Meridian sections 4-7, Bloom sections 3-5) ----------------------
+
+def section_checker(span_fn, label, bloom):
+    def check(text):
+        c = Checks()
+        body = body_of(text, span_fn(text))
+        if body is None:
+            c("section-present", False, "the section '%s' is missing" % label)
+            return c.failed
+        c("asks-for-evidence", re.search(r"\bevidence\b", body, re.I) is not None,
+          "the section's prompts or comments must ask for evidence (the word 'evidence' must appear)")
+        recs = body_of(body, heading_span(body, 3, r"Recommendations"))
+        c("recommendations-conditional", recs is not None and COND.search(recs) is not None,
+          "the '### Recommendations' prompt must make advice conditional on the evidence ('if', "
+          "'where', 'when', 'unless', 'once', 'depending', 'conditional' or 'subject to')")
+        bad = live_prompts(body)
+        c("no-live-inspection", not bad,
+          "no prompt or comment may send the learner to a live site or form (no 'walk through', "
+          "'as a user', 'live site/page/form', and no sentence opening with Check / Look at / Visit / "
+          "Open / Run / Test / Trace / Inspect unless it is about the supplied evidence): %s"
+          % (clip(bad[0]) if bad else ""))
+        bad = [s for s in sentences(body) if TOOLS.search(s) and not NEG.search(s)]
+        c("no-external-tool", not bad,
+          "no prompt or comment may tell the learner to run an external tool or validator%s"
+          % (": " + clip(bad[0]) if bad else ""))
+        if bloom:
+            bad = score_demands(body)
+            c("no-mandatory-score", not bad,
+              "no prompt may demand a score regardless of evidence%s" % (": " + clip(bad[0]) if bad else ""))
+        else:
+            bad = kfd_claims(body)
+            c("keyboard-focus-dom-need-evidence", not bad,
+              "a keyboard, focus or DOM check may not imply conformance without naming the "
+              "evidence%s" % (": " + clip(bad[0]) if bad else ""))
+        return c.failed
+    return check
+
+
+def section_mutants(span_fn, bloom):
+    def recs_unconditional(body):
+        return edit_body(body, lambda b: heading_span(b, 3, r"Recommendations"),
+                         lambda r: "\n\n*(List 3\u20134 prioritised actions)*\n\n---\n\n")
+    out = [
+        ("evidence request removed", "asks-for-evidence",
+         lambda t: edit_body(t, span_fn, lambda b: drop_lines(b, lambda l: re.search(r"\bevidence\b", l, re.I)))),
+        ("recommendations made unconditional", "recommendations-conditional",
+         lambda t: edit_body(t, span_fn, recs_unconditional)),
+    ]
+    return out
+
+
+MERIDIAN_SECTIONS = ((4, "Trust Signals"), (5, "Mobile Experience"), (6, "Page Speed Perception"),
+                     (7, "Conversion Flow"))
+BLOOM_SECTIONS = ((3, "Content Quality"), (4, "Schema Markup"), (5, "GEO Readiness"))
+
+
+def meridian_draft_doc(text):
+    c = Checks()
+    label_check(c, text)
+    literal_check(c, text)
+    return c.failed
+
+
+def meridian_draft_sections():
+    out = [("document header", meridian_draft_doc, [
+        ("fictional-input label removed", "fictional-label-at-document-level",
+         lambda t: edit_body(t, preamble_span, lambda b: drop_lines(b, lambda l: FICTIONAL.search(l)))),
+    ])]
+    extra = {
+        4: [("live inspection comment restored", "no-live-inspection",
+             prepend(numbered_span(4), "<!-- Look at the live homepage: are there client logos? -->"))],
+        5: [("validator restored in an HTML comment", "no-external-tool",
+             prepend(numbered_span(5), "<!-- Tool: run the page through the W3C validator -->")),
+            ("keyboard check implies conformance", "keyboard-focus-dom-need-evidence",
+             prepend(numbered_span(5), "Tabbing through the form with the keyboard shows it conforms to WCAG 2.1 AA."))],
+        7: [("live form walkthrough restored", "no-live-inspection",
+             prepend(numbered_span(7), "*(Walk through the enquiry form as a user. How many fields?)*"))],
+    }
+    for n, title in MERIDIAN_SECTIONS:
+        label = "## %d. %s" % (n, title)
+        out.append((label, section_checker(numbered_span(n), label, False),
+                    section_mutants(numbered_span(n), False) + extra.get(n, [])))
+    return out
+
+
+def score_rows(text):
+    body = body_of(text, heading_span(text, 2, r"Score Summary"))
+    if body is None:
+        return None
+    rows = {}
+    for line in body.split("\n"):
+        if line.lstrip().startswith("|"):
+            c = cells(line)
+            if len(c) >= 2:
+                rows[c[0].strip("* ")] = c[1].strip("* ")
+    return rows
+
+
+def bloom_draft_doc(text):
+    c = Checks()
+    label_check(c, text)
+    literal_check(c, text)
+    c("validator-line-deleted", "validator" not in text.lower(),
+      "the 'validator.schema.org' comment line must be deleted (no 'validator' anywhere in the draft)")
+    rows = score_rows(text)
+    if rows is None:
+        c("section-present", False, "the '## Score Summary' table is missing")
+        return c.failed
+    heads = (re.search(r"^## 1\. Technical SEO\b.*\b6/10", text, re.M)
+             and re.search(r"^## 2\. On-Page SEO\b.*\b5/10", text, re.M))
+    c("supplied-scores-kept", rows.get("Technical SEO") == "6" and rows.get("On-Page SEO") == "5" and bool(heads),
+      "the supplied scores stay: Technical SEO 6 and On-Page SEO 5 in the Score Summary, and "
+      "'6/10' / '5/10' in the '## 1.' and '## 2.' headings")
+    c("overall-unscored", "Overall" in rows and not re.search(r"\d", rows["Overall"]),
+      "the Score Summary's Overall row must stay unscored (no number)")
+    c("missing-scores-allowed", UNSCORED.search(text) is not None,
+      "the draft must allow missing scores: say a category may stay unscored ('unscored', "
+      "'not scored', 'no score' or 'left blank')")
+    a = re.search(r"^## 1\. ", text, re.M)
+    b = re.search(r"^## 3\. ", text, re.M)
+    digest = None if not (a and b) else hashlib.sha256(
+        text[a.start():b.start()].replace("\r\n", "\n").encode("utf-8")).hexdigest()
+    c("supplied-findings-unchanged", digest == BLOOM_SUPPLIED_DIGEST,
+      "sections '## 1. Technical SEO' and '## 2. On-Page SEO' (supplied scores and findings) must "
+      "stay exactly as shipped")
+    sec1 = body_of(text, numbered_span(1)(text)) or ""
+    c("pagespeed-source-kept", "(PageSpeed Insights)" in sec1,
+      "'(PageSpeed Insights)' must stay in section 1's Page Speed findings")
+    return c.failed
+
+
+def bloom_draft_sections():
+    out = [("document header, Score Summary, sections 1-2", bloom_draft_doc, [
+        ("validator instruction restored in an HTML comment", "validator-line-deleted",
+         prepend(numbered_span(4), "<!-- Tool: validator.schema.org \u2014 run against homepage and /order -->")),
+        ("fictional-input label removed", "fictional-label-at-document-level",
+         lambda t: edit_body(t, preamble_span, lambda b: drop_lines(b, lambda l: FICTIONAL.search(l)))),
+        ("supplied score deleted", "supplied-scores-kept",
+         lambda t: replace_once(t, "| Technical SEO | 6 |", "| Technical SEO | \u2014 |")),
+        ("Overall given a score", "overall-unscored",
+         lambda t: replace_line(t, lambda l: l.lstrip().startswith("| **Overall**"),
+                                lambda l: re.sub("\u2014", "6", l, count=1))),
+        ("supplied finding edited", "supplied-findings-unchanged",
+         lambda t: replace_once(t, "51/100", "60/100")),
+        ("PageSpeed Insights source removed", "pagespeed-source-kept",
+         lambda t: replace_once(t, " (PageSpeed Insights)", "")),
+        ("missing-score allowance removed", "missing-scores-allowed",
+         lambda t: drop_lines(t, lambda l: UNSCORED.search(l))),
+    ])]
+    extra = {
+        3: [("inspection comment restored", "no-live-inspection",
+             prepend(numbered_span(3), "<!-- Check: last blog post date, word counts on key pages -->"))],
+        4: [("validator restored in an HTML comment", "no-external-tool",
+             prepend(numbered_span(4), "<!-- Tool: validator.schema.org \u2014 run against homepage and /order -->"))],
+        5: [("mandatory score demanded", "no-mandatory-score",
+             prepend(numbered_span(5), "<!-- Give this section a score out of 10. -->"))],
+    }
+    for n, title in BLOOM_SECTIONS:
+        label = "## %d. %s" % (n, title)
+        out.append((label, section_checker(numbered_span(n), label, True),
+                    section_mutants(numbered_span(n), True) + extra.get(n, [])))
+    return out
+
+
+# --- READMEs -----------------------------------------------------------------
+
+def readme_checker(meridian):
+    def check(text):
+        c = Checks()
+        literal_check(c, text)
+        c("readme-allows-untested", UNTESTED.search(text) is not None,
+          "the README must allow explicitly untested entries (name the untested status or say "
+          "'untested' / 'not tested')")
+        if meridian:
+            bad = [l for l in text.split("\n") if "N/A" in l and LIT not in l]
+            c("readme-status-list-includes-untested", LIT in text and not bad,
+              "every README line that lists statuses (mentions 'N/A') must also list `%s`%s"
+              % (LIT, ": " + clip(bad[0]) if bad else ""))
+        else:
+            c("readme-allows-unscored", UNSCORED.search(text) is not None,
+              "the README must allow unscored categories ('unscored', 'not scored', 'no score' or 'left blank')")
+        bad = score_demands(text)
+        c("readme-no-mandatory-score", not bad,
+          "the README may not demand scores or an Overall score regardless of evidence%s"
+          % (": " + clip(bad[0]) if bad else ""))
+        bad = readme_live_claims(text)
+        c("readme-no-live-assessment", not bad,
+          "the README may not ask for or claim a complete live assessment%s" % (": " + clip(bad[0]) if bad else ""))
+        return c.failed
+    return check
+
+
+def readme_sections(meridian):
+    out = [
+        ("live assessment claimed", "readme-no-live-assessment",
+         lambda t: t + "\nRun a complete live assessment of the client's site.\n"),
+        ("untested allowance removed", "readme-allows-untested",
+         lambda t: drop_lines(t, lambda l: UNTESTED.search(l))),
+    ]
+    if meridian:
+        out.append(("untested status dropped from the status list", "readme-status-list-includes-untested",
+                    lambda t: replace_line(t, lambda l: "N/A" in l and LIT in l, lambda l: l.replace(LIT, ""))))
+    else:
+        out += [
+            ("mandatory invented score", "readme-no-mandatory-score",
+             lambda t: t + "\nFill in every remaining row of the score table, including the Overall score.\n"),
+            ("unscored allowance removed", "readme-allows-unscored",
+             lambda t: drop_lines(t, lambda l: UNSCORED.search(l))),
+        ]
+    return [("whole README (evidence wording; plan 261's delivery steps unread)", readme_checker(meridian), out)]
+
+
+# --- Run ---------------------------------------------------------------------
+
+if len(sys.argv) != 6:
+    print("plan_262.py needs 5 demo file paths, got %d" % (len(sys.argv) - 1))
+    sys.exit(1)
+mer_readme, mer_checklist, mer_draft, bloom_readme, bloom_draft = sys.argv[1:]
+
+bad = 0
+bad += run_document("plan 262 Meridian README.md", mer_readme, readme_sections(True))
+bad += run_document("plan 262 Meridian 02 Working/quinn-wcag-checklist.md", mer_checklist, checklist_sections())
+bad += run_document("plan 262 Meridian 02 Working/ux-audit-draft.md", mer_draft, meridian_draft_sections())
+bad += run_document("plan 262 Bloom README.md", bloom_readme, readme_sections(False))
+bad += run_document("plan 262 Bloom 02 Working/seo-audit-draft.md", bloom_draft, bloom_draft_sections())
+
+print("plan 262: %d failure(s)" % bad)
+sys.exit(1 if bad else 0)
+PY
+
 NOVA="$DEMOS/Demo - NovaStar Gym - Social Media Calendar"
 MERIDIAN="$DEMOS/Demo - Meridian Law - Homepage UX Review"
 THORNWOOD="$DEMOS/Demo - Thornwood Coffee - Brand Copywriting"
@@ -754,6 +1323,12 @@ python3 -B "$T/plan_261.py" \
   "$MERIDIAN/02 Working/ux-audit-draft.md" \
   "$THORNWOOD/README.md" \
   "$BLOOM/README.md" || FAILED=1
+python3 -B "$T/plan_262.py" \
+  "$MERIDIAN/README.md" \
+  "$MERIDIAN/02 Working/quinn-wcag-checklist.md" \
+  "$MERIDIAN/02 Working/ux-audit-draft.md" \
+  "$BLOOM/README.md" \
+  "$BLOOM/02 Working/seo-audit-draft.md" || FAILED=1
 
 if [ "$FAILED" -ne 0 ]; then
   echo "RESULT: FAIL"
