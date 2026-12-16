@@ -223,6 +223,17 @@ for fpath in "$AGENTS_DIR"/*.md; do
             continue
         fi
 
+        # Web-access tools are never grantable, whatever the registry says
+        # (Persona Template SOP, Non-canonical tool exceptions). For an mcp__
+        # name the tool is the part after the last "__".
+        web_name="${tool#[\"\']}"
+        case "$web_name" in mcp__*) web_name="${web_name##*__}" ;; esac
+        if echo "$web_name" | grep -qE '^(WebFetch([^A-Za-z0-9_]|$)|ctx_|browser_)'; then
+            fail "$fname: '$tool' in frontmatter tools: is never grantable (web-access tools WebFetch, ctx_*, browser_* are Orchestrator-mediated; no Active row can sanction them)"
+            check5_pass=false
+            continue
+        fi
+
         if ! echo "$BASELINE" | grep -qw "$tool"; then
             if echo "$active_rows" | awk -F'|' -v s="\`${fname%.md}\`" -v t="\`$tool\`" 'index($2,s)&&index($3,t){f=1} END{exit !f}'; then
                 :
@@ -234,7 +245,7 @@ for fpath in "$AGENTS_DIR"/*.md; do
     done < <(echo "$tool_list")
 done
 
-$check5_pass && pass "All persona frontmatter tools are within baseline (no Agent/Task, no unregistered extras)"
+$check5_pass && pass "All persona frontmatter tools are within baseline (no Agent/Task, no web-access tools, no unregistered extras)"
 echo ""
 
 echo "--- Check 6: Internal markdown links resolve ---"
