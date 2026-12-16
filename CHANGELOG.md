@@ -4,6 +4,10 @@ All notable changes to this template are logged here, newest first. Each entry m
 
 This log tracks the **template itself** — structural changes clones inherit on a fresh pull. It does not track work done inside an individual clone (that lives in `Vault/Memory/`, which is per-clone and largely git-ignored).
 
+## 2026-12-16
+
+- fix(vault): a manual `/update` no longer reports merge conflicts when Git could not start the checkout or rebase (plan 258). It exits 1, names the command that failed, and says `main` has the new template, `local/main` is unchanged and re-running `/update` finishes the job. Real conflicts still exit 8, and unattended recovery is unchanged. Tested on macOS; not run on Linux or Windows. (#488)
+
 ## 2026-12-15
 
 - fix(vault): `update.sh` and the session-start update check no longer report "already up to date" when Git can't be inspected (plan 257). `update.sh` runs every revision check before it moves a branch, and a failed one exits 1, names the command and leaves the branches and the state file alone. The hook keeps the previous origin and retries after an hour when its own check fails or `update.sh` exits 1 or 6; it notifies for the first two and only logs a failed fetch. A rewritten template history is still not refused when the `origin/main` reflog is absent or unreadable. Tested on macOS Bash 3.2; not run on Linux or Windows. (#487)

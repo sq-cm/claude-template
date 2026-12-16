@@ -30,6 +30,13 @@ inspection_failed() {
     "Re-run /update. If this persists and looks like local repo corruption, try: git fetch --refetch origin"
 }
 
+# startup_failed <git command>: main has moved, but local/main has not.
+startup_failed() {
+  fail 1 "Unexpected failure: '$1' could not start, so the update is only half done: main has the new template, but local/main is unchanged." \
+    "Another git process may be running. Check for one and let it finish, then re-run /update to complete the update." \
+    "If it fails again, run '$1' yourself to see git's own error message."
+}
+
 # count_commits <range>: fails unless git succeeds and prints a plain number.
 count_commits() {
   local n
@@ -223,7 +230,7 @@ fi
 # on any branch, and this is what moves HEAD onto local/main for them.
 if [ "$UNATTENDED" != "true" ]; then
   if ! git checkout local/main >/dev/null 2>&1; then
-    fail 1 "Unexpected failure: could not check out local/main."
+    startup_failed "git checkout local/main"
   fi
 fi
 
@@ -276,6 +283,8 @@ elif [ "$UNATTENDED" = "true" ]; then
     echo "Rebase could not start (another git process may be running). No rebase aborted; main rolled back. Run /update when the other operation finishes."
   fi
   exit 8
+elif [ ! -d "$GITDIR/rebase-merge" ] && [ ! -d "$GITDIR/rebase-apply" ]; then
+  startup_failed "git rebase main"
 else
   echo "CONFLICTS:"
   git diff --name-only --diff-filter=U 2>/dev/null
