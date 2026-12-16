@@ -14,13 +14,23 @@
 # closure and escalation rules are read from the SOP's wording the same way
 # and run over synthetic handoffs.
 #
+# Plan 266, unattended diagnostics: the queue template's Reporting problems
+# section and the Sub-Agent Architecture SOP's Long unattended runs item 6
+# each carry the same sanitisation rule (what the Orchestrator removes, what
+# it keeps, the [removed] marker, the summary fallback, the routes it covers)
+# and neither asks for exact error text. Only the documents' wording is
+# checked; no sanitiser is modelled and no real log is read. Broken copies
+# are run against a synthetic conforming fixture every time, and against the
+# real documents once those pass.
+#
 # Exit 0 = all checks pass, 1 = a check failed, 2 = a prerequisite is missing.
 
 set -u
 
 TEMPLATE=".claude/skills/queue/queue-template.md"
 HANDOFF_SOP="Resources/SOPs/Orchestrator PM Handoff SOP.md"
-for f in "$TEMPLATE" "$HANDOFF_SOP"; do
+UNATTENDED_SOP="Resources/SOPs/Sub-Agent Architecture SOP.md"
+for f in "$TEMPLATE" "$HANDOFF_SOP" "$UNATTENDED_SOP"; do
   [ -f "$f" ] || { echo "Cannot find $f. Run this from the repo root."; exit 2; }
 done
 command -v python3 >/dev/null 2>&1 || { echo "python3 not found"; exit 2; }
@@ -604,9 +614,347 @@ for label, expected, mutated in mutations:
 sys.exit(1 if bad else 0)
 PY
 
+cat > "$T/diagnostics_266.py" <<'PY'
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as fh:
+    template = fh.read()
+with open(sys.argv[2], encoding="utf-8") as fh:
+    sop = fh.read()
+
+COMMENT = re.compile(r"<!--.*?-->", re.S)
+
+
+def section(text, heading):
+    """Body of a '## heading' section, or None when the heading is missing."""
+    m = re.search(r"^## " + re.escape(heading) + r"[ \t]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return m.group(1) if m else None
+
+
+def sop_block(text):
+    """Long unattended runs item 6 plus any lines under it, up to item 7 or the next heading."""
+    body = section(text, "Long unattended runs")
+    if body is None:
+        return None
+    lines = body.split("\n")
+    start = [i for i, line in enumerate(lines) if line.startswith("6. ")]
+    if len(start) != 1:
+        return None
+    out = [lines[start[0]]]
+    for line in lines[start[0] + 1:]:
+        if re.match(r"\d+\. |#", line):
+            break
+        out.append(line)
+    return "\n".join(out)
+
+
+def rule_block(text, kind):
+    """Where the rule must sit: Reporting problems (template) or item 6 (SOP)."""
+    return section(text, "Reporting problems") if kind == "template" else sop_block(text)
+
+
+def norm(text):
+    """Prose as a reader sees it: comments dropped, emphasis and code marks dropped, lower case."""
+    t = COMMENT.sub(" ", text).replace("’", "'").replace("*", "").replace("`", "")
+    return re.sub(r"\s+", " ", t).strip().lower()
+
+
+def sentences(n):
+    return [s for s in re.split(r"(?<=[.;!?])\s+", n) if s]
+
+
+def has(pattern):
+    return lambda n, ss: re.search(pattern, n) is not None
+
+
+def lacks(pattern):
+    return lambda n, ss: re.search(pattern, n) is None
+
+
+def one_sentence(*patterns):
+    return lambda n, ss: any(all(re.search(p, s) for p in patterns) for s in ss)
+
+
+# The rule's elements, matched on meaning-bearing words so the prose can be reworded.
+ELEMENTS = [
+    ("rule-applies-before-recording-mirroring-quoting",
+     one_sentence(r"\bbefore\b", r"record|\blog", r"mirror", r"quot")),
+    ("rule-names-orchestrator-as-remover",
+     has(r"orchestrator[^.;]{0,80}?(remov|strip|redact|sanitis|takes? out)")),
+    ("rule-claims-no-automatic-enforcement", lacks(r"\bhooks?\b|automatic|enforce")),
+    ("rule-removes-credentials", has(r"credential")),
+    ("rule-removes-authorisation-headers", has(r"authori[sz]ation headers?")),
+    ("rule-removes-sensitive-url-components",
+     has(r"url (component|part|parameter|quer|token|credential)|query strings?|(components|parts) of (a |the )?urls?")),
+    ("rule-removes-private-payloads", has(r"private[^.;]{0,30}payload")),
+    ("rule-removes-structured-fields", has(r"structured fields?|fields? (of|in) structured")),
+    ("rule-removes-multiline-payloads", has(r"multi-?line")),
+    ("rule-says-what-is-kept", has(r"\b(keep|keeps|retain|retains)\b")),
+    ("rule-keeps-operation", has(r"\boperation\b")),
+    ("rule-keeps-error-class", has(r"error class|class of (the )?error|error type")),
+    ("rule-keeps-status-code", has(r"status code")),
+    ("rule-keeps-remediation-context", has(r"remediation|recovery|how to fix")),
+    ("rule-keeps-repo-relative-path", has(r"repo(sitory)?-relative path")),
+    ("rule-keeps-tool-name", has(r"tool name|name of the tool|tool's name")),
+    ("rule-marks-removed-values", has(r"\[removed\]")),
+    ("rule-summary-fallback-without-quoting",
+     one_sentence(r"uncertain|unsure|not sure|can't tell|cannot tell|in doubt|unclear",
+                  r"summar", r"without quoting|n't quote|not quote|no quot")),
+]
+
+# Each route must be named in a sentence that also carries the rule
+# (a word such as sanitise, remove, rule or applies). Placeholders such as
+# <queue file name, or "no queue"> in the record format do not count.
+SCOPE = r"sanitis|remov|redact|\brule\b|appl(y|ies)"
+ROUTES = [
+    ("route-problems-log-line", r"problems\.md"),
+    ("route-stop-message-to-user",
+     r"(message|tell|telling|report)[^.;]{0,50}\bstop|\bstop(s|ping|ped)?\b[^.;]{0,50}(message|tell|telling)"),
+    ("route-blocked-reasons", r"blocked[^.;]{0,30}reason"),
+    ("route-persona-hand-backs", r"hand-?backs?"),
+    ("route-no-queue-reports", r"no[- ]queue"),
+    ("route-replayed-problem-lines", r"replay|at completion|on completion|queue is finished|queue empty"),
+]
+
+HIDDEN_EXACT = r"exact (error )?text|verbatim|unsanitised|unredacted|raw error"
+
+
+def elements(block):
+    """Names of the rule elements and routes this block carries."""
+    n = norm(block)
+    ss = sentences(n)
+    routed = sentences(norm(re.sub(r"<[^<>\n]*>", " ", COMMENT.sub(" ", block))))
+    got = set(name for name, test in ELEMENTS if test(n, ss))
+    got |= set(name for name, pat in ROUTES
+               if any(re.search(SCOPE, s) and re.search(pat, s) for s in routed))
+    return got
+
+
+ALL_ELEMENTS = [name for name, _ in ELEMENTS] + [name for name, _ in ROUTES]
+
+
+def doc_failures(text, kind, check):
+    """Checks for one document; returns its element set, or None when the rule's home is missing."""
+    whole = norm(text)
+    comments = " ".join(COMMENT.findall(text)).lower()
+    check("no-exact-error-text", "exact error text" not in whole)
+    check("no-quote-with-the-exact-text", "with the exact text" not in whole)
+    check("no-exact-text-in-hidden-comment", re.search(HIDDEN_EXACT, comments) is None)
+
+    if kind == "template":
+        report = section(text, "Reporting problems")
+        stop = section(text, "If you have to stop")
+        empty = section(text, "Queue empty")
+        check("heading-reporting-problems", report is not None)
+        check("heading-if-you-have-to-stop", stop is not None)
+        check("heading-queue-empty", empty is not None)
+        if report is None or stop is None or empty is None:
+            return None
+        check("stop-section-points-to-reporting-problems", "reporting problems" in norm(stop))
+        check("queue-empty-points-to-reporting-problems", "reporting problems" in norm(empty))
+        rest = norm(text.replace(report, "", 1))
+        check("template-rule-stated-once-under-reporting-problems",
+              "[removed]" not in rest and "credential" not in rest)
+        block = report
+    else:
+        body = section(text, "Long unattended runs")
+        check("heading-long-unattended-runs", body is not None)
+        block = sop_block(text)
+        check("item-6-log-broken-surroundings",
+              block is not None and block.startswith("6. **Log broken surroundings.**"))
+        if block is None:
+            return None
+        check("sop-orchestrator-only-writer", "personas don't write to the file" in norm(block))
+
+    n = norm(block)
+    check("record-format-kept",
+          "- dd/mm/yyyy hh:mm |" in n and "<what broke" in n and "continued:" in n and "stopped:" in n)
+    check("continued-versus-stopped-kept",
+          "carry on when" in n and ("stop when" in n or "log and stop" in n))
+    got = elements(block)
+    for name in ALL_ELEMENTS:
+        check(name, name in got)
+    return got
+
+
+def failures(tpl, sp):
+    """Names of the checks these copies fail, prefixed template:, sop: or both:."""
+    out = []
+
+    def checker(prefix):
+        def check(name, ok):
+            if not ok:
+                out.append(prefix + name)
+        return check
+
+    t_got = doc_failures(tpl, "template", checker("template:"))
+    s_got = doc_failures(sp, "sop", checker("sop:"))
+    if t_got is not None and s_got is not None:
+        checker("both:")("element-parity", t_got == s_got)
+    return out
+
+
+# A synthetic pair that meets the contract. It keeps the broken copies
+# running while the real documents do not yet pass. It is a fixture, not a
+# model of the rule: the checks above read it exactly as they read the real
+# documents.
+RULE = ("Before you record, mirror or quote any diagnostic, sanitise it. "
+        "The Orchestrator removes credentials, authorisation headers, sensitive URL components such as "
+        "query strings, values in structured fields, private payloads and multiline payloads, and writes "
+        "`[removed]` where each value was. It keeps the operation, the error class, the status code, the "
+        "repo-relative path, the tool name and the remediation context. When it is unsure whether a value "
+        "can be separated safely, it summarises the problem without quoting the original. The rule applies "
+        "to the `Vault/Logs/problems.md` line, the message to the user when a session stops, `BLOCKED` "
+        "reasons, persona hand-backs, no-queue reports and the problem lines replayed at completion.")
+
+SYN_TEMPLATE = (
+    "# Queue: synthetic\n\n"
+    "## Reporting problems\n\n"
+    "Nobody is watching this session, so a line in `Vault/Logs/problems.md` (git-ignored) is how the "
+    "user finds out. Add one line per problem:\n\n"
+    "`- DD/MM/YYYY HH:MM | <this file's name> | <part> | <what broke, sanitised> | "
+    "continued: <what you did>` or `stopped: <why>`\n\n"
+    + RULE + "\n\n"
+    "Log and carry on when the part can still be finished correctly without the broken thing. "
+    "Log and stop (\"If you have to stop\") when it can't.\n\n"
+    "## If you have to stop\n\n"
+    "- Don't improvise. Tell the user plainly what stopped, sanitised as in \"Reporting problems\", and "
+    "what you need from them. Mark the part's row `BLOCKED <DD/MM/YYYY> — <reason>`.\n\n"
+    "## Queue empty\n\n"
+    "Every row is `DONE`: show the lines in `Vault/Logs/problems.md` that carry this file's name, "
+    "sanitised as in \"Reporting problems\" (or say there were none), delete this file, and don't "
+    "launch anything.\n")
+
+SYN_SOP = (
+    "## Long unattended runs\n\n"
+    "5. **Wait for running work.** If a background command is still running, the task is not done.\n"
+    "6. **Log broken surroundings.** When unattended work hits a problem in its surroundings, the "
+    "Orchestrator adds one line to `Vault/Logs/problems.md` (git-ignored): `- DD/MM/YYYY HH:MM | "
+    "<queue file name, or \"no queue\"> | <part or session> | <what broke, sanitised> | continued: "
+    "<what was done>` or `stopped: <why>`. Carry on when the work can still be finished correctly "
+    "without the broken thing; stop when it can't. Personas don't write to the file: the Orchestrator "
+    "logs what a hand-back reports.\n"
+    "   " + RULE + "\n\n"
+    "### Session queues and the 200k soft limit\n\n"
+    "Hooks block auto-compaction in that band.\n")
+
+
+def edit_block(text, kind, change):
+    """Apply change to the rule's block only; None when the block or the anchor is missing."""
+    block = rule_block(text, kind)
+    if block is None or text.count(block) != 1:
+        return None
+    new = change(block)
+    if new is None or new == block:
+        return None
+    return text.replace(block, new, 1)
+
+
+def swap(text, old, new):
+    """Replace exactly one occurrence; None when the anchor is not there once."""
+    return text.replace(old, new, 1) if text.count(old) == 1 else None
+
+
+def exact_restored(block):
+    return swap(block, "<what broke", "<what broke, exact error text")
+
+
+def hand_backs_dropped(block):
+    return re.sub(r"(?i)persona hand-?backs?|hand-?backs?", "", block)
+
+
+def summary_dropped(block):
+    return re.sub(r"(?i)[^.!?\n]*summar[^.!?\n]*[.!?]?", "", block)
+
+
+def hidden_exact(block):
+    return block.rstrip("\n") + "\n<!-- Quote the exact error text here. -->\n\n"
+
+
+def hook_claimed(block):
+    return block.rstrip("\n") + " A hook removes these values automatically.\n\n"
+
+
+def marker_dropped(block):
+    return block.replace("[removed]", "a blank")
+
+
+def status_dropped(block):
+    return re.sub(r"(?i)status code", "", block)
+
+
+# (label, document to break, check that must fire, change to the rule's block)
+MUTATIONS = [
+    ("exact-text requirement restored (template)", "template", "template:no-exact-error-text", exact_restored),
+    ("exact-text requirement restored (SOP)", "sop", "sop:no-exact-error-text", exact_restored),
+    ("persona hand-back route's sanitisation step removed (template)", "template",
+     "template:route-persona-hand-backs", hand_backs_dropped),
+    ("persona hand-back route's sanitisation step removed (SOP)", "sop",
+     "sop:route-persona-hand-backs", hand_backs_dropped),
+    ("summary fallback deleted (template)", "template",
+     "template:rule-summary-fallback-without-quoting", summary_dropped),
+    ("summary fallback deleted (SOP)", "sop", "sop:rule-summary-fallback-without-quoting", summary_dropped),
+    ("hidden HTML comment reintroduces exact text (template)", "template",
+     "template:no-exact-text-in-hidden-comment", hidden_exact),
+    ("hidden HTML comment reintroduces exact text (SOP)", "sop",
+     "sop:no-exact-text-in-hidden-comment", hidden_exact),
+    ("rule claims a hook enforces it (template)", "template",
+     "template:rule-claims-no-automatic-enforcement", hook_claimed),
+    ("[removed] marker dropped (SOP)", "sop", "sop:rule-marks-removed-values", marker_dropped),
+    ("SOP drops an element the template keeps", "sop", "both:element-parity", status_dropped),
+]
+
+
+def run_mutations(source, tpl, sp, ready):
+    """Each broken copy must fail on its named check. Not run is reported as FAIL, never as a pass."""
+    bad = 0
+    for label, kind, expected, change in MUTATIONS:
+        if not ready:
+            bad += 1
+            print("FAIL: 266 broken copy of the %s not run (it fails the checks above): %s" % (source, label))
+            continue
+        broken_t = edit_block(tpl, kind, change) if kind == "template" else tpl
+        broken_s = edit_block(sp, kind, change) if kind == "sop" else sp
+        if broken_t is None or broken_s is None:
+            bad += 1
+            print("FAIL: 266 broken copy of the %s not built (anchor text missing): %s" % (source, label))
+            continue
+        if expected in failures(broken_t, broken_s):
+            print("PASS: 266 broken copy of the %s rejected by %s: %s" % (source, expected, label))
+        else:
+            bad += 1
+            print("FAIL: 266 broken copy of the %s not rejected by %s: %s" % (source, expected, label))
+    return bad
+
+
+bad = 0
+syn = failures(SYN_TEMPLATE, SYN_SOP)
+if syn:
+    bad += 1
+    for name in syn:
+        print("FAIL: 266 synthetic fixture: " + name)
+else:
+    print("PASS: 266 synthetic fixture meets the diagnostics-sanitisation contract")
+bad += run_mutations("synthetic fixture", SYN_TEMPLATE, SYN_SOP, not syn)
+
+real = failures(template, sop)
+if real:
+    bad += 1
+    for name in real:
+        print("FAIL: 266 real documents: " + name)
+else:
+    print("PASS: 266 real template and SOP carry the same sanitisation rule (%d elements each)"
+          % len(ALL_ELEMENTS))
+bad += run_mutations("real documents", template, sop, not real)
+
+sys.exit(1 if bad else 0)
+PY
+
 FAILED=0
 python3 "$T/queue_template.py" "$TEMPLATE" || FAILED=1
 python3 "$T/handoff_sop.py" "$HANDOFF_SOP" || FAILED=1
+python3 "$T/diagnostics_266.py" "$TEMPLATE" "$UNATTENDED_SOP" || FAILED=1
 
 if [ "$FAILED" -ne 0 ]; then
   echo "RESULT: FAIL"

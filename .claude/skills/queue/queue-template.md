@@ -54,7 +54,9 @@ When a `SOFT LIMIT (200k) REACHED` message appears, it overrides the general not
 
 Nobody is watching this session, so a line in `Vault/Logs/problems.md` (git-ignored) is how the user finds out that something around it was broken: a file that should be there and isn't, a login that fails, a tool that fails without an error. Add one line per problem, at the end of the file (create it if it isn't there):
 
-`- DD/MM/YYYY HH:MM | <this file's name> | <part> | <what broke, exact error text> | continued: <what you did>` or `stopped: <why>`
+`- DD/MM/YYYY HH:MM | <this file's name> | <part> | <what broke, sanitised> | continued: <what you did>` or `stopped: <why>`
+
+Before you record, mirror or quote any diagnostic, sanitise it. As the Orchestrator, remove credentials, authorisation headers, sensitive URL components (query strings, tokens in a path), values in structured fields, private payloads and multiline payloads, and write `[removed]` where each value was. Keep the operation, the error class, the status code, the repo-relative path, the tool name and the remediation context, so the user can still fix the problem. If you are unsure whether a value can be separated safely, summarise the problem without quoting the original. The rule applies to the `Vault/Logs/problems.md` line, the message to the user when you stop, `BLOCKED` reasons, persona hand-backs you pass on, no-queue reports and the problem lines replayed at completion. Nothing checks this for you.
 
 Log and carry on when the part can still be finished correctly without the broken thing. Log and stop ("If you have to stop") when it can't.
 
@@ -62,10 +64,10 @@ Log and carry on when the part can still be finished correctly without the broke
 
 A STOP condition, a refusal, a premise that fails the re-test, or a decision only the user can make:
 
-- Don't improvise, and don't start the next session. Tell the user plainly what stopped, with the exact text, and what you need from them (two options at most, with your pick). Mark the part's row `BLOCKED <DD/MM/YYYY> — <reason>` (and the README row and the mirror, where they exist).
+- Don't improvise, and don't start the next session. Tell the user plainly what stopped, sanitised as in "Reporting problems", and what you need from them (two options at most, with your pick). Mark the part's row `BLOCKED <DD/MM/YYYY> — <reason>` (and the README row and the mirror, where they exist).
 
 ## Queue empty
 
-Every row is `DONE`: close the mirror list if there is one, tell the user the queue is finished with one line per part (PR number or output), show the lines in `Vault/Logs/problems.md` that carry this file's name (or say there were none), delete this file, and don't launch anything.
+Every row is `DONE`: close the mirror list if there is one, tell the user the queue is finished with one line per part (PR number or output), show the lines in `Vault/Logs/problems.md` that carry this file's name, sanitised as in "Reporting problems" (or say there were none), delete this file, and don't launch anything.
 
 Any row that is not `DONE` means the queue is not empty: go back to step 1, and keep this file and the mirror open.
