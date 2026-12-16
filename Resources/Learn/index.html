@@ -599,7 +599,7 @@ const SLASH_COMMANDS = [
   { name: "/grill-me", type: "skill", category: "Everyday", desc: "Interrogates you relentlessly about a plan or design until you reach a shared understanding, working through the design tree in rounds with a recommended answer for every question.", when: "Before starting any complex task. Forces you to think through edge cases before work begins." },
   { name: "/prompt-review", type: "skill", category: "Everyday", desc: "Scores a draft prompt against the vault's 5-slot prompt formula and rewrites it in the same order, preserving your own wording wherever a slot is already filled.", when: "Before sending a prompt to a persona or an external model, when you want it sharper without an interview." },
   { name: "/humaniser", type: "skill", category: "Everyday", desc: "Rewrites text that reads as AI-generated while keeping your facts, meaning, and voice, cutting inflated claims, sales language, vague sources, repetitive structure, stock AI words, passive voice, filler, and chatbot artefacts. The patterns come from Wikipedia's 'Signs of AI writing'.", when: "Before sending any written deliverable to a client. Run on Finn's copy, Sage's briefs, any AI-generated text." },
-  { name: "/hire", type: "command", category: "Everyday", desc: "Guides a persona hire end to end: gap note, research brief, persona draft, roster update. Automates the file scaffolding and roster diffs but holds four hard pauses where you decide — role justification, brief sign-off, draft approval, and final roster commit. Orchestrator-run, never delegated.", when: "When the team has a genuine capability gap no existing persona covers and you want to add a new team member." },
+  { name: "/hire", type: "command", category: "Everyday", desc: "Maintainer only; on a teammate copy it stops and asks you to send the request to the maintainer. Guides a persona hire end to end: gap note, research brief, persona draft, roster update. Automates the file scaffolding and roster diffs but holds four hard pauses where you decide — role justification, brief sign-off, draft approval, and final roster commit. Orchestrator-run, never delegated.", when: "When the team has a genuine capability gap no existing persona covers and you want to add a new team member." },
   { name: "/wait-what", type: "skill", category: "Everyday", desc: "Tells Sam the last reply did not land and gets it re-pitched from a different angle, rather than repeated in the same words.", when: "The moment an answer is confusing, too long, or pitched at the wrong level. Faster than re-asking your original question." },
   { name: "qualify-brief", type: "skill", autoInvoked: true, category: "Everyday", desc: "Checks a client brief or request for quote before it is scoped: what is missing, what is assumed, where the scope ends, the commercial risk signals, and a Go, Go-with-conditions or No-go recommendation, written up as a qualified brief. Sam runs short briefs itself and sends a helper for a big RFQ. Anything other than a clean Go gets a review from Odin first.", when: "Ask Sam to qualify a brief, check an RFQ for gaps, or say whether a client request is ready to scope." },
   { name: "meta-ads", type: "skill", autoInvoked: true, category: "Everyday", desc: "Checks Meta (Facebook and Instagram) ads against Meta's specs and Australian financial-services rules, flags compliance issues with the rule behind them, and writes creative briefs with a test hypothesis. Legal calls go to Lex and campaign results to Dex. Financial-services briefs get a review from Odin first.", when: "Ask Sam to check an ad against Meta specs, brief creative for a Meta campaign, or plan an A/B test." },
@@ -618,8 +618,8 @@ const SLASH_COMMANDS = [
   { name: "/onboard", type: "command", category: "Setup & sync", desc: "Runs first-time workspace setup: locks the repo to pull-only on a personal local/main branch, offers to link extra folders into Workspace/ with /link-folder, sets the VS Code git setting, creates .env and seeds your local memory (Vault/Memory/context.md) and personal scratchpad (Workspace/Inbox/Notes.md) if absent, optionally creates .mcp.json, verifies SOP paths, installs Caveman and claude-mem, installs the recommended plugin roster (canonical list: .claude/settings.json enabledPlugins), then opens the onboarding guide.", when: "Runs automatically at session start on a new vault. Run it yourself to finish a setup that did not complete or to retry plugin installs that failed; re-running is safe." },
   { name: "/link-folder", type: "skill", category: "Setup & sync", desc: "Links a folder from outside the vault into Workspace/, for example your team's shared projects folder, so Claude can open it beside your own projects. You type the folder path and choose a name. /link-folder add makes a link, /link-folder list shows them, and /link-folder remove deletes a link without touching the folder it points to. Links are per-clone and git-ignored, and an edit through one changes the real folder.", when: "When you want Claude to work in a folder that lives elsewhere, like a shared drive. /onboard offers it once during setup. If your editor misbehaves after linking, remove the link." },
   { name: "/update", type: "command", category: "Setup & sync", desc: "Pulls latest template changes from origin/main using the two-branch rebase model: fast-forwards main as upstream mirror, rebases local/main on top. Guards against missing local/main and uncommitted changes. Surfaces any conflicts with --continue / --abort instructions. The SessionStart hook runs this same update automatically once a day.", when: "Whenever the template repo receives updates you want to pull in. Safe to re-run." },
-  { name: "/import-repos", type: "command", category: "Setup & sync", desc: "Imports GitHub repositories listed in Resources/Git/IMPORT.md into the local Git reference library for team consultation.", when: "During setup, or whenever you add new reference repos to the vault." },
-  { name: "/import-ref", type: "command", category: "Setup & sync", desc: "Imports documentation URLs listed in Resources/Refs/IMPORT.md, indexing each via ctx_fetch_and_index and recording it in Resources/Refs/INDEX.md for team consultation; `rehydrate` mode repopulates a fresh machine's local KB from INDEX.md.", when: "During setup, or whenever you add new reference docs to the vault." },
+  { name: "/import-repos", type: "command", category: "Setup & sync", desc: "Imports the GitHub repositories you list into the local Git reference library for team consultation. On a teammate copy, list them in Resources/Git/IMPORT.local.md; the maintainer uses Resources/Git/IMPORT.md.", when: "During setup, or whenever you add new reference repos to the vault." },
+  { name: "/import-ref", type: "command", category: "Setup & sync", desc: "Imports the documentation URLs you list, indexing each via ctx_fetch_and_index. On a teammate copy, list them in Resources/Refs/IMPORT.local.md and they are recorded in INDEX.local.md; the maintainer uses IMPORT.md and INDEX.md. `rehydrate` mode rebuilds a fresh machine's local KB from those indexes; it does not refresh the content.", when: "During setup, or whenever you add new reference docs to the vault." },
 
   // ── Deliverables & learning ──
   { name: "/teach", type: "skill", category: "Deliverables & learning", desc: "Runs a personal interactive tutoring loop on any topic you want to learn. Sam handles this inline rather than routing it to a persona. Learning data is saved git-ignored under Vault/Learning/&lt;topic&gt;/ and never counts as a client deliverable.", when: "When you want to learn something rather than produce client work. Sam always runs it inline, whatever its size." },
@@ -680,7 +680,7 @@ const FAQ = [
   },
   {
     q: "The team is using wrong names, how do I fix it?",
-    a: "Send: <em>\"Set theme to [your theme]\"</em>. Sam will research character names, match them to roles, show a preview, and ask for confirmation before changing anything. Or say <em>\"reset theme\"</em> to return to defaults."
+    a: "Names are part of the shared template, so only the maintainer can set or reset them. On a teammate copy, send the maintainer your request. On the maintainer's copy, send: <em>\"Set theme to [your theme]\"</em>. Sam will research character names, match them to roles, show a preview, and ask for confirmation before changing anything. Or say <em>\"reset theme\"</em> to return to defaults."
   },
   {
     q: "A specialist said they can't do something, is that right?",
@@ -1045,7 +1045,13 @@ const FAMILY_MAP = {
     setTimeout(function(){ region.textContent=msg; },30);
   }
   function copyText(text,btn){
-    var originalLabel=btn.textContent;
+    var originalLabel=btn.dataset.label||(btn.dataset.label=btn.textContent);
+    function failed(){
+      btn.textContent='Copy failed';
+      btn.classList.remove('copied');
+      announce('Copy failed. Select the prompt text and copy it yourself.');
+      setTimeout(function(){ btn.textContent=originalLabel; },4000);
+    }
     function done(){
       btn.textContent='✓ Copied';
       btn.classList.add('copied');
@@ -1056,9 +1062,10 @@ const FAMILY_MAP = {
       var ta=document.createElement('textarea');
       ta.value=text; ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.opacity='0';
       document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); }catch(e){}
+      var ok=false;
+      try{ ok=document.execCommand('copy')===true; }catch(e){}
       document.body.removeChild(ta);
-      done();
+      if(ok) done(); else failed();
     }
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done).catch(fallback);

@@ -4,7 +4,7 @@ You are a helper on one item of an AI-film batch: one character, one location, o
 - Follow the studio rules in this folder's `SKILL.md`. Where one differs from an upstream skill, the studio rule wins.
 - Write prose in the locale your kickoff names; don't look it up yourself. Text inside a prompt's code block stays as the upstream skill writes it.
 - Write prompts and documents only. Never run a generation, upload a reference or call a Higgsfield tool.
-- The user has already approved the pre-prompt check for the batch; your kickoff carries the approved details. Don't show a check and don't wait for one.
+- If your item needs a pre-prompt check, your kickoff must carry the user's approval for this item and the approved details. Then don't show a check and don't wait for one. If the approval is missing or is for a different item, write no prompt: reply with what needs approving. A small change to an approved prompt, or an item with no pre-prompt check, needs no new approval.
 - Never guess a missing detail, Element handle, runtime or reference. Write what you can, mark each gap `[TBD: <what is missing>]`, and list the gaps in your reply.
 - Write only to the output path in your kickoff. Don't touch any other file and don't commit.
 - Don't start other agents. If the item needs to be split, say how in your reply.

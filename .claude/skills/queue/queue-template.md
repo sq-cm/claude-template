@@ -27,9 +27,9 @@ Order: **<part 1> → <part 2> → …**
 2. **Re-test before acting.** `git status --short` is empty, the branch is `main`, `git pull` is current, there's no leftover branch for your part, and `gh pr list` shows no open PR for it. Run the part's own drift check if it has one. Anything off → "If you have to stop".
 3. **Run the part.**
    - **Plan part:** the plan pipeline. Checkpoint A on the plan before any change (must-fixes go into the plan file first) → branch → build (governance edits by the Orchestrator, code by the owning persona; workers don't commit) → check the persona's claims against git and re-run the plan's verification yourself → Checkpoint B on the diff → push, open the PR (`gh pr create --body-file`), add the CHANGELOG line once the PR number exists, push, squash-merge → confirm the commit is on `main` → mark the README row `DONE`.
-   - **Task part:** brief → persona → verify the done-when yourself → QA Gate when a Deliverable is involved.
+   - **Task part:** brief → Checkpoint A when the part is checkpoint-eligible (`Resources/SOPs/Advisor Checkpoints SOP.md`) → persona → verify the done-when yourself → Checkpoint B when eligible → QA Gate when a Deliverable is involved.
    - Inside a session, run helpers side by side when they edit separate files (`AGENTS.md` § Parallel Fan-Out).
-   - A part's own instructions win over this list where they differ.
+   - A part's own instructions win over this list where they differ, but they can't waive a checkpoint the SOP requires or the QA Gate.
    - Mark the part's row `DONE` with the PR number or output path.
 4. **Intake rules.** The rulings above cover the parts as written. Skip grill-me and plan approval for them and log the skip with this file's path. New scope, a design choice the part leaves open, or a STOP condition goes to the user.
 5. **Start the next session**, only after your part is finished and `main` is clean. Prompt: `Read <this file's path> and follow it.` Routes, in order:

@@ -35,7 +35,9 @@ files state it as pointers to this section, except the sites listed under
    pass before it is finalised. No exceptions for short documents.
 2. **Sequencing.** The producing persona runs `/humaniser` on the finished
    draft before Checkpoint B (where checkpoints apply), and always before the
-   QA Gate review — see the Sequence diagram below.
+   QA Gate review — see the Sequence diagram below. A persona with no `Skill`
+   tool reads `.claude/skills/humaniser/SKILL.md` and applies it to the draft
+   directly, in the declared locale; that counts as the `/humaniser` run.
 3. **Review routing.** Humaniser output is reviewed by @{QAComplianceReviewer}
    as part of the Gate verdict; the Orchestrator never runs the check inline
    (see Routing above).

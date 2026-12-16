@@ -539,9 +539,15 @@
         document.body.appendChild(ta);
         ta.focus();
         ta.select();
-        try{ document.execCommand('copy'); copied=true; }catch(e){}
+        try{ copied=document.execCommand('copy')===true; }catch(e){}
         document.body.removeChild(ta);
-        if(copied) showCopied();
+        if(copied) showCopied(); else showFailed();
+      }
+
+      function showFailed(){
+        copyBtn.textContent='Copy failed, select the text above';
+        copyBtn.classList.remove('copied');
+        setTimeout(function(){ copyBtn.textContent=LABEL_DEFAULT; },4000);
       }
 
       function showCopied(){
