@@ -511,6 +511,261 @@ for WAY in install hook setup; do
 done
 umask "$SAVED_UMASK"
 
+# (f) Plan 271: both hooks pick the same home and agree on who owns a plugin.
+# uname and cygpath are stubs on a per-case PATH, so the Windows cases are
+# simulated on this machine: not proven on real Windows. Homes are synthetic
+# directories under $T or unset, CLAUDE_CONFIG_DIR is empty unless a case is
+# about it, and curl is the offline stub from (d).
+mkdir -p "$T/p271-bin/unix" "$T/p271-bin/mingw" "$T/p271-bin/msys" "$T/p271-bin/cygwin"
+cat > "$T/p271-bin/cygpath" <<'STUB'
+#!/usr/bin/env bash
+# cygpath -u stub: a path starting with a native prefix listed in $CYG_MAP
+# (lines of "native<TAB>posix") gets that prefix replaced and its backslashes
+# turned into slashes; any other path comes back unchanged.
+[ "${1:-}" = -u ] && shift
+p=${1:-}
+if [ -n "${CYG_MAP:-}" ] && [ -f "$CYG_MAP" ]; then
+  while IFS=$'\t' read -r w u; do
+    [ -n "$w" ] || continue
+    case "$p" in
+      "$w"*) r=${p#"$w"}; printf '%s\n' "$u${r//\\//}"; exit 0 ;;
+    esac
+  done < "$CYG_MAP"
+fi
+printf '%s\n' "$p"
+STUB
+for os in unix:Linux mingw:MINGW64_NT-10.0-19045 msys:MSYS_NT-10.0-19045 cygwin:CYGWIN_NT-10.0-19045; do
+  printf '#!/usr/bin/env bash\necho %s\n' "${os#*:}" > "$T/p271-bin/${os%%:*}/uname"
+  chmod +x "$T/p271-bin/${os%%:*}/uname"
+  [ "${os%%:*}" = unix ] || cp "$T/p271-bin/cygpath" "$T/p271-bin/${os%%:*}/cygpath"
+done
+chmod +x "$T/p271-bin"/*/cygpath
+
+RAW271=https://raw.githubusercontent.com/owner/mkt-271/HEAD
+serve "$RAW271/.claude-plugin/marketplace.json" '{"plugins":[{"name":"claude-mem","source":"./plugins/claude-mem"}]}'
+serve "$RAW271/plugins/claude-mem/.claude-plugin/plugin.json" '{"version":"2.0.0"}'
+
+MISS271_NONE="Missing flags: tier2_caveman"
+MISS271_MEM="Missing flags: tier2_caveman tier2_plugin_claude_mem"
+FOREIGN271="claude-mem@mkt-271 is installed for another project only: use the /plugin menu in this vault"
+scoped271() { printf 'claude plugin marketplace update mkt-271 && claude plugin update claude-mem@mkt-271 --scope %s' "$1"; }
+# upd271 VERSION COMMAND-LINE: the version hook's full notification.
+upd271() {
+  printf 'Plugin updates available (nothing was changed):\n- claude-mem %s → 2.0.0\nTo update, in a terminal:\n  %s\nOr in a session: /plugin marketplace update <marketplace>, then update the plugin from the /plugin menu. Restart Claude Code afterwards.' "$1" "$2"
+}
+
+# case271 NAME: a vault with claude-mem@mkt-271 enabled and every other key done
+# or skipped except tier2_caveman, so the Missing flags line always exists and
+# names claude-mem only when the hook counts it as not installed.
+# K_OS picks the stub directory; "-" in K_HOME, K_UP or K_PROJ means unset.
+case271() {
+  newcase "p271-$1"
+  B271="$T/p271-$1"
+  K_OS=unix; K_HOME="$B271/home"; K_UP=-; K_CFG=""; K_PCD=""; K_PROJ="$D"; K_MAP=""
+  HERE271="$D"; THERE271="/elsewhere/other vault"
+  printf '%s\n' '{"enabledPlugins":{"claude-mem@mkt-271":true},"extraKnownMarketplaces":{"mkt-271":{"source":{"source":"github","repo":"owner/mkt-271"}}}}' > "$D/.claude/settings.json"
+  printf '%s\n' claude-mem@mkt-271 > "$D/Vault/Memory/.onboarding-plugin-snapshot"
+  flags "$TIER1_DONE"',"tier2_plugin_context_mode":"skipped","tier2_plugin_document_skills":"skipped","tier2_plugin_skill_creator":"skipped","tier2_plugin_frontend_design":"skipped"'
+}
+# rec271 PLUGINS-ROOT ROWS: a v2 record whose claude-mem rows are the jq
+# expression ROWS ($here = HERE271, $there = THERE271).
+rec271() {
+  mkdir -p "$1"
+  jq -n --arg here "$HERE271" --arg there "$THERE271" "{version: 2, plugins: {\"claude-mem@mkt-271\": ($2)}}" > "$1/installed_plugins.json"
+}
+cache271() { mkdir -p "$1/cache/mkt-271/claude-mem/1.0.0"; : > "$1/cache/mkt-271/claude-mem/1.0.0/plugin.json"; }
+
+# env271 CMD...: runs CMD from the vault with the case's environment only.
+env271() {
+  local a
+  a=(env -u HOME -u USERPROFILE -u CLAUDE_PROJECT_DIR -u CYG_MAP
+     "PATH=$T/p271-bin/$K_OS:$T/stub:$PATH" "TMPDIR=$T" "CURL_SERVED=$T/served"
+     "CLAUDE_CONFIG_DIR=$K_CFG" "CLAUDE_CODE_PLUGIN_CACHE_DIR=$K_PCD")
+  [ "$K_HOME" = - ] || a+=("HOME=$K_HOME")
+  [ "$K_UP" = - ] || a+=("USERPROFILE=$K_UP")
+  [ "$K_PROJ" = - ] || a+=("CLAUDE_PROJECT_DIR=$K_PROJ")
+  [ -z "$K_MAP" ] || a+=("CYG_MAP=$K_MAP")
+  (cd "$D" && "${a[@]}" "$@")
+}
+# run271 NAME: both hooks, daily state reset first. Sets CTX and MSG.
+run271() {
+  local out code
+  rm -f "$D/Vault/Memory/.plugin-version-check-state" "$D/Vault/Memory/plugin-version-check-errors.md" "$D/Vault/Memory/onboarding-errors.md"
+  out=$(env271 bash "$HOOK" 2>/dev/null </dev/null); code=$?
+  CTX=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null)
+  [ "$code" -eq 0 ] || bad "$1" "onboarding hook exited $code (must always exit 0)"
+  [ -n "$CTX" ] || bad "$1" "no additionalContext from the onboarding hook"
+  out=$(env271 bash "$VERSIONS_HOOK" 2>/dev/null </dev/null); code=$?
+  [ "$code" -eq 0 ] || bad "$1" "version hook exited $code (must always exit 0)"
+  MSG=$(printf '%s' "$out" | jq -r '.systemMessage // empty' 2>/dev/null)
+}
+# check271 NAME installed|missing WANT-NOTICE: literal onboarding and version
+# results, then the ownership agreement between them.
+check271() {
+  local want onb ver
+  [ "$2" = installed ] && want="$MISS271_NONE" || want="$MISS271_MEM"
+  is "$1: onboarding counts claude-mem $2" "$want" "$(missing_line)"
+  is "$1: version notice" "$3" "$MSG"
+  case " $(missing_line) " in *" tier2_plugin_claude_mem "*) onb=missing ;; *) onb=installed ;; esac
+  case "$MSG" in *"--scope "*) ver=own ;; *"another project only"*) ver=foreign ;; *) ver=none ;; esac
+  case "$onb/$ver" in
+    installed/foreign|missing/own) bad "$1: hooks agree on ownership" "onboarding says $onb, the version hook says $ver" ;;
+    *) ok "$1: hooks agree on ownership" ;;
+  esac
+}
+
+# Home precedence. The right record has a user row at 1.5.0; the wrong one an
+# empty array, so reading it gives "missing" and no notice.
+RIGHT271='[{scope: "user", version: "1.5.0"}]'
+for os in mingw msys cygwin; do
+  n="plan 271 home, $os, HOME and USERPROFILE conflict"
+  case271 "home-$os"; K_OS=$os; K_UP="$B271/profile"
+  rec271 "$K_UP/.claude/plugins" "$RIGHT271"; rec271 "$K_HOME/.claude/plugins" '[]'
+  run271 "$n"
+  check271 "$n: USERPROFILE wins" installed "$(upd271 1.5.0 "$(scoped271 user)")"
+done
+
+n="plan 271 home, unix, HOME and USERPROFILE conflict"
+case271 home-unix; K_UP="$B271/profile"
+rec271 "$K_HOME/.claude/plugins" "$RIGHT271"; rec271 "$K_UP/.claude/plugins" '[]'
+run271 "$n"
+check271 "$n: HOME wins" installed "$(upd271 1.5.0 "$(scoped271 user)")"
+
+n="plan 271 home, mingw, USERPROFILE unset"
+case271 home-mingw-noprofile; K_OS=mingw
+rec271 "$K_HOME/.claude/plugins" "$RIGHT271"
+run271 "$n"
+check271 "$n: falls back to HOME" installed "$(upd271 1.5.0 "$(scoped271 user)")"
+
+n="plan 271 home, unix, HOME unset"
+case271 home-unix-nohome; K_UP="$B271/profile"; K_HOME=-
+rec271 "$K_UP/.claude/plugins" "$RIGHT271"
+run271 "$n"
+check271 "$n: falls back to USERPROFILE" installed "$(upd271 1.5.0 "$(scoped271 user)")"
+
+for os in mingw unix; do
+  n="plan 271 home, $os, both homes unset"
+  case271 "home-$os-none"; K_OS=$os; K_HOME=-
+  run271 "$n"
+  check271 "$n: exits 0, no record read" missing ""
+done
+
+n="plan 271 home, mingw, CLAUDE_CONFIG_DIR set"
+case271 home-mingw-config; K_OS=mingw; K_UP="$B271/profile"; K_CFG="$B271/config dir"
+rec271 "$K_CFG/plugins" "$RIGHT271"; rec271 "$K_UP/.claude/plugins" '[]'; rec271 "$K_HOME/.claude/plugins" '[]'
+run271 "$n"
+check271 "$n: config dir beats both homes" installed "$(upd271 1.5.0 "$(scoped271 user)")"
+
+n="plan 271 home, mingw, both overrides set"
+case271 home-mingw-both; K_OS=mingw; K_UP="$B271/profile"; K_CFG="$B271/config dir"; K_PCD="$B271/plugin root"
+rec271 "$K_PCD" "$RIGHT271"; rec271 "$K_CFG/plugins" '[]'; rec271 "$K_UP/.claude/plugins" '[]'; rec271 "$K_HOME/.claude/plugins" '[]'
+run271 "$n"
+check271 "$n: plugin cache dir beats config dir and homes" installed "$(upd271 1.5.0 "$(scoped271 user)")"
+
+# Spaces in the homes and the vault path; the right record has this vault's
+# local row.
+for os in mingw unix; do
+  n="plan 271 spaces, $os"
+  case271 "spaces $os"; K_OS=$os; K_HOME="$B271/git bash home"; K_UP="$B271/User Profile"
+  right="$K_UP"; wrong="$K_HOME"
+  [ "$os" = unix ] && { right="$K_HOME"; wrong="$K_UP"; }
+  rec271 "$right/.claude/plugins" '[{scope: "local", projectPath: $here, version: "1.5.0"}]'; rec271 "$wrong/.claude/plugins" '[]'
+  run271 "$n"
+  check271 "$n: right home, own local row" installed "$(upd271 1.5.0 "$(scoped271 local)")"
+done
+
+# Row shapes, on Unix with a synthetic HOME. rows271 NAME ROWS CACHE(yes|no)
+rows271() {
+  case271 "$1"
+  [ "$2" = absent ] || rec271 "$K_HOME/.claude/plugins" "$2"
+  [ "$3" = yes ] && cache271 "$K_HOME/.claude/plugins"
+  n="plan 271 rows, $1"
+  run271 "$n"
+}
+rows271 user '[{scope: "user", version: "1.0.0"}]' no
+check271 "$n" installed "$(upd271 1.0.0 "$(scoped271 user)")"
+rows271 local-here '[{scope: "local", projectPath: $here, version: "1.0.0"}]' no
+check271 "$n" installed "$(upd271 1.0.0 "$(scoped271 local)")"
+rows271 project-here '[{scope: "project", projectPath: $here, version: "1.0.0"}]' no
+check271 "$n" installed "$(upd271 1.0.0 "$(scoped271 project)")"
+rows271 mixed-foreign-and-local '[{scope: "project", projectPath: $there, version: "0.9.0"}, {scope: "local", projectPath: $here, version: "1.0.0"}]' no
+check271 "$n" installed "$(upd271 1.0.0 "$(scoped271 local)")"
+rows271 mixed-foreign-and-user '[{scope: "local", projectPath: $there, version: "0.9.0"}, {scope: "user", version: "1.0.0"}]' no
+check271 "$n" installed "$(upd271 1.0.0 "$(scoped271 user)")"
+rows271 foreign-only-cached '[{scope: "local", projectPath: $there, version: "1.0.0"}, {scope: "project", projectPath: "/elsewhere/third", version: "1.0.0"}]' yes
+check271 "$n: cache does not rescue it" missing "$(upd271 1.0.0 "$FOREIGN271")"
+rows271 foreign-only-uncached '[{scope: "project", projectPath: $there, version: "1.0.0"}]' no
+check271 "$n" missing "$(upd271 1.0.0 "$FOREIGN271")"
+rows271 empty-array-cached '[]' yes
+check271 "$n: cache fallback kept" installed ""
+rows271 empty-array-uncached '[]' no
+check271 "$n" missing ""
+rows271 record-absent-cached absent yes
+check271 "$n: cache fallback kept" installed ""
+rows271 no-rows-cached absent yes
+jq -n '{version: 2, plugins: {"other@mkt-271": [{scope: "user"}]}}' > "$K_HOME/.claude/plugins/installed_plugins.json"
+run271 "$n"
+check271 "$n: cache fallback kept" installed ""
+rows271 unrecognised-record-cached absent yes
+printf '{"version":1,"plugins":{}}\n' > "$K_HOME/.claude/plugins/installed_plugins.json"
+run271 "$n"
+check271 "$n: cache fallback kept" installed ""
+# Managed and unknown scopes are not foreign. Only foreign-only rows change
+# behaviour: any other non-empty row list still counts as installed by the
+# record, cache or not (Odin's ruling, 16/12/2026). These shapes are left out
+# of the "hooks agree on ownership" check on purpose: the version hook calls
+# them "installed for another project only", and that wording is a recorded
+# follow-up, not plan 271. Its notice is asserted only as "no scoped command".
+for sc in managed enterprise; do
+  for cached in yes no; do
+    [ "$cached" = yes ] && how=cached || how=uncached
+    rows271 "$sc-only-$how" "[{scope: \"$sc\", version: \"1.0.0\"}]" "$cached"
+    is "$n: onboarding counts claude-mem installed" "$MISS271_NONE" "$(missing_line)"
+    not_in_text "$n: no scoped command" "$MSG" "--scope"
+  done
+done
+
+# Unset CLAUDE_PROJECT_DIR: the project path is $(pwd), run from the vault.
+# The row holds what pwd prints there ($T can carry a doubled slash that pwd
+# folds), so only "$(pwd), not '.'" decides the first case.
+for shape in local-here foreign-cached; do
+  n="plan 271 rows, unset-project-dir-$shape"
+  case271 "unset-project-dir-$shape"; K_PROJ=-
+  HERE271=$(cd "$D" && pwd)
+  if [ "$shape" = local-here ]; then
+    rec271 "$K_HOME/.claude/plugins" '[{scope: "local", projectPath: $here, version: "1.0.0"}]'
+    run271 "$n"
+    check271 "$n: \$(pwd) matches the row" installed "$(upd271 1.0.0 "$(scoped271 local)")"
+  else
+    rec271 "$K_HOME/.claude/plugins" '[{scope: "local", projectPath: $there, version: "1.0.0"}]'
+    cache271 "$K_HOME/.claude/plugins"
+    run271 "$n"
+    check271 "$n" missing "$(upd271 1.0.0 "$FOREIGN271")"
+  fi
+done
+
+# Native-form paths (mingw): CLAUDE_PROJECT_DIR and USERPROFILE arrive as
+# Windows paths that the cygpath stub maps; HOME is the same home in POSIX
+# form, so only the projectPath comparison differs between the two cases. The
+# row holds the unconverted string, as Claude Code writes it.
+for shape in own foreign; do
+  n="plan 271 native paths, $shape row"
+  case271 "native-$shape"; K_OS=mingw
+  K_MAP="$B271/cygmap"; K_UP='C:\Users\Test User'; K_PROJ='C:\Work\my vault'
+  printf '%s\t%s\n' 'C:\Users\Test User' "$K_HOME" 'C:\Work\my vault' "$D" > "$K_MAP"
+  HERE271='C:\Work\my vault'; THERE271='D:\Other\vault'
+  if [ "$shape" = own ]; then
+    rec271 "$K_HOME/.claude/plugins" '[{scope: "local", projectPath: $here, version: "1.0.0"}]'
+    run271 "$n"
+    check271 "$n: unconverted path matches" installed "$(upd271 1.0.0 "$(scoped271 local)")"
+  else
+    rec271 "$K_HOME/.claude/plugins" '[{scope: "local", projectPath: $there, version: "1.0.0"}]'
+    cache271 "$K_HOME/.claude/plugins"
+    run271 "$n"
+    check271 "$n: cache does not rescue it" missing "$(upd271 1.0.0 "$FOREIGN271")"
+  fi
+done
+
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s))"; exit 1
 fi
