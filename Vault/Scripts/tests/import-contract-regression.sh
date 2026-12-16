@@ -11,6 +11,10 @@
 # on copies of the tracked Resources/Git/IMPORT.md template and synthetic
 # queues: commented samples are never active rows, Step 0 moves only added
 # active rows (by line number), and Step 3 clears by line occurrence.
+# Plan 267: the two commands, Resources/Git/README.md and the Repo Setup SOP
+# make no machine-only promise; each queue template, index title, teammate
+# report and storage paragraph names Git exclusion and Google Drive sync, checked
+# on copies with the old promise put back and on synthetic good copies under $T.
 # Never reads real queues, indexes, logs or remotes; the tracked template is
 # only copied into fixtures under $T.
 #
@@ -26,10 +30,14 @@ CMD_DIR="${IMPORT_CMD_DIR:-.claude/commands}"
 [ -f "$CMD_DIR/import-ref.md" ] && [ -f "$CMD_DIR/import-repos.md" ] \
   || { echo "Cannot find import-ref.md and import-repos.md in $CMD_DIR. Run this from the repo root or set IMPORT_CMD_DIR."; exit 2; }
 [ -f Resources/Git/IMPORT.md ] || { echo "Cannot find Resources/Git/IMPORT.md. Run this from the repo root."; exit 2; }
+[ -f Resources/Git/README.md ] && [ -f "Resources/SOPs/Repo Setup SOP.md" ] \
+  || { echo "Cannot find Resources/Git/README.md and the Repo Setup SOP. Run this from the repo root."; exit 2; }
 command -v git >/dev/null 2>&1 || { echo "git not found"; exit 2; }
 command -v awk >/dev/null 2>&1 || { echo "awk not found"; exit 2; }
 CMD_DIR="$(cd "$CMD_DIR" && pwd -P)"
 TPL="$(pwd -P)/Resources/Git/IMPORT.md"
+GIT_README="$(pwd -P)/Resources/Git/README.md"
+SETUP_SOP="$(pwd -P)/Resources/SOPs/Repo Setup SOP.md"
 
 T=$(mktemp -d "${TMPDIR:-/tmp}/import-contract-regression.XXXXXX") || exit 2
 T="$(cd "$T" && pwd -P)"
@@ -499,6 +507,186 @@ awk -v m="$ROWS_MARK" -v src="$T/naive.txt" '
 check "repos: broken copy (active-row block removed) fails" '[ -n "$(rows_doc_problems "$T/rows-removed.md")" ] && rows_problems "$T/rows-removed.md" removed 2>/dev/null | grep -q "^bad"'
 check "repos: broken copy (block ignores comments) parses" 'extract_marked "$T/rows-naive.md" "$ROWS_MARK" "$T/naive.sh" && bash -n "$T/naive.sh" && grep -q "^awk" "$T/naive.sh"'
 check "repos: broken copy (block ignores comments) fails" 'rows_problems "$T/rows-naive.md" naive 2>/dev/null | grep -q "^bad template: 0 active rows"'
+
+# --- Storage promises (plan 267) ---------------------------------------------
+# Git-ignored files can still be copied by Google Drive or another sync
+# service, so no document may promise they stay on the machine. Reads only the
+# four tracked documents and copies under $P7; no queue or index file is opened.
+
+P7="$T/p267"; mkdir -p "$P7"
+FORBID='machine only|stays on this machine'
+
+# forbidden_hits <file> [extra phrase]: "line N: phrase" for every forbidden
+# promise, case-insensitive.
+forbidden_hits() {
+  awk -v f="$FORBID${2:+|$2}" 'BEGIN { n = split(tolower(f), p, "|") }
+    { l = tolower($0); for (i = 1; i <= n; i++) if (index(l, p[i])) print "line " FNR ": " p[i] }' "$1"
+}
+# storage_words <label> <text>: one line per required word <text> lacks.
+storage_words() {
+  case $2 in *git-ignored*) ;; *) echo "$1 lacks: git-ignored" ;; esac
+  case $2 in *"Google Drive"*) ;; *) echo "$1 lacks: Google Drive" ;; esac
+  printf '%s\n' "$2" | grep -qi sync || echo "$1 lacks: sync"
+}
+# queue_tpl <doc>: the IMPORT.local.md template body, indent removed; fails
+# unless the anchor occurs once and a closed fence follows it.
+queue_tpl() {
+  awk 'index($0, "these four lines, exactly") { a++; s = 1; next }
+    s == 1 && /^[ \t]*```/ { s = 2; next }
+    s == 2 && /^[ \t]*```/ { s = 3; done = 1; next }
+    s == 2 { sub(/^  /, ""); print }
+    END { exit (a == 1 && done) ? 0 : 1 }' "$1"
+}
+# idx_title <doc>: the INDEX.local.md title named in Step 0; fails unless one.
+idx_title() {
+  awk -v a='`INDEX.local.md`: the title line `' 'i = index($0, a) { r = substr($0, i + length(a)); print substr(r, 1, index(r, "`") - 1); n++ }
+    END { exit n == 1 ? 0 : 1 }' "$1"
+}
+# para <doc> <heading or ""> <needle> [needle]: the one paragraph (split at
+# blank lines and list items, joined into one line) holding every needle, inside
+# the section under <heading> or anywhere when it is empty; fails unless one.
+para() {
+  awk -v h="$2" -v a="$3" -v b="${4:-}" '
+    function flush() { if (p != "" && index(p, a) && (b == "" || index(p, b))) { out = p; n++ } p = "" }
+    h == "" { on = 1 }
+    h != "" && index($0, h) == 1 { on = 1; next }
+    h != "" && on && /^## / { flush(); on = 0 }
+    !on { next }
+    /^[ \t]*$/ || /^[0-9]+\. / || /^- / { flush() }
+    !/^[ \t]*$/ { p = (p == "" ? $0 : p " " $0) }
+    END { flush(); if (n == 1) print out; exit n == 1 ? 0 : 1 }' "$1"
+}
+
+# storage_problems <cmd|readme|sop> <doc>: one line per broken promise; silent if clean.
+storage_problems() {
+  sk=$1 sd=$2
+  case $sk in
+    cmd)
+      forbidden_hits "$sd" | sed 's/^/forbidden at /'
+      tpl=$(queue_tpl "$sd") || echo "queue template not found"
+      t1=$(printf '%s\n' "$tpl" | sed -n 1p)
+      case $t1 in *"(git-ignored)") ;; *) echo "queue template title does not end (git-ignored)" ;; esac
+      storage_words "queue template line 4" "$(printf '%s\n' "$tpl" | sed -n 4p)"
+      it=$(idx_title "$sd") || echo "INDEX.local.md title line not found"
+      case $it in *"(git-ignored)") ;; *) echo "INDEX.local.md title does not end (git-ignored)" ;; esac
+      rep=$(para "$sd" "" "On a teammate clone, " "Ask the maintainer to add it to the shared index") \
+        || echo "teammate report not found once"
+      storage_words "teammate report" "$rep" ;;
+    readme)
+      forbidden_hits "$sd" "that machine's own imports" | sed 's/^/forbidden at /'
+      st=$(para "$sd" "## Gitignore" "INDEX.local.md") || echo "storage paragraph not found once"
+      storage_words "storage paragraph" "$st"
+      ad=$(para "$sd" "## Adding repos" "INDEX.local.md") || echo "adding-repos paragraph not found once"
+      storage_words "adding-repos paragraph" "$ad" ;;
+    sop)
+      forbidden_hits "$sd" | sed 's/^/forbidden at /'
+      st=$(para "$sd" "## Adding a new repo to the index" "INDEX.local.md") || echo "adding-a-repo step not found once"
+      storage_words "adding-a-repo step" "$st" ;;
+  esac
+}
+report267() {  # report267 <label> <problems>
+  if [ -z "$2" ]; then ok "$1: storage wording holds"; else
+    while IFS= read -r p; do bad "$1: storage wording" "$p"; done <<EOF
+$2
+EOF
+  fi
+}
+
+report267 "import-ref" "$(storage_problems cmd "$CMD_DIR/import-ref.md")"
+report267 "import-repos" "$(storage_problems cmd "$CMD_DIR/import-repos.md")"
+report267 "Git README" "$(storage_problems readme "$GIT_README")"
+report267 "Repo Setup SOP" "$(storage_problems sop "$SETUP_SOP")"
+
+# Kept word for word, and the template keeps its shape.
+for c in import-ref import-repos; do
+  cd7="$CMD_DIR/$c.md"
+  check "$c: keeps 'create them when absent'" 'grep -qF "create them when absent" "$cd7"'
+  check "$c: keeps 'these four lines, exactly'" 'grep -qF "these four lines, exactly" "$cd7"'
+  check "$c: teammate report keeps the shared-index referral" 'para "$cd7" "" "On a teammate clone, " "Ask the maintainer to add it to the shared index" >/dev/null'
+  check "$c: queue template is title, blank, two text lines" 'queue_tpl "$cd7" | awk "NR == 1 && !/^# IMPORT.local.md/ { b = 1 } NR == 2 && \$0 != \"\" { b = 1 } NR != 2 && \$0 == \"\" { b = 1 } END { exit (NR == 4 && !b) ? 0 : 1 }"'
+done
+check "import-ref: keeps 'machine-local and not synced'" 'grep -qF "machine-local and not synced" "$CMD_DIR/import-ref.md"'
+grep -F "machine-local and not synced" "$CMD_DIR/import-ref.md" > "$P7/kb-note.txt"
+check "forbidden-phrase check accepts the true 'machine-local and not synced' note" '[ -s "$P7/kb-note.txt" ] && [ -z "$(forbidden_hits "$P7/kb-note.txt")" ]'
+
+# Mutations put an old promise back at an anchor; they never swap out new wording.
+# tpl_append <src> <dst> <n> <text>: append <text> to line <n> of the queue template.
+tpl_append() {
+  awk -v n="$3" -v t="$4" 'index($0, "these four lines, exactly") { s = 1 }
+    s == 1 && /^[ \t]*```/ { s = 2; k = 0; print; next }
+    s == 2 { k++; if (/^[ \t]*```/) s = 3; else if (k == n) $0 = $0 t }
+    { print }' "$1" > "$2"
+}
+# title_append <src> <dst> <text>: append <text> inside the INDEX.local.md title.
+title_append() {
+  awk -v a='`INDEX.local.md`: the title line `' -v t="$3" 'i = index($0, a) { e = i + length(a); r = substr($0, e); $0 = substr($0, 1, e + index(r, "`") - 2) t substr(r, index(r, "`")) }
+    { print }' "$1" > "$2"
+}
+# append_at <src> <dst> <heading or ""> <needle> <text>: append <text> to the
+# first line holding <needle> (under <heading> when given).
+append_at() {
+  awk -v h="$3" -v a="$4" -v t="$5" 'h == "" || index($0, h) == 1 { on = 1 }
+    on && !d && index($0, a) { $0 = $0 t; d = 1 } { print }' "$1" > "$2"
+}
+# rejected267 <label> <kind> <copy> <expected problem>
+rejected267() {
+  RP=$(storage_problems "$2" "$3"); RE=$4
+  check "$1" 'printf "%s\n" "$RP" | grep -qF -- "$RE"'
+}
+
+# mutants <label> <cmd|readme|sop> <src>: copies of <src> with an old promise back.
+mutants() {
+  md="$P7/$1"; mkdir -p "$md"
+  case $2 in
+    cmd)
+      tpl_append "$3" "$md/title.md" 1 " (this machine only)"
+      rejected267 "$1: old queue title promise is rejected" cmd "$md/title.md" "queue template title does not end (git-ignored)"
+      rejected267 "$1: old queue title phrase is forbidden" cmd "$md/title.md" "machine only"
+      tpl_append "$3" "$md/line4.md" 4 " It stays on this machine."
+      rejected267 "$1: 'stays on this machine' in template line 4 is rejected" cmd "$md/line4.md" ": stays on this machine"
+      title_append "$3" "$md/index.md" " (this machine only)"
+      rejected267 "$1: old INDEX.local.md title is rejected" cmd "$md/index.md" "INDEX.local.md title does not end (git-ignored)"
+      append_at "$3" "$md/report.md" "" "Ask the maintainer to add it to the shared index" ' Saved to `INDEX.local.md` on this machine only.'
+      rejected267 "$1: old teammate report promise is rejected" cmd "$md/report.md" ": machine only" ;;
+    readme)
+      append_at "$3" "$md/storage.md" "## Gitignore" "INDEX.local.md" " They hold that machine's own imports."
+      rejected267 "$1: old storage paragraph promise is rejected" readme "$md/storage.md" ": that machine's own imports"
+      append_at "$3" "$md/adding.md" "## Adding repos" "INDEX.local.md" ' The command then writes `INDEX.local.md` on that machine only.'
+      rejected267 "$1: old adding-repos promise is rejected" readme "$md/adding.md" ": machine only" ;;
+    sop)
+      append_at "$3" "$md/step.md" "## Adding a new repo to the index" "INDEX.local.md" ' It writes `Resources/Git/INDEX.local.md` on that machine only.'
+      rejected267 "$1: old adding-a-repo promise is rejected" sop "$md/step.md" ": machine only" ;;
+  esac
+}
+
+# Synthetic good copies, written here, prove each mutation is what gets rejected.
+put "$P7/good-cmd.md" "# cmd" "" \
+  "The local files are git-ignored. Once the preflight passes, create them when absent:" "" \
+  "- \`IMPORT.local.md\`: these four lines, exactly:" "" "  \`\`\`" \
+  "  # IMPORT.local.md — Import queue (git-ignored)" "" "  One URL per line." \
+  "  This file is git-ignored, but Google Drive or another sync service may copy it." "  \`\`\`" \
+  "- \`INDEX.local.md\`: the title line \`# Local Index (git-ignored)\`, a blank line, then the table." "" \
+  "Note: the FTS5 knowledge base is machine-local and not synced across clones." "" \
+  "On a teammate clone, add: \"Saved to the git-ignored \`INDEX.local.md\`; Google Drive may still sync it. Ask the maintainer to add it to the shared index if the team needs it.\""
+put "$P7/good-readme.md" "# Git" "" "## Gitignore" "" \
+  "\`IMPORT.local.md\` and \`INDEX.local.md\` are git-ignored; Google Drive may still sync them." "" \
+  "## Adding repos" "" \
+  "On a teammate clone, the command writes the git-ignored \`INDEX.local.md\`, which Google Drive may sync." "" "## Cloned Repos"
+put "$P7/good-sop.md" "# SOP" "" "## Adding a new repo to the index" "" \
+  "1. On a teammate clone it writes the git-ignored \`Resources/Git/INDEX.local.md\`; Google Drive may sync it." \
+  "2. Clone if core-set."
+check "plan 267 self-check: synthetic good command passes" '[ -z "$(storage_problems cmd "$P7/good-cmd.md")" ]'
+check "plan 267 self-check: synthetic good README passes" '[ -z "$(storage_problems readme "$P7/good-readme.md")" ]'
+check "plan 267 self-check: synthetic good SOP passes" '[ -z "$(storage_problems sop "$P7/good-sop.md")" ]'
+mutants "good-cmd" cmd "$P7/good-cmd.md"
+mutants "good-readme" readme "$P7/good-readme.md"
+mutants "good-sop" sop "$P7/good-sop.md"
+
+# The same mutations on copies of the real documents.
+mutants "import-ref copy" cmd "$CMD_DIR/import-ref.md"
+mutants "import-repos copy" cmd "$CMD_DIR/import-repos.md"
+mutants "Git README copy" readme "$GIT_README"
+mutants "Repo Setup SOP copy" sop "$SETUP_SOP"
 
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s), $passes passed)"; exit 1

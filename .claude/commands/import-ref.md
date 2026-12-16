@@ -109,12 +109,12 @@ The local files are git-ignored. Once the preflight passes, create them when abs
 - `IMPORT.local.md`: these four lines, exactly:
 
   ```
-  # IMPORT.local.md — Doc-ref import queue (this machine only)
+  # IMPORT.local.md — Doc-ref import queue (git-ignored)
 
   One URL per line, then run `/import-ref`. Blank lines and lines starting with `#` are ignored.
-  This file is git-ignored and stays on this machine. It is cleared after each import run.
+  This file is git-ignored, so Git does not commit it, but Google Drive or another folder sync service may still copy it. It is cleared after each import run.
   ```
-- `INDEX.local.md`: the title line `# Resources/Refs — Local Reference Index (this machine only)`, a blank line, `## Reference Index`, a blank line, then the two table-header lines of `INDEX.md`'s `## Reference Index` table.
+- `INDEX.local.md`: the title line `# Resources/Refs — Local Reference Index (git-ignored)`, a blank line, `## Reference Index`, a blank line, then the two table-header lines of `INDEX.md`'s `## Reference Index` table.
 
 **Move rows staged in the tracked file (teammate clone only).** If `git status --porcelain -- Resources/Refs/IMPORT.md` prints anything, the user staged URLs in the old place:
 
@@ -192,7 +192,7 @@ clones. Resources/Refs/INDEX.md is the durable cross-machine record — re-run
 /import-ref with the same URL on another machine to re-populate its local KB.
 ```
 
-On a teammate clone, replace the note with: "Saved to `INDEX.local.md` on this machine only. Ask the maintainer to add it to the shared index if the team needs it."
+On a teammate clone, replace the note with: "Saved to `INDEX.local.md`, which is git-ignored, so Git does not commit it; Google Drive or another folder sync service may still copy it. Ask the maintainer to add it to the shared index if the team needs it."
 
 ## IMPORT.md format reference
 
