@@ -2,6 +2,7 @@
 **Status:** IN PROGRESS
 **Auditor:** the SEO Specialist
 **Last updated:** 2026-01-03
+**Note:** Bloom Bakery and its website are fictional. The findings and scores supplied in sections 1 and 2 are fictional exercise inputs, and there is no live site to inspect.
 
 ---
 
@@ -15,6 +16,8 @@
 | Schema Markup | — | — |
 | GEO Readiness | — | — |
 | **Overall** | **—** | — |
+
+Technical SEO and On-Page SEO carry supplied scores. Score the other categories only where you have evidence; a category without evidence stays unscored. The Overall stays unscored.
 
 ---
 
@@ -84,31 +87,30 @@
 
 <!-- TODO: Complete this section -->
 <!-- Assess: blog freshness, topical authority, thin content, duplicate content -->
-<!-- Check: last blog post date, word counts on key pages, keyword cannibalisation -->
+<!-- Evidence needed: last blog post date, word counts on key pages, keyword cannibalisation -->
 
 ### Findings
 
-*(Complete this section. Consider: when was the last blog post? Are product descriptions substantive or one-liners? Is there any content duplication across similar product pages?)*
+*(Complete this section using only the brief and any evidence supplied. Consider: when was the last blog post? Are product descriptions substantive or one-liners? Is there any content duplication across similar product pages? Record any question you have no evidence for as untested.)*
 
 ### Recommendations
 
-*(List 3–5 prioritised recommendations)*
+*(List 3–5 prioritised recommendations. Where a recommendation depends on evidence you do not have, say which evidence would confirm it.)*
 
 ---
 
 ## 4. Schema Markup — Score: ?/10
 
 <!-- TODO: Complete this section -->
-<!-- Check: LocalBusiness schema, Product schema, BreadcrumbList, FAQPage if applicable -->
-<!-- Tool: validator.schema.org — run against homepage and /order -->
+<!-- Evidence needed: LocalBusiness schema, Product schema, BreadcrumbList, FAQPage if applicable -->
 
 ### Findings
 
-*(Complete this section. Does the site have any structured data? What types are missing that would benefit a local bakery?)*
+*(Complete this section using only the brief and any evidence supplied. Does the site have any structured data? What types are missing that would benefit a local bakery? If there is no evidence of the site's current markup, record it as untested.)*
 
 ### Recommendations
 
-*(List 2–4 schema types to implement, with rationale)*
+*(List 2–4 schema types to implement, with rationale. Where the site may already have a type, make the recommendation conditional on evidence that it is missing.)*
 
 ---
 
@@ -120,11 +122,11 @@
 
 ### Findings
 
-*(Complete this section. Would an AI search engine be able to clearly answer "best sourdough in Fitzroy" using this site's content? Why / why not?)*
+*(Complete this section using only the brief and any evidence supplied. Would an AI search engine be able to clearly answer "best sourdough in Fitzroy" using this site's content? Why / why not? If there is no evidence of the site's content, record this as untested.)*
 
 ### Recommendations
 
-*(List 2–3 GEO-specific improvements)*
+*(List 2–3 GEO-specific improvements. Where an improvement depends on evidence you do not have, say which evidence would confirm it.)*
 
 ---
 

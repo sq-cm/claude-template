@@ -3,6 +3,7 @@
 **Lead:** the UX/UI Designer
 **Supporting:** the Copywriter (copy review), the QA Compliance Reviewer (WCAG — see separate checklist)
 **Last updated:** 2026-01-04
+**Note:** Meridian Law and its website are fictional. The observations supplied in this draft are fictional exercise inputs, and there is no live site to test.
 
 ---
 
@@ -80,11 +81,11 @@
 
 ### Findings
 
-*(Complete this section. Look at: are there client logos? Are testimonials specific or generic? Are legal credentials visible? Is there a "featured in" press section?)*
+*(Complete this section using only the brief and any evidence supplied. Questions to answer: are there client logos? Are testimonials specific or generic? Are legal credentials visible? Is there a "featured in" press section? Record any question you have no evidence for as `Not tested — evidence required`.)*
 
 ### Recommendations
 
-*(List 3–4 prioritised actions)*
+*(List 3–4 prioritised actions. Where an action depends on evidence you do not have, say which evidence would confirm it.)*
 
 ---
 
@@ -96,11 +97,11 @@
 
 ### Findings
 
-*(Complete this section. Key questions: does the page reflow gracefully at 375px? Are any elements clipped? Is the enquiry form usable on mobile?)*
+*(Complete this section using only the brief and any evidence supplied. Key questions: does the page reflow gracefully at 375px? Are any elements clipped? Is the enquiry form usable on mobile? Record any question you have no evidence for as `Not tested — evidence required`.)*
 
 ### Recommendations
 
-*(List 3–5 prioritised actions — given 68% mobile traffic, this section should have Critical-priority items)*
+*(List 3–5 prioritised actions. Given 68% mobile traffic, an evidenced mobile problem is likely Critical priority. Where an action depends on evidence you do not have, say which evidence would confirm it.)*
 
 ---
 
@@ -112,27 +113,27 @@
 
 ### Findings
 
-*(Complete this section. Does the page feel fast? Is there a loading spinner? Does text appear before images? Any layout shift on load?)*
+*(Complete this section using only the brief and any evidence supplied. Questions to answer: does the page feel fast? Is there a loading spinner? Does text appear before images? Any layout shift on load? Record any question you have no evidence for as `Not tested — evidence required`.)*
 
 ### Recommendations
 
-*(List 2–3 actions)*
+*(List 2–3 actions. Where an action depends on evidence you do not have, say which evidence would confirm it.)*
 
 ---
 
 ## 7. Conversion Flow — ⬜ TODO
 
 <!-- Complete this section -->
-<!-- Trace the full user journey: land → understand → trust → act -->
+<!-- Map the full user journey from the supplied evidence: land → understand → trust → act -->
 <!-- Assess: friction points in the enquiry form, number of fields, confirmation flow, follow-up expectation setting -->
 
 ### Findings
 
-*(Complete this section. Walk through the enquiry form as a user. How many fields? Is there a progress indicator? What happens after submission?)*
+*(Complete this section using only the brief and any evidence supplied, such as screenshots of the enquiry form and its confirmation message. How many fields? Is there a progress indicator? What happens after submission? Record any question you have no evidence for as `Not tested — evidence required`.)*
 
 ### Recommendations
 
-*(List 3–4 prioritised actions)*
+*(List 3–4 prioritised actions. Where an action depends on evidence you do not have, say which evidence would confirm it.)*
 
 ---
 

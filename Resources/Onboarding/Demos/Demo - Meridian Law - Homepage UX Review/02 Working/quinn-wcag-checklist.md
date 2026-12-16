@@ -6,8 +6,13 @@
 ---
 
 > **Instructions for completing this checklist:**
-> For each item, set Status to **Pass**, **Fail**, or **N/A**.
-> Add a Note where the status is Fail or where evidence is needed.
+> The Meridian site is fictional. Use only the evidence supplied with this exercise.
+> For each item, set Status to **Pass**, **Fail**, **N/A** or **Not tested — evidence required**.
+> Pass and Fail each need a Note naming the source of the evidence.
+> N/A needs a Note giving the reason the criterion does not apply.
+> For an untested item, note what evidence is missing.
+> N/A is never used for missing evidence.
+> Overall conformance stays undetermined while any item is **Not tested — evidence required**.
 > When done, flag to the UX/UI Designer so results can be merged into the final report.
 
 ---
@@ -51,7 +56,7 @@
 | 3.1.1 | Language of page is set in HTML lang attribute | A | — | |
 | 3.2.1 | No context change on focus | A | — | |
 | 3.2.2 | No context change on input (without user initiation) | A | — | |
-| 3.3.1 | Input errors identified and described in text | A | — | Check enquiry form validation messages |
+| 3.3.1 | Input errors identified and described in text | A | — | Evidence needed: enquiry form validation messages |
 | 3.3.2 | Labels and instructions provided for user inputs | A | — | |
 
 ---
@@ -61,8 +66,8 @@
 | # | Criterion | Level | Status | Notes |
 |---|---|---|---|---|
 | 4.1.1 | No significant HTML parsing errors (valid markup) | A | — | |
-| 4.1.2 | Name, role, value available for all UI components | A | — | Check form inputs and nav menu button |
-| 4.1.3 | Status messages programmatically determinable | AA | — | Check form submission success/error messages |
+| 4.1.2 | Name, role, value available for all UI components | A | — | Evidence needed: form inputs and nav menu button |
+| 4.1.3 | Status messages programmatically determinable | AA | — | Evidence needed: form submission success/error messages |
 
 ---
 
@@ -71,6 +76,7 @@
 **Total Pass:** —
 **Total Fail:** —
 **Total N/A:** —
+**Total Not tested — evidence required:** —
 **Overall WCAG 2.1 AA Status:** PENDING
 
 ### Critical Failures (if any)
