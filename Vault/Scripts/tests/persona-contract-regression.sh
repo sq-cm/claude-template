@@ -7,8 +7,8 @@
 # qualified counsel. The Legal and Compliance Writer identifies risk, guides
 # drafting and escalates; its review and the QA Gate are not legal clearance.
 #
-# /hire: the Step 4 checklist, the Roster Drift SOP adjuncts and the Velora
-# demo template name every roster surface a hire touches (the Learn page's
+# /hire: the Step 4 checklist and the Roster Drift SOP adjuncts name every
+# roster surface a hire touches (the Learn page's
 # TEAM record, FAMILY_MAP, totals and LAST_SYNCED; the README headcount; the
 # validator's counters), and Step 4 runs approve, apply, validate, commit,
 # announce in that order. A document check only: Learn's JavaScript and the
@@ -28,8 +28,8 @@ PLAYBOOK=".claude/skills/meta-ads/playbooks/spec-review.md"
 PERSONA=".claude/agents/legal-compliance-writer.md"
 HIRE=".claude/commands/hire.md"
 DRIFT="Resources/SOPs/Roster Drift SOP.md"
-DEMO="Resources/Onboarding/Demos/Demo - Velora Studio - Hire Paid Media Specialist/02 Working/roster-announcement-template.md"
-for f in "$SKILL" "$PLAYBOOK" "$PERSONA" "$HIRE" "$DRIFT" "$DEMO"; do
+
+for f in "$SKILL" "$PLAYBOOK" "$PERSONA" "$HIRE" "$DRIFT"; do
   [ -f "$f" ] || { echo "Cannot find $f. Run this from the repo root."; exit 2; }
 done
 command -v python3 >/dev/null 2>&1 || { echo "python3 not found"; exit 2; }
@@ -244,7 +244,7 @@ cat > "$T/hire_roster.py" <<'PY'
 import re
 import sys
 
-hire_path, drift_path, demo_path = sys.argv[1:4]
+hire_path, drift_path = sys.argv[1:3]
 
 
 def read(path):
@@ -283,11 +283,10 @@ PAUSE4 = "[PAUSE 4"
 APPLY = "apply the roster changes"
 COMMIT = "Commit, then"
 ANNOUNCE = "post the announcement"
-ONLY_FILE = "the only file to update"
 
 
-def failures(hire, drift, demo):
-    """Names of the assertions these three documents fail."""
+def failures(hire, drift):
+    """Names of the assertions these two documents fail."""
     out = []
 
     def check(name, ok):
@@ -372,27 +371,13 @@ def failures(hire, drift, demo):
     for counter in COUNTERS:
         check("drift-counter-" + counter, "`" + counter + "`" in tripwire)
     check("drift-tripwire-never-softened", "Never soften or remove the check itself" in tripwire)
-
-    # The Velora demo template no longer says one file is enough.
-    check("demo-no-only-file-claim", ONLY_FILE not in demo)
-    check("demo-names-name-map", "`Vault/Memory/theme-name-map.md`" in demo)
-    check("demo-names-learn-surfaces",
-          "`Resources/Learn/index.html`" in demo and "`TEAM`" in demo
-          and "`FAMILY_MAP`" in demo and "`LAST_SYNCED`" in demo)
-    check("demo-names-readme-headcount", "`README.md`" in demo and "team-member count" in demo)
-    check("demo-names-validator-counters",
-          "`Vault/Scripts/validate.sh`" in demo and "`TRIPWIRE_AGENT_COUNT`" in demo)
-    check("demo-validate-before-commit", VALIDATE in demo and "before the commit" in demo)
-    check("demo-changes-no-live-file", "this demo changes none of them" in demo)
-    check("demo-roster-table-row-kept",
-          "| `@{PaidMediaSpecialist}` | Reed | Paid Media Specialist | .claude/agents/paid-media-specialist.md |" in demo)
     return out
 
 
-hire, drift, demo = read(hire_path), read(drift_path), read(demo_path)
+hire, drift = read(hire_path), read(drift_path)
 bad = 0
 
-real = failures(hire, drift, demo)
+real = failures(hire, drift)
 if real:
     bad += 1
     for name in real:
@@ -420,80 +405,73 @@ def within(text, heading_line, change):
     return None if new_body is None else text.replace(body, new_body, 1)
 
 
-# (label, assertion that must fire, mutated hire.md, mutated SOP, mutated demo)
+# (label, assertion that must fire, mutated hire.md, mutated SOP)
 mutations = []
 for field in TEAM_FIELDS:
     mutations.append(("TEAM field %s dropped from /hire" % field, "hire-team-field-" + field,
-                      within(hire, STEP4, lambda b, f=field: remove_all(b, "`" + f + "`")), drift, demo))
+                      within(hire, STEP4, lambda b, f=field: remove_all(b, "`" + f + "`")), drift))
 for counter in COUNTERS:
     mutations.append(("%s dropped from /hire" % counter, "hire-counter-" + counter,
-                      within(hire, STEP4, lambda b, c=counter: remove_all(b, "`" + c + "`")), drift, demo))
+                      within(hire, STEP4, lambda b, c=counter: remove_all(b, "`" + c + "`")), drift))
 mutations += [
     ("FAMILY_MAP dropped from /hire", "hire-names-family-map",
-     within(hire, STEP4, lambda b: remove_all(b, "`FAMILY_MAP`")), drift, demo),
+     within(hire, STEP4, lambda b: remove_all(b, "`FAMILY_MAP`")), drift),
     ("FAMILIES key rule dropped from /hire", "hire-family-map-uses-existing-families-key",
-     swap(hire, "existing `FAMILIES` key", "new family name"), drift, demo),
+     swap(hire, "existing `FAMILIES` key", "new family name"), drift),
     ("LAST_SYNCED dropped from /hire", "hire-names-last-synced",
-     within(hire, STEP4, lambda b: remove_all(b, "`LAST_SYNCED`")), drift, demo),
+     within(hire, STEP4, lambda b: remove_all(b, "`LAST_SYNCED`")), drift),
     ("roster totals dropped from /hire", "hire-names-displayed-roster-totals",
-     swap(hire, "Displayed roster totals", "Other figures"), drift, demo),
+     swap(hire, "Displayed roster totals", "Other figures"), drift),
     ("LAST_SYNCED sub-bullet deleted from /hire", "hire-names-last-synced",
      within(hire, STEP4, lambda b: "\n".join(
-         line for line in b.split("\n") if not line.lstrip().startswith("- `LAST_SYNCED`"))), drift, demo),
+         line for line in b.split("\n") if not line.lstrip().startswith("- `LAST_SYNCED`"))), drift),
     ("LAST_SYNCED no longer tied to the commit date", "hire-last-synced-set-to-planned-commit-date",
-     swap(hire, "set it to the planned commit date", "set it to any date"), drift, demo),
+     swap(hire, "set it to the planned commit date", "set it to any date"), drift),
     ("full-roster total dropped from /hire", "hire-roster-totals-specialists-and-full-roster",
-     swap(hire, " and the full-roster count that includes the Orchestrator (N+1)", ""), drift, demo),
+     swap(hire, " and the full-roster count that includes the Orchestrator (N+1)", ""), drift),
     ("README roster row dropped from /hire", "hire-readme-roster-row",
-     swap(hire, "the roster table row, ", ""), drift, demo),
+     swap(hire, "the roster table row, ", ""), drift),
     ("fallback figures dropped from /hire", "hire-readme-requirements-and-fallback-figures",
-     swap(hire, "`OPUS55_PIN_COUNT=16`", "the counters"), drift, demo),
+     swap(hire, "`OPUS55_PIN_COUNT=16`", "the counters"), drift),
     ("onboarding headcounts dropped from /hire", "hire-names-onboarding-headcounts",
-     swap(hire, "`Resources/Onboarding/team-onboarding-guide.md`", "the guide"), drift, demo),
+     swap(hire, "`Resources/Onboarding/team-onboarding-guide.md`", "the guide"), drift),
     ("interim freshness warning no longer expected", "hire-interim-freshness-warning-expected",
-     swap(hire, "is expected at this point", "must be fixed now"), drift, demo),
+     swap(hire, "is expected at this point", "must be fixed now"), drift),
     ("re-check after rebase or squash dropped", "hire-recheck-after-rebase-or-squash",
-     swap(hire, "rebase or squash-merge", "long weekend"), drift, demo),
+     swap(hire, "rebase or squash-merge", "long weekend"), drift),
     ("README headcount dropped from /hire", "hire-readme-team-member-count",
-     within(hire, STEP4, lambda b: remove_all(b, "team members")), drift, demo),
+     within(hire, STEP4, lambda b: remove_all(b, "team members")), drift),
     ("announcement posted before validation", "hire-order-approve-apply-validate-commit-announce",
      swap(hire, "apply the roster changes; do not commit or announce yet.",
-          "apply the roster changes and post the announcement."), drift, demo),
+          "apply the roster changes and post the announcement."), drift),
     ("validation moved after the commit", "hire-order-approve-apply-validate-commit-announce",
-     swap(hire, "4. Run `bash Vault/Scripts/validate.sh`.", "4. Commit, then carry on."), drift, demo),
+     swap(hire, "4. Run `bash Vault/Scripts/validate.sh`.", "4. Commit, then carry on."), drift),
     ("warnings allowed into the commit", "hire-validation-failures-fixed-before-commit",
      swap(hire, "Fix every failure and every roster warning before committing",
-          "Note any failure and commit anyway"), drift, demo),
+          "Note any failure and commit anyway"), drift),
     ("second validator run dropped", "hire-validator-re-run-after-commit",
-     swap(hire, "require that warning gone", "move on"), drift, demo),
-    ("a pause removed", "hire-four-pauses", swap(hire, "[PAUSE 2", "[STEP 2"), drift, demo),
+     swap(hire, "require that warning gone", "move on"), drift),
+    ("a pause removed", "hire-four-pauses", swap(hire, "[PAUSE 2", "[STEP 2"), drift),
     ("Step 4 heading missing", "hire-heading-step-4",
-     swap(hire, STEP4, "### Step 4 — Wrap up"), drift, demo),
+     swap(hire, STEP4, "### Step 4 — Wrap up"), drift),
     ("FAMILY_MAP dropped from the Roster Drift SOP", "drift-names-family-map",
-     hire, within(drift, LEARN_ADJUNCT, lambda b: remove_all(b, "`FAMILY_MAP`")), demo),
+     hire, within(drift, LEARN_ADJUNCT, lambda b: remove_all(b, "`FAMILY_MAP`"))),
     ("TEAM field core dropped from the Roster Drift SOP", "drift-team-field-core",
-     hire, within(drift, LEARN_ADJUNCT, lambda b: remove_all(b, "`core`")), demo),
+     hire, within(drift, LEARN_ADJUNCT, lambda b: remove_all(b, "`core`"))),
     ("LAST_SYNCED dropped from the Roster Drift SOP", "drift-names-last-synced",
-     hire, within(drift, LEARN_ADJUNCT, lambda b: remove_all(b, "`LAST_SYNCED`")), demo),
+     hire, within(drift, LEARN_ADJUNCT, lambda b: remove_all(b, "`LAST_SYNCED`"))),
     ("effort counter dropped from the Roster Drift SOP", "drift-counter-XHIGH_EFFORT_COUNT",
-     hire, within(drift, TRIPWIRE_ADJUNCT, lambda b: remove_all(b, "`XHIGH_EFFORT_COUNT`")), demo),
+     hire, within(drift, TRIPWIRE_ADJUNCT, lambda b: remove_all(b, "`XHIGH_EFFORT_COUNT`"))),
     ("validate-before-commit dropped from the Roster Drift SOP", "drift-validate-before-commit",
-     hire, within(drift, LEARN_ADJUNCT, lambda b: remove_all(b, "before committing")), demo),
-    ("only-file claim restored in the demo", "demo-no-only-file-claim",
-     hire, drift, swap(demo, "and that is not the only file:", "the only file to update. Also:")),
-    ("validator counters dropped from the demo", "demo-names-validator-counters",
-     hire, drift, remove_all(demo, "`TRIPWIRE_AGENT_COUNT`")),
-    ("Learn surfaces dropped from the demo", "demo-names-learn-surfaces",
-     hire, drift, remove_all(demo, "`FAMILY_MAP`")),
+     hire, within(drift, LEARN_ADJUNCT, lambda b: remove_all(b, "before committing"))),
 ]
 
-for label, expected, m_hire, m_drift, m_demo in mutations:
-    if m_hire is None or m_drift is None or m_demo is None \
-            or (m_hire, m_drift, m_demo) == (hire, drift, demo):
+for label, expected, m_hire, m_drift in mutations:
+    if m_hire is None or m_drift is None or (m_hire, m_drift) == (hire, drift):
         bad += 1
         print("FAIL: broken copy not built (anchor text missing): " + label)
         continue
-    got = failures(m_hire, m_drift, m_demo)
+    got = failures(m_hire, m_drift)
     if expected in got:
         print("PASS: broken copy rejected by " + expected + ": " + label)
     else:
@@ -505,7 +483,7 @@ PY
 
 FAILED=0
 python3 "$T/meta_ads.py" "$SKILL" "$PLAYBOOK" "$PERSONA" || FAILED=1
-python3 "$T/hire_roster.py" "$HIRE" "$DRIFT" "$DEMO" || FAILED=1
+python3 "$T/hire_roster.py" "$HIRE" "$DRIFT" || FAILED=1
 
 # --- plan 277: Check 5 refuses web tools in frontmatter, whatever the registry says ---
 # Runs the real Check 5 block of validate.sh, extracted at run time, against

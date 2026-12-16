@@ -32,7 +32,7 @@ Hi, what can the team help me with today?
 
 That's it. Sam responds immediately. No API keys to wire up.
 
-**New users: start with [Resources/Onboarding/team-onboarding-guide.md](Resources/Onboarding/team-onboarding-guide.md)** — how to talk to the team, what each persona does, sample workflows. Want to see the team work before setting anything up? Skim a finished demo in [Resources/Onboarding/Demos/](Resources/Onboarding/Demos/README.md).
+**New users: start with [Resources/Onboarding/team-onboarding-guide.md](Resources/Onboarding/team-onboarding-guide.md)** — how to talk to the team, what each persona does, sample workflows.
 
 Maintainers/ops: see [Resources/Onboarding/SETUP.md](Resources/Onboarding/SETUP.md) for install script, secrets hygiene, git hooks, theme application, repo index, and the recommended plugin roster — including Caveman mode, which auto-installs by default (see `.claude/settings.json` `enabledPlugins`).
 
@@ -95,22 +95,6 @@ The new team member is immediately available. No code changes, no config — jus
 
 ---
 
-## Sample projects
-
-`Resources/Onboarding/Demos/` contains 5 half-finished sample projects. Each teaches a different workflow layer. Work through them after setup to learn the system by doing.
-
-| # | Project | Teaches |
-|---|---------|---------|
-| 1 | Bloom Bakery - SEO Audit | Standard audit pipeline (Alex → Quinn → 03 Deliverables) |
-| 2 | Meridian Law - Homepage UX Review | Cross-functional handoff + WCAG compliance |
-| 3 | NovaStar Gym - Social Media Calendar | Multi-specialist creative (Sage → `social-publishing` skill → `brand-visuals` skill) |
-| 4 | Thornwood Coffee - Brand Copywriting | {SeniorAdviser} Checkpoint A+B + repo consultation |
-| 5 | Velora Studio - Hire Paid Media Specialist | Full hiring pipeline end-to-end |
-
-Each project has a `README.md` with learning objectives and completion steps.
-
----
-
 ## Customising
 
 **Rename the workspace:**
@@ -165,13 +149,12 @@ Claude - TEMPLATE/
 │   ├── Inbox/                         ← your scratchpad (Notes.md) and staging for unrouted material
 │   └── <linked folder>                ← optional links to outside folders, made with /link-folder
 ├── Resources/
-│   ├── Assets/                        ← shared images and demo assets
+│   ├── Assets/                        ← shared images
 │   ├── Build Standards/               ← extracted technical build standards
 │   ├── Git/                           ← cloned reference repos (git-ignored)
 │   ├── Refs/                          ← indexed documentation references (INDEX.md + IMPORT.md)
 │   ├── Learn/                         ← interactive onboarding guide (index.html)
 │   ├── Onboarding/                    ← SETUP.md, team-onboarding-guide.md, dependencies.md, …
-│   │   └── Demos/                     ← 5 sample onboarding projects
 │   ├── Platform Specs/                ← platform ad-spec references (currently Meta ads)
 │   ├── Research/                      ← Senior Researcher's role research briefs
 │   └── SOPs/                          ← Advisor Checkpoints, Repo Consultation, etc.
