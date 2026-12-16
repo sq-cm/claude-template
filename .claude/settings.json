@@ -265,7 +265,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "TP=$(cat | jq -r '.transcript_path // empty' 2>/dev/null) && [ -f \"$TP\" ] && TURNS=$(jq -s '[.[] | select(.type == \"user\")] | length' \"$TP\" 2>/dev/null) && [ \"${TURNS:-0}\" -gt 5 ] && echo '📝 Meaningful session detected. Run /log-session if worth keeping.' || true"
+            "command": "TP=$(cat | jq -r '.transcript_path // empty' 2>/dev/null) && [ -f \"$TP\" ] && TURNS=$(jq -n '[limit(6; inputs | try (select(.type == \"user\") | select(.isSidechain != true) | select(.isMeta != true) | select(.isCompactSummary != true) | select((.message.content | type) == \"string\" or ((.message.content | type) == \"array\" and ([.message.content[] | select(.type == \"tool_result\")] | length) == 0)) | select(has(\"tool_use_id\") | not) | 1))] | length' \"$TP\" 2>/dev/null) && [ \"${TURNS:-0}\" -gt 5 ] && echo '📝 Meaningful session detected. Run /log-session if worth keeping.' || true"
           },
           {
             "type": "command",

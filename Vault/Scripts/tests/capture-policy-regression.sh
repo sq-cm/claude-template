@@ -25,6 +25,11 @@
 # time, only when a new session's file is written), then checks that the root
 # README's "Be aware" bullet and Vault/README.md's Logs/ row say so.
 #
+# Plan 272 section: runs the first Stop command from $SETTINGS with bash -c on
+# synthetic transcripts under $T, and checks that it counts only the human turns
+# capture-log.sh's last_user_text() would take (extracted with sed, never
+# copied), stops reading at the sixth, and leaves the second Stop command as is.
+#
 # Exit 0 = every check passed, 1 = a check failed, 2 = a prerequisite is
 # missing (not run, never a pass). Bash 3.2 safe.
 
@@ -52,6 +57,18 @@ if ! grep -qF 'find "$CAP_ROOT"' "$HOOK"; then
   echo "The hook no longer prunes with find \"\$CAP_ROOT\"; plan 269's cleanup checks would not test what it does."
   exit 2
 fi
+# Plan 272 runs the first Stop command and the hook's last_user_text() predicate.
+P272_CMD=$(jq -r '.hooks.Stop[0].hooks[0].command // empty' "$SETTINGS" 2>/dev/null)
+case "$P272_CMD" in
+  *"Meaningful session"*) ;;
+  *) echo "The first Stop command in $SETTINGS is not the 'Meaningful session' reminder (plan 272 checks cannot run)."; exit 2 ;;
+esac
+P272_PRED=$(sed -n '/^last_user_text() {/,/^}/p' "$HOOK" | sed -e '1,/jq -c /d' -e '/2>\/dev\/null | tail/,$d')
+case "$P272_PRED" in
+  *'select(.type == "user")'*'select(has("tool_use_id") | not)'*) ;;
+  *) echo "Could not extract the jq program of last_user_text() from $HOOK (plan 272 parity checks cannot run)."; exit 2 ;;
+esac
+jq -c "$P272_PRED" < /dev/null > /dev/null 2>&1 || { echo "The jq program extracted from last_user_text() in $HOOK does not compile."; exit 2; }
 
 T=$(mktemp -d "${TMPDIR:-/tmp}/capture-policy-regression.XXXXXX") || exit 2
 T="$(cd "$T" && pwd -P)"
@@ -959,6 +976,184 @@ p269_doc "duplicate bullet copy" "$R269/dup-root.md" "$P269_ROOT_ANCHOR" root > 
 p269_expect_bad "$R269/dup-root.out" "docs: duplicate bullet copy: found 2 lines starting" "a copy with the bullet twice is reported"
 p269_doc "missing row copy" "$R269/none-row.md" "$P269_ROW_ANCHOR" row > "$R269/none-row.out"
 p269_expect_bad "$R269/none-row.out" "docs: missing row copy: found 0 lines starting" "a copy without the Logs/ row is reported"
+
+# ===========================================================================
+# Plan 272: stream qualifying human turns for the Stop reminder.
+#
+# The first Stop command ($P272_CMD, read from $SETTINGS above) runs with
+# bash -c, fed {"transcript_path": ...} on stdin, against synthetic JSONL in a
+# directory under $T whose name contains a space. A qualifying turn is a record
+# that capture-log.sh's last_user_text() predicate ($P272_PRED, extracted with
+# sed above) would take. The reminder fires at the sixth qualifying record,
+# once, with its text unchanged; every other case is silent with exit 0.
+# The early-stop check needs jq 1.7 or later (jq 1.5's limit reads one item
+# past the limit); on an older jq it prints NOT RUN and counts as nothing.
+# ===========================================================================
+
+P272="$T/p272 transcripts"
+mkdir -p "$P272" || { echo "Could not create the plan 272 fixture directory."; exit 2; }
+Q="'"
+P272_REMIND="$(printf '\360\237\223\235') Meaningful session detected. Run /log-session if worth keeping."
+P272_JQV=$(jq --version 2>/dev/null)
+echo "NOTE: plan 272 runs on ${P272_JQV:-an unknown jq version}."
+
+# Synthetic transcript records. H_* qualify; X_* are excluded by the hook.
+H1='{"type":"user","message":{"role":"user","content":"first typed turn"}}'
+H2='{"type":"user","message":{"role":"user","content":[{"type":"text","text":"second typed turn, as blocks"}]}}'
+H3='{"type":"user","message":{"role":"user","content":"third typed turn"}}'
+H4='{"type":"user","message":{"role":"user","content":"fourth typed turn"}}'
+H5='{"type":"user","message":{"role":"user","content":"fifth typed turn"}}'
+H6_STR='{"type":"user","message":{"role":"user","content":"sixth typed turn"}}'
+H6_ARR='{"type":"user","message":{"role":"user","content":[{"type":"text","text":"sixth typed turn, as a block"}]}}'
+H_3BLK='{"type":"user","message":{"role":"user","content":[{"type":"text","text":"one"},{"type":"text","text":"two"},{"type":"text","text":"three"}]}}'
+H_IMG='{"type":"user","message":{"role":"user","content":[{"type":"image","source":{"type":"base64","media_type":"image/png","data":"iVBORw0KGgo="}}]}}'
+X_TOOLRES='{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01","content":"tool output"}]}}'
+X_META='{"type":"user","isMeta":true,"message":{"role":"user","content":"injected skill body"}}'
+X_COMPACT='{"type":"user","isCompactSummary":true,"message":{"role":"user","content":"compaction summary"}}'
+X_SIDE='{"type":"user","isSidechain":true,"message":{"role":"user","content":"sub-agent prompt"}}'
+X_TOPID='{"type":"user","tool_use_id":"toolu_02","message":{"role":"user","content":"string content with a top-level tool_use_id"}}'
+X_MIXED='{"type":"user","message":{"role":"user","content":[{"type":"text","text":"text beside a tool result"},{"type":"tool_result","tool_use_id":"toolu_03","content":"tool output"}]}}'
+X_NULL='{"type":"user","message":{"role":"user","content":null}}'
+X_ASSIST='{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"assistant reply"}]}}'
+N_STR='"a bare string"'
+N_ARR='[1,2,3]'
+N_NUM='42'
+BAD='{"type":"user","message":{"role":"user","content":"truncated'
+NOISE="$X_TOOLRES
+$X_META
+$X_TOOLRES
+$X_COMPACT
+$X_SIDE
+$X_TOOLRES
+$X_TOPID
+$X_MIXED
+$X_ASSIST"
+
+# p272_file NAME LINE...: writes the lines as transcript NAME.jsonl in $P272.
+p272_file() {
+  pf_f="$P272/$1.jsonl"; shift
+  printf '%s\n' "$@" > "$pf_f"
+}
+# p272_run STDIN: runs the first Stop command; sets P272_OUT (stdout and stderr) and P272_RC.
+p272_run() {
+  P272_OUT=$(printf '%s' "$1" | bash -c "$P272_CMD" 2>&1)
+  P272_RC=$?
+}
+# p272_input NAME: prints the hook input naming transcript NAME.jsonl.
+p272_input() {
+  jq -cn --arg p "$P272/$1.jsonl" '{transcript_path: $p}'
+}
+p272_got() {
+  printf 'exit %s, %s line(s): %s' "$P272_RC" "$(printf '%s' "$P272_OUT" | grep -c '')" "$(printf '%s' "$P272_OUT" | tr '\n' '|' | cut -c1-160)"
+}
+# p272_silent LABEL STDIN: passes when the command prints nothing and exits 0.
+p272_silent() {
+  p272_run "$2"
+  if [ -z "$P272_OUT" ] && [ "$P272_RC" -eq 0 ]; then pass "plan 272 $1: silent, exit 0"
+  else fail "plan 272 $1: wanted silence and exit 0, got $(p272_got)"; fi
+}
+# p272_once LABEL STDIN: passes when the command prints the reminder once and exits 0.
+p272_once() {
+  p272_run "$2"
+  if [ "$P272_OUT" = "$P272_REMIND" ] && [ "$P272_RC" -eq 0 ]; then pass "plan 272 $1: exactly one unchanged reminder, exit 0"
+  else fail "plan 272 $1: wanted exactly one unchanged reminder and exit 0, got $(p272_got)"; fi
+}
+
+# Command text: the shell around the count is kept; the count streams with jq -n.
+P272_HEAD="TURNS=\$(jq -n ${Q}"
+P272_TAIL="${Q} \"\$TP\" 2>/dev/null) && [ \"\${TURNS:-0}\" -gt 5 ] && echo ${Q}${P272_REMIND}${Q} || true"
+case "$P272_CMD" in
+  *"$P272_TAIL") pass "plan 272 command: the -gt 5 test, reminder text and trailing || true are unchanged" ;;
+  *) fail "plan 272 command: the -gt 5 test, reminder text or trailing || true changed" ;;
+esac
+case "$P272_CMD" in
+  *"$P272_HEAD"*"$P272_TAIL") pass "plan 272 command: the count reads the transcript with jq -n, not a slurp" ;;
+  *) fail "plan 272 command: the count does not read the transcript with jq -n '<program>' \"\$TP\"" ;;
+esac
+case "$P272_CMD" in
+  *"limit(6; inputs"*) pass "plan 272 command: the count stops at six with limit(6; inputs ...)" ;;
+  *) fail "plan 272 command: the count has no limit(6; inputs ...), so it reads the whole transcript" ;;
+esac
+
+# The second Stop command, which runs capture-log.sh, stays byte for byte.
+P272_CMD2_WANT='bash "$(if command -v cygpath >/dev/null 2>&1; then cygpath -u "${CLAUDE_PROJECT_DIR:-.}"; else echo "${CLAUDE_PROJECT_DIR:-.}"; fi)/.claude/hooks/capture-log.sh"'
+P272_CMD2=$(jq -r '.hooks.Stop[0].hooks[1].command // empty' "$SETTINGS" 2>/dev/null)
+if [ "$P272_CMD2" = "$P272_CMD2_WANT" ]; then pass "plan 272 second Stop command: unchanged"
+else fail "plan 272 second Stop command: changed; now '$P272_CMD2'"; fi
+
+# Five qualifying turns among many excluded records: below the threshold.
+p272_file five-noisy "$H1" "$NOISE" "$H2" "$NOISE" "$H3" "$NOISE" "$H4" "$NOISE" "$H5" "$NOISE"
+p272_silent "five human turns among tool results, meta, compaction summaries and sidechains" "$(p272_input five-noisy)"
+
+# A sixth qualifying turn, as a string and as a text-block array.
+p272_file six-str "$H1" "$NOISE" "$H2" "$NOISE" "$H3" "$H4" "$NOISE" "$H5" "$NOISE" "$H6_STR" "$NOISE"
+p272_once "a sixth human turn as string content" "$(p272_input six-str)"
+p272_file six-arr "$H1" "$NOISE" "$H2" "$NOISE" "$H3" "$H4" "$NOISE" "$H5" "$NOISE" "$H6_ARR"
+p272_once "a sixth human turn as a text-block array" "$(p272_input six-arr)"
+p272_file twelve "$H1" "$H2" "$H3" "$H4" "$H5" "$H6_STR" "$H1" "$H2" "$H3" "$H4" "$H5" "$H6_ARR"
+p272_once "twelve human turns" "$(p272_input twelve)"
+
+# Each exclusion alone as the would-be sixth turn.
+p272_file ex-side "$H1" "$H2" "$H3" "$H4" "$H5" "$X_SIDE"
+p272_silent "five human turns and an isSidechain record" "$(p272_input ex-side)"
+p272_file ex-meta "$H1" "$H2" "$H3" "$H4" "$H5" "$X_META"
+p272_silent "five human turns and an isMeta record" "$(p272_input ex-meta)"
+p272_file ex-compact "$H1" "$H2" "$H3" "$H4" "$H5" "$X_COMPACT"
+p272_silent "five human turns and an isCompactSummary record" "$(p272_input ex-compact)"
+p272_file ex-topid "$H1" "$H2" "$H3" "$H4" "$H5" "$X_TOPID"
+p272_silent "five human turns and a record with a top-level tool_use_id" "$(p272_input ex-topid)"
+p272_file ex-mixed "$H1" "$H2" "$H3" "$H4" "$H5" "$X_MIXED"
+p272_silent "five human turns and an array holding a text block and a tool_result" "$(p272_input ex-mixed)"
+
+# Early stop: malformed JSON after the sixth turn is never read.
+p272_file early "$H1" "$NOISE" "$H2" "$H3" "$H4" "$H5" "$H6_STR" "$BAD" "$H1"
+P272_MM=$(printf '%s' "$P272_JQV" | sed -n 's/^jq-\([0-9][0-9]*\)\.\([0-9][0-9]*\).*/\1 \2/p')
+P272_OLD=no
+if [ -n "$P272_MM" ]; then
+  set -- $P272_MM
+  if [ "$1" -lt 1 ] || { [ "$1" -eq 1 ] && [ "$2" -lt 7 ]; }; then P272_OLD=yes; fi
+fi
+if [ "$P272_OLD" = yes ]; then
+  echo "NOT RUN  plan 272 malformed JSON after the sixth human turn (needs jq 1.7 or later; this is $P272_JQV)"
+else
+  p272_once "malformed JSON after the sixth human turn (stops reading at six)" "$(p272_input early)"
+fi
+
+# Non-object lines are skipped, not fatal.
+p272_file nonobj "$H1" "$H2" "$N_STR" "$H3" "$N_ARR" "$H4" "$N_NUM" "$H5" "$NOISE" "$H6_STR"
+p272_once "a bare string, an array and a number before the sixth human turn" "$(p272_input nonobj)"
+
+# Silent inputs.
+: > "$P272/empty.jsonl"
+p272_silent "zero-byte transcript" "$(p272_input empty)"
+p272_silent "missing transcript file" "$(p272_input no-such-file)"
+p272_silent "hook input without transcript_path" '{"session_id":"s272"}'
+p272_silent "hook input that is not JSON" 'not json at all'
+p272_file bad-before "$H1" "$H2" "$H3" "$H4" "$H5" "$BAD" "$H6_STR" "$H1"
+p272_silent "malformed JSON after five human turns" "$(p272_input bad-before)"
+
+# The unit is a qualifying record, not a text block or a physical line.
+p272_file blocks "$H1" "$H2" "$H3" "$H4" "$H_3BLK"
+p272_silent "five human turns, one of them three text blocks" "$(p272_input blocks)"
+p272_file blocks6 "$H1" "$H2" "$H3" "$H4" "$H_3BLK" "$H6_STR"
+p272_once "six human turns, one of them three text blocks" "$(p272_input blocks6)"
+{ printf '%s\n' "$H1" "$H2" "$H3" "$H4"; printf '%s\n' "$H5" | jq '.'; } > "$P272/pretty.jsonl"
+p272_silent "five human turns, one spread over several lines" "$(p272_input pretty)"
+
+# Parity: each record qualifies under both the hook's predicate and the Stop
+# count (six copies fire the reminder), or under neither.
+P272_PAR_N=0
+for p272_name in H6_STR H6_ARR H_3BLK H_IMG X_TOOLRES X_META X_COMPACT X_SIDE X_TOPID X_MIXED X_NULL X_ASSIST N_STR N_ARR N_NUM; do
+  eval "p272_line=\$$p272_name"
+  P272_PAR_N=$((P272_PAR_N + 1))
+  printf '%s\n' "$p272_line" > "$P272/par-one.jsonl"
+  if [ -n "$(jq -c "$P272_PRED" "$P272/par-one.jsonl" 2>/dev/null)" ]; then p272_h=yes; else p272_h=no; fi
+  p272_file "par-$P272_PAR_N" "$p272_line" "$p272_line" "$p272_line" "$p272_line" "$p272_line" "$p272_line"
+  p272_run "$(p272_input "par-$P272_PAR_N")"
+  if [ "$P272_OUT" = "$P272_REMIND" ]; then p272_c=yes; else p272_c=no; fi
+  if [ "$p272_h" = "$p272_c" ]; then pass "plan 272 parity $p272_name: hook predicate and Stop count agree ($p272_h)"
+  else fail "plan 272 parity $p272_name: hook predicate says $p272_h, Stop count says $p272_c"; fi
+done
 
 if [ "$FAILS" -eq 0 ]; then
   echo "RESULT: PASS ($PASSES checks, sed legs: $LEGS)"
