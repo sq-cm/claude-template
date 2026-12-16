@@ -10,7 +10,7 @@ This skill holds the studio's own rules for AI-film work and says which skill do
 ## Who runs the work
 
 - **One prompt, one document or one check:** the main session does it itself. Load this skill, open the playbook for the job, then load the upstream skill it names.
-- **A batch** (several characters, several shots, a whole sequence): the main session sends plain helpers, one per item, in parallel. Use the `general-purpose` agent type with no model or effort setting. The first line of each kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. Then give the playbook, the item, the input files, the exact output path, the target locale and what done looks like.
+- **A batch** (several characters, several shots, a whole sequence): the main session sends plain helpers, one per item, in parallel. Where an item needs a pre-prompt check, show the user the checks first, get their approval for each named item, and put the approved details in that item's kickoff. Use the `general-purpose` agent type with no model or effort setting. The first line of each kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. Then give the playbook, the item, the input files, the exact output path, the target locale and what done looks like.
 - No persona is dispatched for AI-film work.
 
 ## Pick the job

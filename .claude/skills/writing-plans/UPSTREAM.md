@@ -43,7 +43,7 @@ Orchestrator replaces the upstream `git add` and commit block. The Remember bull
 (line 165) reads "DRY, YAGNI, TDD; no worker commits". Upstream keeps its commit step,
 so re-apply all four after any future upstream replace.
 
-Vault adaptation (plan 236, 11/12/2026): the Inline execution option (line 195) now says
+Vault adaptation (plan 236, 11/12/2026): the Inline execution option (line 197) now says
 who "this session" is: a routed persona, or the main session when every task is small
 work (AGENTS.md § Identity). Re-apply after any future upstream replace.
 
@@ -56,3 +56,7 @@ Carry these over any resync:
 - Review Focus (template line and Self-Review item 4): "The five…" becomes "Up to five…" / "up to five", so the count is a ceiling.
 - Execution Handoff (plan 025 remap): "a fresh sub-agent per task" and "two-stage review" are replaced by dispatch sized and sent in waves per Sub-Agent Architecture SOP § Breaking work into todos, with review between tasks.
 - The depth-1 guard no longer mentions "the reviewer sub-agents this skill mentions"; `plan-document-reviewer-prompt.md` is not referenced from `SKILL.md`; it is kept as upstream ships it (owner decision 11/12/2026).
+
+## Vault adaptation 17/12/2026 (plan 282)
+
+- Self-Review item 5 is a vault addition: it points to the plan checklist in `AGENTS.md` § Default Mode. Re-apply after any upstream replace.

@@ -176,6 +176,8 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 **4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The uncovered ones most likely to bite a person, up to five, go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
 
+**5. Approval checklist:** If the work is checkpoint-eligible, check the plan against `AGENTS.md` § Default Mode, "Plan checklist — checkpoint-eligible work", and fix every gap before the Execution Handoff. A plan with no named PM can't be approved.
+
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
 ## Execution Handoff

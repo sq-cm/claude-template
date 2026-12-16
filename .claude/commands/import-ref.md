@@ -7,7 +7,7 @@ argument-hint: "[rehydrate]"
 
 You are the Orchestrator. Process all documentation URLs staged in the import queue and integrate them into the vault's reference index. The queue is `Resources/Refs/IMPORT.md` on a maintainer copy and `Resources/Refs/IMPORT.local.md` on a teammate clone (see Step 0).
 
-**Egress compliance by construction:** `ctx_fetch_and_index` is a live web-egress tool. Per `Vault/Rules/all-agents.md` § Sub-Agent Depth, a dispatched persona must not fetch live web content — only the main-session Orchestrator may. This command must therefore always run at top level, never be delegated to a persona sub-agent via `Agent`, and never be executed from inside a dispatched persona's turn. If you are reading this file from within a dispatched sub-agent, stop and hand the request back to the Orchestrator.
+**Egress compliance by construction:** `ctx_fetch_and_index` is a live web-egress tool. Per `Vault/Rules/all-agents.md` § Sub-Agent Depth, a dispatched persona must not fetch live web content — only the main-session Orchestrator may. This command must therefore always run at top level, never be delegated to a persona sub-agent via `Agent`, and never be executed from inside a dispatched persona's turn. If you are a dispatched sub-agent asked to run this command, stop and hand the request back to the Orchestrator. Reading or reviewing this file is fine.
 
 ## Steps
 
@@ -140,7 +140,7 @@ If the queue is empty or has no valid URLs, report "The import queue is empty �
 
 #### 2a. Dedup check
 
-Check the URL against the `Source URL` column of `Resources/Refs/INDEX.md` and, when present, `Resources/Refs/INDEX.local.md`. Compare normalised forms: lowercase the scheme and host, and ignore a trailing slash — `https://example.com/docs` and `https://example.com/docs/` are the same ref. If already present, skip the fetch and report `"[url] already indexed as of [fetch date] — re-stage to force refresh"`; move to the next URL.
+Check the URL against the `Source URL` column of `Resources/Refs/INDEX.md` and, when present, `Resources/Refs/INDEX.local.md`. Compare normalised forms: lowercase the scheme and host, and ignore a trailing slash — `https://example.com/docs` and `https://example.com/docs/` are the same ref. If already present, skip the fetch and report `"[url] already indexed as of [fetch date] — fetch skipped"`; move to the next URL.
 
 #### 2b. Fetch and index
 
@@ -183,13 +183,14 @@ Print a summary:
 ```
 Indexed:  [n] refs
 Skipped:  [n] refs (see Vault/Logs/ref-failures.md)
-Already indexed: [n] refs (re-stage to force refresh)
+Already indexed: [n] refs (fetch skipped)
 ---
 [list of newly indexed ref names]
 
 Note: the FTS5 knowledge base (ctx_search) is machine-local and not synced across
-clones. Resources/Refs/INDEX.md is the durable cross-machine record — re-run
-/import-ref with the same URL on another machine to re-populate its local KB.
+clones. Resources/Refs/INDEX.md is the durable cross-machine record — run
+/import-ref rehydrate on another machine to re-populate its local KB. That is
+recovery, not a refresh: cached content may be returned.
 ```
 
 On a teammate clone, replace the note with: "Saved to `INDEX.local.md`, which is git-ignored, so Git does not commit it; Google Drive or another folder sync service may still copy it. Ask the maintainer to add it to the shared index if the team needs it."

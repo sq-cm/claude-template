@@ -29,4 +29,4 @@ Choose by what the shot needs, matched against each skill's own description of w
 
 ## Batches
 
-A sequence can be split one helper per shot, in parallel, once every shot has passed its continuity check. Extensions of one clip run in order, because each needs the render before it.
+A sequence can be split one helper per shot, in parallel, once every shot has passed its continuity check and the user has approved its pre-prompt check. Extensions of one clip run in order, because each needs the render before it.

@@ -36,6 +36,8 @@ You can also mix these. A real request might go: the Orchestrator routes to Sage
 
 ## How to actually start
 
+**Did someone set this workspace up for you?** Follow the steps below. **If you cloned it yourself, or you aren't sure,** start with [Quick start](../../README.md#quick-start) in the README. It runs the installer and `/onboard`, which `/update` needs.
+
 1. **Install Claude Code.** Download it from [claude.ai/code](https://claude.ai/code) and sign in with your Anthropic account. If you don't have one, create a free account — your administrator may have already arranged access.
 
 2. **Open the right folder.** In Claude Code, open the workspace folder you've been given access to (it will be named something like `Claude - [Studio Name]`). This is important — the AI team only exists inside this folder.
@@ -81,7 +83,7 @@ Want the detail on why this works the way it does? See the [Memory Protocol SOP]
 
 ## When someone new is needed
 
-If you ask for something and no one on the current team can cover it, the Orchestrator will tell you there's a gap and ask if you want to bring someone on. If you say yes, the system runs a short hiring process: the Senior Researcher researches the role, the HR Lead builds the persona, and the Orchestrator announces the new hire and adds them to the team. The whole thing usually takes one session.
+If you ask for something and no one on the current team can cover it, the Orchestrator will tell you there's a gap. Adding someone changes the shared template, so only the maintainer can do it: send them the gap and why you need it. On the maintainer's copy, the Senior Researcher researches the role, the HR Lead builds the persona, and the Orchestrator adds them to the team once the maintainer approves each stage.
 
 **Running a small team?** See [Minimum Viable Roster](minimum-viable-roster.md) for guidance on which personas to keep and which to remove from your clone.
 

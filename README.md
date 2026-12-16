@@ -84,7 +84,7 @@ See ["Who this is for"](Resources/Learn/index.html) on the Learn page for who th
 
 ## The hiring pipeline
 
-The team is not fixed. When a capability gap appears:
+The team is not fixed. On the maintainer's copy, when a capability gap appears:
 
 1. The **Orchestrator** identifies the gap and asks your permission to hire
 2. The **Senior Researcher** researches the role — skills, knowledge domains, collaboration patterns, failure modes
@@ -92,6 +92,8 @@ The team is not fixed. When a capability gap appears:
 4. The **Orchestrator** announces the hire and updates the team roster in `Vault/Memory/theme-name-map.md` (`AGENTS.md` only points to it)
 
 The new team member is immediately available. No code changes, no config — just a new markdown file.
+
+On a teammate copy, `/hire` stops and asks you to send the gap to the maintainer.
 
 ---
 
@@ -122,7 +124,7 @@ The Orchestrator will preview changes and ask for confirmation before touching a
 - `jq`. Required by the vault's hooks and the validator, including the hook that runs first-time setup. Without it, auto-onboarding is skipped and `Vault/Memory/onboarding-errors.md` records why.
 - `git`. For cloning the repo, the pull-only update flow, and the commit hooks.
 - No external API keys required for basic use
-- Optional: HyperFrames video rendering (the `brand-visuals` skill's programmatic motion lane) needs Node.js 22+ and FFmpeg — all other work runs without them
+- Optional: HyperFrames video rendering (the `brand-visuals` skill's programmatic motion lane) needs Node.js 22+ and FFmpeg. A few other skills need Node.js or FFmpeg too; [dependencies.md](Resources/Onboarding/dependencies.md) lists each one
 - Be aware: once a day at most, and only when the vault is already on `local/main` with a clean working tree (plus a few narrower preconditions — see [SETUP.md § Accepted risk](Resources/Onboarding/SETUP.md)), a SessionStart hook fast-forwards `main` from the template repo and rebases your `local/main` on top; otherwise that pull skips and tries again next day. A conflicting rebase is cancelled automatically and `main` is reset back to before the run; run `/update` to resolve it interactively. If that automatic recovery itself fails, a `RECOVERY FAILED` line is reported in the session context.
 - Be aware: a Stop hook saves every turn (your prompt and the reply, in full) as plain text under `Vault/Logs/Sessions/Captures/`. The folder is git-ignored, but it syncs to Google Drive when the vault lives there. `/recall` searches these files. Common secret formats are masked before a turn is written; the masking works by pattern and misses unusual formats, so do not paste passwords or keys into a prompt. Cleanup is best-effort: when the hook saves the first turn of a new session, it deletes whole capture files that were last modified more than 90 days ago. A resumed session adds to its existing file and updates that file's last-modified date (the date in its name stays the same), so old turns in a resumed session can stay longer than 90 days, and nothing is deleted until a new session saves a turn. You can delete any capture sooner. The hook has no off switch. Separately, Claude Code keeps its own transcript of each session in your home folder, by default under `~/.claude/projects/`. Those transcripts are not masked, and they sit outside the vault, so they do not sync to Google Drive with it and the capture cleanup above does not apply to them. This vault sets `cleanupPeriodDays` to 365 in `.claude/settings.json`, a one-year retention period in place of Claude Code's default 30 days; sessions started or last continued in Claude Desktop or Cowork are kept past that by default. You can delete any transcript by hand sooner.
 

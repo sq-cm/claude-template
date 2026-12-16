@@ -441,6 +441,8 @@ If no design spec exists (house-style-only path), verify:
 
 ### Animation Map
 
+**Skip this step in this vault (17/12/2026).** The script fails on start-up here, and when it does run its collision flags can be wrong. Check the choreography by eye in the preview instead. Plans 254, 290 and 291 hold the fix.
+
 After authoring animations, run the animation map to verify choreography:
 
 ```bash

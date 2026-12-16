@@ -46,3 +46,7 @@ Carry these over any resync. Each brings an upstream reference into line with `S
 - `SKILL.md`: `<HARD-GATE>` wrapper removed from the visual-identity check; capitals dropped on the `.scene-content` layout rule; "Always read" on three references becomes "Read for any new composition or scene"; the Scene Transitions entrance rule points to `fromTo()` inside `.clip` scenes and sub-compositions.
 
 Local wording (not upstream): `SKILL.md` GSAP closer (plan 177's replacement) is cut to "GSAP patterns and effects are not vendored in this skill." Provenance moved here: `scripts/extract-audio-data.py` came from the former upstream `gsap` skill, which upstream has since removed.
+
+## Vault adaptation 17/12/2026 (plan 302)
+
+- `SKILL.md` § Animation Map opens with a "skip this step" note while plans 254, 290 and 291 are parked. Remove it when they ship.
