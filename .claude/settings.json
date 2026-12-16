@@ -14,11 +14,9 @@
   "permissions": {
     "allow": [
       "Bash(git remote)",
-      "Bash(git remote -v)",
-      "Bash(git remote get-url *)",
+      "Bash(git remote get-url --push origin)",
       "Bash(git remote set-url --push origin no_push)",
-      "Bash(git config --get *)",
-      "Bash(git config --list)",
+      "Bash(git config --get core.hooksPath)",
       "Bash(git fetch)",
       "Bash(git fetch origin)",
       "Bash(git fetch origin main)",
@@ -71,7 +69,25 @@
     "ask": [
       "Edit(Vault/Scripts/**)",
       "Edit(.githooks/**)",
-      "Edit(Vault/Rules/**)"
+      "Edit(Vault/Rules/**)",
+      "Bash(git remote -v*)",
+      "Bash(git remote --verbose*)",
+      "Bash(git remote show*)",
+      "Bash(git remote get-url origin*)",
+      "Bash(git remote get-url --all*)",
+      "Bash(git remote get-url --push --all*)",
+      "Bash(git -C * remote *)",
+      "Bash(git config --list*)",
+      "Bash(git config -l*)",
+      "Bash(git config list*)",
+      "Bash(git config --get-regexp*)",
+      "Bash(git config --get-all*)",
+      "Bash(git config --get-urlmatch*)",
+      "Bash(git config *remote.*)",
+      "Bash(git config *url.*)",
+      "Bash(git config *http.*)",
+      "Bash(git config *credential*)",
+      "Bash(git -C * config *)"
     ],
     "deny": [
       "Read(./.env)",
