@@ -4,6 +4,10 @@ All notable changes to this template are logged here, newest first. Each entry m
 
 This log tracks the **template itself** — structural changes clones inherit on a fresh pull. It does not track work done inside an individual clone (that lives in `Vault/Memory/`, which is per-clone and largely git-ignored).
 
+## 2026-12-17
+
+- feat(vault)!: the five demo projects under `Resources/Onboarding/Demos/` and the test that checked them are removed (plan 301). `README.md`, `SETUP.md`, the team onboarding guide, the Learn page, `/hire` and the Project Folder SOP no longer point to them, and `/onboard` ends at Step 11. Validator Check 4 no longer fails when the folder is missing and still skips one named `Demos`. On the next `/update` the folder disappears from a clone; copies in `Workspace/Projects/` are untouched, and the `/update` command says how to resolve a conflict on an edited demo file. Tested on macOS only; `/update` was not run on a real teammate clone. (#505)
+
 ## 2026-12-16
 
 - fix(vault): stopping the brainstorm visual companion no longer deletes a project's kept mockups when the project lives under `/tmp` (plan 273). `stop-server.sh` now deletes the session folder only when it is a real folder (not a link) named `brainstorm-<pid>-<epoch>` whose physical parent is exactly `/tmp` or `/private/tmp`; everything else is kept. This also stops two ways a linked path could delete a folder elsewhere, and cleans up a session reached as `/private/tmp/…` on macOS. Tested on macOS only; not run on Linux or Git Bash (#504)
