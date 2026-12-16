@@ -36,7 +36,10 @@ A brand copywriting project with an intentional @{SeniorAdviser} checkpoint buil
 10. Apply any changes @{SeniorAdviser} recommends
 
 ### Step 5 — Deliver
-11. Move completed copy to `03 Deliverables/Brand Copy — Thornwood Coffee.md`
+11. After Checkpoint B, with the finished copy still in `02 Working/finn-copy-doc.md`, ask the Orchestrator for final QA. The Orchestrator dispatches the QA Compliance Reviewer to review the copy doc.
+12. If the reviewer returns FLAGGED, revise the copy and resubmit it. If it returns BLOCKED, resolve the blockers and resubmit.
+13. When the reviewer returns PASS, the Project Manager records it. The verdict does not go in `checkpoint-log.md`, and the copy doc is not edited to show it.
+14. Move the reviewed copy, unchanged, to `03 Deliverables/Brand Copy — Thornwood Coffee.md`
 
 ## How to start
 Tell the Orchestrator: *"Continue the Thornwood Coffee brand copy — I need the Brand Strategist to finish the audience section, then the Copywriter to complete the headlines."*

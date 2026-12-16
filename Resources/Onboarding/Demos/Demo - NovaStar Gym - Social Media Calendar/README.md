@@ -18,7 +18,10 @@ A 4-week social media calendar for a gym client. Week 1 is fully planned. Weeks 
 1. Open `02 Working/social-calendar.md`
 2. Complete Weeks 2, 3, and 4 (dates + platforms filled; copy and image prompts empty)
 3. Follow Week 1 as your format template
-4. Move the completed calendar to `03 Deliverables/Social Media Calendar — NovaStar Gym.md`
+4. When the calendar is finished in `02 Working/`, ask the Orchestrator for final QA. Once any Checkpoint B that applies is done, the Orchestrator dispatches the QA Compliance Reviewer to review the finished calendar.
+5. If the reviewer returns FLAGGED, revise the calendar and resubmit it. If it returns BLOCKED, resolve the blockers and resubmit.
+6. When the reviewer returns PASS, the Project Manager records it in `02 Working/tate-delivery-tracker.md`. The verdict is not written into the calendar itself.
+7. Move the reviewed calendar, unchanged, to `03 Deliverables/Social Media Calendar — NovaStar Gym.md`
 
 ## How to start
 Tell the Orchestrator: *"Continue the NovaStar Gym social calendar — I need Weeks 2 through 4."*

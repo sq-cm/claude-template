@@ -138,8 +138,12 @@
 
 ## Compile Instructions
 
-Once all sections are complete:
-1. Ask the QA Compliance Reviewer to confirm WCAG checklist is done
-2. Merge this document + the QA Compliance Reviewer's checklist into `03 Deliverables/UX Review Report — Meridian Law.md`
-3. Add an **Executive Summary** (3–5 bullets, non-technical) at the top for the partner
-4. Add a **Developer Handoff** section at the bottom for the Webflow dev
+Once all sections are complete, assemble the full report in this file, `02 Working/ux-audit-draft.md`, before final QA:
+1. Copy in the QA Compliance Reviewer's completed checklist from `02 Working/quinn-wcag-checklist.md`. The WCAG checklist is specialist input to the report. It does not approve the report for release.
+2. Add an **Executive Summary** (3–5 bullets, non-technical) at the top for the partner
+3. Add a **Developer Handoff** section at the bottom for the Webflow dev
+4. Delete these Compile Instructions. Steps 5–8 of the exercise README repeat the rest
+5. Ask the Orchestrator for final QA. The Orchestrator dispatches the QA Compliance Reviewer to review the full report.
+6. If the reviewer returns FLAGGED, revise the report and resubmit it. If it returns BLOCKED, resolve the blockers and resubmit.
+7. When the reviewer returns PASS, the Project Manager records it. The verdict is not written into the report itself.
+8. Move the reviewed report unedited to `03 Deliverables/UX Review Report — Meridian Law.md`

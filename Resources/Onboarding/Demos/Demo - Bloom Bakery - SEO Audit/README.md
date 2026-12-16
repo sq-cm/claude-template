@@ -19,8 +19,10 @@ A half-complete SEO audit for a fictional bakery client. Your job is to finish i
 1. Open `02 Working/seo-audit-draft.md`
 2. Complete the **Content Quality**, **Schema Markup**, and **GEO (Generative Engine Optimisation)** sections
 3. Fill in the remaining rows in the score table
-4. Ask the QA Compliance Reviewer to run a compliance check on the completed draft
-5. Move the finished report to `03 Deliverables/SEO Audit Report — Bloom Bakery.md`
+4. When the draft is complete in `02 Working/`, ask the Orchestrator for final QA. Once any Checkpoint B that applies is done, the Orchestrator dispatches the QA Compliance Reviewer to review the completed draft.
+5. If the reviewer returns FLAGGED, revise the draft and resubmit it. If it returns BLOCKED, resolve the blockers and resubmit.
+6. When the reviewer returns PASS, the Project Manager records it in `02 Working/tate-delivery-tracker.md`. The verdict is not written into the draft itself.
+7. Move the reviewed report, unchanged, to `03 Deliverables/SEO Audit Report — Bloom Bakery.md`
 
 ## How to start
 Tell the Orchestrator: *"I'd like to continue the Bloom Bakery SEO audit."*

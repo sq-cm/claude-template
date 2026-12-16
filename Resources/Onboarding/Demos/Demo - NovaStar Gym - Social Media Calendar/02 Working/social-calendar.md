@@ -236,4 +236,4 @@ Link in bio to book yours.
 
 ---
 
-*Once complete, move to: `03 Deliverables/Social Media Calendar — NovaStar Gym.md`*
+*When complete, delete this note, then ask the Orchestrator for final QA by the QA Compliance Reviewer. After the PASS is recorded in the tracker, move to: `03 Deliverables/Social Media Calendar — NovaStar Gym.md`*
