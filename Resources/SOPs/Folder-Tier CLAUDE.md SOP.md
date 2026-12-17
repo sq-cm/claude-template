@@ -40,7 +40,6 @@ Folders shipping a folder-tier file today:
 - `Resources/SOPs/`
 - `.claude/agents/` — full `CLAUDE.md`, no stub (see above); **loads on Read** like the others. It restates persona-governance rules whose authoritative sources are root `AGENTS.md` and the Persona Template SOP.
 - `Vault/Memory/`
-- `03 Deliverables/` in every project folder (ships with `Workspace/Projects/Template/`)
 
 ## Governance
 
@@ -52,7 +51,3 @@ Folder-tier `AGENTS.md` and `CLAUDE.md` files are **Orchestrator-only edit surfa
 - Every folder file cites its authoritative SOP or reference — it points, it doesn't duplicate. No repeated numbers, thresholds, or procedures; if the source changes, the folder file shouldn't need a matching edit.
 - Drift check = pointer validity (does the citation still resolve, does it still say what the folder file implies). Performed during the recurring audit in [Context Overhead Audit SOP.md](Context%20Overhead%20Audit%20SOP.md).
 - `Vault/Memory/AGENTS.md` stays especially minimal — that folder is read on nearly every session, so its per-touch cost matters more than most.
-
-## QA carve-out
-
-The `AGENTS.md` and its `CLAUDE.md` stub inside `03 Deliverables/` are folder infrastructure, not deliverables. They are exempt from the QA Gate and from the general rule that files in `03 Deliverables/` are QA-passed — see [QA Gate SOP.md](QA%20Gate%20SOP.md) § When the QA Gate runs.

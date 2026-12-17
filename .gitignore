@@ -141,7 +141,6 @@ Vault/Memory/recommendations_*
 !/Workspace/Projects/
 /Workspace/Projects/*
 !/Workspace/Projects/Template/
-/Workspace/Projects/Template/*/.keep
 !/Workspace/Chats/
 /Workspace/Chats/*
 !/Workspace/Chats/README.md
