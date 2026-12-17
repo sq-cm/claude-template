@@ -692,7 +692,7 @@ fi
 
 changelog_bytes=$(wc -c < "$PROJECT_ROOT/CHANGELOG.md" | tr -d ' ')
 if [ "$changelog_bytes" -gt 200000 ]; then
-    warn "CHANGELOG.md is $changelog_bytes bytes (over 200000) — move the oldest months into Vault/Changelog/ and point to them from the root file"
+    warn "CHANGELOG.md is $changelog_bytes bytes (over 200000) — move the oldest months to the top of Vault/Logs/CHANGELOG-Archive.md"
 fi
 echo ""
 

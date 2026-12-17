@@ -1,6 +1,6 @@
-# Changelog archive — May to October 2026
+# Changelog archive
 
-These entries were moved from the root [`CHANGELOG.md`](../../CHANGELOG.md) on 17/12/2026. The current log, from November 2026 onwards, is there.
+Older entries moved out of the root [`CHANGELOG.md`](../../CHANGELOG.md), newest first. It currently holds May to October 2026, moved on 17/12/2026. When the root file grows too large, its oldest months are added at the top of this file.
 
 ## 2026-10-16
 
