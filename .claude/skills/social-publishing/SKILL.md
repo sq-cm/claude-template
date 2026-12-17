@@ -51,7 +51,7 @@ Before starting, get these. If any are missing, ask for them first: publishing w
 | What visual should go with this post? | Briefs the `brand-visuals` skill with the platform spec | The `brand-visuals` skill makes it |
 | What does this brand stand for? | No | @{BrandStrategist} |
 | Is this reply on-brand? | Yes — within @{BrandStrategist}'s guardrails | Off-brand edge cases go to @{BrandStrategist} through the main session |
-| What are engagement trends telling us about content strategy? | Passes the signal on | @{AnalyticsReportingSpecialist} reports it; @{ContentStrategist} and @{Copywriter} act on it |
+| What are engagement trends telling us about content strategy? | Passes the signal on | The `analytics-reporting` skill reports it; @{ContentStrategist} and @{Copywriter} act on it |
 
 ## Studio rules
 
@@ -71,7 +71,7 @@ Before starting, get these. If any are missing, ask for them first: publishing w
 - **A reply touching financial claims, regulated products or consumer rights:** it goes through @{LegalComplianceWriter} before a reply is drafted.
 - **A request for original long-form copy, visuals or strategy:** route it (@{Copywriter}, the `brand-visuals` skill, @{ContentStrategist}); don't do it here.
 - **An algorithm change or a sustained performance shift:** raise it with @{ContentStrategist} and the user as a strategy question; don't change course alone.
-- **Engagement patterns worth reporting:** they go to @{AnalyticsReportingSpecialist}, who owns social performance reports and the monthly engagement digest for @{SEOSpecialist}. This skill doesn't write performance reports.
+- **Engagement patterns worth reporting:** they go to the `analytics-reporting` skill, which covers social performance reports and the monthly engagement digest for the `seo` skill. This skill doesn't write performance reports.
 
 ## Boost or campaign
 

@@ -22,4 +22,4 @@ Watch the thread, not only the comment: when a thread is turning, escalate befor
 
 ## Community log
 
-A running log, one row per notable interaction: date, platform, what was said (quoted), bucket, reply or escalation, outcome. Note sentiment patterns, not only single comments, and reposting chances for user-generated content (clearance first). Engagement patterns worth reporting go to @{AnalyticsReportingSpecialist}.
+A running log, one row per notable interaction: date, platform, what was said (quoted), bucket, reply or escalation, outcome. Note sentiment patterns, not only single comments, and reposting chances for user-generated content (clearance first). Engagement patterns worth reporting go to the `analytics-reporting` skill.

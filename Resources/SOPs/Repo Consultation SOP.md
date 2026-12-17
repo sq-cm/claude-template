@@ -53,6 +53,6 @@ The same escalation path applies verbatim to `Resources/Refs/` doc-ref guidance;
 
 ## Index location
 
-`Resources/Git/INDEX.md` — maintained by the Senior Researcher when new repos are added. `Resources/Git/INDEX.local.md`, present only on a teammate clone, holds that machine's own imports and is curated by the clone's own user.
+`Resources/Git/INDEX.md` — maintained by the Orchestrator when new repos are added. `Resources/Git/INDEX.local.md`, present only on a teammate clone, holds that machine's own imports and is curated by the clone's own user.
 
-`Resources/Refs/INDEX.md` — maintained by the Senior Researcher when new doc refs are imported (`/import-ref` appends rows; the Senior Researcher curates). `Resources/Refs/INDEX.local.md`, present only on a teammate clone, holds that machine's own imports and is curated by the clone's own user.
+`Resources/Refs/INDEX.md` — maintained by the Orchestrator when new doc refs are imported (`/import-ref` appends rows; the Orchestrator curates). `Resources/Refs/INDEX.local.md`, present only on a teammate clone, holds that machine's own imports and is curated by the clone's own user.

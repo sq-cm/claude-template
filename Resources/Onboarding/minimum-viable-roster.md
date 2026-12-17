@@ -1,6 +1,6 @@
 # Minimum Viable Roster (MVR)
 
-This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 12 personas; cuts happen in your studio's copy. Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
+This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 8 personas; cuts happen in your studio's copy. Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
 
 ---
 
@@ -43,23 +43,23 @@ Add these if you're a 1–2 person studio doing content strategy, copywriting, o
 
 ---
 
-## Tier 3 — Team 3–5 add (2)
+## Tier 3 — Team 3–5 add (0)
 
 Add these as you grow to 3–5 people and need deeper expertise.
 
-**{SEOSpecialist} Alex** — `seo-specialist.md`. Technical SEO, content strategy, link authority. Add when organic search becomes a major client output. Skip if you only do paid or brand work.
+**SEO** — no persona. Technical SEO, content strategy and link authority run through the `seo` skill; nothing to add or cut.
 
-**{SeniorResearcher} Ryan** — `senior-researcher.md`. Structured research briefs and role mapping. Add when you need documented research for positioning, competitive analysis, or audience work. Skip if research is light or delegated to clients.
+**Research briefs** — no persona. Structured background research briefs run through the `market-research` skill; nothing to add or cut.
 
 ---
 
-## Tier 4 — Full studio 5+ (4)
+## Tier 4 — Full studio 5+ (2)
 
 Add as your team grows and client scope broadens.
 
-**Social publishing** — no persona. Scheduling, ready-to-post packages and community replies run through the `social-publishing` skill; social performance reporting is Dex's. Nothing to add or cut.
+**Social publishing** — no persona. Scheduling, ready-to-post packages and community replies run through the `social-publishing` skill; social performance reporting runs through the `analytics-reporting` skill. Nothing to add or cut.
 
-**{AnalyticsReportingSpecialist} Dex** — `analytics-reporting-specialist.md`. Performance reporting and data analysis. Add when measurement/reporting is billable. Skip if analytics is light or owned by clients.
+**Analytics and reporting** — no persona. Performance reporting and data analysis run through the `analytics-reporting` skill; nothing to add or cut.
 
 **{UXUIDesigner} Jordan** — `ux-ui-designer.md`. UX research, wireframing, design systems. Add when interface design is a separate discipline from development (especially when Webflow builds run through the `webflow` skill). Skip if design and build are one role.
 
@@ -67,11 +67,11 @@ Add as your team grows and client scope broadens.
 
 **Brand images and motion** — no persona. AI images, brand motion and video finishing specs run through the `brand-visuals` skill; nothing to add or cut.
 
-**{MarketResearchSpecialist} Reid** — `market-research-specialist.md`. Primary research design, surveys, audience segmentation, and competitive intelligence (battlecards, landscape analyses). Add when structured fieldwork and audience research are core to your offering. Skip if secondary research (Ryan) covers your needs.
+**Market research** — no persona. Primary research design, surveys, audience segmentation, and competitive intelligence (battlecards, landscape analyses) run through the `market-research` skill; nothing to add or cut.
 
 **Brief qualification** — no persona. RFQ analysis, gap analysis and go/no-go framing run through the `qualify-brief` skill; nothing to add or cut.
 
-**Meta ads** — no persona and no skill. Ad spec checks and creative briefs go back to the user; regulated ad claims still go through Lex, and campaign results are Dex's. Nothing to add or cut.
+**Meta ads** — no persona and no skill. Ad spec checks and creative briefs go back to the user; regulated ad claims still go through Lex, and campaign results go through the `analytics-reporting` skill. Nothing to add or cut.
 
 **{LegalComplianceWriter} Lex** — `legal-compliance-writer.md`. Drafts T&Cs, privacy policies, cookie notices, disclaimers, and NDAs across AU/US/EU — pre-counsel drafts for human lawyer review, never legal advice. Runs on the canonical 6-tool baseline: no WebFetch grant of his own, and the Orchestrator pre-fetches statute/regulator currency-of-law material for him before dispatch. Add when client work recurrently needs policy and compliance copy. Skip if legal documents are rare or always outsourced to a law firm.
 

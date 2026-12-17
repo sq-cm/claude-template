@@ -417,28 +417,6 @@ const TEAM = [
     constraints: "Does small work itself; routes the rest. Only the Orchestrator may edit AGENTS.md or CLAUDE.md, or update the roster."
   },
   {
-    name: "Ryan",
-    role: "Senior Researcher",
-    token: "SeniorResearcher",
-    core: true,
-    tags: ["Research Briefs", "Role Mapping", "Market Analysis"],
-    desc: "Methodical, intellectually curious researcher who digs until he finds the real picture. Writes actionable briefs, not bullet-point summaries.",
-    prompt: "@{SeniorResearcher} research the email marketing specialist role and write a brief.",
-    expertise: ["Mapping real-world skills and knowledge of professionals across industries", "Synthesising research into structured briefs for persona development", "Identifying core competencies that distinguish great practitioners", "Spotting gaps in role definitions before they cause problems downstream"],
-    constraints: "Writes research briefs only, does not build personas. Briefs stored at Resources/Research/."
-  },
-  {
-    name: "Alex",
-    role: "SEO Specialist",
-    token: "SEOSpecialist",
-    core: false,
-    tags: ["Technical SEO", "Content Strategy", "Link Authority"],
-    desc: "Data-driven search strategist. Every recommendation comes with a metric, a priority tier, and a realistic timeline. No vague advice.",
-    prompt: "@{SEOSpecialist} run a technical SEO audit on client.com and prioritise the top 5 fixes.",
-    expertise: ["Technical SEO, crawlability, Core Web Vitals, structured data", "Content strategy, topic clusters, keyword research, search intent mapping", "Link authority, backlink analysis, digital PR, disavow management", "Local SEO and multi-location strategy"],
-    constraints: "Does not write copy or design content. Recommendations are SEO-scoped. Won't promise overnight rankings."
-  },
-  {
     name: "Odin",
     role: "Senior Adviser",
     token: "SeniorAdviser",
@@ -494,17 +472,6 @@ const TEAM = [
     constraints: "Does not write production copy, that's the Copywriter's job. Outputs are source documents the rest of the team executes from."
   },
   {
-    name: "Dex",
-    role: "Analytics & Reporting Specialist",
-    token: "AnalyticsReportingSpecialist",
-    core: false,
-    tags: ["Data Analysis", "Performance Reporting", "Platform Metrics"],
-    desc: "The studio's measurement layer. Turns raw platform data into structured, usable intelligence. Answers 'what happened' and 'what the data supports.'",
-    prompt: "@{AnalyticsReportingSpecialist} pull a performance report for our top 5 blog posts last month and identify the patterns.",
-    expertise: ["Web analytics, GA4, Search Console, platform dashboards", "Social and campaign performance reporting", "Dashboard design and automated reporting setup", "Data interpretation, correlation, anomaly detection, trend identification"],
-    constraints: "Reports on data, does not make strategic recommendations beyond what the data supports. Will explicitly flag where data runs out."
-  },
-  {
     name: "Jordan",
     role: "UX/UI Designer",
     token: "UXUIDesigner",
@@ -527,17 +494,6 @@ const TEAM = [
     constraints: "Directs, does not build screens, write copy or make images. Works within the Brand Strategist's positioning and campaign territories and the UX/UI Designer's structure."
   },
   {
-    name: "Reid",
-    role: "Market Research Specialist",
-    token: "MarketResearchSpecialist",
-    core: false,
-    tags: ["Market Research", "Audience Insights", "Survey Design", "Battlecards"],
-    desc: "Methodical, data-driven researcher who treats research design as a discipline. Moves fluently between research design and synthesis, tracks named competitors with every claim tiered Confirmed, Inferred or Speculative, and always ends with a recommended action, not just findings.",
-    prompt: "@{MarketResearchSpecialist} design a survey to validate our target audience's key pain points.",
-    expertise: ["Primary research design, surveys, discussion guides and screeners for the client to field", "Secondary research, desk research, competitive landscape, market sizing", "Battlecards, win/loss synthesis and CI digests", "Audience segmentation and persona validation from data", "Research synthesis, pattern identification, implication mapping, actionable briefs"],
-    constraints: "Won't hand over research for fieldwork on a vague brief, scopes the researchable question first. Flags sample size limits and methodological constraints explicitly. Does not overstate certainty."
-  },
-  {
     name: "Lex",
     role: "Legal & Compliance Writer",
     token: "LegalComplianceWriter",
@@ -557,6 +513,9 @@ const SLASH_COMMANDS = [
   { name: "/humaniser", type: "skill", category: "Everyday", desc: "Rewrites text that reads as AI-generated while keeping your facts, meaning, and voice, cutting inflated claims, sales language, vague sources, repetitive structure, stock AI words, passive voice, filler, and chatbot artefacts. The patterns come from Wikipedia's 'Signs of AI writing'.", when: "Before sending any written deliverable to a client. Run on Finn's copy, Sage's briefs, any AI-generated text." },
   { name: "/wait-what", type: "skill", category: "Everyday", desc: "Tells Sam the last reply did not land and gets it re-pitched from a different angle, rather than repeated in the same words.", when: "The moment an answer is confusing, too long, or pitched at the wrong level. Faster than re-asking your original question." },
   { name: "qualify-brief", type: "skill", autoInvoked: true, category: "Everyday", desc: "Checks a client brief or request for quote before it is scoped: what is missing, what is assumed, where the scope ends, the commercial risk signals, and a Go, Go-with-conditions or No-go recommendation, written up as a qualified brief. Sam runs short briefs itself and sends a helper for a big RFQ. Its reviews follow the same checkpoint rule as any other job, whatever the recommendation.", when: "Ask Sam to qualify a brief, check an RFQ for gaps, or say whether a client request is ready to scope." },
+  { name: "market-research", type: "skill", autoInvoked: true, category: "Everyday", desc: "Market and audience research: market sizing, audience insight, survey and interview design for the client to field, competitor tracking with battlecards and landscape analyses, and background briefs on a topic the team doesn't know yet. Findings carry Confirmed, Inferred or Speculative labels. Sam runs it or sends a helper; live pages are fetched by Sam, never by the helper." },
+  { name: "seo", type: "skill", autoInvoked: true, category: "Everyday", desc: "SEO strategy, technical audits, keyword research and search analytics for organic and AI search. Sam runs it or sends a helper; live pages are fetched by Sam, never by the helper." },
+  { name: "analytics-reporting", type: "skill", autoInvoked: true, category: "Everyday", desc: "Tracking plans, dashboards and structured performance reports across channels. Sam runs it or sends a helper; connector data and live pages are pulled by Sam, never by the helper." },
   { name: "social-publishing", type: "skill", autoInvoked: true, category: "Everyday", desc: "Turns approved copy and visuals into ready-to-post packages and scheduling calendars, adapts captions to each platform, and drafts community replies. It never posts, schedules or asks for logins itself: Sam posts through a connector or hands you the package.", when: "Ask Sam to schedule posts, build a social calendar from approved content, or draft replies to comments." },
   { name: "/find-skills", type: "skill", category: "Everyday", desc: "Searches for and installs agent skills on request, from a marketplace or from what is already in the vault.", when: "When you want to know whether a skill exists for something, or want one found and installed. Type it yourself: Sam cannot start this one for you. Ordinary how-do-I questions go through the normal intake instead." },
 
@@ -667,15 +626,11 @@ const FAMILY_MAP = {
 
   SeniorAdviser: "trust",
   QAComplianceReviewer: "trust",
-  AnalyticsReportingSpecialist: "trust",
   LegalComplianceWriter: "trust",
 
-  SeniorResearcher: "strategy",
   ContentStrategist: "strategy",
   BrandStrategist: "strategy",
   CreativeDirector: "strategy",
-  SEOSpecialist: "strategy",
-  MarketResearchSpecialist: "strategy",
 
   Copywriter: "words",
 
@@ -708,10 +663,10 @@ const FAMILY_MAP = {
   <section class="hero" id="hook">
     <p class="eyebrow">A small studio, not a blank text box</p>
     <h1>Meet the studio before you meet the software.</h1>
-    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 12 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
+    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 8 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
     <p class="hero-first-run">First time in this vault? Run <code>/onboard</code> — it sets up <code>.env</code> and installs the recommended plugins. Add your API keys to <code>.env</code> once it's created. See <a href="#commands">Commands</a> for details.</p>
     <div class="hero-stats">
-      <span class="stat-chip"><strong>12</strong> specialists on staff</span>
+      <span class="stat-chip"><strong>8</strong> specialists on staff</span>
       <span class="stat-chip"><strong>1</strong> point of contact (Sam)</span>
       <span class="stat-chip"><strong>PASS / FLAGGED / BLOCKED</strong> QA Gate on every deliverable</span>
       <span class="stat-chip">
@@ -735,7 +690,7 @@ const FAMILY_MAP = {
     <div class="block-head">
       <p class="block-kicker">The roster</p>
       <h2>Meet the team</h2>
-      <p>The full 13-person roster (12 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
+      <p>The full 9-person roster (8 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
     </div>
 
     <p class="roster-gloss" style="color:var(--text-muted); font-size:0.9rem; margin:0 0 12px;">The <code>@{RoleToken}</code> line on each card is a ready-to-copy prompt — paste it as-is to address that specialist directly. See <a href="#how-it-works">How to address the team</a> for the full syntax.</p>
@@ -890,7 +845,7 @@ const FAMILY_MAP = {
       <summary>
         <span class="ref-summary-text">
           <span style="font-weight:700; font-size:1.02rem;">Commands &amp; skills</span>
-          <span>51 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
+          <span>54 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
         </span>
         <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </summary>

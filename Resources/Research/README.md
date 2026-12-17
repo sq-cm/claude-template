@@ -1,15 +1,15 @@
 # Research briefs
 
-This folder holds the research briefs the Senior Researcher writes before a role is built as a persona, plus one archived skill draft. The table says what became of each one. `active` means a persona in `.claude/agents/` is built from the brief. `folded` means the role has no persona of its own and its work now runs inside the named persona or skill. `candidate` means the brief was written but the role was never hired or folded anywhere, and `unknown` means no evidence was found either way.
+This folder holds the research briefs written before a role is built as a persona, plus one archived skill draft. The table says what became of each one. `active` means a persona in `.claude/agents/` is built from the brief. `folded` means the role has no persona of its own and its work now runs inside the named persona or skill. `candidate` means the brief was written but the role was never hired or folded anywhere, and `unknown` means no evidence was found either way.
 
 | Brief | Status | Lives now | Evidence |
 |-------|--------|-----------|----------|
-| `analytics-reporting-specialist-brief.md` | active | `.claude/agents/analytics-reporting-specialist.md` | Basis section |
+| `analytics-reporting-specialist-brief.md` | folded | `.claude/skills/analytics-reporting/SKILL.md` | Retired 18/12/2026 into the `analytics-reporting` skill (plan 305) |
 | `automation-architect-brief.md` | candidate | — | Folded into the Creative Technologist in #455, then left without a home when that persona was retired on 17/12/2026 |
 | `brand-strategist-brief.md` | active | `.claude/agents/brand-strategist.md` | Basis section |
 | `business-analyst-brief.md` | folded | `.claude/skills/qualify-brief/` | CHANGELOG #455 |
 | `cinema-showrunner-brief.md` | folded | `.claude/skills/ai-film/` | CHANGELOG #441 |
-| `competitive-intelligence-specialist-brief.md` | folded | `.claude/agents/market-research-specialist.md` | Basis section; CHANGELOG #452 |
+| `competitive-intelligence-specialist-brief.md` | folded | `.claude/skills/market-research/SKILL.md` | Basis section; CHANGELOG #452 |
 | `content-strategist-brief.md` | active | `.claude/agents/content-strategist.md` | Basis section |
 | `copywriter-brief.md` | active | `.claude/agents/copywriter.md` | Basis section |
 | `creative-director-brief.md` | active | `.claude/agents/creative-director.md` | Basis section |
@@ -17,15 +17,15 @@ This folder holds the research briefs the Senior Researcher writes before a role
 | `email-developer-brief.md` | folded | `.claude/skills/email-build/` | CHANGELOG #450 |
 | `hr-lead-brief.md` | folded | — | Retired 18/12/2026 with the hiring pipeline; no skill (plan 305) |
 | `legal-compliance-writer-brief.md` | active | `.claude/agents/legal-compliance-writer.md` | Basis section |
-| `market-research-specialist-brief.md` | active | `.claude/agents/market-research-specialist.md` | Basis section |
+| `market-research-specialist-brief.md` | folded | `.claude/skills/market-research/SKILL.md` | Retired 18/12/2026 into the `market-research` skill (plan 305) |
 | `mobile-developer-brief.md` | folded | `.claude/skills/expo-mobile/` | Persona retired into the skill on 17/12/2026 |
 | `project-manager-brief.md` | folded | `Resources/SOPs/Sub-Agent Architecture SOP.md` § Tracking work through delivery | Retired 18/12/2026; the Orchestrator tracks delivery (plan 305) |
 | `qa-compliance-reviewer-brief.md` | active | `.claude/agents/qa-compliance-reviewer.md` | Basis section |
 | `seedance-2-skill-original-candidate.md` | folded | `.claude/skills/seedance-bilingual-director/` | Archived draft of the skill; CHANGELOG #64 |
 | `seedance-director-brief.md` | folded | `.claude/skills/ai-film/` | CHANGELOG #441 |
 | `senior-adviser-brief.md` | active | `.claude/agents/senior-adviser.md` | Basis section |
-| `senior-researcher-brief.md` | active | `.claude/agents/senior-researcher.md` | Basis section |
-| `seo-specialist-brief.md` | active | `.claude/agents/seo-specialist.md` | Basis section |
+| `senior-researcher-brief.md` | folded | `.claude/skills/market-research/SKILL.md` | Retired 18/12/2026 into the `market-research` skill (plan 305) |
+| `seo-specialist-brief.md` | folded | `.claude/skills/seo/SKILL.md` | Retired 18/12/2026 into the `seo` skill (plan 305) |
 | `social-media-manager-brief.md` | folded | `.claude/skills/social-publishing/` | CHANGELOG #456; standalone copy went to the Copywriter |
 | `stills-director-brief.md` | folded | `.claude/skills/ai-film/` | CHANGELOG #441 |
 | `ux-ui-designer-brief.md` | active | `.claude/agents/ux-ui-designer.md` | Basis section |

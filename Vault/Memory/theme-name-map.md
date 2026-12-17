@@ -5,17 +5,13 @@ Maps role tokens to current team member names. Update this file to swap team mem
 ```yaml
 Studio: Studio Quarantine  # Replace with your studio name; loaded at session start as {{Studio}}
 Orchestrator: Sam
-SeniorResearcher: Ryan
-SEOSpecialist: Alex
 SeniorAdviser: Odin
 ContentStrategist: Sage
 QAComplianceReviewer: Quinn
 Copywriter: Finn
 BrandStrategist: Remi
-AnalyticsReportingSpecialist: Dex
 UXUIDesigner: Jordan
 CreativeDirector: Vera
-MarketResearchSpecialist: Reid
 LegalComplianceWriter: Lex
 ```
 
@@ -25,26 +21,22 @@ LegalComplianceWriter: Lex
 Studio name is available to branded outputs via the `{{Studio}}` token. Change it to your studio's name before producing client deliverables.
 -->
 
-Persona files: `.claude/agents/<role-slug>.md`, slug = token in kebab-case with acronyms flattened (`SEOSpecialist` → `seo-specialist`, `UXUIDesigner` → `ux-ui-designer`); `Orchestrator` has no agent file — its behaviour lives in `AGENTS.md`. Full table below (comment-wrapped — visible in the file, stripped at injection).
+Persona files: `.claude/agents/<role-slug>.md`, slug = token in kebab-case with acronyms flattened (`QAComplianceReviewer` → `qa-compliance-reviewer`, `UXUIDesigner` → `ux-ui-designer`); `Orchestrator` has no agent file — its behaviour lives in `AGENTS.md`. Full table below (comment-wrapped — visible in the file, stripped at injection).
 
 <!-- maintainer doc — stripped from session injection by load-context.sh
 ## File Path Convention
 
-Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map below — naive camelCase→kebab conversion breaks on acronym-heavy tokens (e.g. `UXUIDesigner`, `SEOSpecialist`).
+Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map below — naive camelCase→kebab conversion breaks on acronym-heavy tokens (e.g. `UXUIDesigner`, `QAComplianceReviewer`).
 
 | Token | Agent file |
 |-------|-----------|
-| SeniorResearcher | `senior-researcher.md` |
-| SEOSpecialist | `seo-specialist.md` |
 | SeniorAdviser | `senior-adviser.md` |
 | ContentStrategist | `content-strategist.md` |
 | QAComplianceReviewer | `qa-compliance-reviewer.md` |
 | Copywriter | `copywriter.md` |
 | BrandStrategist | `brand-strategist.md` |
-| AnalyticsReportingSpecialist | `analytics-reporting-specialist.md` |
 | UXUIDesigner | `ux-ui-designer.md` |
 | CreativeDirector | `creative-director.md` |
-| MarketResearchSpecialist | `market-research-specialist.md` |
 | LegalComplianceWriter | `legal-compliance-writer.md` |
 
 > **Note:** `Orchestrator` is the only token with no corresponding `.claude/agents/` file. Its behaviour is defined in `AGENTS.md` directly. All other tokens must have a matching agent file.
