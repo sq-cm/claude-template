@@ -422,7 +422,7 @@ def case(**kw):
 # (name, case, expected (task closes, PM escalates))
 CASES = [
     ("normal-a-b-pass-handoff-closes", case(), (True, False)),
-    ("meta-ads-a-only-closes-and-does-not-escalate",
+    ("a-only-closes-and-does-not-escalate",
      case(b_applies=False, b_ran=False), (True, False)),
     ("non-deliverable-single-checkpoint-closes",
      case(b_applies=False, b_ran=False, qa_applies=False, qa=None), (True, False)),
@@ -558,7 +558,7 @@ OLD_TRIGGER = '3. **Handoff failure** — Checkpoint B not run before "done" dec
 mutations = [
     ("unconditional closure restored", "case-pending-qa-stays-open-without-escalating",
      sub_line(sop, "| " + DECLARED, OLD_DECLARED)),
-    ("escalation on omitted B restored", "case-meta-ads-a-only-closes-and-does-not-escalate",
+    ("escalation on omitted B restored", "case-a-only-closes-and-does-not-escalate",
      sub_line(sop, "3. **Handoff failure**", OLD_TRIGGER)),
     ("QA PASS requirement removed", "case-flagged-qa-stays-open-without-escalating",
      swap(sop, QA_PASS, "a QA verdict")),

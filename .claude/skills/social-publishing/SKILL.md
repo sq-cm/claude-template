@@ -1,6 +1,6 @@
 ---
 name: social-publishing
-description: Studio rules and job menu for organic social publishing — ready-to-post packages, post-level scheduling calendars, adapting approved copy to each platform's format, captions from a confirmed content brief, asset briefs to the brand-visuals skill, drafting replies to comments, DMs and mentions, and boosting a single post. Use for "schedule these posts", "build the Instagram calendar for next month", "adapt this copy for LinkedIn and TikTok", "continue the social calendar", "draft replies to these comments", "boost this post". Not for content strategy, the editorial calendar or content mix, long-form copy or copy from a blank brief, making images or video, social performance reports, or paid campaigns beyond a single-post boost (meta-ads).
+description: Studio rules and job menu for organic social publishing — ready-to-post packages, post-level scheduling calendars, adapting approved copy to each platform's format, captions from a confirmed content brief, asset briefs to the brand-visuals skill, drafting replies to comments, DMs and mentions, and boosting a single post. Use for "schedule these posts", "build the Instagram calendar for next month", "adapt this copy for LinkedIn and TikTok", "continue the social calendar", "draft replies to these comments", "boost this post". Not for content strategy, the editorial calendar or content mix, long-form copy or copy from a blank brief, making images or video, social performance reports, or paid campaigns beyond a single-post boost (no skill covers those).
 ---
 
 # Social publishing
@@ -76,7 +76,7 @@ Before starting, get these. If any are missing, ask for them first: publishing w
 ## Boost or campaign
 
 - **A small boost of one post** is this skill's: specify the post, audience, budget cap and duration; the user or the main session runs it.
-- **Campaign-level paid social** goes to the `meta-ads` skill. Media buying and budget allocation across channels sit with the client.
+- **Campaign-level paid social** is not covered by any skill; it goes back to the user. Media buying and budget allocation across channels sit with the client.
 
 ## Reels and video
 

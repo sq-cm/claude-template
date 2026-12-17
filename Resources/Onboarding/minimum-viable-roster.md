@@ -75,7 +75,7 @@ Add as your team grows and client scope broadens.
 
 **Brief qualification** — no persona. RFQ analysis, gap analysis and go/no-go framing run through the `qualify-brief` skill; nothing to add or cut.
 
-**Meta ads** — no persona. Ad spec checks, compliance flags and creative briefs run through the `meta-ads` skill; campaign results are Dex's. Nothing to add or cut.
+**Meta ads** — no persona and no skill. Ad spec checks and creative briefs go back to the user; regulated ad claims still go through Lex, and campaign results are Dex's. Nothing to add or cut.
 
 **{LegalComplianceWriter} Lex** — `legal-compliance-writer.md`. Drafts T&Cs, privacy policies, cookie notices, disclaimers, and NDAs across AU/US/EU — pre-counsel drafts for human lawyer review, never legal advice. Runs on the canonical 6-tool baseline: no WebFetch grant of his own, and the Orchestrator pre-fetches statute/regulator currency-of-law material for him before dispatch. Add when client work recurrently needs policy and compliance copy. Skip if legal documents are rare or always outsourced to a law firm.
 

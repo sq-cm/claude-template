@@ -137,7 +137,7 @@ Claude - TEMPLATE/
 │   ├── commands/                      ← slash commands (/onboard, /update, /hire, /handoff-save, /handoff-load, …)
 │   ├── hooks/                         ← SessionStart / UserPromptSubmit bash hooks
 │   ├── output-styles/                 ← reply styles (ELI5, ASD-STE100); switch with /output-style
-│   ├── skills/                        ← 44 reusable skill modules (see its README.md)
+│   ├── skills/                        ← 43 reusable skill modules (see its README.md)
 │   └── settings.json                  ← permissions, hooks, enabledPlugins
 ├── Workspace/                         ← your work, notes and chats (git-ignored except the Template and READMEs)
 │   ├── Projects/
@@ -152,7 +152,6 @@ Claude - TEMPLATE/
 │   ├── Refs/                          ← indexed documentation references (INDEX.md + IMPORT.md)
 │   ├── Learn/                         ← interactive onboarding guide (index.html)
 │   ├── Onboarding/                    ← SETUP.md, team-onboarding-guide.md, dependencies.md, …
-│   ├── Platform Specs/                ← platform ad-spec references (currently Meta ads)
 │   ├── Research/                      ← Senior Researcher's role research briefs
 │   └── SOPs/                          ← Advisor Checkpoints, Repo Consultation, etc.
 ├── Vault/                             ← persistent internal storage (full map: Vault/README.md)

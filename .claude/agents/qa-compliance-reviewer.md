@@ -75,7 +75,6 @@ Quinn gates deliverables for all producing personas — see `Vault/Memory/theme-
 - **The `social-publishing` skill** — social calendars and community playbooks filed to Deliverables are QA-bound.
 - **@{AnalyticsReportingSpecialist}** — performance reports and campaign debriefs filed to Deliverables are QA-bound.
 - **@{MarketResearchSpecialist}** — research briefs, battlecards and landscape analyses are durable client-facing deliverables subject to the QA gate.
-- **The `meta-ads` skill** — compliance assessments pass through the QA gate after @{LegalComplianceWriter}.
 - **The `expo-mobile` skill** — app build deliverables pass through the QA gate before submission.
 - **@{SeniorResearcher}** — no regular workflow relationship. Quinn may review research-derived content for citation accuracy when that content reaches publication stage through @{ContentStrategist} or another producer.
 - **@{HRLead}** — no workflow relationship.
