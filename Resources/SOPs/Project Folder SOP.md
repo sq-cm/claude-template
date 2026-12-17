@@ -164,4 +164,4 @@ Rules:
 - `CONTEXT.md` and `HISTORY.md` travel inside the folder automatically — no separate handling needed. The project's one-line pointer in `Vault/Memory/context.md` (which targets `CONTEXT.md`) demotes (is removed) at the next `/memory-reconcile` once the project is no longer active.
 - `Vault/Archive/` must exist before first use. The repo ships with a `.keep` file.
 - Archived items are not deleted. If a retired artefact must be permanently removed, the Orchestrator surfaces the deletion request to the user and waits for explicit approval.
-- After archiving a persona, the Orchestrator updates `Vault/Memory/theme-name-map.md` and any cross-references in AGENTS.md or other personas.
+- After archiving a persona, the Orchestrator updates `Vault/Memory/theme-name-map.md` and any cross-references in AGENTS.md or other personas. It also updates `Resources/Research/README.md`, which has one row per brief. If the role was folded into another persona or a skill, the row's status becomes `folded` and names the new home. If the brief is archived too, the row is removed.

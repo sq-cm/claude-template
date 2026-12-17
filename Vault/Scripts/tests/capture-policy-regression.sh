@@ -707,7 +707,7 @@ p268_model "$P268/real" > "$P268/real.model"
 p268_report "$P268/real.model"
 
 # (3) Discovery over tracked files, tests and the changelog left out.
-git ls-files -z 2>/dev/null | tr '\0' '\n' | grep -v -e '^Vault/Scripts/tests/' -e '^CHANGELOG\.md$' > "$P268/tracked"
+git ls-files -z 2>/dev/null | tr '\0' '\n' | grep -v -e '^Vault/Scripts/tests/' -e '^CHANGELOG\.md$' -e '^Vault/Logs/CHANGELOG-Archive\.md$' > "$P268/tracked"
 p268_discover . "$P268/tracked" "$P268/real" > "$P268/real.discover"
 p268_report "$P268/real.discover"
 

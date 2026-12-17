@@ -160,7 +160,7 @@ Claude - TEMPLATE/
 ├── Vault/                             ← persistent internal storage (full map: Vault/README.md)
 │   ├── Archive/                       ← retired projects and personas
 │   ├── Learning/                      ← personal /teach workspaces (git-ignored)
-│   ├── Logs/                          ← session captures and handoffs (git-ignored), clone and import failure logs
+│   ├── Logs/                          ← session captures and handoffs (git-ignored), clone and import failure logs, CHANGELOG-Archive.md (older changelog months)
 │   ├── Memory/                        ← persistent session memory
 │   ├── Plans/                         ← /improve audit plans (git-ignored)
 │   └── Scripts/                       ← validate.sh — the consistency checker
