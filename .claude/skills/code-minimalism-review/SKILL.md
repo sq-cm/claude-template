@@ -3,7 +3,7 @@ name: code-minimalism-review
 description: Review a diff or file for over-engineering — speculative flexibility, unused abstraction layers, hand-rolled logic the standard library or platform already covers, and code that could be shorter without losing meaning. Trigger phrases include "minimalism review", "over-engineering check", "what can be deleted", "code-minimalism-review". Scope is over-engineering ONLY — correctness bugs, security holes, and performance are out of scope. Use before considering any code diff finished, per the Code Minimalism Standard.
 license: MIT
 metadata:
-  author: Ellis (Creative Technologist)
+  author: Studio
   adapted_from: https://github.com/DietrichGebert/ponytail
   upstream_commit: 40e50d9e03242aa5dd53ac771950f9127362b25f
   version: "1.0.0"

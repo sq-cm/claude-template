@@ -29,7 +29,11 @@ EAS-managed credentials are the default. Use manual ones only if the client requ
 
 Put the client's own steps in the order they can be done: accounts, project link, app records, app signing, then store keys. Mark each line ready, missing or not checked:
 
-- [ ] The client's developer accounts, agreements and app records exist and are in their name
+- [ ] The client's developer accounts and agreements exist and are in their name
+- [ ] The app is linked to the client's Expo project
+- [ ] The app records exist in App Store Connect and Play Console
+- [ ] App signing is set up for both platforms, and the client knows who holds the keys
+- [ ] Store upload keys are stored in EAS credentials, not in a file or message
 - [ ] The exact build being submitted was tested on a physical iPhone and Android phone, through TestFlight and a Play testing track
 - [ ] Version and build numbers are higher than the last upload; identifiers are right
 - [ ] API URLs and OTA channel are production
