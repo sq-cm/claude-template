@@ -689,6 +689,11 @@ else
 
     $check12_pass && pass "All merged PRs in the last 30 commits are reconciled against CHANGELOG.md"
 fi
+
+changelog_bytes=$(wc -c < "$PROJECT_ROOT/CHANGELOG.md" | tr -d ' ')
+if [ "$changelog_bytes" -gt 200000 ]; then
+    warn "CHANGELOG.md is $changelog_bytes bytes (over 200000) — move the oldest months into Vault/Changelog/ and point to them from the root file"
+fi
 echo ""
 
 echo "--- Check 13: settings.json marketplaces reconciled against SETUP.md ---"
