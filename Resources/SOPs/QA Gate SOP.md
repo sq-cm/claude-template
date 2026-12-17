@@ -10,7 +10,7 @@
 
 Before any file moves to a `03 Deliverables/` folder, @{QAComplianceReviewer} must be spawned as a sub-agent to review it.
 
-**Exemption:** the folder-tier `AGENTS.md` and its `CLAUDE.md` stub inside `03 Deliverables/` are folder infrastructure, not deliverables — they never go to @{QAComplianceReviewer} and are exempt from the Gate; see [Folder-Tier CLAUDE.md SOP](Folder-Tier%20CLAUDE.md%20SOP.md).
+A file already in `03 Deliverables/` is never edited in place. The change is made in `02 Working/` and passes the Gate again before it moves back — see [Project Folder SOP](Project%20Folder%20SOP.md) § Default folder structure.
 
 **Optional broad scope (upgrade path) — not the default**. A maintainer may extend the Gate to durable artefact changes — for this purpose, edits to a governance or process artefact that persists and is relied upon going forward, such as SOP edits, persona edits, and audit close-outs — even when no `03 Deliverables/` folder is involved. The shipped default is narrow (Deliverables only). To adopt the broad scope, state it here and in AGENTS.md § QA Gate.
 
