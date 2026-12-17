@@ -40,15 +40,13 @@ Maintainers/ops: see [Resources/Onboarding/SETUP.md](Resources/Onboarding/SETUP.
 
 ## How it works
 
-![How a request moves through the team: message → Orchestrator → specialist → checkpoints → QA Gate → deliverable](Resources/Assets/how-it-works.svg)
-
 Every request goes to the Orchestrator first, who hands it to the right specialist. Durable work then passes Senior Adviser checkpoints and a QA Gate (PASS, FLAGGED or BLOCKED) before it lands in `03 Deliverables/`, while small, reversible work is done by the main session itself and lands in `02 Working/` — or, when a `/chat` folder is active, into that chat's `outputs/`.
 
 **Key files:**
-- `AGENTS.md` — the orchestrator's brain; defines the Orchestrator's rules, the hiring pipeline, checkpoint protocol, and the active team roster
+- `AGENTS.md` — the orchestrator's brain; defines the Orchestrator's rules: small work, routing, checkpoints and the QA Gate (the team list is in `Vault/Memory/theme-name-map.md`)
 - `.claude/agents/[role].md` — each team member's persona: identity, expertise, constraints, relationships
 - `Resources/SOPs/` — standard operating procedures for checkpoints, repo consultation, project folder structure, theming
-- `Vault/Scripts/validate.sh` — 26 read-only consistency checks (roster ↔ theme map, persona pins, links, CHANGELOG ↔ PRs); run before every template PR
+- `Vault/Scripts/validate.sh` — read-only consistency checks (roster ↔ theme map, persona pins, links, CHANGELOG ↔ PRs); run before every template PR
 - `Vault/Memory/` — persistent memory: `context.md` (this clone, git-ignored) and `MEMORY.md` (shipped index); each project also carries its own `CONTEXT.md` and `HISTORY.md`
 - `.claude/skills/` — reusable skill modules: brainstorming, HyperFrames video rendering, the /teach tutor, cinema prompt skills, and more; see `.claude/skills/README.md` for the full catalog
 - `.claude/output-styles/` — optional reply styles (ELI5, ASD-STE100) switched with the built-in `/output-style` command; a style reshapes how replies read but yields to skills and project rules, and wins over the caveman plugin's register
@@ -151,7 +149,6 @@ Claude - TEMPLATE/
 │   ├── Inbox/                         ← your scratchpad (Notes.md) and staging for unrouted material
 │   └── <linked folder>                ← optional links to outside folders, made with /link-folder
 ├── Resources/
-│   ├── Assets/                        ← shared images
 │   ├── Build Standards/               ← extracted technical build standards
 │   ├── Git/                           ← cloned reference repos (git-ignored)
 │   ├── Refs/                          ← indexed documentation references (INDEX.md + IMPORT.md)
