@@ -114,7 +114,7 @@ Numeric prefixes enforce workflow order in alphabetical file listings — Briefs
 
 Not every project needs all three. The Orchestrator creates only what the task requires; gaps are fine (e.g., a copy-only project may have just `02 Working/`). Numbers stay fixed — they signal pipeline position, not presence.
 
-`03 Deliverables/` also carries a folder-tier `AGENTS.md` plus its `CLAUDE.md` stub — both ship with `Workspace/Projects/Template/`, so every new project folder inherits them. See [Folder-Tier CLAUDE.md SOP](Folder-Tier%20CLAUDE.md%20SOP.md) for load semantics and governance. Where `03 Deliverables/` is added to an existing project folder later, copy both files in from `Workspace/Projects/Template/03 Deliverables/`.
+Files in `03 Deliverables/` are QA-passed finals. Never edit one in place: make the change in `02 Working/` and pass the QA Gate again ([QA Gate SOP](QA%20Gate%20SOP.md)). Older project folders may still hold an `AGENTS.md` and a `CLAUDE.md` stub in `03 Deliverables/`. They are not deliverables and need no QA. The template no longer ships them, and the Orchestrator or the user can delete them.
 
 `CONTEXT.md` and `HISTORY.md` ship with `Workspace/Projects/Template/` as blank skeletons, copied into every new project folder at creation. Together they are project-scoped memory, self-contained and written in place by `/memory-reconcile` — see [Memory Protocol SOP](Memory%20Protocol%20SOP.md) § Project-scoped memory for the write mechanics; this SOP governs only the folder-lifecycle side.
 
@@ -143,7 +143,7 @@ One word up top; the detail in the current-truths file.
 
 ## Template subfolder
 
-`Workspace/Projects/Template/` is reserved as a blank scaffold for reference. The Orchestrator never uses it as a working project folder — always create a new named folder. It also carries the blank `README.md`, `HISTORY.md` and `CONTEXT.md` skeletons that seed every new project folder.
+`Workspace/Projects/Template/` is reserved as a blank scaffold for reference. The Orchestrator never uses it as a working project folder — always create a new named folder. It also carries the blank `README.md`, `HISTORY.md` and `CONTEXT.md` skeletons that seed every new project folder. Its three stage folders each hold an empty `.keep` file so that git keeps the folder; `.keep` belongs to the template and is not copied into a project. One that does get copied is harmless and can be deleted.
 
 ---
 

@@ -121,8 +121,7 @@ governance_tokens=$(
             --exclude-dir=Demos --exclude-dir=Research 2>/dev/null
         grep -Eho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/AGENTS.md" \
             "$PROJECT_ROOT/Vault/Rules/all-agents.md" \
-            "$PROJECT_ROOT/Vault/Memory/AGENTS.md" \
-            "$PROJECT_ROOT/Workspace/Projects/Template/03 Deliverables/AGENTS.md" 2>/dev/null
+            "$PROJECT_ROOT/Vault/Memory/AGENTS.md" 2>/dev/null
         grep -Eho '@\{[A-Za-z]+\}' "$PROJECT_ROOT/README.md" 2>/dev/null
     } | sed 's/@{//;s/}//' | sort -u
 )
