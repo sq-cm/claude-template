@@ -249,16 +249,41 @@ link_failures=0
 
 check_links_file() {
     local source_file="$1"
+    local source_rel="$2"
     local source_dir="${source_file%/*}"
     [ "$source_dir" = "$source_file" ] && source_dir="."
 
     awk '
+        { just_closed = 0 }
+        in_comment {
+            i = index($0, "-->")
+            if (i == 0) next
+            in_comment = 0
+            just_closed = 1
+            $0 = substr($0, i + 3)
+        }
         /^[[:space:]]*(```|~~~)/ { in_fence = !in_fence; next }
+        !in_fence && !just_closed && /^[[:space:]]*<!--/ {
+            rest = substr($0, index($0, "<!--") + 4)
+            i = index(rest, "-->")
+            if (i == 0) { in_comment = 1; next }
+            $0 = substr(rest, i + 3)
+        }
         !in_fence { print }
+        END {
+            if (in_comment) print "](<!--UNCLOSED-->)"
+            if (in_fence) print "](<!--UNCLOSED-FENCE-->)"
+        }
     ' "$source_file" 2>/dev/null | grep -Eo '\]\([^)]+\)' | sed 's/^](//' | sed 's/)$//' | while IFS= read -r raw_target; do
         case "$raw_target" in
             http://*|https://*|mailto:*) continue ;;
             \#*) continue ;;
+            '<!--UNCLOSED-->')
+                echo "Unclosed HTML comment in $source_rel: a line-start '<!--' has no closing '-->', so the rest of the file is unchecked"
+                continue ;;
+            '<!--UNCLOSED-FENCE-->')
+                echo "Unclosed code fence in $source_rel: a fence opened with \`\`\` or ~~~ is never closed, so the rest of the file is unchecked"
+                continue ;;
         esac
 
         target="${raw_target%%#*}"
@@ -276,47 +301,32 @@ check_links_file() {
         done
 
         if [ ! -e "$resolved" ]; then
-            echo "BROKEN:$(basename "$source_file"):$raw_target"
+            # A missing target passes only when git ignores it (a local-only
+            # file) and its parent folder holds a tracked file, so the result
+            # is the same on every clone.
+            if git -C "$PROJECT_ROOT" check-ignore -q -- "$resolved" 2>/dev/null &&
+                [ -n "$(git --literal-pathspecs -C "$PROJECT_ROOT" ls-files -- "$(dirname "$resolved")" 2>/dev/null | head -n 1)" ]; then
+                continue
+            fi
+            echo "Broken link in $source_rel: '$raw_target'"
         fi
     done
 }
 
-link_check_sources=(
-    "$PROJECT_ROOT/AGENTS.md"
-    "$PROJECT_ROOT/Vault/Rules/all-agents.md"
-    "$PROJECT_ROOT/Vault/Memory/AGENTS.md"
-    "$PROJECT_ROOT/Workspace/Projects/Template/03 Deliverables/AGENTS.md"
-    "$PROJECT_ROOT/README.md"
-    "$PROJECT_ROOT/CHANGELOG.md"
-    "$PROJECT_ROOT/Vault/README.md"
-)
-while IFS= read -r -d '' sop; do
-    link_check_sources+=("$sop")
-done < <(find "$PROJECT_ROOT/Resources/SOPs" -name "*.md" -print0 2>/dev/null)
-while IFS= read -r -d '' skl; do
-    link_check_sources+=("$skl")
-done < <(find "$PROJECT_ROOT/.claude/skills" -name "*.md" -print0 2>/dev/null)
-while IFS= read -r -d '' agt; do
-    link_check_sources+=("$agt")
-done < <(find "$PROJECT_ROOT/.claude/agents" -maxdepth 1 -name "*.md" -print0 2>/dev/null)
-while IFS= read -r -d '' onb; do
-    link_check_sources+=("$onb")
-done < <(find "$PROJECT_ROOT/Resources/Onboarding" -name "*.md" -print0 2>/dev/null)
-while IFS= read -r -d '' cmd; do
-    link_check_sources+=("$cmd")
-done < <(find "$PROJECT_ROOT/.claude/commands" -name "*.md" -print0 2>/dev/null)
+check6_file_count=0
+while IFS= read -r -d '' check6_rel; do
+    check6_file_count=$((check6_file_count + 1))
+    [ -f "$PROJECT_ROOT/$check6_rel" ] || continue
+    while IFS= read -r check6_msg; do
+        fail "$check6_msg"
+        check6_pass=false
+    done < <(check_links_file "$PROJECT_ROOT/$check6_rel" "$check6_rel" < /dev/null)
+done < <(git -C "$PROJECT_ROOT" ls-files -z --cached --others --exclude-standard -- '*.md' 2>/dev/null)
 
-for src in "${link_check_sources[@]}"; do
-    [ -f "$src" ] || continue
-    broken_list=$(check_links_file "$src")
-    if [ -n "$broken_list" ]; then
-        while IFS= read -r broken_line; do
-            IFS=: read -r _ src_name link_path <<< "$broken_line"
-            fail "Broken link in $src_name: '$link_path'"
-            check6_pass=false
-        done < <(echo "$broken_list")
-    fi
-done
+if [ "$check6_file_count" -eq 0 ]; then
+    fail "git ls-files found no .md files — internal links not checked"
+    check6_pass=false
+fi
 
 $check6_pass && pass "All internal markdown links resolve"
 echo ""
