@@ -457,7 +457,7 @@ const TEAM = [
     tags: ["Quality Review", "Checkpoint Analysis", "Strategic Oversight"],
     desc: "The team's reviewer of last resort. Consulted at key checkpoints, not day-to-day execution. Spots the flaw in the approach before it becomes durable.",
     prompt: "Internal use only. Odin is invoked by the Orchestrator at checkpoints, not directly by users.",
-    expertise: ["Pre-work checkpoint review, approach validation before drafting begins", "Post-work checkpoint review, final quality gate before delivery", "Identifying flawed assumptions and structural weaknesses in plans", "Returning concise, enumerated course corrections"],
+    expertise: ["Pre-work checkpoint review, approach validation before drafting begins", "Post-work checkpoint review, final check on risky work that isn't client work", "Identifying flawed assumptions and structural weaknesses in plans", "Returning concise, enumerated course corrections"],
     constraints: "Does not produce deliverables. Reviews and advises only. Invoked by the Orchestrator via the Agent tool, on claude-fable-5-2 at effort high."
   },
   {
@@ -579,7 +579,7 @@ const SLASH_COMMANDS = [
   { name: "/humaniser", type: "skill", category: "Everyday", desc: "Rewrites text that reads as AI-generated while keeping your facts, meaning, and voice, cutting inflated claims, sales language, vague sources, repetitive structure, stock AI words, passive voice, filler, and chatbot artefacts. The patterns come from Wikipedia's 'Signs of AI writing'.", when: "Before sending any written deliverable to a client. Run on Finn's copy, Sage's briefs, any AI-generated text." },
   { name: "/hire", type: "command", category: "Everyday", desc: "Maintainer only; on a teammate copy it stops and asks you to send the request to the maintainer. Guides a persona hire end to end: gap note, research brief, persona draft, roster update. Automates the file scaffolding and roster diffs but holds four hard pauses where you decide — role justification, brief sign-off, draft approval, and final roster commit. Orchestrator-run, never delegated.", when: "When the team has a genuine capability gap no existing persona covers and you want to add a new team member." },
   { name: "/wait-what", type: "skill", category: "Everyday", desc: "Tells Sam the last reply did not land and gets it re-pitched from a different angle, rather than repeated in the same words.", when: "The moment an answer is confusing, too long, or pitched at the wrong level. Faster than re-asking your original question." },
-  { name: "qualify-brief", type: "skill", autoInvoked: true, category: "Everyday", desc: "Checks a client brief or request for quote before it is scoped: what is missing, what is assumed, where the scope ends, the commercial risk signals, and a Go, Go-with-conditions or No-go recommendation, written up as a qualified brief. Sam runs short briefs itself and sends a helper for a big RFQ. Anything other than a clean Go gets a review from Odin first.", when: "Ask Sam to qualify a brief, check an RFQ for gaps, or say whether a client request is ready to scope." },
+  { name: "qualify-brief", type: "skill", autoInvoked: true, category: "Everyday", desc: "Checks a client brief or request for quote before it is scoped: what is missing, what is assumed, where the scope ends, the commercial risk signals, and a Go, Go-with-conditions or No-go recommendation, written up as a qualified brief. Sam runs short briefs itself and sends a helper for a big RFQ. Its reviews follow the same checkpoint rule as any other job, whatever the recommendation.", when: "Ask Sam to qualify a brief, check an RFQ for gaps, or say whether a client request is ready to scope." },
   { name: "social-publishing", type: "skill", autoInvoked: true, category: "Everyday", desc: "Turns approved copy and visuals into ready-to-post packages and scheduling calendars, adapts captions to each platform, and drafts community replies. It never posts, schedules or asks for logins itself: Sam posts through a connector or hands you the package.", when: "Ask Sam to schedule posts, build a social calendar from approved content, or draft replies to comments." },
   { name: "/find-skills", type: "skill", category: "Everyday", desc: "Searches for and installs agent skills on request, from a marketplace or from what is already in the vault.", when: "When you want to know whether a skill exists for something, or want one found and installed. Type it yourself: Sam cannot start this one for you. Ordinary how-do-I questions go through the normal intake instead." },
 
@@ -667,7 +667,7 @@ const FAQ = [
   },
   {
     q: "How do I know when to use @{SeniorAdviser}?",
-    a: "You don't call Odin yourself. Team members ask for a checkpoint before durable work is delivered, and Sam runs it. If you want an explicit review, ask Sam: <em>\"Get Odin to review this plan before we proceed.\"</em>"
+    a: "You don't call Odin yourself. Sam runs a checkpoint with Odin on risky work: before it starts and, unless it is client work, when it is finished. If you want an explicit review, ask Sam: <em>\"Get Odin to review this plan before we proceed.\"</em>"
   },
   {
     q: "I closed the tab, how do I get back to this guide?",
@@ -823,7 +823,7 @@ const FAMILY_MAP = {
         <div class="rail"><div class="dot2" style="background:var(--fam-words)"></div><div class="line"></div></div>
         <div class="flow-body">
           <p class="flow-who" style="color:var(--fam-words)">Finn, Copywriter</p>
-          <p class="flow-text">Working from Sage's brief. Running Checkpoint B before delivery. First article drafted: "Why Single-Origin Coffee Tastes Different (And Why It Matters)." 800 words, conversational but informed. Ready for Quinn's pass.</p>
+          <p class="flow-text">Working from Sage's brief. First article drafted: "Why Single-Origin Coffee Tastes Different (And Why It Matters)." 800 words, conversational but informed. Ready for Quinn's pass.</p>
         </div>
       </div>
       <div class="flow-step">
@@ -888,9 +888,9 @@ const FAMILY_MAP = {
         <h3>Business owner or manager</h3>
         <p class="who-who">Accountable for what goes out the door, whether that's client work or something a stakeholder inside the business will see.</p>
         <p class="who-headline">Nothing reaches a client or stakeholder unchecked.</p>
-        <p class="who-hook">Every file heading to <code>03 Deliverables/</code> goes through the QA Compliance Reviewer first, with an Advisor Checkpoint before drafting and before handoff on checkpoint-eligible work (durable or hard-to-unwind jobs, as opposed to a quick lookup).</p>
+        <p class="who-hook">Every file heading to <code>03 Deliverables/</code> goes through the QA Compliance Reviewer first. A job gets at most two reviews: none if it isn't risky and isn't client work; Advisor Checkpoints on the plan and on the finished work if it is risky and not client work; and for client work, a checkpoint on the plan only if it is risky, then the QA Gate. Risky means it changes a rule file or guard, can't be taken back (send, publish, delete, spend), or, for client work, makes a regulated claim or is a foundation piece later work builds on.</p>
         <p class="who-best"><strong>Best way to use it:</strong> treat the QA Gate (PASS / FLAGGED / BLOCKED) as non-negotiable. Route regulated-category copy through <code>@{LegalComplianceWriter}</code> before it goes near anyone outside the team.</p>
-        <p class="who-catch"><strong>The catch:</strong> Advisor Checkpoints run on <code>claude-fable-5-2</code>, which on Team plan Standard seats needs usage credits: real cost on every checkpoint-eligible job. Safety isn't free.</p>
+        <p class="who-catch"><strong>The catch:</strong> Advisor Checkpoints run on <code>claude-fable-5-2</code>, which on Team plan Standard seats needs usage credits: real cost on every risky job. Safety isn't free.</p>
       </div>
       <div class="who-card">
         <h3>Non-technical team member</h3>

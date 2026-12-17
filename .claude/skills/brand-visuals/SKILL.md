@@ -10,7 +10,7 @@ This skill holds the studio's rules for commercial brand images and brand motion
 ## Who runs the work
 
 - **One image, one edit, one prompt set or one spec:** the main session does it itself. Load this skill, then open the playbook for the job.
-- **A batch** (an image set, several platform cuts) **or a HyperFrames build:** the main session runs Checkpoint A on the approach first, then sends plain helpers, one per item, in parallel. Use the `general-purpose` agent type with no model or effort setting. The first line of each kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. Then give the playbook, the brief, the input files, the exact output folder, the target locale and what done looks like.
+- **A batch** (an image set, several platform cuts) **or a HyperFrames build:** the main session settles the approach first, with any Checkpoint A the job has (§ Reviews), then sends plain helpers, one per item, in parallel. Use the `general-purpose` agent type with no model or effort setting. The first line of each kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. Then give the playbook, the brief, the input files, the exact output folder, the target locale and what done looks like.
 - No persona is dispatched for brand visuals.
 
 ## Pick the job
@@ -47,9 +47,9 @@ These hold on every brand-visuals job.
 
 ## Reviews
 
-Advisor Checkpoints and the QA Gate apply as `AGENTS.md` sets them.
+The job's reviews are set by the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint, and the Orchestrator names them in the brief.
 
-- **Checkpoint A**, before the first generation run or build: for images, the prompt shape and why; for motion, the lane, the tool choice and the prompt or build approach, plus any reading of an unclear brief.
-- **Checkpoint B**, before delivery: for images, alt text, filenames and whether the picks match the brief's mood; for motion, the export specs, the prompt log and the handoff package.
-- A short reactive task (a one-off edit to an approved image, a single icon with no brand context, a re-export) skips both.
+- **What counts in this field.** A foundation piece is a visual direction, or a prompt library entry for a recurring brand look, that later assets are built on. A regulated claim is compliance-sensitive output: an image or cut that makes a legal, financial or health claim or promotes a regulated product. This list never adds or removes a review.
+- **Where the brief names Checkpoint A**, it comes before the first generation run or build and covers: for images, the prompt shape and why; for motion, the lane, the tool choice and the prompt or build approach, plus any reading of an unclear brief.
+- **Where the brief names Checkpoint B**, it covers: for images, alt text, filenames and whether the picks match the brief's mood; for motion, the export specs, the prompt log and the handoff package. On client work the QA Gate follows the finished work.
 - Client-facing or compliance-sensitive output goes through the QA Gate before it moves to `03 Deliverables/`.

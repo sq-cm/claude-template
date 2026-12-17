@@ -23,6 +23,10 @@
 # are run against a synthetic conforming fixture every time, and against the
 # real documents once those pass.
 #
+# Review rule: the Advisor Checkpoints SOP owns the three-row table, the
+# two-review cap, the unsure default and its single exception, and AGENTS.md
+# carries the same cap and the client-work row. Wording only is checked.
+#
 # Exit 0 = all checks pass, 1 = a check failed, 2 = a prerequisite is missing.
 
 set -u
@@ -30,7 +34,9 @@ set -u
 TEMPLATE=".claude/skills/queue/queue-template.md"
 HANDOFF_SOP="Resources/SOPs/Orchestrator PM Handoff SOP.md"
 UNATTENDED_SOP="Resources/SOPs/Sub-Agent Architecture SOP.md"
-for f in "$TEMPLATE" "$HANDOFF_SOP" "$UNATTENDED_SOP"; do
+RULE_SOP="Resources/SOPs/Advisor Checkpoints SOP.md"
+AGENTS_MD="AGENTS.md"
+for f in "$TEMPLATE" "$HANDOFF_SOP" "$UNATTENDED_SOP" "$RULE_SOP" "$AGENTS_MD"; do
   [ -f "$f" ] || { echo "Cannot find $f. Run this from the repo root."; exit 2; }
 done
 command -v python3 >/dev/null 2>&1 || { echo "python3 not found"; exit 2; }
@@ -345,6 +351,7 @@ def numbered(body, n):
     return None
 
 
+ROUTED = "Full-pipeline work flagged, review row named"
 DECLARED = "Deliverable declared done by team member"
 HANDED = "Output handed back to user"
 CONFIRMED = "Handoff confirmed"
@@ -360,6 +367,8 @@ TRIGGER_FAILED = "or the handoff itself failed"
 TRIGGER_OLD = "Checkpoint B not run before"
 NOT_A_FAILURE = "A checkpoint that did not apply is not a failure"
 NO_ESCALATION = "alone keeps the task open without escalating"
+ROW_RULE = "\u00a7 When to run a checkpoint"
+NO_CLIENT_B = "then the QA Gate, with no Checkpoint B"
 
 
 def policy(text):
@@ -377,6 +386,7 @@ def policy(text):
     else:
         checkpoints = "unknown"
     return {
+        "client_b": "none" if NO_CLIENT_B in (row(rows, ROUTED) or ("", "", ""))[2] else "unknown",
         "checkpoints": checkpoints,
         "qa_pass": QA_PASS in declared[2] and STAYS_OPEN in declared[2],
         "closes_at_declaration": "closes the task" in declared[2] and NOT_CLOSED_YET not in declared[2],
@@ -412,22 +422,34 @@ def decide(case, pol):
     return (closes, escalates)
 
 
+def row_allowed(case, pol):
+    """Whether the Orchestrator may name this mix of reviews; None when the wording is unknown."""
+    if pol["client_b"] == "unknown":
+        return None
+    return not (case["qa_applies"] and case["b_applies"])
+
+
 def case(**kw):
-    base = {"a_applies": True, "a_ran": True, "b_applies": True, "b_ran": True,
+    """A handoff; the default is risky client work: Checkpoint A, the QA Gate, no Checkpoint B."""
+    base = {"a_applies": True, "a_ran": True, "b_applies": False, "b_ran": False,
             "qa_applies": True, "qa": "PASS", "handoff": "confirmed", "closure_claimed": False}
     base.update(kw)
     return base
 
 
+RISKY_NOT_CLIENT = {"b_applies": True, "b_ran": True, "qa_applies": False, "qa": None}
+NOT_RISKY_NOT_CLIENT = {"a_applies": False, "a_ran": False, "qa_applies": False, "qa": None}
+
+
 # (name, case, expected (task closes, PM escalates))
 CASES = [
-    ("normal-a-b-pass-handoff-closes", case(), (True, False)),
-    ("a-only-closes-and-does-not-escalate",
-     case(b_applies=False, b_ran=False), (True, False)),
+    ("client-a-and-qa-no-b-closes-and-does-not-escalate", case(), (True, False)),
+    ("risky-non-client-a-and-b-no-qa-closes", case(**RISKY_NOT_CLIENT), (True, False)),
+    ("not-risky-no-checkpoint-closes", case(**NOT_RISKY_NOT_CLIENT), (True, False)),
     ("non-deliverable-single-checkpoint-closes",
-     case(b_applies=False, b_ran=False, qa_applies=False, qa=None), (True, False)),
+     case(qa_applies=False, qa=None), (True, False)),
     ("missing-required-b-stays-open-and-escalates",
-     case(b_ran=False, closure_claimed=True), (False, True)),
+     case(b_applies=True, qa_applies=False, qa=None, closure_claimed=True), (False, True)),
     ("pending-qa-stays-open-without-escalating", case(qa="pending"), (False, False)),
     ("flagged-qa-stays-open-without-escalating", case(qa="FLAGGED"), (False, False)),
     ("blocked-qa-stays-open-without-escalating", case(qa="BLOCKED"), (False, False)),
@@ -435,6 +457,14 @@ CASES = [
      case(qa="pending", closure_claimed=True), (False, True)),
     ("unconfirmed-handoff-stays-open", case(handoff="not yet"), (False, False)),
     ("failed-handoff-stays-open-and-escalates", case(handoff="failed"), (False, True)),
+]
+
+# (name, case, expected: the Orchestrator may name this mix of reviews)
+ROW_CASES = [
+    ("client-a-and-qa-no-b", case(), True),
+    ("risky-non-client-a-and-b", case(**RISKY_NOT_CLIENT), True),
+    ("not-risky-no-review", case(**NOT_RISKY_NOT_CLIENT), True),
+    ("a-b-and-qa-on-one-job-rejected", case(b_applies=True, b_ran=True), False),
 ]
 
 
@@ -462,6 +492,16 @@ def failures(text):
     confirmed = confirmed or ("", "", "")
     trigger = numbered(triggers, 3) or ""
     moments = [r[0] for r in rows]
+
+    # Routing: the Orchestrator names the review row; client work has no Checkpoint B.
+    routed = row(rows, ROUTED)
+    check("row-review-row-named-present", routed is not None)
+    routed = routed or ("", "", "")
+    check("routing-owner-is-orchestrator", routed[1] == "@{Orchestrator}")
+    check("routing-cites-the-review-rule",
+          "(Advisor%20Checkpoints%20SOP.md) " + ROW_RULE in routed[2])
+    check("routing-client-work-has-no-checkpoint-b", NO_CLIENT_B in routed[2])
+    check("routing-retires-checkpoint-eligible", "checkpoint-eligible" not in text.lower())
 
     # Readiness: the PM records evidence; applicability, not a universal B or QA.
     check("readiness-owner-is-pm", declared[1] == "@{ProjectManager}")
@@ -508,6 +548,8 @@ def failures(text):
     pol = policy(text)
     for name, c, expected in CASES:
         check("case-" + name, decide(c, pol) == expected)
+    for name, c, expected in ROW_CASES:
+        check("review-row-" + name, row_allowed(c, pol) is expected)
     return out
 
 
@@ -556,9 +598,9 @@ OLD_TRIGGER = '3. **Handoff failure** — Checkpoint B not run before "done" dec
 
 # (label, check that must fire, mutated SOP)
 mutations = [
-    ("unconditional closure restored", "case-pending-qa-stays-open-without-escalating",
+    ("unconditional closure restored", "case-client-a-and-qa-no-b-closes-and-does-not-escalate",
      sub_line(sop, "| " + DECLARED, OLD_DECLARED)),
-    ("escalation on omitted B restored", "case-a-only-closes-and-does-not-escalate",
+    ("escalation on omitted B restored", "case-client-a-and-qa-no-b-closes-and-does-not-escalate",
      sub_line(sop, "3. **Handoff failure**", OLD_TRIGGER)),
     ("QA PASS requirement removed", "case-flagged-qa-stays-open-without-escalating",
      swap(sop, QA_PASS, "a QA verdict")),
@@ -568,7 +610,7 @@ mutations = [
      swap(sop, "any authorised exception", "any note")),
     ("PM closes at declaration", "readiness-does-not-close",
      swap(sop, NOT_CLOSED_YET, "Closes the task")),
-    ("handoff confirmation removed", "case-normal-a-b-pass-handoff-closes",
+    ("handoff confirmation removed", "case-client-a-and-qa-no-b-closes-and-does-not-escalate",
      swap(sop, HANDOFF, "assumes the handoff happened")),
     ("completion no longer announced", "handoff-still-announces-completion",
      swap(sop, "announces completion to user", "stays silent")),
@@ -582,7 +624,8 @@ mutations = [
     ("failed handoff dropped from the trigger", "case-failed-handoff-stays-open-and-escalates",
      swap(sop, TRIGGER_FAILED, "or nothing else")),
     ("Advisor Checkpoints link replaced by restated rules", "readiness-links-advisor-checkpoints-sop",
-     swap(sop, "(Advisor%20Checkpoints%20SOP.md)", "(#)")),
+     swap(sop, APPLICABLE + " ([Advisor Checkpoints SOP](Advisor%20Checkpoints%20SOP.md)",
+          APPLICABLE + " ([Advisor Checkpoints SOP](#)")),
     ("QA Gate link removed", "readiness-links-qa-gate-sop",
      swap(sop, "[QA Gate SOP](QA%20Gate%20SOP.md) § When the QA Gate runs", "the QA rules")),
     ("closure row moved ahead of the handoff", "closure-order-declared-handed-confirmed",
@@ -595,6 +638,14 @@ mutations = [
      swap(sop, "\u00a7 Verdicts allows only on a PASS", "\u00a7 Verdicts")),
     ("pending QA no longer 'alone'", "trigger-open-work-does-not-escalate",
      swap(sop, "BLOCKED alone keeps", "BLOCKED keeps")),
+    ("client work given a Checkpoint B", "review-row-a-b-and-qa-on-one-job-rejected",
+     swap(sop, NO_CLIENT_B, "then Checkpoint B and the QA Gate")),
+    ("review row no longer named at routing", "row-review-row-named-present",
+     sub_line(sop, "| " + ROUTED, "| Something else | @{Orchestrator} | Nothing |")),
+    ("review rule restated without its citation", "routing-cites-the-review-rule",
+     swap(sop, "(Advisor%20Checkpoints%20SOP.md) " + ROW_RULE + ")", "(#))")),
+    ("checkpoint-eligible flag restored", "routing-retires-checkpoint-eligible",
+     swap(sop, "| " + ROUTED + " |", "| Checkpoint-eligible flag set |")),
     ("Detailed Split heading missing", "heading-detailed-split",
      swap(sop, "\n## Detailed Split\n", "\n### Detailed Split\n")),
 ]
@@ -951,10 +1002,101 @@ bad += run_mutations("real documents", template, sop, not real)
 sys.exit(1 if bad else 0)
 PY
 
+cat > "$T/review_rule.py" <<'PY'
+import sys
+
+sop_path, agents_path = sys.argv[1:3]
+
+
+def read(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+ROW_NONE = "| Not risky, not client work | none | none"
+ROW_RISKY = "| Risky, not client work | Checkpoint A | Checkpoint B |"
+ROW_CLIENT = "| Client work, risky or not | Checkpoint A, only if risky | QA Gate only — no Checkpoint B |"
+CAP = "**A job gets at most two reviews.**"
+UNSURE = "Unsure → treat the job as risky."
+ONE_EXCEPTION = "**The one exception — hiring.**"
+AGENTS_CAP = "At most two reviews per job"
+AGENTS_CLIENT = "client work → Checkpoint A only if risky, then the QA Gate, no B"
+
+
+def failures(sop, agents):
+    """Names of the assertions these documents fail."""
+    out = []
+
+    def check(name, ok):
+        if not ok:
+            out.append(name)
+
+    check("rule-states-the-two-review-cap", CAP in sop)
+    check("rule-row-not-risky-gets-no-review", ROW_NONE in sop)
+    check("rule-row-risky-gets-a-and-b", ROW_RISKY in sop)
+    check("rule-row-client-work-gets-qa-and-no-b", ROW_CLIENT in sop)
+    check("rule-unsure-means-risky", UNSURE in sop)
+    check("rule-has-one-exception-only", ONE_EXCEPTION in sop and "**Exception —" not in sop)
+    check("agents-states-the-two-review-cap", AGENTS_CAP in agents)
+    check("agents-client-work-has-no-checkpoint-b", AGENTS_CLIENT in agents)
+    return out
+
+
+sop, agents = read(sop_path), read(agents_path)
+bad = 0
+
+real = failures(sop, agents)
+if real:
+    bad += 1
+    for name in real:
+        print("FAIL: real documents: " + name)
+else:
+    print("PASS: real documents meet the review-rule contract")
+
+
+def swap(text, old, new):
+    """Replace exactly one occurrence; None when the anchor is not there once."""
+    return text.replace(old, new, 1) if text.count(old) == 1 else None
+
+
+# (label, assertion that must fire, mutated SOP, mutated AGENTS.md)
+mutations = [
+    ("cap raised to three", "rule-states-the-two-review-cap",
+     swap(sop, CAP, "**A job gets at most three reviews.**"), agents),
+    ("non-risky work given a checkpoint", "rule-row-not-risky-gets-no-review",
+     swap(sop, ROW_NONE, "| Not risky, not client work | Checkpoint A | none"), agents),
+    ("risky work loses Checkpoint B", "rule-row-risky-gets-a-and-b",
+     swap(sop, ROW_RISKY, "| Risky, not client work | Checkpoint A | none |"), agents),
+    ("client work given a Checkpoint B", "rule-row-client-work-gets-qa-and-no-b",
+     swap(sop, ROW_CLIENT, "| Client work, risky or not | Checkpoint A, only if risky | Checkpoint B, then the QA Gate |"), agents),
+    ("unsure default removed", "rule-unsure-means-risky", swap(sop, UNSURE, ""), agents),
+    ("second exception added", "rule-has-one-exception-only",
+     swap(sop, ONE_EXCEPTION, "**Exception — a skill:** one checkpoint only.\n\n" + ONE_EXCEPTION), agents),
+    ("AGENTS.md cap removed", "agents-states-the-two-review-cap",
+     sop, swap(agents, AGENTS_CAP, "Reviews per job vary")),
+    ("AGENTS.md gives client work a Checkpoint B", "agents-client-work-has-no-checkpoint-b",
+     sop, swap(agents, AGENTS_CLIENT, "client work → Checkpoints A and B, then the QA Gate")),
+]
+
+for label, expected, m_sop, m_agents in mutations:
+    if m_sop is None or m_agents is None:
+        bad += 1
+        print("FAIL: broken copy not built (anchor text missing): " + label)
+        continue
+    if expected in failures(m_sop, m_agents):
+        print("PASS: broken copy rejected by " + expected + ": " + label)
+    else:
+        bad += 1
+        print("FAIL: broken copy not rejected by " + expected + ": " + label)
+
+sys.exit(1 if bad else 0)
+PY
+
 FAILED=0
 python3 "$T/queue_template.py" "$TEMPLATE" || FAILED=1
 python3 "$T/handoff_sop.py" "$HANDOFF_SOP" || FAILED=1
 python3 "$T/diagnostics_266.py" "$TEMPLATE" "$UNATTENDED_SOP" || FAILED=1
+python3 "$T/review_rule.py" "$RULE_SOP" "$AGENTS_MD" || FAILED=1
 
 if [ "$FAILED" -ne 0 ]; then
   echo "RESULT: FAIL"

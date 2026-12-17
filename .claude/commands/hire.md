@@ -23,7 +23,7 @@ Before starting, run the [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%
 
 ### Step 2 — Research brief
 
-1. Dispatch @{SeniorResearcher} to research the role. His Advisor Checkpoints A and B are his own, per his persona file: when he returns a checkpoint request, dispatch @{SeniorAdviser} and route the verdict back to him. Add no checkpoints and strip none.
+1. Dispatch @{SeniorResearcher} to research the role. He gets Advisor Checkpoints A and B on the role brief, per the hiring exception in the [Advisor Checkpoints SOP](../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § The two checkpoints; name both in his brief. When he returns a checkpoint request, dispatch @{SeniorAdviser} and route the verdict back to him. Add no checkpoints and strip none.
 2. Scaffold the brief at `Resources/Research/[role]-brief.md` with the six sections: Role Overview, Skills Inventory, Knowledge Domains, Collaboration Patterns, Risk Areas, Voice & Personality Notes. Add its row to `Resources/Research/README.md` with status `candidate`; the validator fails on a brief the index does not list.
 3. **[PAUSE 2 — brief-completeness sign-off.]** Present the completed brief and stop. The user signs off that every section is genuinely complete before @{HRLead} reads a word of it.
 

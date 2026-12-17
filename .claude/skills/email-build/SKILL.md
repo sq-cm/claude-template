@@ -10,7 +10,7 @@ This skill holds the studio's rules for HTML email work and says which playbook 
 ## Who runs the work
 
 - **A small job** (one fix, one template tweak, one preflight): the main session does it itself. Load this skill, open the playbook for the job, then read the build standards.
-- **A full build from a design:** the main session plans the approach and runs Checkpoint A on it first, then sends one plain helper per email with the approved approach in the kickoff. Use the `general-purpose` agent type with no model or effort setting. The first line of the kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. Then give the playbook, the design file, the ESP, the audience's client mix, the exact output folder, the target locale and what done looks like.
+- **A full build from a design:** the main session plans the approach first, with any Checkpoint A the job has (§ Reviews), then sends one plain helper per email with the approved approach in the kickoff. Use the `general-purpose` agent type with no model or effort setting. The first line of the kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this folder. Then give the playbook, the design file, the ESP, the audience's client mix, the exact output folder, the target locale and what done looks like.
 - No persona is dispatched for email builds.
 
 ## Pick the job
@@ -27,7 +27,7 @@ A new email runs build, then preflight.
 
 These hold on every email job.
 
-- **Build standards.** Every build follows `email-build-standards.md`: its code baseline and its four-item deliverables set. A deviation needs Checkpoint A.
+- **Build standards.** Every build follows `email-build-standards.md`: its code baseline and its four-item deliverables set. A deviation is named in the plan, or put to the user where there is no plan, and the user agrees it before it is built.
 - **Minimal code.** All code follows [`Resources/Build Standards/code-minimalism-standard.md`](../../../Resources/Build%20Standards/code-minimalism-standard.md). Whoever ran the build, the main session or the helper, runs the `code-minimalism-review` and `code-quality-review` skills on its own diff before calling it done.
 - **Push back on unbuildable specs.** If a design can't be built email-safely (a CSS gradient with no Outlook fallback, an image-only layout), say so and offer a workable alternative. Never build something you know will break, and never widen the brief yourself.
 - **No live platform access for a helper.** ESP uploads, test sends and Litmus or Email on Acid render runs happen in the main session. Without their results, a build is reported as untested, with the gap named. It is never marked tested.
@@ -49,4 +49,6 @@ These hold on every email job.
 
 ## Reviews
 
-Advisor Checkpoints and the QA Gate apply as `AGENTS.md` sets them. For a full build, Checkpoint A runs in the main session before any helper is sent or any HTML is written, and covers the layout pattern, ESP templating, inline-CSS approach and fallbacks; Checkpoint B comes after the preflight. A small fix or a one-off template update can skip both when the routing says so. A client send is a client-facing deliverable and goes through the QA Gate.
+The job's reviews are set by the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint, and the Orchestrator names them in the brief. What counts as a regulated claim in this field: an email that makes a financial, legal or health claim or promotes a regulated product. This list never adds or removes a review.
+
+Where the brief names Checkpoint A, it runs in the main session before any helper is sent or any HTML is written, and covers the layout pattern, ESP templating, inline-CSS approach and fallbacks. The QA Gate follows the finished build and its preflight; so does Checkpoint B where the brief names one. A client send is a client-facing deliverable and goes through the QA Gate.

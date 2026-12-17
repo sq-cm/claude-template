@@ -39,7 +39,7 @@ These hold on every job, for the main session and helpers alike.
 ## Studio rules
 
 - **Fit the project first.** Its router, state library, styling, folder layout and package manager win over any preference here. Changing one is a separate decision, not part of a feature.
-- **Minimal code.** Follow [`code-minimalism-standard.md`](../../../Resources/Build%20Standards/code-minimalism-standard.md); a deviation needs Checkpoint A. Run the `code-minimalism-review` and `code-quality-review` skills on your own diff before calling it done.
+- **Minimal code.** Follow [`code-minimalism-standard.md`](../../../Resources/Build%20Standards/code-minimalism-standard.md); a deviation is named in the plan, or put to the user where there is no plan, and the user agrees it before it is built. Run the `code-minimalism-review` and `code-quality-review` skills on your own diff before calling it done.
 - **Both platforms.** Unless the brief names one, code for iOS and Android and say where they differ.
 - **Raise mobile gaps in a design before building:** safe areas, keyboard, scrolling, small screens, large text, and the loading, empty, error and offline states. Propose the smallest fix; don't redesign.
 - **No invention.** A missing API shape, copy, bundle identifier, link domain or design value is a question, or a marked `[TBD: <what is missing>]` if you can't ask.
@@ -62,6 +62,11 @@ These hold on every job, for the main session and helpers alike.
 
 ## Reviews
 
-The [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) says when and how work goes to the Senior Adviser. Mobile triggers for Checkpoint A: new navigation architecture, EAS build profile changes, credential rotation, a new native module, store submission strategy. Checkpoint B looks hardest at the OTA channel, store metadata and unstated assumptions about build targets or devices. One-off fixes, quick debugging and questions skip both. A helper that hits an unapproved trigger stops that part and hands back.
+The job's reviews are set by the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint, and the Orchestrator names them in the brief. What counts in this field, as a list that never adds or removes a review:
+
+- **Can't be taken back:** a store submission, credential rotation.
+- **A foundation piece later work builds on:** new navigation architecture, an EAS build profile change, a new native module, a store submission strategy.
+
+Where the brief names Checkpoint B, it looks hardest at the OTA channel, store metadata and unstated assumptions about build targets or devices. A helper that hits one of the listed items without it in its kickoff stops that part and hands back.
 
 An app build passes the QA Gate before store submission.

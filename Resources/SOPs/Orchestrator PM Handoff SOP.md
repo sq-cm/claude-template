@@ -17,7 +17,7 @@
 | Moment | Owner | Action |
 |--------|-------|--------|
 | Request arrives | @{Orchestrator} | Intercepts, assesses, routes to correct team member |
-| Checkpoint-eligible flag set | @{Orchestrator} | Flags at routing time; @{ProjectManager} is looped in simultaneously |
+| Full-pipeline work flagged, review row named | @{Orchestrator} | Flags at routing time and names the job's row ([Advisor Checkpoints SOP](Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint): no review; Checkpoints A and B; or, for client work, Checkpoint A only if risky and then the QA Gate, with no Checkpoint B. @{ProjectManager} is looped in simultaneously |
 | Task handed to team member | @{ProjectManager} | Takes over pipeline ownership; tracks through to delivery |
 | Team member blocks or needs re-routing | @{ProjectManager} | Escalates to @{Orchestrator} — does NOT re-route directly |
 | Todo finishes or fails | @{ProjectManager} | Syncs todo status in `tracker.md` at the end of each plan step and on any failure ([Sub-Agent Architecture SOP](Sub-Agent%20Architecture%20SOP.md#breaking-work-into-todos)) |

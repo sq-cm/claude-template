@@ -46,4 +46,4 @@ These hold on every AI-film job, on top of whatever the upstream skill says.
 
 ## Reviews
 
-Advisor Checkpoints and the QA Gate apply as `AGENTS.md` sets them. A bible or a prompt library for a sequence is a durable document, so it is checkpoint-eligible; a single prompt or a small revision is not.
+The job's reviews are set by the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint, and the Orchestrator names them in the brief. What counts as a foundation piece in this field: a world or character bible, or a prompt library for a sequence, that later prompts are built on. A single prompt or a small revision is not one. This list never adds or removes a review.

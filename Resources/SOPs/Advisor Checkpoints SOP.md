@@ -1,6 +1,6 @@
 # SOP — Advisor Checkpoints
 
-**Purpose:** Define how and when the team consults the Senior Adviser during non-trivial work.
+**Purpose:** Define how and when the team consults the Senior Adviser during risky work.
 **Audience:** Every working persona plus the Orchestrator at routing.
 **Status:** Active. Owned by the Orchestrator.
 
@@ -8,7 +8,7 @@
 
 ## Why this exists
 
-On longer, durable deliverables, having a stronger reviewer check the plan before substantive work and check the output before handoff catches structural mistakes cheaply — before they become files, embeds, or briefs that are hard to unwind.
+On risky work, having a stronger reviewer check the plan before substantive work and check the output before handoff catches structural mistakes cheaply — before they become files, embeds, or briefs that are hard to unwind.
 
 This SOP is a Claude-Code-native adaptation of Anthropic's Advisor tool pattern. The native advisor server-tool ships in Claude Code — Claude consults a stronger model at decision points, governed by the `advisorModel` setting. We layer our own discipline on top: rather than leaving advisor calls to Claude's discretion, we spawn a strong-model subagent at *fixed* checkpoints. Same spirit: cheap executor for the bulk of work, strong reviewer at the moments that matter.
 
@@ -26,21 +26,37 @@ The Senior Adviser is **not** directly addressable by the user. They are invoked
 
 ## When to run a checkpoint
 
-This section **owns** the enumerated eligibility criteria — edit them here only; root `AGENTS.md` § Advisor Checkpoints carries a one-line pointer, not a second copy.
+This section **owns** the rule — edit it here only. Root `AGENTS.md` § Advisor Checkpoints, persona files and skills carry a pointer, not a second copy.
 
-A task is **checkpoint-eligible** when it meets any of:
+**A job gets at most two reviews.** Find its row:
 
-- Produces a durable artefact (research brief, persona file, audit report, code embed, generated image set).
-- Involves committing to an interpretation or approach that's hard to unwind.
-- Takes more than a few steps end-to-end.
+| Job | Before the work | After the work |
+|---|---|---|
+| Not risky, not client work | none | none — normal testing and self-review |
+| Risky, not client work | Checkpoint A | Checkpoint B |
+| Client work, risky or not | Checkpoint A, only if risky | QA Gate only — no Checkpoint B |
 
-A task is **not** checkpoint-eligible when:
+**Client work** is anything headed for a project's `03 Deliverables/` folder ([QA Gate SOP](QA%20Gate%20SOP.md) § When the QA Gate runs).
 
-- The next action is dictated entirely by tool output just read.
-- It's a lookup, roster check, or single-line answer.
-- It's an administrative Orchestrator-only meta-op (roster review, hiring/firing/archiving, folder creation, read-only audit skills).
+A job is **risky** when it does any one of these:
 
-Governance-artefact edits — any AGENTS.md or CLAUDE.md, SOP, or persona file — stay checkpoint-eligible even though the Orchestrator executes them itself. AGENTS.md § Advisor Checkpoints carries the operative rule.
+1. **Creates, changes or removes a rule file or a guard.** Rule files are any `AGENTS.md` or `CLAUDE.md`, `Vault/Rules/all-agents.md`, an SOP, a persona file, a skill file, a slash command (`.claude/commands/`) and a build standard (`Resources/Build Standards/`). Guards are `.claude/settings.json`, hooks, git hooks, `Vault/Scripts/validate.sh` and the tests it runs (`Vault/Scripts/tests/`). Every such change counts, however small. These files are the maintainer's; a clone's own work lives in `Workspace/`.
+2. **Can't be taken back.** It sends, publishes, deletes or spends.
+3. **Client work only:** it makes a claim in a regulated area (legal, financial or health) or promotes a regulated product, or it is a foundation piece that later work is built on (brand positioning, a visual direction, a strategy, a research brief). A skill may list what counts in its field. It never adds or removes a review.
+
+Everything else is not risky, including a lookup, a draft in `02 Working/` and an edit to a plain document or to a script that is not a guard. Unsure → treat the job as risky. A risky job is never small work (AGENTS.md § Identity).
+
+**Who decides.** The Orchestrator picks the row when the job comes in and says so in one line with the reason ("Risky: it edits an SOP. Checkpoint A before drafting, Checkpoint B after."). The user can overrule it either way.
+
+**What counts as a review.** Only Checkpoint A, Checkpoint B and the QA Gate. These do not count and are never a reason to skip one:
+
+- Self-review with `code-minimalism-review` or `code-quality-review`, and ordinary testing.
+- A reconcile call to @{SeniorAdviser} (§ How to treat the Senior Adviser's advice), or a QA re-review after a FLAGGED or BLOCKED verdict. Each is part of the review it follows.
+- A skill's own use of @{SeniorAdviser} inside its method (the `improve` skill's panel mode).
+
+@{QAComplianceReviewer}'s reviews carry no checkpoint of their own.
+
+Other files use **full-pipeline work** for any job that is not small work (AGENTS.md § Identity). That is a wider group than risky jobs: a full-pipeline job that is not risky is planned and tracked as usual and gets no checkpoint.
 
 > **Acceptance note — SOP-tier protection is deliberately behavioural-only.** The permission
 > config auto-allows SOP edits (`Edit(Resources/**)` in `.claude/settings.json`, alongside
@@ -52,16 +68,14 @@ Governance-artefact edits — any AGENTS.md or CLAUDE.md, SOP, or persona file �
 > `Resources/**` without a maintainer decision, and never de-duplicate `Resources/SOPs/AGENTS.md`
 > away (settled 04/08/2026, GOV-03).
 
-The Orchestrator flags eligibility at routing time ("That's checkpoint-eligible — @{SEOSpecialist}, run Checkpoint A before drafting.").
-
 ## The two checkpoints
 
 1. **Checkpoint A — before substantive work.** After orientation (file reads, fetches, clarifying questions) but *before* writing, committing, or declaring an interpretation. The persona returns a checkpoint request to the Orchestrator with their intended approach; the Orchestrator dispatches the Senior Adviser and routes the verdict back.
 2. **Checkpoint B — before declaring done.** After the deliverable is **durable** (file written, brief saved, image set produced). The persona returns a checkpoint request to the Orchestrator for a final review before handoff; the Orchestrator dispatches the Senior Adviser and routes the verdict back.
 
-**Exception — the HR Lead:** one checkpoint only, before drafting the persona from the Senior Researcher's brief. The [Persona Template SOP](Persona%20Template%20SOP.md) § Hiring Pipeline owns this exception.
+When the Orchestrator does the work itself, or a plain helper does it, the Orchestrator dispatches each checkpoint directly at the same two points.
 
-**Exception — the `qualify-brief` skill:** one checkpoint only (Checkpoint B semantics), on every Go-with-conditions or No-go recommendation, before the qualified brief is handed back. The skill's [`SKILL.md`](../../.claude/skills/qualify-brief/SKILL.md) § Review owns the trigger.
+**The one exception — hiring.** A hire keeps its own mix, which is more than two reviews: @{SeniorResearcher} gets Checkpoints A and B on the role brief, @{HRLead} gets Checkpoint A only, before drafting the persona from that brief, and @{QAComplianceReviewer} gives the draft a plain review outside the QA Gate. The [Persona Template SOP](Persona%20Template%20SOP.md) § Hiring Pipeline owns this exception.
 
 ---
 
@@ -101,7 +115,7 @@ If a dispatch fails, the Orchestrator owns the retry per the [Odin Fallback SOP]
 
 - **Give it serious weight.** A passing self-test is not evidence the advice is wrong — it's evidence your test doesn't check what the advice is checking.
 - **Don't silently override.** If primary-source evidence in your transcript contradicts the advice (the file says X, the data shows Y), surface the conflict in one more call to @{SeniorAdviser}: *"I found X, you suggested Y, which constraint breaks the tie?"* A reconcile call is cheaper than committing to the wrong branch.
-- **Two calls is the norm.** On non-trivial tasks, plan for exactly two @{SeniorAdviser} calls (Checkpoint A + Checkpoint B). More than three means either the task was misrouted or the persona is thrashing — loop back to @{Orchestrator}.
+- **Two calls at most.** On a risky job that is not client work, plan for exactly two @{SeniorAdviser} calls (Checkpoint A + Checkpoint B); on risky client work, one (Checkpoint A). More than three means either the task was misrouted or the persona is thrashing — loop back to @{Orchestrator}.
 
 ---
 

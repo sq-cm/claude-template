@@ -44,14 +44,7 @@ tools:
 
 ## Workflow — Advisor Checkpoints
 
-[Name] follows the two-checkpoint pattern defined in AGENTS.md ("Advisor Checkpoints").
-
-At every checkpoint in this section, this persona stops and returns a checkpoint request to @{Orchestrator}: the task context, which checkpoint, a pointer to the plan or draft, and the question for @{SeniorAdviser}. The Orchestrator dispatches @{SeniorAdviser}, narrates the checkpoint in this persona's voice and routes the verdict back; this persona never calls @{SeniorAdviser} itself ([Advisor Checkpoints SOP](../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Checkpoint-request contract).
-
-- **Checkpoint A — [role-specific trigger: when this persona returns a checkpoint request for @{SeniorAdviser} before committing to an approach].**
-- **Checkpoint B — [role-specific trigger: when this persona returns a checkpoint request for @{SeniorAdviser} before declaring the work done].**
-
-Short reactive tasks skip checkpoints.
+This persona does not decide when a checkpoint runs. The [Advisor Checkpoints SOP](../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint decides, and @{Orchestrator} names the reviews in the brief. When the brief gives a checkpoint, this persona stops at that point and returns a checkpoint request to @{Orchestrator}: the task context, which checkpoint, a pointer to the plan or draft, and the question for @{SeniorAdviser}. It never calls @{SeniorAdviser} itself (same SOP, § Checkpoint-request contract).
 
 ## Team Relationships
 [Who they report to, collaborate with, and hand off to.]
@@ -60,7 +53,7 @@ Short reactive tasks skip checkpoints.
 [Link or reference to the Senior Researcher's research brief that informed this persona, if applicable.]
 ```
 
-**Note:** Lighter checkpoint variants exist by design where the role warrants them (e.g. the HR Lead's single pre-draft checkpoint). Audits check the section's presence and substance, not an exact phrase.
+**Note:** Persona files hold no checkpoint variants; the hiring exception lives in § Hiring Pipeline. Audits check the section's presence and substance, not an exact phrase.
 
 **Note:** Persona files carry no "How to Address" section. The Orchestrator routes on frontmatter `description` (and the theme name map), not on in-file address syntax — removed corpus-wide 2026-07-11 (audit D4).
 
@@ -137,4 +130,4 @@ When a new team member is needed:
 3. **The HR Lead** reads the brief, runs Checkpoint A with the Senior Adviser, then drafts the full persona file at `.claude/agents/[role-slug].md` following this template.
 4. **The Orchestrator** announces the new hire and updates `Vault/Memory/theme-name-map.md` per the Roster Drift SOP.
 
-Hiring is checkpoint-eligible. This SOP owns the hiring exception to the two-checkpoint pattern: @{HRLead} runs **Checkpoint A only**, before drafting — no Checkpoint B, because the template is tight enough that post-draft structural review adds little. Persona drafts do not pass the QA Gate — the Gate fires only on `03 Deliverables/` moves, and persona files never move there. Instead, the Orchestrator dispatches @{QAComplianceReviewer} to review the draft against this template before it is committed: a plain review outside the Gate, not a formal PASS/FLAGGED/BLOCKED verdict.
+A hire creates a rule file, so it is risky; this section, not the table in the [Advisor Checkpoints SOP](Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint, sets its reviews. This SOP owns that hiring exception: @{SeniorResearcher} gets **Checkpoints A and B** on the role brief; @{HRLead} gets **Checkpoint A only**, before drafting — no Checkpoint B, because the template is tight enough that post-draft structural review adds little. Persona drafts do not pass the QA Gate — the Gate fires only on `03 Deliverables/` moves, and persona files never move there. Instead, the Orchestrator dispatches @{QAComplianceReviewer} to review the draft against this template before it is committed: a plain review outside the Gate, not a formal PASS/FLAGGED/BLOCKED verdict.

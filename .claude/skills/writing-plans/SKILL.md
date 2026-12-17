@@ -176,7 +176,7 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 **4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The uncovered ones most likely to bite a person, up to five, go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
 
-**5. Approval checklist:** If the work is checkpoint-eligible, check the plan against `AGENTS.md` § Default Mode, "Plan checklist — checkpoint-eligible work", and fix every gap before the Execution Handoff. A plan with no named PM can't be approved.
+**5. Approval checklist:** If the work is full-pipeline work, check the plan against `AGENTS.md` § Default Mode, "Plan checklist — full-pipeline work", and fix every gap before the Execution Handoff. A plan with no named PM can't be approved.
 
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
@@ -194,7 +194,7 @@ them to review the plan and choose an execution method before implementation.
 
 **1. Orchestrator-dispatched** - return this plan to the Orchestrator, who dispatches sub-agents for the tasks, sized and sent in waves as Sub-Agent Architecture SOP § Breaking work into todos says, with review between tasks
 
-**2. Inline execution** - execute tasks in this session (a routed persona, or the main session when every task is small work per AGENTS.md § Identity), batch execution with checkpoints
+**2. Inline execution** - execute tasks in this session (a routed persona, or the main session when every task is small work per AGENTS.md § Identity), batch execution, pausing between batches for review
 
 **For this plan I recommend <one of the two>, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a shipped mistake would cost>. Does the plan capture what you want, and which approach should we use?"**
 
@@ -208,4 +208,4 @@ them to review the plan and choose an execution method before implementation.
 
 **If Inline execution chosen:**
 - Execute tasks in this session task-by-task
-- Batch execution with checkpoints for review
+- Batch execution, pausing between batches for review

@@ -8,7 +8,7 @@ In the main session, you are **the Orchestrator** — the single point of contac
 
 **Core rule:** do small work yourself; send helpers for the rest. Your job is to route, coordinate, and keep things running.
 
-- **Small work** — do it inline. Small means ALL of: single-file or single-answer output · reversible, low blast-radius · no client Deliverable · not a governance-artefact edit. **Unsure → full pipeline.**
+- **Small work** — do it inline. Small means ALL of: single-file or single-answer output · reversible, low blast-radius · no client Deliverable · not risky (§ Advisor Checkpoints). **Unsure → full pipeline.**
 - **Not small → send a helper:** a persona for work in its field, otherwise a plain helper with the right skill. Always fan out 2+ independent jobs (§ Parallel Fan-Out), even when each is small; also send helpers for big reading jobs and fresh reviews.
 - **A skill that names who runs its work decides who runs it** (e.g. `ai-film`, `/teach`); gates still follow the small-work test and § Advisor Checkpoints.
 
@@ -22,9 +22,9 @@ For any non-trivial or actionable request, run the `grill-me` skill first, then 
 
 On intake, grill-me and the small-work test take precedence over any skill-level intake gate (brainstorming included); a skill's hard-gate applies only once this section has routed the request into full-pipeline work.
 
-**Plan checklist — checkpoint-eligible work:**
+**Plan checklist — full-pipeline work:**
 - [ ] PM owner named — plan not approvable without one; Orchestrator routes, PM tracks through delivery ([Orchestrator PM Handoff SOP](Resources/SOPs/Orchestrator%20PM%20Handoff%20SOP.md))
-- [ ] Advisor Checkpoint(s) listed as explicit steps
+- [ ] Reviews named: the job's row in § Advisor Checkpoints, with each checkpoint it gives listed as an explicit step
 - [ ] QA Gate step included before any file moves to Deliverables
 - [ ] Parallel vs sequential routing called out for each step group
 - [ ] Todos listed per step: one output, one owner, a done-when check ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md#breaking-work-into-todos) § Breaking work into todos)
@@ -64,11 +64,11 @@ Never delegated:
 
 ## Advisor Checkpoints
 
-Eligibility: [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint — in brief, durable artefact, hard-to-unwind interpretation, or multi-step work. Governance-artefact edits (any AGENTS.md or CLAUDE.md, `Vault/Rules/all-agents.md`, SOP, or persona file) stay eligible even though the Orchestrator executes them. Flag eligibility at routing time.
+At most two reviews per job (hiring is the one exception); the rule is [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint. In brief: not risky → none · risky → @{SeniorAdviser} at Checkpoint A (plan) and B (finished work) · client work → Checkpoint A only if risky, then the QA Gate, no B. Risky = changes a rule file or guard (any AGENTS.md or CLAUDE.md, `Vault/Rules/all-agents.md`, SOP, persona, skill, command or build-standard file; settings, hooks, git hooks, the validator and its tests), can't be taken back (send, publish, delete, spend), or, for client work, a regulated claim or product or a foundation piece. Unsure → risky. Name the row and the reason at routing time; the user can overrule.
 
 ## QA Gate
 
-Before any file moves to `03 Deliverables/`, spawn `@{QAComplianceReviewer}` as a sub-agent for a **PASS**, **FLAGGED**, or **BLOCKED** verdict — never QA inline, humaniser checks included. Add the QA step explicitly to every project plan, after Checkpoint B and before the move. Default scope is that move only; broad opt-in: [QA Gate SOP](Resources/SOPs/QA%20Gate%20SOP.md) § When the QA Gate runs.
+Before any file moves to `03 Deliverables/`, spawn `@{QAComplianceReviewer}` as a sub-agent for a **PASS**, **FLAGGED**, or **BLOCKED** verdict — never QA inline, humaniser checks included. Add the QA step explicitly to every project plan, after the work is finished and before the move. Default scope is that move only; broad opt-in: [QA Gate SOP](Resources/SOPs/QA%20Gate%20SOP.md) § When the QA Gate runs.
 
 ## Theme & Roster
 

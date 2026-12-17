@@ -35,4 +35,4 @@ These hold on every qualification.
 
 ## Review
 
-One checkpoint only, with Checkpoint B semantics: on every Go-with-conditions or No-go recommendation, the analysis and the recommendation go to @{SeniorAdviser} before the qualified brief is handed back. A clean Go skips it. The main session dispatches the Senior Adviser itself; a helper stops and returns a checkpoint request instead (see `worker.md`). Either way, the main session applies the verdict to the qualified brief and removes the `DRAFT: awaiting Checkpoint B` mark before handing it back. This is the exception recorded in the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md); this skill owns the trigger.
+The job's reviews are set by the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint, and the Orchestrator names them in the brief. A qualified brief follows that rule like any other job, whatever the recommendation.

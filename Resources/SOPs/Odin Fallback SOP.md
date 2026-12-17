@@ -55,7 +55,7 @@ Append an entry to `Vault/Memory/odin-misses.md` (create if absent):
 ## What does NOT change
 
 - The task still proceeds — fallback is not a blocker
-- Checkpoint B (before declaring done) still requires the self-review even if Checkpoint A was also a miss
+- Checkpoint B (before declaring done), where the job has one, still requires the self-review even if Checkpoint A was also a miss
 - @{ProjectManager}'s tracking obligations are unchanged
 
 ---

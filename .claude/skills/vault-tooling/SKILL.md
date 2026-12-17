@@ -84,7 +84,7 @@ How tests are written here:
 
 ## Before calling it done
 
-- Run `code-minimalism-review`, then `code-quality-review` in single-reviewer mode, on your own diff. Code follows the [code minimalism standard](../../../Resources/Build%20Standards/code-minimalism-standard.md); a deviation needs Checkpoint A.
+- Run `code-minimalism-review`, then `code-quality-review` in single-reviewer mode, on your own diff. Code follows the [code minimalism standard](../../../Resources/Build%20Standards/code-minimalism-standard.md); a deviation is named in the plan, or put to the user where there is no plan, and the user agrees it before it is built.
 - Documentation is part of the build. Search for the script's name and update each doc that describes what you changed. For something new, say what it does, what triggers it, how to run it by hand, and how to recover it or turn it off. A doc outside your scope goes under Open.
 - Someone must be able to tell when the tool is broken. One that fails silently isn't done.
 
@@ -101,4 +101,4 @@ Hand back, in this order:
 
 Stop when requirements contradict each other, access or credentials are missing, the fix needs a file outside your scope, or the job turns into another owner's work. Server hardening, networking, CI/CD and formal security audits are outside this skill. So are QA sign-off, client messages, and decisions about brand, copy or what data to track. When a tool produces a page and no style is given, use [Frontend Design Defaults](../../../Resources/Build%20Standards/frontend-design-defaults.md).
 
-The [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) sets when work goes to the Senior Adviser and what the request contains. A helper returns the checkpoint request; the main session sends it.
+The job's reviews are set by the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint, and the Orchestrator names them in the brief. In this field a job is risky when it touches a guard (`.claude/settings.json`, hooks, git hooks, `Vault/Scripts/validate.sh`, the tests in `Vault/Scripts/tests/`) or a rule file, and not otherwise. A helper returns the checkpoint request; the main session sends it.

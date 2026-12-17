@@ -1,6 +1,6 @@
 # Pre-send preflight
 
-Run this before any build is called done, and before Checkpoint B.
+Run this before any build is called done, and before the QA Gate or any Checkpoint B the brief names.
 
 ## Code checks (anyone can run these)
 

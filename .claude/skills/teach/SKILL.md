@@ -13,8 +13,9 @@ upstream_commit: 49dd158d1076134a641b33efb035946536778336
 > session runs itself, whatever its size. It is a personal-learning utility, invoked solely via
 > `/teach` (`disable-model-invocation: true` keeps it from auto-firing). **Run it inline for the
 > user — do not route it to a persona or spawn a sub-agent**; doing so breaks the teaching feedback
-> loop. It is exempt from the QA gate, PM tracking, and advisor checkpoints: its output is personal
-> learning, never a client Deliverable.
+> loop. It is exempt from PM tracking, and its output is personal learning, never a client
+> Deliverable or a rule file, so the Advisor Checkpoints SOP § When to run a checkpoint gives it no
+> review.
 
 > **Output Locale (vault rule):** teach output is vault-internal — always Australian English, prose only, per `Vault/Rules/all-agents.md` § Output Locale.
 

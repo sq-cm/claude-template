@@ -25,7 +25,7 @@ Run every command as one shell line that starts in the destination folder, `cd "
 1. **Confirm the brief.** Platform and format, audience, brand context (palette, type, approved references), mood, and whether any text appears in the image. Missing brand context is one clarifying question.
 2. **Brainstorm directions.** Before spending quota, set out a few distinct directions (subject × style × mood) and pick one or two. Use the `brainstorming` skill for a bigger set.
 3. **Write the prompt in this order:** subject → style → mood → technical specs (aspect, lighting, lens or render style) → exclusions.
-4. For a durable set, take the prompt shape to Checkpoint A.
+4. Where the brief names Checkpoint A, take the prompt shape to it.
 
 ## Guardrails
 

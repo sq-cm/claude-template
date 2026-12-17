@@ -12,7 +12,7 @@ The **Orchestrator** is the single point of contact for every request. They do s
 
 The team grows with you. When you hit a capability gap, a built-in **hiring pipeline** kicks in: the Senior Researcher researches the role, the HR Lead builds the persona, the Orchestrator announces the new hire and updates the roster. No new infrastructure needed — just new files.
 
-Quality gates are built in too. A frontier-model advisor — the **Senior Adviser** — is consulted at checkpoints before and after substantive work, catching problems before they reach you.
+Quality gates are built in too. A frontier-model advisor — the **Senior Adviser** — is consulted at checkpoints on risky work, catching problems before they reach you.
 
 ---
 
@@ -40,7 +40,15 @@ Maintainers/ops: see [Resources/Onboarding/SETUP.md](Resources/Onboarding/SETUP.
 
 ## How it works
 
-Every request goes to the Orchestrator first, who hands it to the right specialist. Durable work then passes Senior Adviser checkpoints and a QA Gate (PASS, FLAGGED or BLOCKED) before it lands in `03 Deliverables/`, while small, reversible work is done by the main session itself and lands in `02 Working/` — or, when a `/chat` folder is active, into that chat's `outputs/`.
+Every request goes to the Orchestrator first, who hands it to the right specialist. Client work then passes a QA Gate (PASS, FLAGGED or BLOCKED) before it lands in `03 Deliverables/`, while small, reversible work is done by the main session itself and lands in `02 Working/` — or, when a `/chat` folder is active, into that chat's `outputs/`.
+
+A job gets at most two reviews. The Orchestrator names them when the job comes in, and you can overrule it:
+
+- **Not risky, not client work** — no review.
+- **Risky, not client work** — the Senior Adviser checks the plan (Checkpoint A) and the finished work (Checkpoint B).
+- **Client work** (headed for `03 Deliverables/`) — Checkpoint A only if it is risky, then the QA Gate; no Checkpoint B.
+
+A job is risky when it changes a rule file or guard, can't be taken back (send, publish, delete, spend), or, for client work, makes a claim in a regulated area or is a foundation piece later work builds on. Hiring is the one exception. Full rule: [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint.
 
 **Key files:**
 - `AGENTS.md` — the orchestrator's brain; defines the Orchestrator's rules: small work, routing, checkpoints and the QA Gate (the team list is in `Vault/Memory/theme-name-map.md`)
@@ -74,7 +82,7 @@ See ["Who this is for"](Resources/Learn/index.html) on the Learn page for who th
 | [Creative Director](.claude/agents/creative-director.md) | Visual direction: look of screens, brand visuals, cross-channel visual coherence |
 | [Market Research Specialist](.claude/agents/market-research-specialist.md) | Primary/secondary research, audience insights, survey design, market sizing, competitive intelligence and battlecards |
 | [Legal and Compliance Writer](.claude/agents/legal-compliance-writer.md) | Drafts T&Cs, privacy policies, disclaimers, NDAs across AU/US/EU — pre-counsel drafts for human lawyer review, never legal advice |
-| [Senior Adviser](.claude/agents/senior-adviser.md) | Checkpoint reviewer — consulted before and after durable work |
+| [Senior Adviser](.claude/agents/senior-adviser.md) | Checkpoint reviewer — consulted on risky work: before it starts and, unless it is client work, after it is finished |
 
 ---
 
@@ -115,7 +123,7 @@ The Orchestrator will preview changes and ask for confirmation before touching a
 ## Requirements
 
 - [Claude Code](https://claude.ai/code) — the CLI or desktop app
-- Access to Claude models. Thirteen personas run on `claude-opus-5-5`, @{QAComplianceReviewer} among them since 12/11/2026. Only @{SeniorAdviser} runs on **Claude Fable 5.2** (`claude-fable-5-2`), its pin since 10/11/2026 (see the [Persona Template SOP](Resources/SOPs/Persona%20Template%20SOP.md) § Model assignment). On Team plan Standard seats Fable needs usage credits: without Fable access you cannot run Advisor Checkpoints, including @{QAComplianceReviewer}'s own consults of @{SeniorAdviser}, and there is no fallback for this (the Odin Fallback SOP excludes credit errors). The QA Gate itself does not need Fable credits. If you set your user-level `advisorModel`, it must be `claude-fable-5-2` (see the [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Advisor-model pairing). To go back to `claude-opus-5-5` at `effort: xhigh` for @{SeniorAdviser}, change the `model:` pin and set `effort:` from `high` to `xhigh` in `.claude/agents/senior-adviser.md`, and in `Vault/Scripts/validate.sh` set `FABLE_PIN_COUNT=0`, `OPUS55_PIN_COUNT=14`, `XHIGH_EFFORT_COUNT=1` and `HIGH_EFFORT_COUNT=6` so Check 10 accepts the change. This edit is local-only too, per the note above: the pre-commit hook blocks committing it, so it stays an uncommitted change, and the daily pull skips and `/update` stops until you stash it. Run `git stash`, then `/update`, then `git stash pop`; the pop conflicts whenever the template has changed those lines.
+- Access to Claude models. Thirteen personas run on `claude-opus-5-5`, @{QAComplianceReviewer} among them since 12/11/2026. Only @{SeniorAdviser} runs on **Claude Fable 5.2** (`claude-fable-5-2`), its pin since 10/11/2026 (see the [Persona Template SOP](Resources/SOPs/Persona%20Template%20SOP.md) § Model assignment). On Team plan Standard seats Fable needs usage credits: without Fable access you cannot run Advisor Checkpoints, and there is no fallback for this (the Odin Fallback SOP excludes credit errors). The QA Gate itself does not need Fable credits. If you set your user-level `advisorModel`, it must be `claude-fable-5-2` (see the [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Advisor-model pairing). To go back to `claude-opus-5-5` at `effort: xhigh` for @{SeniorAdviser}, change the `model:` pin and set `effort:` from `high` to `xhigh` in `.claude/agents/senior-adviser.md`, and in `Vault/Scripts/validate.sh` set `FABLE_PIN_COUNT=0`, `OPUS55_PIN_COUNT=14`, `XHIGH_EFFORT_COUNT=1` and `HIGH_EFFORT_COUNT=6` so Check 10 accepts the change. This edit is local-only too, per the note above: the pre-commit hook blocks committing it, so it stays an uncommitted change, and the daily pull skips and `/update` stops until you stash it. Run `git stash`, then `/update`, then `git stash pop`; the pop conflicts whenever the template has changed those lines.
 - A POSIX shell and `bash`. On Windows this means Git Bash, which ships with Git for Windows. The vault's hooks are bash scripts, and `.claude/settings.json` invokes them through a shell expression that needs a POSIX shell to evaluate before it needs `bash` itself.
 - `jq`. Required by the vault's hooks and the validator, including the hook that runs first-time setup. Without it, auto-onboarding is skipped and `Vault/Memory/onboarding-errors.md` records why.
 - `git`. For cloning the repo, the pull-only update flow, and the commit hooks.

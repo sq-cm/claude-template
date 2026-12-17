@@ -23,7 +23,7 @@ Confirm all six before any generation or build. Missing points are questions, as
 
 An agent can't drive the AI-video tools or the editing apps. For those lanes the output is text a person runs, and a clip is never reported as generated or graded. Many jobs use two lanes: AI-video prompts, then a finishing spec.
 
-Take the lane, the tool choice and the approach to Checkpoint A for a durable piece.
+Where the brief names Checkpoint A, take the lane, the tool choice and the approach to it.
 
 ## AI-video prompts
 
