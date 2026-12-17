@@ -252,7 +252,10 @@ check_links_file() {
     local source_dir="${source_file%/*}"
     [ "$source_dir" = "$source_file" ] && source_dir="."
 
-    awk '
+    # LC_ALL=C on each tool: in a UTF-8 locale a byte that is not valid UTF-8
+    # makes awk, grep or sed drop the link or stop, and the file then passes
+    # unchecked (seen on macOS 27).
+    LC_ALL=C awk '
         { just_closed = 0 }
         in_comment {
             i = index($0, "-->")
@@ -261,7 +264,10 @@ check_links_file() {
             just_closed = 1
             $0 = substr($0, i + 3)
         }
-        /^[[:space:]]*(```|~~~)/ { in_fence = !in_fence; next }
+        # A fence may open after a list marker ("- ```"); it closes on a bare
+        # fence line, so the two are matched separately.
+        in_fence { if ($0 ~ /^[[:space:]]*(```|~~~)/) in_fence = 0; next }
+        /^[[:space:]]*(([-*+]|[0-9]+[.)])[[:space:]]+)?(```|~~~)/ { in_fence = 1; next }
         !in_fence && !just_closed && /^[[:space:]]*<!--/ {
             rest = substr($0, index($0, "<!--") + 4)
             i = index(rest, "-->")
@@ -273,7 +279,7 @@ check_links_file() {
             if (in_comment) print "](<!--UNCLOSED-->)"
             if (in_fence) print "](<!--UNCLOSED-FENCE-->)"
         }
-    ' "$source_file" 2>/dev/null | grep -Eo '\]\([^)]+\)' | sed 's/^](//' | sed 's/)$//' | while IFS= read -r raw_target; do
+    ' "$source_file" 2>/dev/null | LC_ALL=C grep -Eo '\]\([^)]+\)' | LC_ALL=C sed 's/^](//' | LC_ALL=C sed 's/)$//' | while IFS= read -r raw_target; do
         case "$raw_target" in
             http://*|https://*|mailto:*) continue ;;
             \#*) continue ;;
