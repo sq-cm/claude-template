@@ -15,11 +15,11 @@ This folder holds the research briefs the Senior Researcher writes before a role
 | `creative-director-brief.md` | active | `.claude/agents/creative-director.md` | Basis section |
 | `creative-technologist-brief.md` | folded | `.claude/skills/vault-tooling/` | Vault tooling only; the AI-pipeline and automation work was not carried over |
 | `email-developer-brief.md` | folded | `.claude/skills/email-build/` | CHANGELOG #450 |
-| `hr-lead-brief.md` | folded | `.claude/agents/hr-lead.md` | Basis section |
+| `hr-lead-brief.md` | folded | — | Retired 18/12/2026 with the hiring pipeline; no skill (plan 305) |
 | `legal-compliance-writer-brief.md` | active | `.claude/agents/legal-compliance-writer.md` | Basis section |
 | `market-research-specialist-brief.md` | active | `.claude/agents/market-research-specialist.md` | Basis section |
 | `mobile-developer-brief.md` | folded | `.claude/skills/expo-mobile/` | Persona retired into the skill on 17/12/2026 |
-| `project-manager-brief.md` | folded | `.claude/agents/project-manager.md` | Basis section |
+| `project-manager-brief.md` | folded | `Resources/SOPs/Sub-Agent Architecture SOP.md` § Tracking work through delivery | Retired 18/12/2026; the Orchestrator tracks delivery (plan 305) |
 | `qa-compliance-reviewer-brief.md` | active | `.claude/agents/qa-compliance-reviewer.md` | Basis section |
 | `seedance-2-skill-original-candidate.md` | folded | `.claude/skills/seedance-bilingual-director/` | Archived draft of the skill; CHANGELOG #64 |
 | `seedance-director-brief.md` | folded | `.claude/skills/ai-film/` | CHANGELOG #441 |

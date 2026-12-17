@@ -352,6 +352,7 @@ NOT_A_FAILURE = "A checkpoint that did not apply is not a failure"
 NO_BLOCKER = "alone keeps the task open without a blocker entry"
 TRACKS = "Full-pipeline work is tracked in `tracker.md`"
 NO_PERSONA = "no persona tracks work on its behalf"
+OWNER = "The Orchestrator routes work and also tracks it through to delivery; " + NO_PERSONA
 
 
 def steps(text):
@@ -464,6 +465,7 @@ def failures(text):
     # The Orchestrator tracks; no persona does it on its behalf.
     check("orchestrator-tracks-in-tracker", TRACKS in body)
     check("no-persona-tracks", NO_PERSONA in body)
+    check("orchestrator-owns-tracking", OWNER in body)
     check("routing-retires-checkpoint-eligible", "checkpoint-eligible" not in text.lower())
 
     # Readiness: evidence recorded; applicability, not a universal B or QA.
@@ -571,6 +573,8 @@ mutations = [
      sub_line(sop, CONFIRMED, CONFIRMED + " A tracking persona records closure in `tracker.md` and closes the task.")),
     ("Orchestrator stops tracking", "orchestrator-tracks-in-tracker",
      swap(sop, TRACKS, "Full-pipeline work is tracked by a project manager")),
+    ("tracking handed to another owner", "orchestrator-owns-tracking",
+     swap(sop, "The Orchestrator routes work and also tracks it", "The Orchestrator routes work; a delivery lead tracks it")),
     ("persona tracker restored", "no-persona-tracks",
      swap(sop, NO_PERSONA, "a project manager tracks work on its behalf")),
     ("closure step removed", "step-closed-present",
@@ -971,6 +975,7 @@ UNSURE = "Unsure → treat the job as risky."
 NO_EXCEPTION_MARKERS = ("**The one exception", "**Exception —", "one exception")
 AGENTS_CAP = "At most two reviews per job"
 AGENTS_CLIENT = "client work → Checkpoint A only if risky, then the QA Gate, no B"
+AGENTS_ROUTING = "Name the row and the reason at routing time"
 
 
 def failures(sop, agents):
@@ -990,6 +995,7 @@ def failures(sop, agents):
     check("agents-cap-has-no-exception", "one exception" not in agents)
     check("agents-states-the-two-review-cap", AGENTS_CAP in agents)
     check("agents-client-work-has-no-checkpoint-b", AGENTS_CLIENT in agents)
+    check("agents-row-named-at-routing", AGENTS_ROUTING in agents)
     return out
 
 
@@ -1027,6 +1033,8 @@ mutations = [
      sop, swap(agents, AGENTS_CAP + ";", AGENTS_CAP + " (hiring is the one exception);")),
     ("AGENTS.md cap removed", "agents-states-the-two-review-cap",
      sop, swap(agents, AGENTS_CAP, "Reviews per job vary")),
+    ("review row no longer named at routing", "agents-row-named-at-routing",
+     sop, swap(agents, AGENTS_ROUTING, "Pick reviews later")),
     ("AGENTS.md gives client work a Checkpoint B", "agents-client-work-has-no-checkpoint-b",
      sop, swap(agents, AGENTS_CLIENT, "client work → Checkpoints A and B, then the QA Gate")),
 ]

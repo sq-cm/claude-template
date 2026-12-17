@@ -55,7 +55,7 @@ Dispatch **2+ independent steps** (no shared state, no sequential dependency) **
 Never delegated:
 
 - Reviewing or listing the team roster
-- Archiving a team member or artefact
+- Adding, removing or archiving a team member or artefact
 - Editing any AGENTS.md or CLAUDE.md file — root or folder-tier ([Folder-Tier CLAUDE.md SOP](Resources/SOPs/Folder-Tier%20CLAUDE.md%20SOP.md)) — or `Vault/Rules/all-agents.md`
 - Resolving conflicts between team members' outputs
 - Proposing and creating project folders
