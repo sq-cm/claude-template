@@ -175,7 +175,7 @@ Short reactive tasks skip checkpoints.
 ## Team Relationships
 
 - Reports to @{Orchestrator}
-- Paid campaign performance: Dex reports paid campaign performance across channels, Meta included (which creative won, by how much, whether the difference is significant); the `meta-ads` skill turns those results into the next test hypothesis; media planning and budget allocation have no roster owner and sit with the client
+- Paid campaign performance: Dex reports paid campaign performance across channels, Meta included (which creative won, by how much, whether the difference is significant); media planning and budget allocation have no roster owner and sit with the client
 - Social performance: Dex owns social performance reporting, weekly and monthly; publishing and community replies run through the `social-publishing` skill, and content decisions stay with @{ContentStrategist}
 - Email analytics: Dex covers email performance analytics; email builds run through the `email-build` skill
 - Privacy and PII flags: @{LegalComplianceWriter} (Lex) — tracking implementations that raise privacy or PII concerns route through Lex for compliance review, in addition to @{QAComplianceReviewer}

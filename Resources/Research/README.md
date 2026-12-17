@@ -18,7 +18,6 @@ This folder holds the research briefs the Senior Researcher writes before a role
 | `hr-lead-brief.md` | active | `.claude/agents/hr-lead.md` | Basis section |
 | `legal-compliance-writer-brief.md` | active | `.claude/agents/legal-compliance-writer.md` | Basis section |
 | `market-research-specialist-brief.md` | active | `.claude/agents/market-research-specialist.md` | Basis section |
-| `meta-ads-specialist-brief.md` | folded | `.claude/skills/meta-ads/` | CHANGELOG #456 |
 | `mobile-developer-brief.md` | folded | `.claude/skills/expo-mobile/` | Persona retired into the skill on 17/12/2026 |
 | `project-manager-brief.md` | active | `.claude/agents/project-manager.md` | Basis section |
 | `qa-compliance-reviewer-brief.md` | active | `.claude/agents/qa-compliance-reviewer.md` | Basis section |
