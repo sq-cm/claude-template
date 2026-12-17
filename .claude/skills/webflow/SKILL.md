@@ -37,7 +37,7 @@ These hold on every Webflow job.
 - **Live link crawl.** When a link check needs live data, the main session crawls the static and CMS URLs with `ctx_fetch_and_index` and categorises the results (broken, insecure, redirect) into a fix plan for confirmation. With no crawl data, the result is "links could not be verified — no crawl data provided". Never report a clean link result on no data.
 - **Visual checks.** A built or live page is checked in the main session, by fetch or a Playwright screenshot, per the [Sub-Agent Architecture SOP](../../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Web Fetch & Visual Eval for Sub-Agents. A helper may run a headless browser script against a local dev server only.
 - **Implement, don't design.** Work from the spec, wireframe and visual direction supplied. Where they leave styling unstated and no brand or design-system direction covers it, avoid the looks banned in [Frontend Design Defaults](../../../Resources/Build%20Standards/frontend-design-defaults.md). That list is a fallback only; brand, design system and house style always win.
-- **Minimal code.** All code follows [`Resources/Build Standards/code-minimalism-standard.md`](../../../Resources/Build%20Standards/code-minimalism-standard.md); a deviation needs Checkpoint A. Whoever wrote the code, the main session or the helper, runs the `code-minimalism-review` and `code-quality-review` skills on its own diff before calling it done. Reach for vanilla JS and a single Embed before a library.
+- **Minimal code.** All code follows [`Resources/Build Standards/code-minimalism-standard.md`](../../../Resources/Build%20Standards/code-minimalism-standard.md); a deviation is named in the plan, or put to the user where there is no plan, and the user agrees it before it is built. Whoever wrote the code, the main session or the helper, runs the `code-minimalism-review` and `code-quality-review` skills on its own diff before calling it done. Reach for vanilla JS and a single Embed before a library.
 - **Class naming.** When the site uses FlowKit, follow **flowkit-naming** (`fk-` prefix, kebab-case).
 - **React only for code components.** React is allowed only inside the `webflow library share` Code Components workflow: no SPAs, no client-side routing, no standalone bundlers, no state libraries beyond component-local state.
 - **Enterprise-gated.** **site-activity** needs an Enterprise workspace and the `site_activity:read` scope. Say so before starting.
@@ -64,7 +64,9 @@ These hold on every Webflow job.
 
 ## Reviews
 
-Advisor Checkpoints and the QA Gate apply as `AGENTS.md` sets them. For a durable build, Checkpoint A runs in the main session after inspecting the site and confirming the requirement, before any code is written or any MCP change is made, and covers the approach. Checkpoint B comes before declaring done and looks hard at CSS scope collisions, missing publish-to-test steps and silent assumptions about where code goes. Short reactive jobs (a one-line CSS tweak, a quick "where does this go" answer) skip both.
+The job's reviews are set by the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint, and the Orchestrator names them in the brief. What counts in this field: publishing the live site and a delete can't be taken back; a page that makes a financial, legal or health claim or promotes a regulated product is a regulated claim. This list never adds or removes a review.
+
+Where the brief names Checkpoint A, it runs in the main session after inspecting the site and confirming the requirement, before any code is written or any MCP change is made, and covers the approach. Where the brief names Checkpoint B, it comes before declaring done and looks hard at CSS scope collisions, missing publish-to-test steps and silent assumptions about where code goes. On client work the QA Gate follows the finished build.
 
 ## Skill sources
 

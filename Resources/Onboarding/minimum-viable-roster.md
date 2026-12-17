@@ -23,7 +23,7 @@ For each persona, the entry shows the agent file name, why it's essential (or wh
 
 **{HRLead} Harper** — `hr-lead.md`. Builds new team member personas from research briefs. Keep if you plan to hire custom specialists; skip if your team never grows beyond template personas.
 
-**{SeniorAdviser} Odin** — `senior-adviser.md`. Quality checkpoint reviewer. Non-negotiable — invoked at every durable deliverable gate.
+**{SeniorAdviser} Odin** — `senior-adviser.md`. Quality checkpoint reviewer. Non-negotiable — invoked at the checkpoints on risky work ([Advisor Checkpoints SOP](../SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint).
 
 **{QAComplianceReviewer} Quinn** — `qa-compliance-reviewer.md`. Final gate before client delivery. Runs PASS/FLAGGED/BLOCKED verdicts. Keep even if you're small — quality gates scale.
 

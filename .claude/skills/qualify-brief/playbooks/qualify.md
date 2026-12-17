@@ -17,7 +17,7 @@ If the brief came in verbally or in pieces, the main session runs the `grill-me`
 4. **Test the business case.** Is the solution proportionate to the stated problem? Does the brief describe a symptom or a cause? Is the objective measurable? Is the timeline realistic against the scope?
 5. **List commercial risk signals.** Scope-to-budget misalignment, unacknowledged stakeholders, undefined approval cycles, missing dependencies, open-ended engagement against fixed pricing. Keep project risks (things that might slow delivery) apart from commercial risks (things that might make the work unprofitable or expose the studio). Each signal is specific and actionable. These are observations, not a financial opinion.
 6. **Draw the scope edges.** What is in, what is out, what is assumed. Where scope tends to creep in this kind of work, write an explicit exclusion list.
-7. **Recommend.** Go, Go-with-conditions or No-go, with the reasoning in a sentence or two. Anything other than Go goes to the checkpoint in `SKILL.md` § Review before it is handed back.
+7. **Recommend.** Go, Go-with-conditions or No-go, with the reasoning in a sentence or two.
 
 If the brief can't be routed until specific questions are answered, say so and put those questions first.
 

@@ -1,12 +1,12 @@
 # Repo Consultation SOP
 
-How team members consult `Resources/Git/` repos **and `Resources/Refs/` doc references** for best-practice guidance before checkpoint-eligible work.
+How team members consult `Resources/Git/` repos **and `Resources/Refs/` doc references** for best-practice guidance before full-pipeline work.
 
 ---
 
 ## When it applies
 
-Repo consultation happens at **Checkpoint A** (pre-work) for any checkpoint-eligible task. It does not apply to:
+Repo consultation happens **before the plan, and at Checkpoint A where the job has one**, for any full-pipeline task. It does not apply to:
 - Lookups, roster checks, or single-line answers
 - Meta-operations the Orchestrator handles directly
 - Tasks where the next action is dictated entirely by tool output just read

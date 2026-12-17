@@ -16,7 +16,7 @@ A file already in `03 Deliverables/` is never edited in place. The change is mad
 
 ## Plan-positioning rule
 
-Every project plan must include a QA Gate step explicitly. The step is positioned **after Checkpoint B** and **before** any file moves to `03 Deliverables/`. Plans that omit the QA Gate step are not approvable.
+Every project plan must include a QA Gate step explicitly. The step is positioned **after the work is finished** and **before** any file moves to `03 Deliverables/`. Plans that omit the QA Gate step are not approvable.
 
 ## Routing
 
@@ -34,7 +34,7 @@ files state it as pointers to this section, except the sites listed under
    artefact: briefs, proposals, copy, emails, reports — gets a `/humaniser`
    pass before it is finalised. No exceptions for short documents.
 2. **Sequencing.** The producing persona runs `/humaniser` on the finished
-   draft before Checkpoint B (where checkpoints apply), and always before the
+   draft before Checkpoint B (where the job has one), and always before the
    QA Gate review — see the Sequence diagram below. A persona with no `Skill`
    tool reads `.claude/skills/humaniser/SKILL.md` and applies it to the draft
    directly, in the declared locale; that counts as the `/humaniser` run.
@@ -58,7 +58,7 @@ time.
 |---|---|
 | **PASS** | File may move to `03 Deliverables/`. |
 | **FLAGGED** | Specific issues returned to the producing persona for revision. After revision, @{QAComplianceReviewer} re-reviews. |
-| **BLOCKED** | File does not move until all blocking issues are resolved. May require routing back to Checkpoint A. |
+| **BLOCKED** | File does not move until all blocking issues are resolved. May require routing back to the plan, and to Checkpoint A where the job has one. |
 
 @{QAComplianceReviewer}'s report cites specific lines, standards, and revision points where applicable. Vague verdicts are not acceptable.
 

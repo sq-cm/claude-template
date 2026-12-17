@@ -8,7 +8,7 @@
    - fluid percentages for simple single-column sends
    - hybrid ("spongy") layout with ghost tables when classic Outlook matters (the standard's multi-column grid section)
    - media-query responsive with graceful degradation when the mix is mostly modern mobile clients
-4. **Plan the ESP templating** (below), the inline-CSS approach and the Outlook fallbacks. For a full build the main session takes this plan to Checkpoint A before any helper starts; a helper's kickoff already carries the approved approach, so a helper follows it and skips steps 3 and 4.
+4. **Plan the ESP templating** (below), the inline-CSS approach and the Outlook fallbacks. Where the brief names Checkpoint A, the main session takes this plan to it before any helper starts; a helper's kickoff already carries the approved approach, so a helper follows it and skips steps 3 and 4.
 
 ## ESP syntax
 

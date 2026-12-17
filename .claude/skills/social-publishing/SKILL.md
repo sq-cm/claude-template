@@ -84,6 +84,7 @@ Reels and other social video are made through the `brand-visuals` skill (its mot
 
 ## Review
 
-- A durable deliverable (a scheduling calendar, a community playbook) runs Checkpoints A and B under the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md): A before the calendar or playbook is drafted, B once it's saved and before it's handed over. The main session dispatches @{SeniorAdviser}; a helper returns a checkpoint request instead of running one.
-- Single posts and replies skip checkpoints.
+- The job's reviews are set by the [Advisor Checkpoints SOP](../../../Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint, and the Orchestrator names them in the brief. The main session dispatches @{SeniorAdviser}; a helper returns a checkpoint request instead of running one.
+- What counts in this field: a scheduling calendar or a community playbook is a foundation piece that later posts and replies are built on, and a single post or reply is not; a post or reply that makes a legal, financial or health claim or promotes a regulated product is a regulated claim; posting and boosting, which the main session does, can't be taken back. This list never adds or removes a review.
+- Where the brief names Checkpoint A, it comes before the calendar or playbook is drafted.
 - Calendars and community playbooks bound for `03 Deliverables/` pass the QA Gate.

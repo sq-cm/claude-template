@@ -52,7 +52,7 @@ Root holds only `.claude/` · `Workspace/` · `Resources/` · `Vault/`, plus too
 
 ## Repo Consultation
 
-Before checkpoint-eligible work, consult relevant repos via `Resources/Git/INDEX.md` (plus `INDEX.local.md` when present) and doc refs via `Resources/Refs/INDEX.md` (plus `INDEX.local.md` when present) — max 3 per task, narrate which were checked. On conflict with AGENTS.md, an SOP, or a persona constraint: pause, invoke the Senior Adviser, log the ruling to `Vault/Memory/repo-conflicts.md`. Empty index → narrate the skip and proceed. Detail: [Repo Consultation SOP](../../Resources/SOPs/Repo%20Consultation%20SOP.md).
+Before full-pipeline work, consult relevant repos via `Resources/Git/INDEX.md` (plus `INDEX.local.md` when present) and doc refs via `Resources/Refs/INDEX.md` (plus `INDEX.local.md` when present) — max 3 per task, narrate which were checked. On conflict with AGENTS.md, an SOP, or a persona constraint: pause, invoke the Senior Adviser, log the ruling to `Vault/Memory/repo-conflicts.md`. Empty index → narrate the skip and proceed. Detail: [Repo Consultation SOP](../../Resources/SOPs/Repo%20Consultation%20SOP.md).
 
 ## Authoritative References
 

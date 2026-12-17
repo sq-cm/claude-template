@@ -6,7 +6,7 @@ For embeds, CSS, JS interactions, Designer changes, CMS collections and bulk CMS
 
 - Read the site through the MCP (pages, classes, collections and field schemas, existing custom code) before planning any change. Note the plan's limits. With the MCP down, only a code-only job goes ahead (SKILL.md § Studio rules, MCP failure); state what couldn't be read.
 - Confirm the requirement against the spec or wireframe. A gap is a question to the user, not a guess.
-- A durable build runs Checkpoint A here, before any code or MCP change.
+- Where the brief names Checkpoint A, it runs here, before any code or MCP change.
 
 ## 2. Plan
 
@@ -39,7 +39,7 @@ The custom-code limit per block is unsettled: Webflow's custom-code guide says 1
 
 - Show what will change, get the typed confirmation word for any site-level code change, bulk CMS change or delete, then the main session runs the MCP operations.
 - Publish to staging (audit-publish playbook) and check the behaviour there, never in the Designer preview.
-- Before Checkpoint B, run `code-minimalism-review` and `code-quality-review` on the diff.
+- Before the build goes to the QA Gate, or to Checkpoint B where the brief names one, run `code-minimalism-review` and `code-quality-review` on the diff.
 
 ## 6. Hand over
 

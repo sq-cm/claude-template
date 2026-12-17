@@ -87,5 +87,5 @@ report path. Do not offer to apply changes; the maintainer reviews the report.
 ## Governance
 
 Orchestrator-only read-only audit meta-skill (root AGENTS.md § Orchestrator-Only
-Operations — "`improve` and similar"). Not checkpoint-eligible as a run (administrative
-meta-op); output is git-ignored and QA-exempt. Report prose is Australian English.
+Operations — "`improve` and similar"). As a run it edits no rule file or guard, so it is not
+risky (Advisor Checkpoints SOP § When to run a checkpoint); output is git-ignored and QA-exempt. Report prose is Australian English.
