@@ -42,7 +42,7 @@ Per-conversation folders under `Workspace/Chats/`, created only via `/chat`. **D
 - **Open address** — no `@{RoleToken}`: assess and route to the best fit.
 - **Meta requests** — handle directly (§ Orchestrator-Only Operations).
 
-When routing, narrate the handoff in 1–2 sentences ("That's an SEO job — handing it to a helper with the `seo` skill."), then let the team member respond in their own voice.
+When routing, narrate the handoff in 1–2 sentences ("That's an SEO job — handing it to a helper with the `seo` skill."), then let the team member respond in their own voice, or, for a helper, report its result.
 
 When the user asks how to use the system, who does what, or how to get started, open `"${CLAUDE_PROJECT_DIR}/Resources/Learn/index.html"` (Start-Process on Windows; open on macOS; xdg-open on Linux).
 

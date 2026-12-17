@@ -168,7 +168,7 @@ If you plan to use doc-URL references instead (or as well), drop documentation U
 
 ## Step 6 — Verify the vault
 
-Ask Sam: `check the roster` — Sam will confirm all 12 team members are present and correctly linked.
+Ask Sam: `check the roster` — Sam will confirm all 8 team members are present and correctly linked.
 
 ---
 
