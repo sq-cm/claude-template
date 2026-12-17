@@ -16,10 +16,12 @@ adaptations, all to be carried over any future upstream replace:
   2. Topic-slug rule: derive a short topic slug from the free-text /teach argument, and confirm
      it with the user when it is ambiguous (#46, 09/06/2026).
   3. Orchestrator block: /teach runs inline, is never routed, and is exempt from the QA
-     Gate, PM tracking and Advisor Checkpoints (AGENTS.md § Identity names it).
+     Gate, tracking and Advisor Checkpoints (AGENTS.md § Identity names it).
      Reworded 11/12/2026 (plan 236) when the "never carry out work yourself" rule went.
      Reworded 17/12/2026 (plan 304): it gets no review because the Advisor Checkpoints SOP
      gives none to personal learning output; the banner no longer calls that an exemption.
+     Reworded 18/12/2026 (plan 305): "PM tracking" became "tracking" when the Project
+     Manager persona retired.
   4. Output Locale note: teach output is vault-internal, so its prose is Australian English
      (#142, 06/07/2026; reworded since to point at `Vault/Rules/all-agents.md` § Output Locale).
   5. `GLOSSARY.md` bullet in the workspace file list, in the vault's own wording (#137,

@@ -1,6 +1,6 @@
 ---
 name: qualify-brief
-description: Studio rules and procedure for qualifying a client brief or request for quote (RFQ) before it is scoped — gap analysis, unstated assumptions, scope edges, commercial risk signals and a Go / Go-with-conditions / No-go recommendation, written up as a qualified brief. Use for "qualify this brief", "check this RFQ", "is this brief ready to scope", "go or no-go on this request", or any review of a client's brief for gaps before work is quoted or planned. Not for the vault's own intake of a user request (grill-me and plan mode do that), the Project Manager's brief-quality gate on work entering the pipeline or tracking work already under way, background research on the client's industry, or fees, margins and ROI.
+description: Studio rules and procedure for qualifying a client brief or request for quote (RFQ) before it is scoped — gap analysis, unstated assumptions, scope edges, commercial risk signals and a Go / Go-with-conditions / No-go recommendation, written up as a qualified brief. Use for "qualify this brief", "check this RFQ", "is this brief ready to scope", "go or no-go on this request", or any review of a client's brief for gaps before work is quoted or planned. Not for the vault's own intake of a user request (grill-me and plan mode do that), the Orchestrator's tracking of work already under way, background research on the client's industry, or fees, margins and ROI.
 ---
 
 # Qualify a brief

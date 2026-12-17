@@ -75,8 +75,6 @@ Other files use **full-pipeline work** for any job that is not small work (AGENT
 
 When the Orchestrator does the work itself, or a plain helper does it, the Orchestrator dispatches each checkpoint directly at the same two points.
 
-**The one exception — hiring.** A hire keeps its own mix, which is more than two reviews: @{SeniorResearcher} gets Checkpoints A and B on the role brief, @{HRLead} gets Checkpoint A only, before drafting the persona from that brief, and @{QAComplianceReviewer} gives the draft a plain review outside the QA Gate. The [Persona Template SOP](Persona%20Template%20SOP.md) § Hiring Pipeline owns this exception.
-
 ---
 
 ## How to invoke the Senior Adviser

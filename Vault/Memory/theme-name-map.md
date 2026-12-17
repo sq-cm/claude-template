@@ -5,7 +5,6 @@ Maps role tokens to current team member names. Update this file to swap team mem
 ```yaml
 Studio: Studio Quarantine  # Replace with your studio name; loaded at session start as {{Studio}}
 Orchestrator: Sam
-HRLead: Harper
 SeniorResearcher: Ryan
 SEOSpecialist: Alex
 SeniorAdviser: Odin
@@ -15,7 +14,6 @@ Copywriter: Finn
 BrandStrategist: Remi
 AnalyticsReportingSpecialist: Dex
 UXUIDesigner: Jordan
-ProjectManager: Tate
 CreativeDirector: Vera
 MarketResearchSpecialist: Reid
 LegalComplianceWriter: Lex
@@ -36,7 +34,6 @@ Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map belo
 
 | Token | Agent file |
 |-------|-----------|
-| HRLead | `hr-lead.md` |
 | SeniorResearcher | `senior-researcher.md` |
 | SEOSpecialist | `seo-specialist.md` |
 | SeniorAdviser | `senior-adviser.md` |
@@ -46,7 +43,6 @@ Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map belo
 | BrandStrategist | `brand-strategist.md` |
 | AnalyticsReportingSpecialist | `analytics-reporting-specialist.md` |
 | UXUIDesigner | `ux-ui-designer.md` |
-| ProjectManager | `project-manager.md` |
 | CreativeDirector | `creative-director.md` |
 | MarketResearchSpecialist | `market-research-specialist.md` |
 | LegalComplianceWriter | `legal-compliance-writer.md` |

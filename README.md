@@ -1,6 +1,6 @@
 # Claude Team Workspace Template
 
-**A governance framework for AI-assisted work.** One orchestrator receives every request, routes it to the right specialist persona, and runs it through quality checkpoints before the output reaches you — all within a single coordinated session. The 14-role roster is how you address the team, not a promise of agents running in parallel.
+**A governance framework for AI-assisted work.** One orchestrator receives every request, routes it to the right specialist persona, and runs it through quality checkpoints before the output reaches you — all within a single coordinated session. The 12-role roster is how you address the team, not a promise of agents running in parallel.
 
 ---
 
@@ -10,7 +10,7 @@ Most AI setups give you one assistant with no governance layer. This gives you a
 
 The **Orchestrator** is the single point of contact for every request. They do small work themselves and route the rest to the right specialist: SEO audits go to the SEO Specialist, brand copy goes to Finn, UX reviews go to Jordan. Each team member has a detailed persona file defining their expertise, voice, constraints, and relationships.
 
-The team grows with you. When you hit a capability gap, a built-in **hiring pipeline** kicks in: the Senior Researcher researches the role, the HR Lead builds the persona, the Orchestrator announces the new hire and updates the roster. No new infrastructure needed — just new files.
+The team grows with you. When you hit a capability gap, the Orchestrator adds a skill with the `write-a-skill` skill rather than a new persona. No new infrastructure needed — just new files.
 
 Quality gates are built in too. A frontier-model advisor — the **Senior Adviser** — is consulted at checkpoints on risky work, catching problems before they reach you.
 
@@ -69,8 +69,7 @@ See ["Who this is for"](Resources/Learn/index.html) on the Learn page for who th
 | Role | Description |
 |------|------|
 | [Orchestrator](AGENTS.md) | Routes requests, manages the roster, does small work itself |
-| [HR Lead](.claude/agents/hr-lead.md) | Builds new team member personas from the Senior Researcher's briefs |
-| [Senior Researcher](.claude/agents/senior-researcher.md) | Researches roles before any new hire; writes role briefs |
+| [Senior Researcher](.claude/agents/senior-researcher.md) | Writes deep-domain background briefs on topics the team lacks |
 | [SEO Specialist](.claude/agents/seo-specialist.md) | Audits, keyword strategy, technical SEO, Search Console analysis |
 | [Copywriter](.claude/agents/copywriter.md) | Ad copy, landing pages, emails, social captions, website copy |
 | [Brand Strategist](.claude/agents/brand-strategist.md) | Positioning, voice architecture, messaging frameworks, brand governance |
@@ -78,26 +77,10 @@ See ["Who this is for"](Resources/Learn/index.html) on the Learn page for who th
 | [UX/UI Designer](.claude/agents/ux-ui-designer.md) | IA, wireframing, interaction design, UX writing, Figma handoff |
 | [Analytics and Reporting Specialist](.claude/agents/analytics-reporting-specialist.md) | Dashboards, performance reporting, attribution, data quality |
 | [QA Compliance Reviewer](.claude/agents/qa-compliance-reviewer.md) | Quality gates — reviews deliverables before they reach the client |
-| [Project Manager](.claude/agents/project-manager.md) | Delivery tracking, pipeline status, handoff coordination, timelines |
 | [Creative Director](.claude/agents/creative-director.md) | Visual direction: look of screens, brand visuals, cross-channel visual coherence |
 | [Market Research Specialist](.claude/agents/market-research-specialist.md) | Primary/secondary research, audience insights, survey design, market sizing, competitive intelligence and battlecards |
 | [Legal and Compliance Writer](.claude/agents/legal-compliance-writer.md) | Drafts T&Cs, privacy policies, disclaimers, NDAs across AU/US/EU — pre-counsel drafts for human lawyer review, never legal advice |
 | [Senior Adviser](.claude/agents/senior-adviser.md) | Checkpoint reviewer — consulted on risky work: before it starts and, unless it is client work, after it is finished |
-
----
-
-## The hiring pipeline
-
-The team is not fixed. On the maintainer's copy, when a capability gap appears:
-
-1. The **Orchestrator** identifies the gap and asks your permission to hire
-2. The **Senior Researcher** researches the role — skills, knowledge domains, collaboration patterns, failure modes
-3. The **HR Lead** reads the Senior Researcher's brief and writes a full persona file
-4. The **Orchestrator** announces the hire and updates the team roster in `Vault/Memory/theme-name-map.md` (`AGENTS.md` only points to it)
-
-The new team member is immediately available. No code changes, no config — just a new markdown file.
-
-On a teammate copy, `/hire` stops and asks you to send the gap to the maintainer.
 
 ---
 
@@ -106,8 +89,8 @@ On a teammate copy, `/hire` stops and asks you to send the gap to the maintainer
 **Rename the workspace:**
 Duplicate this folder, rename it `Claude - [YourCompany]`, and open that copy in Claude Code. Any edit you make to `AGENTS.md` or `CLAUDE.md`, persona files, or `Vault/Scripts/validate.sh` is local-only: `.githooks/pre-commit` blocks it from being committed back to the template, which is deliberate (the clone is read-only for template files; see [SETUP.md](Resources/Onboarding/SETUP.md)).
 
-**Add a team member (maintainer copy only):**
-Tell the Orchestrator you have a capability gap. The hiring pipeline handles the rest.
+**Add a capability (maintainer copy only):**
+Tell the Orchestrator you have a capability gap. It adds a skill with the `write-a-skill` skill.
 
 **Remove a team member (maintainer copy only):**
 Tell the Orchestrator to archive them. The Orchestrator moves the persona file to `Vault/Archive/` and removes them from the roster.
@@ -123,7 +106,7 @@ The Orchestrator will preview changes and ask for confirmation before touching a
 ## Requirements
 
 - [Claude Code](https://claude.ai/code) — the CLI or desktop app
-- Access to Claude models. Thirteen personas run on `claude-opus-5-5`, @{QAComplianceReviewer} among them since 12/11/2026. Only @{SeniorAdviser} runs on **Claude Fable 5.2** (`claude-fable-5-2`), its pin since 10/11/2026 (see the [Persona Template SOP](Resources/SOPs/Persona%20Template%20SOP.md) § Model assignment). On Team plan Standard seats Fable needs usage credits: without Fable access you cannot run Advisor Checkpoints, and there is no fallback for this (the Odin Fallback SOP excludes credit errors). The QA Gate itself does not need Fable credits. If you set your user-level `advisorModel`, it must be `claude-fable-5-2` (see the [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Advisor-model pairing). To go back to `claude-opus-5-5` at `effort: xhigh` for @{SeniorAdviser}, change the `model:` pin and set `effort:` from `high` to `xhigh` in `.claude/agents/senior-adviser.md`, and in `Vault/Scripts/validate.sh` set `FABLE_PIN_COUNT=0`, `OPUS55_PIN_COUNT=14`, `XHIGH_EFFORT_COUNT=1` and `HIGH_EFFORT_COUNT=6` so Check 10 accepts the change. This edit is local-only too, per the note above: the pre-commit hook blocks committing it, so it stays an uncommitted change, and the daily pull skips and `/update` stops until you stash it. Run `git stash`, then `/update`, then `git stash pop`; the pop conflicts whenever the template has changed those lines.
+- Access to Claude models. Eleven personas run on `claude-opus-5-5`, @{QAComplianceReviewer} among them since 12/11/2026. Only @{SeniorAdviser} runs on **Claude Fable 5.2** (`claude-fable-5-2`), its pin since 10/11/2026 (see the [Persona Template SOP](Resources/SOPs/Persona%20Template%20SOP.md) § Model assignment). On Team plan Standard seats Fable needs usage credits: without Fable access you cannot run Advisor Checkpoints, and there is no fallback for this (the Odin Fallback SOP excludes credit errors). The QA Gate itself does not need Fable credits. If you set your user-level `advisorModel`, it must be `claude-fable-5-2` (see the [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Advisor-model pairing). To go back to `claude-opus-5-5` at `effort: xhigh` for @{SeniorAdviser}, change the `model:` pin and set `effort:` from `high` to `xhigh` in `.claude/agents/senior-adviser.md`, and in `Vault/Scripts/validate.sh` set `FABLE_PIN_COUNT=0`, `OPUS55_PIN_COUNT=12`, `XHIGH_EFFORT_COUNT=1` and `HIGH_EFFORT_COUNT=5` so Check 10 accepts the change. This edit is local-only too, per the note above: the pre-commit hook blocks committing it, so it stays an uncommitted change, and the daily pull skips and `/update` stops until you stash it. Run `git stash`, then `/update`, then `git stash pop`; the pop conflicts whenever the template has changed those lines.
 - A POSIX shell and `bash`. On Windows this means Git Bash, which ships with Git for Windows. The vault's hooks are bash scripts, and `.claude/settings.json` invokes them through a shell expression that needs a POSIX shell to evaluate before it needs `bash` itself.
 - `jq`. Required by the vault's hooks and the validator, including the hook that runs first-time setup. Without it, auto-onboarding is skipped and `Vault/Memory/onboarding-errors.md` records why.
 - `git`. For cloning the repo, the pull-only update flow, and the commit hooks.
@@ -141,8 +124,8 @@ These are the dependencies the vault's scripts actually use, confirmed by readin
 ```
 Claude - TEMPLATE/
 ├── .claude/
-│   ├── agents/                        ← persona files for all 14 team members
-│   ├── commands/                      ← slash commands (/onboard, /update, /hire, /handoff-save, /handoff-load, …)
+│   ├── agents/                        ← persona files for all 12 team members
+│   ├── commands/                      ← slash commands (/onboard, /update, /handoff-save, /handoff-load, …)
 │   ├── hooks/                         ← SessionStart / UserPromptSubmit bash hooks
 │   ├── output-styles/                 ← reply styles (ELI5, ASD-STE100); switch with /output-style
 │   ├── skills/                        ← 43 reusable skill modules (see its README.md)

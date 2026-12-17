@@ -142,7 +142,7 @@ warn_sources=()
 [ -d "$PROJECT_ROOT/Vault/Memory/Notes" ] && warn_sources+=("$PROJECT_ROOT/Vault/Memory/Notes")
 [ -d "$PROJECT_ROOT/Resources/Research" ] && warn_sources+=("$PROJECT_ROOT/Resources/Research")
 
-KNOWN_BENIGN_TOKENS=$'CinemaShowrunner\nCompetitiveIntelligenceSpecialist\nCopyWriter\nCreativeTechnologist\nMobileDeveloper\nn\nPaidMediaSpecialist\nSeedanceDirector\nStillsDirector\nToken\nUXDesigner\nVideoMotionProducer\nVisualAIProducer'
+KNOWN_BENIGN_TOKENS=$'CinemaShowrunner\nCompetitiveIntelligenceSpecialist\nCopyWriter\nCreativeTechnologist\nHRLead\nMobileDeveloper\nn\nPaidMediaSpecialist\nProjectManager\nSeedanceDirector\nStillsDirector\nToken\nUXDesigner\nVideoMotionProducer\nVisualAIProducer'
 
 if [ ${#warn_sources[@]} -gt 0 ]; then
     warn_tokens=$(
@@ -339,7 +339,7 @@ echo ""
 echo "--- Check 7: Doc counts match README assertions ---"
 check7_pass=true
 
-TRIPWIRE_AGENT_COUNT=14
+TRIPWIRE_AGENT_COUNT=12
 TRIPWIRE_SKILL_COUNT=43
 
 live_agent_count=$(ls "$AGENTS_DIR"/*.md 2>/dev/null | grep -Ecv '/(CLAUDE|AGENTS)\.md$' | tr -d ' ')
@@ -470,11 +470,11 @@ echo "--- Check 10: Persona model pins match documented tiers ---"
 check10_pass=true
 ALLOWED_MODELS="claude-sonnet-5 claude-opus-5-5 claude-fable-5-2"
 FABLE_PIN_COUNT=1
-OPUS55_PIN_COUNT=13
+OPUS55_PIN_COUNT=11
 ALLOWED_EFFORTS="low medium high xhigh max"
 XHIGH_EFFORT_COUNT=0
-HIGH_EFFORT_COUNT=7
-MEDIUM_EFFORT_COUNT=7
+HIGH_EFFORT_COUNT=6
+MEDIUM_EFFORT_COUNT=6
 xhigh_effort_live=0
 high_effort_live=0
 medium_effort_live=0
@@ -548,7 +548,7 @@ if [ "$high_effort_live" -ne "$HIGH_EFFORT_COUNT" ]; then
 fi
 
 if [ "$medium_effort_live" -ne "$MEDIUM_EFFORT_COUNT" ]; then
-    warn "effort: medium count is $medium_effort_live, tripwire expects $MEDIUM_EFFORT_COUNT — update MEDIUM_EFFORT_COUNT in this script on any Production-tier change, default hire or Quinn effort change (that is its job)"
+    warn "effort: medium count is $medium_effort_live, tripwire expects $MEDIUM_EFFORT_COUNT — update MEDIUM_EFFORT_COUNT in this script on any Production-tier change, new default-tier persona or Quinn effort change (that is its job)"
 fi
 
 $check10_pass && pass "All persona model pins and effort values match documented tiers"

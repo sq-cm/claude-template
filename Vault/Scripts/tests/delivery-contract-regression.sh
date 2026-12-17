@@ -8,11 +8,11 @@
 # over synthetic queue tables, so the tables test the document, not a
 # separate model of it. No live queue is read and no session is started.
 #
-# Orchestrator PM Handoff SOP: a task closes only on the evidence that
-# applied to it (checkpoints, an authorised exception, a QA PASS where the
-# Gate applies) and after the Orchestrator has confirmed the handoff. The
-# closure and escalation rules are read from the SOP's wording the same way
-# and run over synthetic handoffs.
+# Sub-Agent Architecture SOP § Tracking work through delivery: the
+# Orchestrator tracks; a task closes only on the evidence that applied to it
+# (checkpoints, an authorised exception, a QA PASS where the Gate applies)
+# and after the handoff is confirmed. The closure and blocker rules are read
+# from the SOP's wording the same way and run over synthetic handoffs.
 #
 # Plan 266, unattended diagnostics: the queue template's Reporting problems
 # section and the Sub-Agent Architecture SOP's Long unattended runs item 6
@@ -24,7 +24,7 @@
 # real documents once those pass.
 #
 # Review rule: the Advisor Checkpoints SOP owns the three-row table, the
-# two-review cap, the unsure default and its single exception, and AGENTS.md
+# two-review cap with no exception and the unsure default, and AGENTS.md
 # carries the same cap and the client-work row. Wording only is checked.
 #
 # Exit 0 = all checks pass, 1 = a check failed, 2 = a prerequisite is missing.
@@ -32,11 +32,10 @@
 set -u
 
 TEMPLATE=".claude/skills/queue/queue-template.md"
-HANDOFF_SOP="Resources/SOPs/Orchestrator PM Handoff SOP.md"
 UNATTENDED_SOP="Resources/SOPs/Sub-Agent Architecture SOP.md"
 RULE_SOP="Resources/SOPs/Advisor Checkpoints SOP.md"
 AGENTS_MD="AGENTS.md"
-for f in "$TEMPLATE" "$HANDOFF_SOP" "$UNATTENDED_SOP" "$RULE_SOP" "$AGENTS_MD"; do
+for f in "$TEMPLATE" "$UNATTENDED_SOP" "$RULE_SOP" "$AGENTS_MD"; do
   [ -f "$f" ] || { echo "Cannot find $f. Run this from the repo root."; exit 2; }
 done
 command -v python3 >/dev/null 2>&1 || { echo "python3 not found"; exit 2; }
@@ -320,6 +319,9 @@ import sys
 with open(sys.argv[1], encoding="utf-8") as fh:
     sop = fh.read()
 
+SECTION = "Tracking work through delivery"
+BLOCKER_LOG = "**Blocker log.**"
+
 
 def section(text, heading):
     """Body of a '## heading' section, or None when the heading is missing."""
@@ -327,79 +329,65 @@ def section(text, heading):
     return m.group(1) if m else None
 
 
-def table_rows(body):
-    """[(moment, owner, action)] for each data row of the first Markdown table."""
-    rows = []
-    for line in body.splitlines():
-        if not line.startswith("|") or set(line) <= set("|-: "):
-            continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) == 3 and cells[0] != "Moment":
-            rows.append(tuple(cells))
-    return rows
-
-
-def row(rows, moment):
-    hits = [r for r in rows if r[0] == moment]
+def numbered(body, prefix):
+    hits = [line for line in body.splitlines() if line.startswith(prefix)]
     return hits[0] if len(hits) == 1 else None
 
 
-def numbered(body, n):
-    for line in body.splitlines():
-        if line.startswith("%d. " % n):
-            return line
-    return None
-
-
-ROUTED = "Full-pipeline work flagged, review row named"
-DECLARED = "Deliverable declared done by team member"
-HANDED = "Output handed back to user"
-CONFIRMED = "Handoff confirmed"
+DECLARED = "1. **Declared done.**"
+HANDED = "2. **Handed back.**"
+CONFIRMED = "3. **Closed.**"
+TRIGGER = "3. **Missing evidence.**"
 
 APPLICABLE = "each checkpoint that applied"
 B_ALWAYS = "Confirms Checkpoint B was run"
 QA_PASS = "a QA **PASS** where the QA Gate applies"
-NOT_CLOSED_YET = "Does not close the task"
+NOT_CLOSED_YET = "This step does not close the task"
 STAYS_OPEN = "FLAGGED, BLOCKED or pending QA keeps it open"
 HANDOFF = "confirms the handoff actually happened"
-TRIGGER_NEW = "closure claimed without the evidence the task required"
+TRIGGER_NEW = "Closure claimed without the evidence the task required"
 TRIGGER_FAILED = "or the handoff itself failed"
 TRIGGER_OLD = "Checkpoint B not run before"
 NOT_A_FAILURE = "A checkpoint that did not apply is not a failure"
-NO_ESCALATION = "alone keeps the task open without escalating"
-ROW_RULE = "\u00a7 When to run a checkpoint"
-NO_CLIENT_B = "then the QA Gate, with no Checkpoint B"
+NO_BLOCKER = "alone keeps the task open without a blocker entry"
+TRACKS = "Full-pipeline work is tracked in `tracker.md`"
+NO_PERSONA = "no persona tracks work on its behalf"
+OWNER = "The Orchestrator routes work and also tracks it through to delivery; " + NO_PERSONA
+
+
+def steps(text):
+    """(declared, handed, closed, trigger 3, closure part, body); None when the section or blocker log is missing."""
+    body = section(text, SECTION)
+    if body is None or body.count(BLOCKER_LOG) != 1:
+        return None
+    closure, blockers = body.split(BLOCKER_LOG)
+    return (numbered(closure, DECLARED), numbered(closure, HANDED),
+            numbered(closure, CONFIRMED), numbered(blockers, TRIGGER), closure, body)
 
 
 def policy(text):
-    """The closure and escalation rules as this copy of the SOP words them."""
-    split = section(text, "Detailed Split") or ""
-    rows = table_rows(split)
-    declared = row(rows, DECLARED) or ("", "", "")
-    handed = row(rows, HANDED) or ("", "", "")
-    confirmed = row(rows, CONFIRMED)
-    trigger = numbered(section(text, "Escalation Triggers") or "", 3) or ""
-    if APPLICABLE in declared[2]:
+    """The closure and blocker rules as this copy of the SOP words them."""
+    s = steps(text)
+    declared, handed, confirmed, trigger = [(x or "") for x in (s[:4] if s else ("",) * 4)]
+    if APPLICABLE in declared:
         checkpoints = "applicable"
-    elif B_ALWAYS in declared[2]:
+    elif B_ALWAYS in declared:
         checkpoints = "b-always"
     else:
         checkpoints = "unknown"
     return {
-        "client_b": "none" if NO_CLIENT_B in (row(rows, ROUTED) or ("", "", ""))[2] else "unknown",
         "checkpoints": checkpoints,
-        "qa_pass": QA_PASS in declared[2] and STAYS_OPEN in declared[2],
-        "closes_at_declaration": "closes the task" in declared[2] and NOT_CLOSED_YET not in declared[2],
-        "handoff_confirmed_first": HANDOFF in handed[2]
-        and confirmed is not None and "closes the task" in confirmed[2],
+        "qa_pass": QA_PASS in declared and STAYS_OPEN in declared,
+        "closes_at_declaration": "closes the task" in declared and NOT_CLOSED_YET not in declared,
+        "handoff_confirmed_first": HANDOFF in handed and "closes the task" in confirmed,
         "trigger": "missing-evidence-or-failed-handoff"
-        if (TRIGGER_NEW in trigger and TRIGGER_FAILED in trigger and NO_ESCALATION in trigger)
+        if (TRIGGER_NEW in trigger and TRIGGER_FAILED in trigger and NO_BLOCKER in trigger)
         else ("b-absent" if TRIGGER_OLD in trigger else "unknown"),
     }
 
 
 def decide(case, pol):
-    """(task closes, PM escalates) for this case under pol; None when the wording is unknown."""
+    """(task closes, blocker logged) for this case under pol; None when the wording is unknown."""
     if pol["checkpoints"] == "unknown" or pol["trigger"] == "unknown":
         return None
     if pol["checkpoints"] == "applicable":
@@ -416,17 +404,10 @@ def decide(case, pol):
     else:
         return None
     if pol["trigger"] == "b-absent":
-        escalates = not case["b_ran"]
+        logged = not case["b_ran"]
     else:
-        escalates = (case["closure_claimed"] and not evidence_ok) or case["handoff"] == "failed"
-    return (closes, escalates)
-
-
-def row_allowed(case, pol):
-    """Whether the Orchestrator may name this mix of reviews; None when the wording is unknown."""
-    if pol["client_b"] == "unknown":
-        return None
-    return not (case["qa_applies"] and case["b_applies"])
+        logged = (case["closure_claimed"] and not evidence_ok) or case["handoff"] == "failed"
+    return (closes, logged)
 
 
 def case(**kw):
@@ -441,30 +422,22 @@ RISKY_NOT_CLIENT = {"b_applies": True, "b_ran": True, "qa_applies": False, "qa":
 NOT_RISKY_NOT_CLIENT = {"a_applies": False, "a_ran": False, "qa_applies": False, "qa": None}
 
 
-# (name, case, expected (task closes, PM escalates))
+# (name, case, expected (task closes, blocker logged))
 CASES = [
-    ("client-a-and-qa-no-b-closes-and-does-not-escalate", case(), (True, False)),
+    ("client-a-and-qa-no-b-closes-and-logs-nothing", case(), (True, False)),
     ("risky-non-client-a-and-b-no-qa-closes", case(**RISKY_NOT_CLIENT), (True, False)),
     ("not-risky-no-checkpoint-closes", case(**NOT_RISKY_NOT_CLIENT), (True, False)),
     ("non-deliverable-single-checkpoint-closes",
      case(qa_applies=False, qa=None), (True, False)),
-    ("missing-required-b-stays-open-and-escalates",
+    ("missing-required-b-stays-open-and-logs-a-blocker",
      case(b_applies=True, qa_applies=False, qa=None, closure_claimed=True), (False, True)),
-    ("pending-qa-stays-open-without-escalating", case(qa="pending"), (False, False)),
-    ("flagged-qa-stays-open-without-escalating", case(qa="FLAGGED"), (False, False)),
-    ("blocked-qa-stays-open-without-escalating", case(qa="BLOCKED"), (False, False)),
-    ("closure-claimed-on-pending-qa-escalates",
+    ("pending-qa-stays-open-without-a-blocker", case(qa="pending"), (False, False)),
+    ("flagged-qa-stays-open-without-a-blocker", case(qa="FLAGGED"), (False, False)),
+    ("blocked-qa-stays-open-without-a-blocker", case(qa="BLOCKED"), (False, False)),
+    ("closure-claimed-on-pending-qa-logs-a-blocker",
      case(qa="pending", closure_claimed=True), (False, True)),
     ("unconfirmed-handoff-stays-open", case(handoff="not yet"), (False, False)),
-    ("failed-handoff-stays-open-and-escalates", case(handoff="failed"), (False, True)),
-]
-
-# (name, case, expected: the Orchestrator may name this mix of reviews)
-ROW_CASES = [
-    ("client-a-and-qa-no-b", case(), True),
-    ("risky-non-client-a-and-b", case(**RISKY_NOT_CLIENT), True),
-    ("not-risky-no-review", case(**NOT_RISKY_NOT_CLIENT), True),
-    ("a-b-and-qa-on-one-job-rejected", case(b_applies=True, b_ran=True), False),
+    ("failed-handoff-stays-open-and-logs-a-blocker", case(handoff="failed"), (False, True)),
 ]
 
 
@@ -476,80 +449,63 @@ def failures(text):
         if not ok:
             out.append(name)
 
-    split = section(text, "Detailed Split")
-    triggers = section(text, "Escalation Triggers")
-    check("heading-detailed-split", split is not None)
-    check("heading-escalation-triggers", triggers is not None)
-    if split is None or triggers is None:
+    body = section(text, SECTION)
+    check("heading-tracking-work-through-delivery", body is not None)
+    check("blocker-log-present-once", body is not None and body.count(BLOCKER_LOG) == 1)
+    s = steps(text)
+    if s is None:
         return out
-    rows = table_rows(split)
-    declared, handed, confirmed = row(rows, DECLARED), row(rows, HANDED), row(rows, CONFIRMED)
-    check("row-declared-done-present", declared is not None)
-    check("row-handed-back-present", handed is not None)
-    check("row-handoff-confirmed-present", confirmed is not None)
-    declared = declared or ("", "", "")
-    handed = handed or ("", "", "")
-    confirmed = confirmed or ("", "", "")
-    trigger = numbered(triggers, 3) or ""
-    moments = [r[0] for r in rows]
+    declared, handed, confirmed, trigger, closure, body = s
+    check("step-declared-done-present", declared is not None)
+    check("step-handed-back-present", handed is not None)
+    check("step-closed-present", confirmed is not None)
+    check("trigger-3-is-missing-evidence", trigger is not None)
+    declared, handed, confirmed, trigger = [(x or "") for x in (declared, handed, confirmed, trigger)]
 
-    # Routing: the Orchestrator names the review row; client work has no Checkpoint B.
-    routed = row(rows, ROUTED)
-    check("row-review-row-named-present", routed is not None)
-    routed = routed or ("", "", "")
-    check("routing-owner-is-orchestrator", routed[1] == "@{Orchestrator}")
-    check("routing-cites-the-review-rule",
-          "(Advisor%20Checkpoints%20SOP.md) " + ROW_RULE in routed[2])
-    check("routing-client-work-has-no-checkpoint-b", NO_CLIENT_B in routed[2])
+    # The Orchestrator tracks; no persona does it on its behalf.
+    check("orchestrator-tracks-in-tracker", TRACKS in body)
+    check("no-persona-tracks", NO_PERSONA in body)
+    check("orchestrator-owns-tracking", OWNER in body)
     check("routing-retires-checkpoint-eligible", "checkpoint-eligible" not in text.lower())
 
-    # Readiness: the PM records evidence; applicability, not a universal B or QA.
-    check("readiness-owner-is-pm", declared[1] == "@{ProjectManager}")
-    check("readiness-records-applicable-checkpoints", APPLICABLE in declared[2] and B_ALWAYS not in text)
-    check("readiness-records-authorised-exception", "any authorised exception" in declared[2])
-    check("readiness-requires-qa-pass-where-gate-applies", QA_PASS in declared[2])
-    check("readiness-against-final-output", "against the final output" in declared[2])
-    check("readiness-does-not-close", NOT_CLOSED_YET in declared[2])
-    check("readiness-flagged-blocked-pending-stay-open", STAYS_OPEN in declared[2])
-    check("readiness-links-advisor-checkpoints-sop",
-          "(Advisor%20Checkpoints%20SOP.md)" in declared[2])
+    # Readiness: evidence recorded; applicability, not a universal B or QA.
+    check("readiness-owner-is-orchestrator", "the Orchestrator records the evidence" in declared)
+    check("readiness-records-applicable-checkpoints", APPLICABLE in declared and B_ALWAYS not in text)
+    check("readiness-records-authorised-exception", "any authorised exception" in declared)
+    check("readiness-requires-qa-pass-where-gate-applies", QA_PASS in declared)
+    check("readiness-against-final-output", "against the final output" in declared)
+    check("readiness-does-not-close", NOT_CLOSED_YET in declared)
+    check("readiness-flagged-blocked-pending-stay-open", STAYS_OPEN in declared)
+    check("readiness-links-advisor-checkpoints-sop", "(Advisor%20Checkpoints%20SOP.md)" in declared)
     check("readiness-cites-eligibility-and-exceptions",
-          "\u00a7 When to run a checkpoint and \u00a7 The two checkpoints" in declared[2])
-    check("readiness-links-qa-gate-sop", "(QA%20Gate%20SOP.md)" in declared[2])
+          "\u00a7 When to run a checkpoint and \u00a7 The two checkpoints" in declared)
+    check("readiness-links-qa-gate-sop", "(QA%20Gate%20SOP.md)" in declared)
 
-    # Handoff: the Orchestrator confirms it happened and still announces.
-    check("handoff-owner-is-orchestrator", handed[1] == "@{Orchestrator}")
-    check("handoff-confirmed-by-orchestrator", HANDOFF in handed[2])
-    check("handoff-names-deliverables-move", "`03 Deliverables/`" in handed[2])
+    # Handoff: confirmed, then announced; the tracker waits for closure.
+    check("handoff-owner-is-orchestrator", handed.startswith(HANDED + " The Orchestrator"))
+    check("handoff-confirmed-by-orchestrator", HANDOFF in handed)
+    check("handoff-names-deliverables-move", "`03 Deliverables/`" in handed)
     check("handoff-links-qa-gate-verdicts",
-          "(QA%20Gate%20SOP.md) \u00a7 Verdicts allows only on a PASS" in handed[2])
-    check("handoff-still-announces-completion", "announces completion to user" in handed[2])
-    check("handoff-row-writes-no-tracker", "tracker.md" not in handed[2])
+          "(QA%20Gate%20SOP.md) \u00a7 Verdicts allows only on a PASS" in handed)
+    check("handoff-still-announces-completion", "announces completion to the user" in handed)
+    check("handoff-step-writes-no-tracker", "tracker.md" not in handed)
 
-    # Tracking closure: a separate PM row, after the handoff.
-    check("closure-owner-is-pm", confirmed[1] == "@{ProjectManager}")
-    check("closure-recorded-by-pm", "closes the task" in confirmed[2])
+    # Closure: the Orchestrator records it in the tracker, after the handoff.
+    check("closure-owner-is-orchestrator", confirmed.startswith(CONFIRMED + " The Orchestrator"))
+    check("closure-recorded-in-tracker", "records closure in `tracker.md`" in confirmed)
+    check("closure-closes-the-task", "closes the task" in confirmed)
     check("closure-order-declared-handed-confirmed",
-          DECLARED in moments and HANDED in moments and CONFIRMED in moments
-          and moments.index(DECLARED) < moments.index(HANDED) < moments.index(CONFIRMED))
+          0 <= closure.find(DECLARED) < closure.find(HANDED) < closure.find(CONFIRMED))
 
-    # Escalation trigger 3: missing required evidence or a failed handoff.
-    check("trigger-3-is-handoff-failure", trigger.startswith("3. **Handoff failure**"))
+    # Blocker 3: missing required evidence or a failed handoff.
     check("trigger-missing-required-evidence", TRIGGER_NEW in trigger and TRIGGER_FAILED in trigger)
     check("trigger-not-absent-b-alone", TRIGGER_OLD not in text and NOT_A_FAILURE in trigger)
-    check("trigger-open-work-does-not-escalate", NO_ESCALATION in trigger)
-
-    # Boundaries the change must leave alone.
-    check("orchestrator-does-not-track", "Track task status or progress in `tracker.md`" in text)
-    check("pm-makes-no-qa-decisions", "- Make QA or compliance decisions" in text)
-    check("pm-does-not-re-route", "- Re-route tasks (only @{Orchestrator} routes)" in text)
+    check("trigger-open-work-logs-no-blocker", NO_BLOCKER in trigger)
 
     # The rules as worded, run over synthetic handoffs.
     pol = policy(text)
     for name, c, expected in CASES:
         check("case-" + name, decide(c, pol) == expected)
-    for name, c, expected in ROW_CASES:
-        check("review-row-" + name, row_allowed(c, pol) is expected)
     return out
 
 
@@ -558,9 +514,9 @@ real = failures(sop)
 if real:
     bad += 1
     for name in real:
-        print("FAIL: real handoff SOP: " + name)
+        print("FAIL: real tracking section: " + name)
 else:
-    print("PASS: real handoff SOP meets the delivery-closure contract (%d handoff cases)" % len(CASES))
+    print("PASS: real tracking section meets the delivery-closure contract (%d handoff cases)" % len(CASES))
 
 
 def swap(text, old, new):
@@ -592,62 +548,60 @@ def move_before(text, prefix, before_prefix):
     return "\n".join(lines)
 
 
-OLD_DECLARED = ("| Deliverable declared done by team member | @{ProjectManager} | "
-                "Confirms Checkpoint B was run; closes the task |")
-OLD_TRIGGER = '3. **Handoff failure** — Checkpoint B not run before "done" declared'
+OLD_DECLARED = DECLARED + " The Orchestrator confirms Checkpoint B was run and closes the task."
+OLD_TRIGGER = '3. **Missing evidence.** Checkpoint B not run before "done" declared.'
 
 # (label, check that must fire, mutated SOP)
 mutations = [
-    ("unconditional closure restored", "case-client-a-and-qa-no-b-closes-and-does-not-escalate",
-     sub_line(sop, "| " + DECLARED, OLD_DECLARED)),
-    ("escalation on omitted B restored", "case-client-a-and-qa-no-b-closes-and-does-not-escalate",
-     sub_line(sop, "3. **Handoff failure**", OLD_TRIGGER)),
-    ("QA PASS requirement removed", "case-flagged-qa-stays-open-without-escalating",
+    ("unconditional closure restored", "case-client-a-and-qa-no-b-closes-and-logs-nothing",
+     sub_line(sop, DECLARED, OLD_DECLARED)),
+    ("blocker on omitted B restored", "case-client-a-and-qa-no-b-closes-and-logs-nothing",
+     sub_line(sop, TRIGGER, OLD_TRIGGER)),
+    ("QA PASS requirement removed", "case-flagged-qa-stays-open-without-a-blocker",
      swap(sop, QA_PASS, "a QA verdict")),
     ("FLAGGED and BLOCKED allowed to close", "readiness-flagged-blocked-pending-stay-open",
      swap(sop, STAYS_OPEN, "FLAGGED or BLOCKED work may close with a note")),
     ("authorised exception dropped", "readiness-records-authorised-exception",
-     swap(sop, "any authorised exception", "any note")),
-    ("PM closes at declaration", "readiness-does-not-close",
-     swap(sop, NOT_CLOSED_YET, "Closes the task")),
-    ("handoff confirmation removed", "case-client-a-and-qa-no-b-closes-and-does-not-escalate",
+     swap(sop, "any authorised exception, and", "any note, and")),
+    ("closes at declaration", "readiness-does-not-close",
+     swap(sop, NOT_CLOSED_YET, "This step closes the task")),
+    ("handoff confirmation removed", "case-client-a-and-qa-no-b-closes-and-logs-nothing",
      swap(sop, HANDOFF, "assumes the handoff happened")),
     ("completion no longer announced", "handoff-still-announces-completion",
-     swap(sop, "announces completion to user", "stays silent")),
-    ("Orchestrator given the tracker", "closure-owner-is-pm",
-     sub_line(sop, "| " + CONFIRMED,
-              "| Handoff confirmed | @{Orchestrator} | Records closure in `tracker.md`; closes the task |")),
-    ("closure row removed", "row-handoff-confirmed-present",
-     sub_line(sop, "| " + CONFIRMED, "| Something else | @{ProjectManager} | Nothing |")),
-    ("open work made to escalate", "trigger-open-work-does-not-escalate",
-     swap(sop, NO_ESCALATION, "is escalated at once")),
-    ("failed handoff dropped from the trigger", "case-failed-handoff-stays-open-and-escalates",
+     swap(sop, "announces completion to the user", "stays silent")),
+    ("tracking handed back to a persona", "closure-owner-is-orchestrator",
+     sub_line(sop, CONFIRMED, CONFIRMED + " A tracking persona records closure in `tracker.md` and closes the task.")),
+    ("Orchestrator stops tracking", "orchestrator-tracks-in-tracker",
+     swap(sop, TRACKS, "Full-pipeline work is tracked by a project manager")),
+    ("tracking handed to another owner", "orchestrator-owns-tracking",
+     swap(sop, "The Orchestrator routes work and also tracks it", "The Orchestrator routes work; a delivery lead tracks it")),
+    ("persona tracker restored", "no-persona-tracks",
+     swap(sop, NO_PERSONA, "a project manager tracks work on its behalf")),
+    ("closure step removed", "step-closed-present",
+     sub_line(sop, CONFIRMED, "3. **Something else.** Nothing.")),
+    ("open work made to log a blocker", "trigger-open-work-logs-no-blocker",
+     swap(sop, NO_BLOCKER, "is logged as a blocker at once")),
+    ("failed handoff dropped from the trigger", "case-failed-handoff-stays-open-and-logs-a-blocker",
      swap(sop, TRIGGER_FAILED, "or nothing else")),
     ("Advisor Checkpoints link replaced by restated rules", "readiness-links-advisor-checkpoints-sop",
      swap(sop, APPLICABLE + " ([Advisor Checkpoints SOP](Advisor%20Checkpoints%20SOP.md)",
           APPLICABLE + " ([Advisor Checkpoints SOP](#)")),
     ("QA Gate link removed", "readiness-links-qa-gate-sop",
-     swap(sop, "[QA Gate SOP](QA%20Gate%20SOP.md) § When the QA Gate runs", "the QA rules")),
-    ("closure row moved ahead of the handoff", "closure-order-declared-handed-confirmed",
-     move_before(sop, "| " + CONFIRMED, "| " + HANDED)),
-    ("Orchestrator row made to write the tracker", "handoff-row-writes-no-tracker",
-     swap(sop, "announces completion to user |", "announces completion to user and updates `tracker.md` |")),
+     swap(sop, "[QA Gate SOP](QA%20Gate%20SOP.md) \u00a7 When the QA Gate runs", "the QA rules")),
+    ("closure step moved ahead of the handoff", "closure-order-declared-handed-confirmed",
+     move_before(sop, CONFIRMED, HANDED)),
+    ("handoff step made to write the tracker", "handoff-step-writes-no-tracker",
+     swap(sop, "announces completion to the user.", "announces completion to the user and updates `tracker.md`.")),
     ("exceptions section dropped from the checkpoint citation", "readiness-cites-eligibility-and-exceptions",
      swap(sop, " and \u00a7 The two checkpoints", "")),
     ("Deliverables move no longer tied to a PASS", "handoff-links-qa-gate-verdicts",
      swap(sop, "\u00a7 Verdicts allows only on a PASS", "\u00a7 Verdicts")),
-    ("pending QA no longer 'alone'", "trigger-open-work-does-not-escalate",
+    ("pending QA no longer 'alone'", "trigger-open-work-logs-no-blocker",
      swap(sop, "BLOCKED alone keeps", "BLOCKED keeps")),
-    ("client work given a Checkpoint B", "review-row-a-b-and-qa-on-one-job-rejected",
-     swap(sop, NO_CLIENT_B, "then Checkpoint B and the QA Gate")),
-    ("review row no longer named at routing", "row-review-row-named-present",
-     sub_line(sop, "| " + ROUTED, "| Something else | @{Orchestrator} | Nothing |")),
-    ("review rule restated without its citation", "routing-cites-the-review-rule",
-     swap(sop, "(Advisor%20Checkpoints%20SOP.md) " + ROW_RULE + ")", "(#))")),
     ("checkpoint-eligible flag restored", "routing-retires-checkpoint-eligible",
-     swap(sop, "| " + ROUTED + " |", "| Checkpoint-eligible flag set |")),
-    ("Detailed Split heading missing", "heading-detailed-split",
-     swap(sop, "\n## Detailed Split\n", "\n### Detailed Split\n")),
+     swap(sop, NO_PERSONA, NO_PERSONA + " A checkpoint-eligible flag is set at routing.")),
+    ("tracking heading missing", "heading-tracking-work-through-delivery",
+     swap(sop, "\n## " + SECTION + "\n", "\n### " + SECTION + "\n")),
 ]
 
 for label, expected, mutated in mutations:
@@ -1018,9 +972,10 @@ ROW_RISKY = "| Risky, not client work | Checkpoint A | Checkpoint B |"
 ROW_CLIENT = "| Client work, risky or not | Checkpoint A, only if risky | QA Gate only — no Checkpoint B |"
 CAP = "**A job gets at most two reviews.**"
 UNSURE = "Unsure → treat the job as risky."
-ONE_EXCEPTION = "**The one exception — hiring.**"
+NO_EXCEPTION_MARKERS = ("**The one exception", "**Exception —", "one exception")
 AGENTS_CAP = "At most two reviews per job"
 AGENTS_CLIENT = "client work → Checkpoint A only if risky, then the QA Gate, no B"
+AGENTS_ROUTING = "Name the row and the reason at routing time"
 
 
 def failures(sop, agents):
@@ -1036,9 +991,11 @@ def failures(sop, agents):
     check("rule-row-risky-gets-a-and-b", ROW_RISKY in sop)
     check("rule-row-client-work-gets-qa-and-no-b", ROW_CLIENT in sop)
     check("rule-unsure-means-risky", UNSURE in sop)
-    check("rule-has-one-exception-only", ONE_EXCEPTION in sop and "**Exception —" not in sop)
+    check("rule-has-no-exception", not any(m in sop for m in NO_EXCEPTION_MARKERS))
+    check("agents-cap-has-no-exception", "one exception" not in agents)
     check("agents-states-the-two-review-cap", AGENTS_CAP in agents)
     check("agents-client-work-has-no-checkpoint-b", AGENTS_CLIENT in agents)
+    check("agents-row-named-at-routing", AGENTS_ROUTING in agents)
     return out
 
 
@@ -1070,10 +1027,14 @@ mutations = [
     ("client work given a Checkpoint B", "rule-row-client-work-gets-qa-and-no-b",
      swap(sop, ROW_CLIENT, "| Client work, risky or not | Checkpoint A, only if risky | Checkpoint B, then the QA Gate |"), agents),
     ("unsure default removed", "rule-unsure-means-risky", swap(sop, UNSURE, ""), agents),
-    ("second exception added", "rule-has-one-exception-only",
-     swap(sop, ONE_EXCEPTION, "**Exception — a skill:** one checkpoint only.\n\n" + ONE_EXCEPTION), agents),
+    ("exception added to the rule", "rule-has-no-exception",
+     swap(sop, CAP, CAP + "\n\n**The one exception — hiring.** A hire keeps its own mix."), agents),
+    ("exception added to the AGENTS.md cap", "agents-cap-has-no-exception",
+     sop, swap(agents, AGENTS_CAP + ";", AGENTS_CAP + " (hiring is the one exception);")),
     ("AGENTS.md cap removed", "agents-states-the-two-review-cap",
      sop, swap(agents, AGENTS_CAP, "Reviews per job vary")),
+    ("review row no longer named at routing", "agents-row-named-at-routing",
+     sop, swap(agents, AGENTS_ROUTING, "Pick reviews later")),
     ("AGENTS.md gives client work a Checkpoint B", "agents-client-work-has-no-checkpoint-b",
      sop, swap(agents, AGENTS_CLIENT, "client work → Checkpoints A and B, then the QA Gate")),
 ]
@@ -1094,7 +1055,7 @@ PY
 
 FAILED=0
 python3 "$T/queue_template.py" "$TEMPLATE" || FAILED=1
-python3 "$T/handoff_sop.py" "$HANDOFF_SOP" || FAILED=1
+python3 "$T/handoff_sop.py" "$UNATTENDED_SOP" || FAILED=1
 python3 "$T/diagnostics_266.py" "$TEMPLATE" "$UNATTENDED_SOP" || FAILED=1
 python3 "$T/review_rule.py" "$RULE_SOP" "$AGENTS_MD" || FAILED=1
 

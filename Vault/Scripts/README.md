@@ -6,7 +6,7 @@ The shell scripts that check, update and migrate this vault. Commands, hooks and
 
 | Script | What it does | Run by |
 |---|---|---|
-| `validate.sh` | Read-only consistency checker for the template: roster, tokens, links, counts, hooks, regression tests and more, one numbered check each. | The maintainer by hand before committing; `/hire` (Step 4, items 4 and 5); the git pre-commit hook `.githooks/pre-commit`, only when `CLAUDE_TEMPLATE_MAINTAINER=1`, and then as a warning that never blocks. |
+| `validate.sh` | Read-only consistency checker for the template: roster, tokens, links, counts, hooks, regression tests and more, one numbered check each. | The maintainer by hand before committing; the git pre-commit hook `.githooks/pre-commit`, only when `CLAUDE_TEMPLATE_MAINTAINER=1`, and then as a warning that never blocks. |
 | `update.sh` | Pulls template changes from `origin/main` into `local/main` by rebase, under a lock, and reports the result as a numbered exit code. | `/update`; the SessionStart hook `.claude/hooks/update-check.sh` with `--unattended`, once a day at most. |
 | `git-dfs-guard.sh` | Removes the " N" duplicates that Google Drive and similar sync tools create, in `.git/refs` (where they break `git fetch`) and in the working tree; a duplicate that differs from its original is kept and reported. | `update.sh`; `.claude/hooks/update-check.sh`, only when `update.sh` is absent. |
 | `link-folder.sh` | Adds, lists and removes links in `Workspace/` to folders outside the vault (symlinks on macOS and Linux, junctions on Windows). | The `/link-folder` skill. |
@@ -30,7 +30,7 @@ Validator Check 26 runs every `tests/*.sh` from the repository root, one at a ti
 |---|---|
 | `brainstorm-session-regression.sh` | The brainstorming skill's `stop-server.sh` deletes only its own temporary session folder. |
 | `capture-policy-regression.sh` | The capture hook's redaction of the browser companion's session key, and the permission and Stop rules in `.claude/settings.json`. |
-| `delivery-contract-regression.sh` | The session queue template's pick and delete rules, and the closure rules in the Orchestrator PM Handoff SOP. |
+| `delivery-contract-regression.sh` | The session queue template's pick and delete rules, and the closure rules in the Sub-Agent Architecture SOP § Tracking work through delivery. |
 | `git-dfs-guard-regression.sh` | `git-dfs-guard.sh` removes only identical twins. |
 | `import-contract-regression.sh` | The credential preflight in `/import-ref` and `/import-repos`. |
 | `index-parity-regression.sh` | Validator Check 30: the indexes in `Resources/Research/` and here list every file. |

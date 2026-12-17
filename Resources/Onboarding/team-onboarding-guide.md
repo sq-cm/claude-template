@@ -8,7 +8,7 @@ This document is for you if someone handed you access to this system and you wan
 
 Think of it as a group chat with a team of specialists — except the specialists are AI, they're available any time, and they already know their jobs.
 
-There's a coordinator — the **Orchestrator** — who receives everything you send and routes it to the right person. Behind the Orchestrator is a team of 14 specialists: a copywriter, a content strategist, a UX designer, an SEO specialist, a brand strategist, and more. Each one has a defined area of expertise and clear limits on what they will and won't do. They don't overstep each other's lanes, and they hand work off cleanly between them.
+There's a coordinator — the **Orchestrator** — who receives everything you send and routes it to the right person. Behind the Orchestrator is a team of 12 specialists: a copywriter, a content strategist, a UX designer, an SEO specialist, a brand strategist, and more. Each one has a defined area of expertise and clear limits on what they will and won't do. They don't overstep each other's lanes, and they hand work off cleanly between them.
 
 You don't manage the routing. You just talk to the Orchestrator — or directly to whoever you need — and the work gets done.
 
@@ -81,9 +81,9 @@ Want the detail on why this works the way it does? See the [Memory Protocol SOP]
 
 ---
 
-## When someone new is needed
+## When something new is needed
 
-If you ask for something and no one on the current team can cover it, the Orchestrator will tell you there's a gap. Adding someone changes the shared template, so only the maintainer can do it: send them the gap and why you need it. On the maintainer's copy, the Senior Researcher researches the role, the HR Lead builds the persona, and the Orchestrator adds them to the team once the maintainer approves each stage.
+If you ask for something and no one on the current team can cover it, the Orchestrator will tell you there's a gap. Adding a skill changes the shared template, so only the maintainer can do it: send them the gap and why you need it.
 
 **Running a small team?** See [Minimum Viable Roster](minimum-viable-roster.md) for guidance on which personas to keep and which to remove from your clone.
 

@@ -1,6 +1,6 @@
 # Minimum Viable Roster (MVR)
 
-This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 14 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
+This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 12 personas; cuts happen in your studio's copy. Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
 
 ---
 
@@ -17,17 +17,13 @@ For each persona, the entry shows the agent file name, why it's essential (or wh
 
 ---
 
-## Tier 1 — Spine (always keep, 5)
+## Tier 1 — Spine (always keep, 3)
 
 **Orchestrator** — no agent file. Single point of contact; routes all requests. Core to every studio configuration.
-
-**{HRLead} Harper** — `hr-lead.md`. Builds new team member personas from research briefs. Keep if you plan to hire custom specialists; skip if your team never grows beyond template personas.
 
 **{SeniorAdviser} Odin** — `senior-adviser.md`. Quality checkpoint reviewer. Non-negotiable — invoked at the checkpoints on risky work ([Advisor Checkpoints SOP](../SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint).
 
 **{QAComplianceReviewer} Quinn** — `qa-compliance-reviewer.md`. Final gate before client delivery. Runs PASS/FLAGGED/BLOCKED verdicts. Keep even if you're small — quality gates scale.
-
-**{ProjectManager} Tate** — `project-manager.md`. Tracks delivery, blocks, and timelines. Skip only if you never run more than one task in parallel (rarely true in production).
 
 ---
 
@@ -85,7 +81,7 @@ AI-film work (character films, music videos on Higgsfield) has no persona. The m
 
 ## Removal procedure
 
-To remove personas from your maintainer copy (never from a teammate clone, which has the push URL `no_push`), follow [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md) — it covers agent file deletion, theme map updates, AGENTS.md cleanup, and git tracking. Do not delete manually.
+To remove personas from your maintainer copy (never from a teammate clone, which has the push URL `no_push`), tell the Orchestrator which ones to remove — it handles agent file deletion, theme map updates, AGENTS.md cleanup, and git tracking. Do not delete manually.
 
 A trim also has to satisfy two validator constraints, or `Vault/Scripts/validate.sh` hard-fails:
 

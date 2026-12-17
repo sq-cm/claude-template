@@ -29,4 +29,4 @@ template repo. (Ignore rule: `Vault/Learning/*` + `!Vault/Learning/README.md` in
 
 `/teach` runs inline as a personal tutor — it asks for your mission first, then builds lessons in
 your zone of proximal development. It is exempt from the usual orchestrator routing, QA gate, and
-PM tracking; its output is personal learning, not a client deliverable.
+tracking; its output is personal learning, not a client deliverable.

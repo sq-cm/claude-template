@@ -7,7 +7,7 @@ Read by SKILL.md's `panel` invocation variant. Orchestrator-run only — see roo
 § Orchestrator-Only Operations and Resources/SOPs/Sub-Agent Architecture SOP.md.
 -->
 
-Panel mode replaces Phase 3's solo vetting with an adversarial persona-judge pipeline. The judges also serve as the Phase 2 auditors — one dispatch per judge covers both jobs (audit their own lens, then cross-challenge the pooled findings). Everything else in the improve workflow is unchanged: Phase 1 recon runs first, Phase 4 plan-writing follows the report.
+Panel mode replaces Phase 3's solo vetting with an adversarial judge pipeline. The judges also serve as the Phase 2 auditors — one dispatch per judge covers both jobs (audit their own lens, then cross-challenge the pooled findings). Everything else in the improve workflow is unchanged: Phase 1 recon runs first, Phase 4 plan-writing follows the report.
 
 ## 1. When panel runs
 
@@ -20,20 +20,19 @@ Panel mode replaces Phase 3's solo vetting with an adversarial persona-judge pip
 
 Chosen per run, at Checkpoint A, by the Orchestrator:
 
-- **4–5 persona judges.** Persona agents, not generic general-purpose agents — domain priors are part of the method (a judge with domain priors catches what a generic reader misses, and can refute a mis-attributed evidence leg from what it knows of its area).
+- **4–5 judges.** Each judge is a plain helper loaded with one named domain skill and one lens — the skill supplies the domain priors (a judge with domain priors catches what a generic reader misses, and can refute a mis-attributed evidence leg from what it knows of its area).
 - **Lens-coverage rule:** the panel must cover the audit categories in scope for this run; each judge holds exactly one distinct lens; no lens doubled.
 - **Senior Adviser is never a judge.** Their fixed roles: Checkpoint A (scope), Checkpoint B (draft findings), and tie-breaker on split verdicts. Tie-break authority must not sit with any finding's author.
-- Resolve persona names via `Vault/Memory/theme-name-map.md` at run time — never hardcode names in briefs copied from old reports.
 
 Worked default for governance-surface audits (five judges, by role):
 
-| Lens | Role token |
+| Lens | Domain skill |
 |---|---|
-| Architecture, simplicity, dead references | none: a `general-purpose` helper, with the lens in its brief |
-| Governance, SOP coherence | ProjectManager |
-| Persona, roster, tool registry | HRLead |
-| Docs, onboarding | ContentStrategist |
-| Security, permissions | QAComplianceReviewer |
+| Architecture, simplicity, dead references | `code-minimalism-review` |
+| Governance, SOP coherence | `writing-for-agents` |
+| Persona, roster, tool registry | `vault-tooling` |
+| Docs, onboarding | `humaniser` |
+| Security, permissions | `code-quality-review` |
 
 ## 3. Pipeline
 
@@ -55,7 +54,7 @@ Each judge brief contains, in addition to **everything on the Phase 2 subagent-b
 
 - **The assigned lens**, and an instruction to stay inside it — cross-lens observations become challenge-round nominations, not round-1 findings.
 - **The settled-rulings exclusion list** from Checkpoint A, verbatim.
-- **Read-only instruction with enforcement note** — persona agents hold Write/Edit, so read-only is behavioural, not config-enforced (do not claim otherwise in the brief). State it plainly: *"You are read-only for this task. Do not create, edit, or delete any file. Any write invalidates your findings."*
+- **Read-only instruction with enforcement note** — helpers hold Write/Edit, so read-only is behavioural, not config-enforced (do not claim otherwise in the brief). State it plainly: *"You are read-only for this task. Do not create, edit, or delete any file. Any write invalidates your findings."*
 - **Anti-padding wording, verbatim:**
 
   > Report as many findings as survive your own verification — quality bar over count; an empty list is a valid result.
@@ -71,7 +70,7 @@ One date-named file: `Vault/Plans/YYYY-MM-DD-<slug>.md` (the writing-plans conve
 ```markdown
 # <Audit title>
 
-**Date:** DD/MM/YYYY · **PM owner:** <name> · **Status:** <draft | final (Checkpoint B passed)>
+**Date:** DD/MM/YYYY · **Status:** <draft | final (Checkpoint B passed)>
 **Audited at commit:** <git rev-parse --short HEAD, recorded during recon>
 **Panel:** <judge (lens) · … · Senior Adviser (Checkpoints A and B, tie-breaker)>
 **Method:** parallel N-judge fan-out, full cross-challenge round, <tie-breaks>, <re-verifications>
