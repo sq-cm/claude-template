@@ -6,9 +6,10 @@ Authoritative technical standards for specialized roles. These files define how 
 
 | File                                                              | Role    | Purpose                                                                                    |
 | ----------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------ |
-| [`email-build-standards.md`](email-build-standards.md)            | `email-build` skill | HTML email code patterns, deliverables structure, and QA requirements for all email builds |
 | [`code-minimalism-standard.md`](code-minimalism-standard.md)      | Milo, Ellis, `email-build` and `webflow` skills | Decision ladder + guards for minimal code; enforced via the code-minimalism-review skill |
 | [`frontend-design-defaults.md`](frontend-design-defaults.md)      | Jordan, Ellis, `webflow` skill | Fallback ban list for frontend/visual work with no style direction; brand and design system always win |
+
+This folder is for standards shared by more than one persona or skill. A standard that belongs to one skill lives in that skill's folder, as the HTML email standard does: [`email-build-standards.md`](../../.claude/skills/email-build/email-build-standards.md).
 
 ## Ownership
 

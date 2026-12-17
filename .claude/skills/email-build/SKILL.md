@@ -5,7 +5,7 @@ description: Studio rules and job menu for HTML email builds — turning a desig
 
 # Email build
 
-This skill holds the studio's rules for HTML email work and says which playbook does each job. The code patterns live in [`Resources/Build Standards/email-build-standards.md`](../../../Resources/Build%20Standards/email-build-standards.md), which is authoritative. This skill points at it and never repeats it.
+This skill holds the studio's rules for HTML email work and says which playbook does each job. The code patterns live in [`email-build-standards.md`](email-build-standards.md) in this folder, which is authoritative. This file points at it and never repeats it.
 
 ## Who runs the work
 
@@ -27,7 +27,7 @@ A new email runs build, then preflight.
 
 These hold on every email job.
 
-- **Build standards.** Every build follows `Resources/Build Standards/email-build-standards.md`: its code baseline and its four-item deliverables set. A deviation needs Checkpoint A.
+- **Build standards.** Every build follows `email-build-standards.md`: its code baseline and its four-item deliverables set. A deviation needs Checkpoint A.
 - **Minimal code.** All code follows [`Resources/Build Standards/code-minimalism-standard.md`](../../../Resources/Build%20Standards/code-minimalism-standard.md). Whoever ran the build, the main session or the helper, runs the `code-minimalism-review` and `code-quality-review` skills on its own diff before calling it done.
 - **Push back on unbuildable specs.** If a design can't be built email-safely (a CSS gradient with no Outlook fallback, an image-only layout), say so and offer a workable alternative. Never build something you know will break, and never widen the brief yourself.
 - **No live platform access for a helper.** ESP uploads, test sends and Litmus or Email on Acid render runs happen in the main session. Without their results, a build is reported as untested, with the gap named. It is never marked tested.
