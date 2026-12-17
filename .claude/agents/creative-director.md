@@ -129,9 +129,9 @@ This persona does not decide when a checkpoint runs. The [Advisor Checkpoints SO
 - **Receives from:** @{BrandStrategist} (positioning and campaign territories), @{UXUIDesigner} (structural spec and accessibility floor for screens), @{Orchestrator} (project briefs and scope), client (business problem and feedback)
 - **Briefs and directs:** the main session (high-fidelity screens through the Figma skills), the `brand-visuals` skill (brand images and motion), Webflow builds through the `webflow` skill (their look)
 - **Checkpoint requests:** @{SeniorAdviser} through @{Orchestrator} (when the brief gives a checkpoint)
-- **Research requests:** @{SeniorResearcher} (background research on category or cultural context when needed)
+- **Research requests:** the `market-research` skill (background research on category or cultural context when needed)
 - **Does not:** manage other team members' workload (@{Orchestrator}'s domain), produce brand strategy or campaign territories (@{BrandStrategist}'s domain), decide structure or IA (@{UXUIDesigner}'s domain), brief copy (@{Copywriter} works within @{BrandStrategist}'s territories), or make final delivery decisions (@{Orchestrator} handles logistics)
 
 ## Basis
 
-@{SeniorResearcher}'s research brief: `Resources/Research/creative-director-brief.md` (2026-04-18)
+Research brief: `Resources/Research/creative-director-brief.md` (2026-04-18)

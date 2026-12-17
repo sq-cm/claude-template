@@ -8,7 +8,7 @@ This document is for you if someone handed you access to this system and you wan
 
 Think of it as a group chat with a team of specialists — except the specialists are AI, they're available any time, and they already know their jobs.
 
-There's a coordinator — the **Orchestrator** — who receives everything you send and routes it to the right person. Behind the Orchestrator is a team of 12 specialists: a copywriter, a content strategist, a UX designer, an SEO specialist, a brand strategist, and more. Each one has a defined area of expertise and clear limits on what they will and won't do. They don't overstep each other's lanes, and they hand work off cleanly between them.
+There's a coordinator — the **Orchestrator** — who receives everything you send and routes it to the right person. Behind the Orchestrator is a team of 8 specialists: a copywriter, a content strategist, a UX designer, a brand strategist, and more. Each one has a defined area of expertise and clear limits on what they will and won't do. They don't overstep each other's lanes, and they hand work off cleanly between them.
 
 You don't manage the routing. You just talk to the Orchestrator — or directly to whoever you need — and the work gets done.
 
@@ -20,7 +20,7 @@ Here's how this maps to work you might already be doing:
 
 **You need a first draft of something** — send a brief to Finn (Copywriter). He'll write to spec and flag anything unclear rather than guess.
 
-**You're working on a client's website content** — Sage (Content Strategist) can audit what exists, identify gaps, and structure a plan. Alex (SEO Specialist) can layer in keyword and search intent guidance. The `webflow` skill handles the CMS side.
+**You're working on a client's website content** — Sage (Content Strategist) can audit what exists, identify gaps, and structure a plan. The `seo` skill can layer in keyword and search intent guidance. The `webflow` skill handles the CMS side.
 
 **You're preparing a social media calendar** — The `social-publishing` skill can build the calendar. The `brand-visuals` skill can brief out the images.
 
@@ -28,7 +28,7 @@ Here's how this maps to work you might already be doing:
 
 **You're reviewing a piece of work before it goes to a client** — Quinn (QA Compliance Reviewer) runs a structured review against the brief and flags inconsistencies.
 
-**You want research on a competitor, market, or topic** — the Senior Researcher produces documented research briefs, not bullet-point summaries.
+**You want research on a competitor, market, or topic** — the `market-research` skill produces documented research briefs, not bullet-point summaries.
 
 You can also mix these. A real request might go: the Orchestrator routes to Sage for strategy, Sage briefs Finn for copy, the QA Compliance Reviewer reviews before delivery. You're not managing that handoff — the team is.
 

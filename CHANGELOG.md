@@ -8,6 +8,15 @@ Older entries, currently May to October 2026, are in [`Vault/Logs/CHANGELOG-Arch
 
 ## 2026-12-18
 
+- feat!: four more personas are retired into three skills (plan 305, group 2 of 4). Ryan (Senior Researcher) and Reid (Market Research Specialist) become `market-research`: market sizing, audience insight, primary research design, competitor tracking and background briefs on an unfamiliar topic, with the Confirmed / Inferred / Speculative labels. Alex (SEO Specialist) becomes `seo`, and Dex (Analytics and Reporting Specialist) becomes `analytics-reporting`. Each skill says no persona is dispatched, carries the persona's safety rules, intake questions and scope limits in full, and has no model pin. **Breaking:** `@{SeniorResearcher}`, `@{MarketResearchSpecialist}`, `@{SEOSpecialist}` and `@{AnalyticsReportingSpecialist}` no longer exist; ask the Orchestrator for the work and it runs the skill or hands it to a plain helper. Ryan's care of `Resources/Git/INDEX.md` and `Resources/Refs/INDEX.md` moves to the Orchestrator, which also researches a theme itself (Theme SOP Workflow A). The no-fetch and connector rules in `Vault/Rules/all-agents.md` and `Resources/SOPs/Sub-Agent Architecture SOP.md` § Web Fetch & Visual Eval for Sub-Agents now cover every dispatched helper, not only personas, because plain helpers hold `WebFetch` and connector tools. The roster goes from 12 personas to 8 and skills from 43 to 46; the validator's counts, the README, the Learn page, the skills README, the onboarding guides and the research index are updated to match. Tested on macOS only. (#520)
+
+  | Old name | Now |
+  |---|---|
+  | Ryan, `@{SeniorResearcher}` | `market-research` skill (background briefs); index curation: the Orchestrator |
+  | Reid, `@{MarketResearchSpecialist}` | `market-research` skill |
+  | Alex, `@{SEOSpecialist}` | `seo` skill |
+  | Dex, `@{AnalyticsReportingSpecialist}` | `analytics-reporting` skill |
+
 - feat!: two more personas are retired, and no skill replaces either (plan 305, group 1 of 4). Harper (HR Lead) goes with the hiring pipeline: `/hire`, the Roster Drift SOP, the Persona Template SOP's § Hiring Pipeline and the hiring exception to the two-review cap are removed, and a capability gap now gets a skill. Tate (Project Manager) goes with the Orchestrator PM Handoff SOP: the Orchestrator now tracks work through delivery under `Sub-Agent Architecture SOP.md` § Tracking work through delivery, which keeps the tracker, the declared-handed-closed order and the evidence a task needs before it closes, and adds a blocker log and a short look-back after big jobs. The `AGENTS.md` plan checklist names the Orchestrator as owner, and the `improve` panel's judges are plain helpers, each loaded with one domain skill. **Breaking:** `@{HRLead}`, `@{ProjectManager}` and `/hire` no longer work. The roster is now 12 personas; the validator's counts, the README, the Learn page, the onboarding guides and the research index are updated to match, and `persona-contract-regression.sh` and `delivery-contract-regression.sh` follow the new wording. Tested on macOS only. (#519)
 
   | Old name | Now |

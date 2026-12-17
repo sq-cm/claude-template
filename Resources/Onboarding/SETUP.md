@@ -128,7 +128,7 @@ Default names are already set in `Vault/Memory/theme-name-map.md`. Skip to Step 
 **Option B — Apply a naming theme (maintainer copy only)**
 A theme edits shared template files, which a teammate clone can't commit, and its updates would stop. Teammates keep the theme their maintainer chose.
 Ask Sam: `apply a [theme] naming theme to the team` — e.g. Norse mythology, Greek gods, Pokémon.
-Sam will route to Ryan (research) → Sam (execution).
+Sam researches the theme and applies it.
 See `Resources/SOPs/Theme SOP.md` for the full workflow.
 
 ---
@@ -168,7 +168,7 @@ If you plan to use doc-URL references instead (or as well), drop documentation U
 
 ## Step 6 — Verify the vault
 
-Ask Sam: `check the roster` — Sam will confirm all 12 team members are present and correctly linked.
+Ask Sam: `check the roster` — Sam will confirm all 8 team members are present and correctly linked.
 
 ---
 
