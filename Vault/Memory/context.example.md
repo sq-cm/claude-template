@@ -26,7 +26,7 @@ How it is written and pruned: Resources/SOPs/Memory Protocol SOP.md.
 
 <!-- Example (once a project has an active CONTEXT.md) — one line, dedup by project folder
      within this section:
-- [Client Onboarding Revamp](Workspace/Projects/Client%20Onboarding%20Revamp/CONTEXT.md) — mid-build, webhook auth pending
+- [Example Project](Workspace/Projects/Example%20Project/CONTEXT.md) — mid-build, webhook auth pending
 -->
 
 ## References
