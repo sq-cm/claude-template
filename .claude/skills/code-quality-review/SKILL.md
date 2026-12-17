@@ -64,7 +64,7 @@ Write one paragraph on what the change is meant to do, from the plan, the brief,
 3. The dispatch brief, or the project's brief and `CONTEXT.md` under `Workspace/Projects/<name>/`.
 4. Nothing found: ask where the spec is. If there is none, the Spec axis reports "No spec available" and the other four axes still run.
 
-**Standards sources**: every file that says how code should be written here. In this vault that means the matching file in `Resources/Build Standards/`, Vault/Rules/all-agents.md § Engineering Defaults (Surgical changes), and the project's `CONTEXT.md`; in a client repo, also its `CONTRIBUTING.md`, `CODING_STANDARDS.md` or equivalent. A documented standard always overrides the heuristics in this skill. Skip anything a linter or formatter already enforces.
+**Standards sources**: every file that says how code should be written here. In this vault that means the matching file in `Resources/Build Standards/` (for HTML email, `.claude/skills/email-build/email-build-standards.md`), Vault/Rules/all-agents.md § Engineering Defaults (Surgical changes), and the project's `CONTEXT.md`; in a client repo, also its `CONTRIBUTING.md`, `CODING_STANDARDS.md` or equivalent. A documented standard always overrides the heuristics in this skill. Skip anything a linter or formatter already enforces.
 
 ### Step 4: Review the tests first
 
