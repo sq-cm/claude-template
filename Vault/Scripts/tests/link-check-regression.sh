@@ -134,6 +134,31 @@ printf '%s\n' '[gone](missing.md)' > "$D/docs/untracked.md"
 run
 has "untracked not-ignored file with a broken link fails" "FAIL: Broken link in docs/untracked.md: 'missing.md'"
 
+new_repo
+printf '%s\n' '- ```bash' '  [gone](missing.md)' '  ```' 'Text' > "$D/docs/listfence.md"
+git -C "$D" add docs/listfence.md
+run
+clean "fence opened on a list line closes, and a link inside it is skipped"
+
+new_repo
+printf '%s\n' '- ```bash' '  echo hi' '  ```' '[gone](missing.md)' '1. ~~~' '   echo hi' '   ~~~' > "$D/docs/between.md"
+git -C "$D" add docs/between.md
+run
+has "broken link between two list-line fences fails" "FAIL: Broken link in docs/between.md: 'missing.md'"
+
+new_repo
+printf '[x](bad\377.md)\n[gone](missing.md)\n' > "$D/docs/bytes.md"
+git -C "$D" add docs/bytes.md
+run
+has "a non-UTF-8 byte in a link does not hide a later broken link" "FAIL: Broken link in docs/bytes.md: 'missing.md'"
+has "a broken link containing a non-UTF-8 byte fails" "FAIL: Broken link in docs/bytes.md: 'bad"
+
+new_repo
+printf '%s\n' '```' '- ```' '[gone](missing.md)' '```' > "$D/docs/inner.md"
+git -C "$D" add docs/inner.md
+run
+clean "a list-marker fence line inside a fence does not close it"
+
 D="$T/nogit"
 mkdir -p "$D" || exit 2
 printf '%s\n' '[gone](missing.md)' > "$D/a.md"
