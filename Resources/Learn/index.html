@@ -402,7 +402,7 @@
 
 <!-- ═══════════ DATA (single source of truth, edit here when roster, commands or FAQ change) ═══════════ -->
 <script>
-const LAST_SYNCED = "2026-12-17";
+const LAST_SYNCED = "2026-12-18";
 
 const TEAM = [
   {
@@ -413,19 +413,8 @@ const TEAM = [
     tags: ["Request Routing", "Team Coordination", "Roster Management"],
     desc: "The face of the team and single point of contact for every request. Does small jobs itself and routes the rest to the right person.",
     prompt: "Hi, I need help creating a social media strategy for a new client.",
-    expertise: ["Request triage and routing to the right specialist", "Team roster management, hiring, archiving, announcing", "Conflict resolution between team members' outputs", "Meta-operations: editing AGENTS.md or CLAUDE.md, approving new hires"],
+    expertise: ["Request triage and routing to the right specialist", "Team roster management, archiving, announcing", "Conflict resolution between team members' outputs", "Meta-operations: editing AGENTS.md or CLAUDE.md"],
     constraints: "Does small work itself; routes the rest. Only the Orchestrator may edit AGENTS.md or CLAUDE.md, or update the roster."
-  },
-  {
-    name: "Harper",
-    role: "HR Lead",
-    token: "HRLead",
-    core: true,
-    tags: ["Persona Design", "Role Scoping", "Hiring Pipeline"],
-    desc: "Sharp, people-first HR professional who builds new team member personas from research. Warm but exacting, won't cut corners on a persona.",
-    prompt: "@{HRLead} I need to hire a podcast producer.",
-    expertise: ["Persona design and character development for AI team members", "Role scoping and constraint-setting", "Translating research briefs into vivid, workable profiles", "Ensuring new hires integrate cleanly with existing team dynamics"],
-    constraints: "Never writes a persona without first reading the Senior Researcher's brief. Does not decide who to hire, the Orchestrator approves all hires."
   },
   {
     name: "Ryan",
@@ -527,17 +516,6 @@ const TEAM = [
     constraints: "Designs; Webflow builds run through the webflow skill. Does not implement in Webflow directly. Works downstream of the Brand Strategist and upstream of the webflow skill."
   },
   {
-    name: "Tate",
-    role: "Project Manager",
-    token: "ProjectManager",
-    core: false,
-    tags: ["Project Tracking", "Delivery Management", "Pipeline Oversight"],
-    desc: "The delivery engine. Takes over the moment the Orchestrator routes a task and doesn't let go until it ships cleanly. Tracks what's in motion, blocked, or about to slip.",
-    prompt: "@{ProjectManager} what's the current status of the Thornwood Coffee project and what's blocking delivery?",
-    expertise: ["Project pipeline tracking and status reporting", "Blocker identification and escalation", "Checkpoint and handoff coordination between team members", "Delivery risk flagging and timeline management"],
-    constraints: "Tracks, does not re-route tasks (that's the Orchestrator's job). Does not produce creative or strategic work."
-  },
-  {
     name: "Vera",
     role: "Creative Director",
     token: "CreativeDirector",
@@ -577,7 +555,6 @@ const SLASH_COMMANDS = [
   { name: "/grill-me", type: "skill", category: "Everyday", desc: "Interrogates you relentlessly about a plan or design until you reach a shared understanding, working through the design tree in rounds with a recommended answer for every question.", when: "Before starting any complex task. Forces you to think through edge cases before work begins." },
   { name: "/prompt-review", type: "skill", category: "Everyday", desc: "Scores a draft prompt against the vault's 5-slot prompt formula and rewrites it in the same order, preserving your own wording wherever a slot is already filled.", when: "Before sending a prompt to a persona or an external model, when you want it sharper without an interview." },
   { name: "/humaniser", type: "skill", category: "Everyday", desc: "Rewrites text that reads as AI-generated while keeping your facts, meaning, and voice, cutting inflated claims, sales language, vague sources, repetitive structure, stock AI words, passive voice, filler, and chatbot artefacts. The patterns come from Wikipedia's 'Signs of AI writing'.", when: "Before sending any written deliverable to a client. Run on Finn's copy, Sage's briefs, any AI-generated text." },
-  { name: "/hire", type: "command", category: "Everyday", desc: "Maintainer only; on a teammate copy it stops and asks you to send the request to the maintainer. Guides a persona hire end to end: gap note, research brief, persona draft, roster update. Automates the file scaffolding and roster diffs but holds four hard pauses where you decide — role justification, brief sign-off, draft approval, and final roster commit. Orchestrator-run, never delegated.", when: "When the team has a genuine capability gap no existing persona covers and you want to add a new team member." },
   { name: "/wait-what", type: "skill", category: "Everyday", desc: "Tells Sam the last reply did not land and gets it re-pitched from a different angle, rather than repeated in the same words.", when: "The moment an answer is confusing, too long, or pitched at the wrong level. Faster than re-asking your original question." },
   { name: "qualify-brief", type: "skill", autoInvoked: true, category: "Everyday", desc: "Checks a client brief or request for quote before it is scoped: what is missing, what is assumed, where the scope ends, the commercial risk signals, and a Go, Go-with-conditions or No-go recommendation, written up as a qualified brief. Sam runs short briefs itself and sends a helper for a big RFQ. Its reviews follow the same checkpoint rule as any other job, whatever the recommendation.", when: "Ask Sam to qualify a brief, check an RFQ for gaps, or say whether a client request is ready to scope." },
   { name: "social-publishing", type: "skill", autoInvoked: true, category: "Everyday", desc: "Turns approved copy and visuals into ready-to-post packages and scheduling calendars, adapts captions to each platform, and drafts community replies. It never posts, schedules or asks for logins itself: Sam posts through a connector or hands you the package.", when: "Ask Sam to schedule posts, build a social calendar from approved content, or draft replies to comments." },
@@ -687,8 +664,6 @@ const FAMILIES = [
 
 const FAMILY_MAP = {
   Orchestrator: "ops",
-  HRLead: "ops",
-  ProjectManager: "ops",
 
   SeniorAdviser: "trust",
   QAComplianceReviewer: "trust",
@@ -733,10 +708,10 @@ const FAMILY_MAP = {
   <section class="hero" id="hook">
     <p class="eyebrow">A small studio, not a blank text box</p>
     <h1>Meet the studio before you meet the software.</h1>
-    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 14 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
+    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 12 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
     <p class="hero-first-run">First time in this vault? Run <code>/onboard</code> — it sets up <code>.env</code> and installs the recommended plugins. Add your API keys to <code>.env</code> once it's created. See <a href="#commands">Commands</a> for details.</p>
     <div class="hero-stats">
-      <span class="stat-chip"><strong>14</strong> specialists on staff</span>
+      <span class="stat-chip"><strong>12</strong> specialists on staff</span>
       <span class="stat-chip"><strong>1</strong> point of contact (Sam)</span>
       <span class="stat-chip"><strong>PASS / FLAGGED / BLOCKED</strong> QA Gate on every deliverable</span>
       <span class="stat-chip">
@@ -760,7 +735,7 @@ const FAMILY_MAP = {
     <div class="block-head">
       <p class="block-kicker">The roster</p>
       <h2>Meet the team</h2>
-      <p>The full 15-person roster (14 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
+      <p>The full 13-person roster (12 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
     </div>
 
     <p class="roster-gloss" style="color:var(--text-muted); font-size:0.9rem; margin:0 0 12px;">The <code>@{RoleToken}</code> line on each card is a ready-to-copy prompt — paste it as-is to address that specialist directly. See <a href="#how-it-works">How to address the team</a> for the full syntax.</p>
@@ -809,7 +784,7 @@ const FAMILY_MAP = {
         <div class="rail"><div class="dot2"></div><div class="line"></div></div>
         <div class="flow-body">
           <p class="flow-who routing">Sam, routing</p>
-          <p class="flow-text">Content strategy first, then copy. Handing this to <strong>Sage (Content Strategist)</strong> to build the content framework, then <strong>Finn (Copywriter)</strong> will write from it. <strong>Tate (Project Manager)</strong>, you're on delivery tracking.</p>
+          <p class="flow-text">Content strategy first, then copy. Handing this to <strong>Sage (Content Strategist)</strong> to build the content framework, then <strong>Finn (Copywriter)</strong> will write from it. I'll track it through delivery.</p>
         </div>
       </div>
       <div class="flow-step">
@@ -915,7 +890,7 @@ const FAMILY_MAP = {
       <summary>
         <span class="ref-summary-text">
           <span style="font-weight:700; font-size:1.02rem;">Commands &amp; skills</span>
-          <span>52 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
+          <span>51 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
         </span>
         <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </summary>

@@ -114,11 +114,11 @@ AGENTS.md § Parallel Fan-Out sends independent steps out together; this section
 | Status | `todo`, `running`, `done · <n> min`, `failed: <reason>`, `blocked: <todo ID>`. |
 
 **Where the list lives.**
-- Project work: `Workspace/Projects/<project>/tracker.md`. @{ProjectManager} creates it with the project's first todo list.
+- Project work: `Workspace/Projects/<project>/tracker.md`. The Orchestrator creates it with the project's first todo list.
 - Standalone work in an active chat: `Workspace/Chats/<chat>/tracker.md`.
 - Standalone work with no chat: the main-session task list, plus a todo table in the approved plan.
 
-**Who updates it.** The Orchestrator keeps the main-session task list live as todos start and finish; that list is the dispatch queue. @{ProjectManager} syncs `tracker.md` in one batched dispatch at the end of each plan step, and whenever a todo fails. The sync never gates a wave: the next ready todos go out whether or not it has returned. `tracker.md` is @{ProjectManager}'s file and appears in no other todo's Files written, so in no other brief's Scope.
+**Who updates it.** The Orchestrator keeps the main-session task list live as todos start and finish; that list is the dispatch queue. It also syncs `tracker.md` in one batched update at the end of each plan step, and whenever a todo fails. The sync never gates a wave: the next ready todos go out without waiting for it. `tracker.md` is the Orchestrator's file and appears in no todo's Files written, so in no brief's Scope.
 
 **Waves.**
 - A todo is `done` only once the Orchestrator has run its done-when check and read its diff against the brief. A worker reporting that it finished is not enough. The Orchestrator then stages its Files written by name, new files included; git-ignored paths are skipped.
@@ -151,6 +151,29 @@ AGENTS.md § Parallel Fan-Out sends independent steps out together; this section
 - Wave 2: T3, sent as soon as both T1 and T2 are `done`.
 - Wave 3: T4, after T3.
 - If T2 fails, T1 still finishes; T3 and T4 show `blocked: T2` until the re-dispatched T2 is `done`.
+
+## Tracking work through delivery
+
+The Orchestrator routes work and also tracks it through to delivery; no persona tracks work on its behalf. If there is no written record, it didn't happen.
+
+**The tracker.** Full-pipeline work is tracked in `tracker.md`, at the path and with the todo fields set in § Breaking work into todos. Beside the todo table it holds a `## Blockers` list and, after a big job, a `## Look-back`. Standalone work with no chat has no `tracker.md`: both go in the approved plan instead.
+
+**Done means verified.** A deliverable closes in three steps, in this order:
+
+1. **Declared done.** When a team member declares a deliverable done, the Orchestrator records the evidence against the final output: each checkpoint that applied ([Advisor Checkpoints SOP](Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint and § The two checkpoints), any authorised exception, and a QA **PASS** where the QA Gate applies ([QA Gate SOP](QA%20Gate%20SOP.md) § When the QA Gate runs). This step does not close the task. FLAGGED, BLOCKED or pending QA keeps it open for revision and re-review.
+2. **Handed back.** The Orchestrator confirms the handoff actually happened, including any move to `03 Deliverables/`, which the [QA Gate SOP](QA%20Gate%20SOP.md) § Verdicts allows only on a PASS, then announces completion to the user.
+3. **Closed.** The Orchestrator records closure in `tracker.md` and closes the task.
+
+**Blocker log.** The Orchestrator adds a line to `## Blockers` (date, todo ID, cause, what resolved it) when it meets any of these:
+
+1. **Scope creep.** A worker did work outside what its brief routed. A scope change is a new routing decision, not an edit to the running todo.
+2. **Stalled task.** No progress across a reasonable session window, and no blocker surfaced.
+3. **Missing evidence.** Closure claimed without the evidence the task required (an applicable checkpoint, an authorised exception or a required QA PASS), or the handoff itself failed. A checkpoint that did not apply is not a failure, and QA that is pending, FLAGGED or BLOCKED alone keeps the task open without a blocker entry.
+4. **Capacity.** A worker says it cannot complete the task as briefed.
+
+A blocker that shows a pattern, such as the same stage slipping more than once, also goes in a session note in `Vault/Memory/Sessions/` for `/memory-reconcile`, never as a direct edit of `context.md` or `MEMORY.md` ([Memory Protocol SOP](Memory%20Protocol%20SOP.md)).
+
+**Look-back.** After a big job (a multi-step plan with a `tracker.md`, or any job that logged a blocker), the Orchestrator writes a short `## Look-back`: what shipped, what slipped, what caused friction and what should change, drawn from the blocker log and the todos' durations. It recommends process changes; it is not a report card. A change it proposes to a rule file is a new job, routed as usual.
 
 ## Web Fetch & Visual Eval for Sub-Agents
 

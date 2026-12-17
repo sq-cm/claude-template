@@ -14,7 +14,7 @@
 (note only if this project deviates from the standard 01 Briefs / 02 Working / 03 Deliverables layout — otherwise leave blank)
 
 ## Owners
-(PM, persona owner(s), client contact if relevant)
+(persona owner(s), client contact if relevant)
 
 ## Links
 (brief, Slack/email thread, related projects — as applicable)

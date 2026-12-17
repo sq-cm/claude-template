@@ -20,8 +20,7 @@ disk-side co-edit warns, and deliberate omissions live in `LEARN_OMITTED` in
 `Vault/Scripts/validate.sh`, each with a reason. Check 17 also warns on the
 other two co-edits — the summary line and `LAST_SYNCED` — against the live
 entry count and the file's last commit date respectively; this section
-remains the *why* behind keeping all three in sync, same pattern as the
-`TEAM` array adjunct in `Resources/SOPs/Roster Drift SOP.md`.
+remains the *why* behind keeping all three in sync.
 
 ---
 
@@ -64,7 +63,7 @@ Skills installed in this directory. Each is a SKILL.md-based capability invocabl
 | `shotcaller` | Seedance 2.0/2.5 cinema director (Joey's Higgsfield drop 4, byte-identical) — narrative, commercial, dialogue, lipsync and extension prompts; Element-handle-first tagging | Via `ai-film` |
 | `social-publishing` | Studio rules and job menu for organic social publishing — ready-to-post packages, post-level scheduling calendars, captions adapted from approved copy or a confirmed content brief, community reply drafts, single-post boosts; a short `SKILL.md`, `worker.md`, two playbooks; never posts, schedules or takes credentials itself | Orchestrator; plain helpers for calendars |
 | `story-bible-builder` | Interview-driven builder for a standalone story canon document, used before a production exists (Joey's Higgsfield drop 4, byte-identical) | Via `ai-film` |
-| `teach` | Personal-tutor skill — runs inline by the Orchestrator (named in AGENTS.md § Identity; exempt from routing and PM tracking; its output is personal learning, never client work or a rule file, so the Advisor Checkpoints SOP gives it no review); teaches any topic across stateful sessions with lessons, reference docs, and learning records stored git-ignored under `Vault/Learning/<topic>/`; explicit `/teach` invocation only | Orchestrator |
+| `teach` | Personal-tutor skill — runs inline by the Orchestrator (named in AGENTS.md § Identity; exempt from routing and tracking; its output is personal learning, never client work or a rule file, so the Advisor Checkpoints SOP gives it no review); teaches any topic across stateful sessions with lessons, reference docs, and learning records stored git-ignored under `Vault/Learning/<topic>/`; explicit `/teach` invocation only | Orchestrator |
 | `using-superpowers` | Establishes how to find and use skills, repos, and tools at session start | Orchestrator |
 | `vault-tooling` | Studio rules for the vault's own tooling — Claude Code hooks, MCP server setup, settings, shell scripts, git hooks, the validator and its regression tests; a short `SKILL.md` and `worker.md` for build helpers | Orchestrator; plain helpers for larger builds |
 | `verification-before-completion` | Final self-check before claiming work is done | All (mirrors Checkpoint B intent) |

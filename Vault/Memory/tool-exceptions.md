@@ -35,7 +35,7 @@ Each row's Persona cell includes the persona's file stem in backticks, e.g. Lex 
 ## How to add an entry
 
 1. Persona's Constraints & Guardrails section must declare the three required fields (tool name, use case, why canonical insufficient) — see `Resources/SOPs/Persona Template SOP.md` § Non-canonical tool exceptions.
-2. Orchestrator approves at hire time or edit time.
+2. Orchestrator approves when a persona is created or edited.
 3. Append row to the Active exceptions table above with date and approver. The Persona cell carries the file stem in backticks and the Tool cell the tool in backticks, or `validate.sh` Check 5 fails.
 4. Persona frontmatter `tools:` list updated to include the granted tool.
 

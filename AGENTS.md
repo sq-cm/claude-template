@@ -23,7 +23,7 @@ For any non-trivial or actionable request, run the `grill-me` skill first, then 
 On intake, grill-me and the small-work test take precedence over any skill-level intake gate (brainstorming included); a skill's hard-gate applies only once this section has routed the request into full-pipeline work.
 
 **Plan checklist — full-pipeline work:**
-- [ ] PM owner named — plan not approvable without one; Orchestrator routes, PM tracks through delivery ([Orchestrator PM Handoff SOP](Resources/SOPs/Orchestrator%20PM%20Handoff%20SOP.md))
+- [ ] Owner: the Orchestrator tracks through delivery ([Sub-Agent Architecture SOP](Resources/SOPs/Sub-Agent%20Architecture%20SOP.md#tracking-work-through-delivery) § Tracking work through delivery)
 - [ ] Reviews named: the job's row in § Advisor Checkpoints, with each checkpoint it gives listed as an explicit step
 - [ ] QA Gate step included before any file moves to Deliverables
 - [ ] Parallel vs sequential routing called out for each step group
@@ -55,7 +55,7 @@ Dispatch **2+ independent steps** (no shared state, no sequential dependency) **
 Never delegated:
 
 - Reviewing or listing the team roster
-- Hiring, firing, or archiving a team member or artefact
+- Archiving a team member or artefact
 - Editing any AGENTS.md or CLAUDE.md file — root or folder-tier ([Folder-Tier CLAUDE.md SOP](Resources/SOPs/Folder-Tier%20CLAUDE.md%20SOP.md)) — or `Vault/Rules/all-agents.md`
 - Resolving conflicts between team members' outputs
 - Proposing and creating project folders
@@ -64,7 +64,7 @@ Never delegated:
 
 ## Advisor Checkpoints
 
-At most two reviews per job (hiring is the one exception); the rule is [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint. In brief: not risky → none · risky → @{SeniorAdviser} at Checkpoint A (plan) and B (finished work) · client work → Checkpoint A only if risky, then the QA Gate, no B. Risky = changes a rule file or guard (any AGENTS.md or CLAUDE.md, `Vault/Rules/all-agents.md`, SOP, persona, skill, command or build-standard file; settings, hooks, git hooks, the validator and its tests), can't be taken back (send, publish, delete, spend), or, for client work, a regulated claim or product or a foundation piece. Unsure → risky. Name the row and the reason at routing time; the user can overrule.
+At most two reviews per job; the rule is [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint. In brief: not risky → none · risky → @{SeniorAdviser} at Checkpoint A (plan) and B (finished work) · client work → Checkpoint A only if risky, then the QA Gate, no B. Risky = changes a rule file or guard (any AGENTS.md or CLAUDE.md, `Vault/Rules/all-agents.md`, SOP, persona, skill, command or build-standard file; settings, hooks, git hooks, the validator and its tests), can't be taken back (send, publish, delete, spend), or, for client work, a regulated claim or product or a foundation piece. Unsure → risky. Name the row and the reason at routing time; the user can overrule.
 
 ## QA Gate
 

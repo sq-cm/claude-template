@@ -81,9 +81,9 @@ Want the detail on why this works the way it does? See the [Memory Protocol SOP]
 
 ---
 
-## When someone new is needed
+## When something new is needed
 
-If you ask for something and no one on the current team can cover it, the Orchestrator will tell you there's a gap. Adding someone changes the shared template, so only the maintainer can do it: send them the gap and why you need it. On the maintainer's copy, the Senior Researcher researches the role, the HR Lead builds the persona, and the Orchestrator adds them to the team once the maintainer approves each stage.
+If you ask for something and no one on the current team can cover it, the Orchestrator will tell you there's a gap. Adding a skill changes the shared template, so only the maintainer can do it: send them the gap and why you need it.
 
 **Running a small team?** See [Minimum Viable Roster](minimum-viable-roster.md) for guidance on which personas to keep and which to remove from your clone.
 

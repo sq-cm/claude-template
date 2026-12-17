@@ -1,7 +1,7 @@
 # SOP — Persona File Template
 
 **Purpose:** Define the required structure for every team member persona file.
-**Audience:** @{HRLead} when creating new personas.
+**Audience:** the Orchestrator when creating or editing a persona file.
 **Status:** Active. Owned by the Orchestrator.
 
 ---
@@ -53,7 +53,7 @@ This persona does not decide when a checkpoint runs. The [Advisor Checkpoints SO
 [Link or reference to the Senior Researcher's research brief that informed this persona, if applicable.]
 ```
 
-**Note:** Persona files hold no checkpoint variants; the hiring exception lives in § Hiring Pipeline. Audits check the section's presence and substance, not an exact phrase.
+**Note:** Persona files hold no checkpoint variants. Audits check the section's presence and substance, not an exact phrase.
 
 **Note:** Persona files carry no "How to Address" section. The Orchestrator routes on frontmatter `description` (and the theme name map), not on in-file address syntax — removed corpus-wide 2026-07-11 (audit D4).
 
@@ -63,9 +63,9 @@ This persona does not decide when a checkpoint runs. The [Advisor Checkpoints SO
 
 | Tier | Model | Effort | Assignment criteria |
 |---|---|---|---|
-| Gatekeeper | per gatekeeper (new hire: `claude-fable-5-2`) | per gatekeeper (new hire: high) | Gatekeeping authority G=5: holds genuine PASS/BLOCKED verdict power over others' deliverables, with direct error-cascade consequences. Currently: Senior Adviser (`claude-fable-5-2`, `effort: high`) and QA Compliance Reviewer (`claude-opus-5-5`, `effort: high`), both set by user ruling. The tier is defined by gatekeeping authority G=5, with its current members named here; model and effort are set per gatekeeper, and a new Gatekeeper hire defaults to `claude-fable-5-2` at `high` unless ruled otherwise at hire time. `FABLE_PIN_COUNT` in `Vault/Scripts/validate.sh` is a tripwire for Fable pins, not the tier marker. On Team plan Standard seats Fable models need usage credits, so a team member without them cannot run Advisor Checkpoints. Documented way back for the Senior Adviser only: `claude-opus-5-5` at `effort: xhigh`; the QA Compliance Reviewer is already on `claude-opus-5-5` and has none. A refusal or fallback is surfaced to the Orchestrator as a blocker, never a silent drop. |
-| Judgement | `claude-opus-5-5` | high | Judgement-heavy production personas elevated above the Production tier without gatekeeping authority — the elevation is effort depth, not the model, as Production also runs Opus 5.5: `high` against the Production `medium`. Currently: HR Lead, Senior Researcher, Copywriter, Brand Strategist, Legal and Compliance Writer. Revert target `claude-sonnet-5`. A flagged Opus 5.5 request can fall back to an older model in Claude Code — a platform-level fallback, outside roster control — surfaced to the Orchestrator as a blocker, never a silent drop. |
-| Production | `claude-opus-5-5` | medium | All other personas. Default for new hires unless Gatekeeper criteria are met at hire time (a default-tier hire therefore increments both `OPUS55_PIN_COUNT` and `MEDIUM_EFFORT_COUNT` in `Vault/Scripts/validate.sh`). `claude-sonnet-5` is the documented revert/cost target and stays in `ALLOWED_MODELS`. |
+| Gatekeeper | per gatekeeper (new persona: `claude-fable-5-2`) | per gatekeeper (new persona: high) | Gatekeeping authority G=5: holds genuine PASS/BLOCKED verdict power over others' deliverables, with direct error-cascade consequences. Currently: Senior Adviser (`claude-fable-5-2`, `effort: high`) and QA Compliance Reviewer (`claude-opus-5-5`, `effort: high`), both set by user ruling. The tier is defined by gatekeeping authority G=5, with its current members named here; model and effort are set per gatekeeper, and a new Gatekeeper persona defaults to `claude-fable-5-2` at `high` unless ruled otherwise when it is created. `FABLE_PIN_COUNT` in `Vault/Scripts/validate.sh` is a tripwire for Fable pins, not the tier marker. On Team plan Standard seats Fable models need usage credits, so a team member without them cannot run Advisor Checkpoints. Documented way back for the Senior Adviser only: `claude-opus-5-5` at `effort: xhigh`; the QA Compliance Reviewer is already on `claude-opus-5-5` and has none. A refusal or fallback is surfaced to the Orchestrator as a blocker, never a silent drop. |
+| Judgement | `claude-opus-5-5` | high | Judgement-heavy production personas elevated above the Production tier without gatekeeping authority — the elevation is effort depth, not the model, as Production also runs Opus 5.5: `high` against the Production `medium`. Currently: Senior Researcher, Copywriter, Brand Strategist, Legal and Compliance Writer. Revert target `claude-sonnet-5`. A flagged Opus 5.5 request can fall back to an older model in Claude Code — a platform-level fallback, outside roster control — surfaced to the Orchestrator as a blocker, never a silent drop. |
+| Production | `claude-opus-5-5` | medium | All other personas. Default for new personas unless Gatekeeper criteria are met when the persona is created (a default-tier persona therefore increments both `OPUS55_PIN_COUNT` and `MEDIUM_EFFORT_COUNT` in `Vault/Scripts/validate.sh`). `claude-sonnet-5` is the documented revert/cost target and stays in `ALLOWED_MODELS`. |
 | (cost note) | `claude-haiku-*` | — | Not assigned. Clone owners running cost-sensitive API deployments may consider Haiku for personas scoring sum ≤10 across all four dimensions. Never apply without a full re-audit of that persona's current task surface. |
 
 Effort is set via each persona's frontmatter `effort:` key (overrides the session dial when set, inherits it when omitted; the Agent tool's per-call `effort` would override the key, so persona dispatches never pass one, and the `CLAUDE_CODE_EFFORT_LEVEL` env var overrides both, per Sub-Agent Architecture SOP § Dispatch brief; harness enum: `low`/`medium`/`high`/`xhigh`/`max`, available levels depend on the model); the column above is the durable convention, and the frontmatter key is the carrier. Current values: Senior Adviser `high` and QA Compliance Reviewer `high` (both by user ruling), the Judgement five `high`, Production `medium`. `medium` is Opus 5.5's default effort, and the Opus 5.5 launch page (22/09/2026) is the evidence for running Production there. The column stays per-tier (per gatekeeper in the Gatekeeper row) and may diverge again on evidence. For the QA Compliance Reviewer at its current effort, the trigger for a re-check is a defect found after a PASS verdict, in a deliverable or a governance change: the Orchestrator reports it to the user, who rules on whether to raise the effort.
@@ -74,7 +74,7 @@ The `model:` pin is guarded the same way: the Agent tool's per-call `model` para
 
 A tier promotion may elevate a decided set of judgement-heavy production personas above the Production default. The elevation is the effort value, not a different model: `high` over the Production `medium`. Currently in the Judgement tier: HR Lead, Senior Researcher, Copywriter, Brand Strategist, Legal and Compliance Writer. The durable signal for any such promotion is each promoted persona's frontmatter `effort:` key together with the tier table above. The `model:` pin does not discriminate between these tiers: the Judgement tier, the Production tier and the QA Compliance Reviewer all pin `claude-opus-5-5`, and the QA Compliance Reviewer shares `effort: high` with the Judgement five, so only the tier table (G=5) marks it as a Gatekeeper. Where a persona file carries a model note, the note is a readable pointer to this SOP, not the system of record. The revert target for the Judgement tier is `claude-sonnet-5`. `claude-opus-4-8` and `claude-opus-5` are retired from the roster.
 
-Re-evaluate tier assignments when: (a) a persona's gatekeeping authority changes materially; (b) a newer flagship model releases — weigh it for the Gatekeeper tier against the team's plan access, because a model behind usage credits blocks checkpoints for team members without them; (c) a new hire scores G=5 at hire time.
+Re-evaluate tier assignments when: (a) a persona's gatekeeping authority changes materially; (b) a newer flagship model releases — weigh it for the Gatekeeper tier against the team's plan access, because a model behind usage credits blocks checkpoints for team members without them; (c) a new persona scores G=5 when it is created.
 
 ---
 
@@ -113,21 +113,8 @@ The 6-tool baseline (`Read, Write, Edit, Glob, Grep, Bash`) is the default for e
 
 2. **Registered in the tool-exceptions registry.** Every non-canonical tool grant must appear in `Vault/Memory/tool-exceptions.md` with the persona name, tool name, scope, and rationale. Audits diff persona frontmatter against this registry.
 
-3. **Approved by the Orchestrator at hire time or persona edit time.** @{HRLead} cannot self-grant non-canonical tools when drafting a persona. The Orchestrator approves the addition before the persona file is committed.
+3. **Approved by the Orchestrator when the persona is created or edited.** Whoever drafts a persona cannot self-grant non-canonical tools. The Orchestrator approves the addition before the persona file is committed.
 
 4. **Scoped narrowly.** Grant only the use case the persona needs. Broad grants ("anything web-related") are rejected. If a stated use case could be served by a canonical tool (e.g. `Bash` + `git` for repo checks), reject the non-canonical request and use the canonical path.
 
 Removal of a non-canonical tool follows the same approval gate.
-
----
-
-## Hiring Pipeline
-
-When a new team member is needed:
-
-1. **The Orchestrator** identifies the gap and asks the user for permission to hire.
-2. **The Senior Researcher** researches the skills and knowledge real human professionals in that role typically have, then writes a brief to `Resources/Research/[role]-brief.md`.
-3. **The HR Lead** reads the brief, runs Checkpoint A with the Senior Adviser, then drafts the full persona file at `.claude/agents/[role-slug].md` following this template.
-4. **The Orchestrator** announces the new hire and updates `Vault/Memory/theme-name-map.md` per the Roster Drift SOP.
-
-A hire creates a rule file, so it is risky; this section, not the table in the [Advisor Checkpoints SOP](Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint, sets its reviews. This SOP owns that hiring exception: @{SeniorResearcher} gets **Checkpoints A and B** on the role brief; @{HRLead} gets **Checkpoint A only**, before drafting — no Checkpoint B, because the template is tight enough that post-draft structural review adds little. Persona drafts do not pass the QA Gate — the Gate fires only on `03 Deliverables/` moves, and persona files never move there. Instead, the Orchestrator dispatches @{QAComplianceReviewer} to review the draft against this template before it is committed: a plain review outside the Gate, not a formal PASS/FLAGGED/BLOCKED verdict.
