@@ -1538,6 +1538,156 @@ fi
 $check29_pass && pass "no tracked .sh file uses a banned pattern ($check29_rows bans in $check29_rel)"
 echo ""
 
+# Two folder indexes must match their folders. Resources/Research/README.md has
+# one table whose first column is Brief: one row per .md brief in the folder
+# (tracked or untracked-not-ignored, as Check 6 lists them, so a new brief is
+# caught before git add) and a Status word from a fixed set.
+# Vault/Scripts/README.md names every tracked file directly in Vault/Scripts/,
+# lib/ and tests/ in the first column of some table. Deeper subfolders are out
+# of scope. A name counts when it is the first backticked span in the cell.
+echo "--- Check 30: Folder indexes list every file (Resources/Research, Vault/Scripts) ---"
+check30_pass=true
+check30_us=$(printf '\037')
+
+# check30_rows FILE BRIEF_ONLY: prints one line per table row, fields split
+# by the unit separator (a tab would let read merge an empty cell),
+# outside code fences: R, line number, first cell, Status cell. With
+# BRIEF_ONLY=1 only tables headed Brief count, and each such header prints
+# T, line number and whether it has a Status column.
+check30_rows() {
+    awk -F'|' -v brief="$2" '
+        function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
+        { sub(/\r$/, "") }
+        /^[ \t]*(```|~~~)/ { fence = !fence; row = 0; next }
+        fence || !/^[ \t]*\|/ { row = 0; next }
+        {
+            row++
+            if (row == 1) {
+                keep = !brief || trim($2) == "Brief"
+                scol = 0
+                for (i = 2; i <= NF; i++) if (trim($i) == "Status") scol = i
+                if (brief && keep) print "T\037" NR "\037" (scol ? "status" : "")
+                next
+            }
+            if (row == 2 && $0 ~ /^[ \t|:-]+$/) next
+            if (keep) print "R\037" NR "\037" trim($2) "\037" (scol ? trim($scol) : "")
+        }
+    ' "$1"
+}
+
+# check30_name CELL: prints the first backticked span in CELL, or nothing.
+check30_name() {
+    case "$1" in
+        *\`*\`*) check30_n=${1#*\`}; printf '%s' "${check30_n%%\`*}" ;;
+    esac
+}
+
+check30_rel="Resources/Research/README.md"
+if ! check30_list=$(git -C "$PROJECT_ROOT" ls-files --cached --others --exclude-standard -- 'Resources/Research/*.md' 2>/dev/null); then
+    fail "git ls-files could not list Resources/Research/ — research index not checked"
+    check30_pass=false
+elif [ ! -f "$PROJECT_ROOT/$check30_rel" ]; then
+    fail "$check30_rel missing — the research briefs have no index"
+    check30_pass=false
+else
+    check30_briefs=""
+    while IFS= read -r check30_f; do
+        check30_f=${check30_f#Resources/Research/}
+        case "$check30_f" in ''|*/*|README.md) continue ;; esac
+        [ -f "$PROJECT_ROOT/Resources/Research/$check30_f" ] || continue
+        check30_briefs="$check30_briefs$check30_f
+"
+    done <<< "$check30_list"
+    check30_names=""
+    check30_tables=0
+    while IFS="$check30_us" read -r check30_kind check30_line check30_cell check30_status; do
+        case "$check30_kind" in
+            T)
+                check30_tables=$((check30_tables + 1))
+                if [ -z "$check30_cell" ]; then
+                    fail "$check30_rel:$check30_line has a Brief table with no Status column"
+                    check30_pass=false
+                fi
+                continue ;;
+            R) ;;
+            *) continue ;;
+        esac
+        check30_b=$(check30_name "$check30_cell")
+        if [ -z "$check30_b" ]; then
+            fail "$check30_rel:$check30_line has no backticked file name in its first column"
+            check30_pass=false
+            continue
+        fi
+        check30_names="$check30_names$check30_b
+"
+        if ! printf '%s' "$check30_briefs" | grep -Fxq -- "$check30_b"; then
+            fail "$check30_rel:$check30_line names $check30_b, which is not a brief in Resources/Research/"
+            check30_pass=false
+        fi
+        check30_status=${check30_status//\`/}
+        case "$check30_status" in
+            active|folded|candidate|unknown) ;;
+            *)
+                fail "$check30_rel:$check30_line has status '$check30_status' for $check30_b — use active, folded, candidate or unknown"
+                check30_pass=false ;;
+        esac
+    done < <(check30_rows "$PROJECT_ROOT/$check30_rel" 1)
+    if [ "$check30_tables" -eq 0 ]; then
+        fail "$check30_rel has no table whose first column is Brief"
+        check30_pass=false
+    fi
+    while IFS= read -r check30_b; do
+        [ -n "$check30_b" ] || continue
+        fail "$check30_rel lists $check30_b more than once"
+        check30_pass=false
+    done < <(printf '%s' "$check30_names" | LC_ALL=C sort | uniq -d)
+    while IFS= read -r check30_f; do
+        [ -n "$check30_f" ] || continue
+        if ! printf '%s' "$check30_names" | grep -Fxq -- "$check30_f"; then
+            fail "$check30_rel has no row for $check30_f"
+            check30_pass=false
+        fi
+    done <<< "$check30_briefs"
+fi
+
+check30_rel="Vault/Scripts/README.md"
+if ! check30_list=$(git -C "$PROJECT_ROOT" ls-files -- Vault/Scripts 2>/dev/null); then
+    fail "git ls-files could not list Vault/Scripts/ — scripts index not checked"
+    check30_pass=false
+elif [ ! -f "$PROJECT_ROOT/$check30_rel" ]; then
+    fail "$check30_rel missing — the scripts have no index"
+    check30_pass=false
+else
+    check30_names=""
+    while IFS="$check30_us" read -r check30_kind check30_line check30_cell check30_status; do
+        [ "$check30_kind" = R ] || continue
+        check30_b=$(check30_name "$check30_cell")
+        [ -n "$check30_b" ] || continue
+        check30_names="$check30_names$check30_b
+"
+        if [ ! -f "$PROJECT_ROOT/Vault/Scripts/$check30_b" ] && [ ! -f "$PROJECT_ROOT/Vault/Scripts/lib/$check30_b" ] \
+            && [ ! -f "$PROJECT_ROOT/Vault/Scripts/tests/$check30_b" ]; then
+            fail "$check30_rel:$check30_line names $check30_b, which is not a file in Vault/Scripts/, lib/ or tests/"
+            check30_pass=false
+        fi
+    done < <(check30_rows "$PROJECT_ROOT/$check30_rel" 0)
+    while IFS= read -r check30_f; do
+        check30_f=${check30_f#Vault/Scripts/}
+        case "$check30_f" in
+            ''|README.md|*/*/*) continue ;;
+            */*) case "$check30_f" in lib/*|tests/*) ;; *) continue ;; esac ;;
+        esac
+        [ -f "$PROJECT_ROOT/Vault/Scripts/$check30_f" ] || continue
+        if ! printf '%s' "$check30_names" | grep -Fxq -e "${check30_f##*/}" -e "$check30_f"; then
+            fail "$check30_rel has no row for $check30_f"
+            check30_pass=false
+        fi
+    done <<< "$check30_list"
+fi
+
+$check30_pass && pass "Resources/Research/README.md and Vault/Scripts/README.md list every file in their folders"
+echo ""
+
 echo "==================================="
 if [ "$fail_count" -gt 0 ] && [ "$warn_count" -gt 0 ]; then
     echo -e "${RED}RESULT: FAIL${NC} ($fail_count failure(s), ${YELLOW}$warn_count warning(s)${NC})"

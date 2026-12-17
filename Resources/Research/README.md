@@ -1,0 +1,37 @@
+# Research briefs
+
+This folder holds the research briefs the Senior Researcher writes before a role is built as a persona, plus one archived skill draft. The table says what became of each one. `active` means a persona in `.claude/agents/` is built from the brief. `folded` means the role has no persona of its own and its work now runs inside the named persona or skill. `candidate` means the brief was written but the role was never hired or folded anywhere, and `unknown` means no evidence was found either way.
+
+| Brief | Status | Lives now | Evidence |
+|-------|--------|-----------|----------|
+| `analytics-reporting-specialist-brief.md` | active | `.claude/agents/analytics-reporting-specialist.md` | Basis section |
+| `automation-architect-brief.md` | folded | `.claude/agents/creative-technologist.md` | Basis section; CHANGELOG #455 |
+| `brand-strategist-brief.md` | active | `.claude/agents/brand-strategist.md` | Basis section |
+| `business-analyst-brief.md` | folded | `.claude/skills/qualify-brief/` | CHANGELOG #455 |
+| `cinema-showrunner-brief.md` | folded | `.claude/skills/ai-film/` | CHANGELOG #441 |
+| `competitive-intelligence-specialist-brief.md` | folded | `.claude/agents/market-research-specialist.md` | Basis section; CHANGELOG #452 |
+| `content-strategist-brief.md` | active | `.claude/agents/content-strategist.md` | Basis section |
+| `copywriter-brief.md` | active | `.claude/agents/copywriter.md` | Basis section |
+| `creative-director-brief.md` | active | `.claude/agents/creative-director.md` | Basis section |
+| `creative-technologist-brief.md` | active | `.claude/agents/creative-technologist.md` | Basis section |
+| `email-developer-brief.md` | folded | `.claude/skills/email-build/` | CHANGELOG #450 |
+| `hr-lead-brief.md` | active | `.claude/agents/hr-lead.md` | Basis section |
+| `legal-compliance-writer-brief.md` | active | `.claude/agents/legal-compliance-writer.md` | Basis section |
+| `market-research-specialist-brief.md` | active | `.claude/agents/market-research-specialist.md` | Basis section |
+| `meta-ads-specialist-brief.md` | folded | `.claude/skills/meta-ads/` | CHANGELOG #456 |
+| `mobile-developer-brief.md` | active | `.claude/agents/mobile-developer.md` | Basis section |
+| `project-manager-brief.md` | active | `.claude/agents/project-manager.md` | Basis section |
+| `qa-compliance-reviewer-brief.md` | active | `.claude/agents/qa-compliance-reviewer.md` | Basis section |
+| `seedance-2-skill-original-candidate.md` | folded | `.claude/skills/seedance-bilingual-director/` | Archived draft of the skill; CHANGELOG #64 |
+| `seedance-director-brief.md` | folded | `.claude/skills/ai-film/` | CHANGELOG #441 |
+| `senior-adviser-brief.md` | active | `.claude/agents/senior-adviser.md` | Basis section |
+| `senior-researcher-brief.md` | active | `.claude/agents/senior-researcher.md` | Basis section |
+| `seo-specialist-brief.md` | active | `.claude/agents/seo-specialist.md` | Basis section |
+| `social-media-manager-brief.md` | folded | `.claude/skills/social-publishing/` | CHANGELOG #456; standalone copy went to the Copywriter |
+| `stills-director-brief.md` | folded | `.claude/skills/ai-film/` | CHANGELOG #441 |
+| `ux-ui-designer-brief.md` | active | `.claude/agents/ux-ui-designer.md` | Basis section |
+| `video-motion-producer-brief.md` | folded | `.claude/skills/brand-visuals/` | CHANGELOG #451 |
+| `visual-ai-producer-brief.md` | folded | `.claude/skills/brand-visuals/` | CHANGELOG #451 |
+| `webflow-developer-brief.md` | folded | `.claude/skills/webflow/` | CHANGELOG #457 |
+
+Keeping this current: add or change a row when a brief is added, a persona is hired or retired, or a role is folded into a skill.
