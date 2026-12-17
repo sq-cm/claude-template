@@ -6,6 +6,15 @@ This log tracks the **template itself** — structural changes clones inherit on
 
 Older entries, currently May to October 2026, are in [`Vault/Logs/CHANGELOG-Archive.md`](Vault/Logs/CHANGELOG-Archive.md).
 
+## 2026-12-18
+
+- feat!: two more personas are retired, and no skill replaces either (plan 305, group 1 of 4). Harper (HR Lead) goes with the hiring pipeline: `/hire`, the Roster Drift SOP, the Persona Template SOP's § Hiring Pipeline and the hiring exception to the two-review cap are removed, and a capability gap now gets a skill. Tate (Project Manager) goes with the Orchestrator PM Handoff SOP: the Orchestrator now tracks work through delivery under `Sub-Agent Architecture SOP.md` § Tracking work through delivery, which keeps the tracker, the declared-handed-closed order and the evidence a task needs before it closes, and adds a blocker log and a short look-back after big jobs. The `AGENTS.md` plan checklist names the Orchestrator as owner, and the `improve` panel's judges are plain helpers, each loaded with one domain skill. **Breaking:** `@{HRLead}`, `@{ProjectManager}` and `/hire` no longer work. The roster is now 12 personas; the validator's counts, the README, the Learn page, the onboarding guides and the research index are updated to match, and `persona-contract-regression.sh` and `delivery-contract-regression.sh` follow the new wording. Tested on macOS only. (#519)
+
+  | Old name | Now |
+  |---|---|
+  | Harper, `@{HRLead}`, `/hire` | Nothing; a capability gap gets a skill (`write-a-skill`) |
+  | Tate, `@{ProjectManager}` | The Orchestrator: `Sub-Agent Architecture SOP.md` § Tracking work through delivery |
+
 ## 2026-12-17
 
 - feat(governance)!: a job now gets at most two reviews, and the rule is stated once, in `Resources/SOPs/Advisor Checkpoints SOP.md` § When to run a checkpoint. Not risky and not client work: none. Risky and not client work: Checkpoint A and Checkpoint B by the Senior Adviser. Client work: Checkpoint A only if risky, then the QA Gate, with no Checkpoint B. Risky means the job creates, changes or removes a rule file or guard (now including slash commands, build standards and the validator's tests), can't be taken back, or, for client work, makes a claim in a regulated area, promotes a regulated product or is a foundation piece; unsure means risky. The Orchestrator names the row at routing time and the user can overrule. **Breaking:** "checkpoint-eligible" is retired in favour of "full-pipeline work"; persona files and skills no longer state their own checkpoint triggers and point to the SOP; `qualify-brief` and the QA Compliance Reviewer lose their own Senior Adviser checks; a deviation from a build standard is agreed by the user in the plan; a risky job is never small work. Hiring keeps its old mix as the one exception. `delivery-contract-regression.sh` is remodelled and gains a block that pins the rule table and the matching `AGENTS.md` line. Tested on macOS only. (#518)
