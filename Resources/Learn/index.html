@@ -505,17 +505,6 @@ const TEAM = [
     constraints: "Does not write production copy, that's the Copywriter's job. Outputs are source documents the rest of the team executes from."
   },
   {
-    name: "Ellis",
-    role: "Creative Technologist",
-    token: "CreativeTechnologist",
-    core: false,
-    tags: ["Prompt Systems", "AI Pipelines", "Workflow Automation"],
-    desc: "The team's prompt systems architect and automation builder. Designs the chains, pipelines, and routing logic that make AI production work reliable, testable, and scalable, and builds n8n, Make and Zapier workflows between business tools.",
-    prompt: "@{CreativeTechnologist} design a prompt pipeline for research → copy → QA review with structured handoffs.",
-    expertise: ["Multi-stage prompt chain and pipeline architecture", "AI workflow design for production content systems", "Evaluation harness design, testing and scoring AI outputs", "Routing logic and structured output specification", "n8n, Make and Zapier workflows, webhook and API integrations, with error paths and alerting"],
-    constraints: "Designs systems, does not run image jobs or write editorial copy. Not a substitute for the brand-visuals skill, the Copywriter, or the Content Strategist."
-  },
-  {
     name: "Dex",
     role: "Analytics & Reporting Specialist",
     token: "AnalyticsReportingSpecialist",
@@ -571,17 +560,6 @@ const TEAM = [
     constraints: "Won't hand over research for fieldwork on a vague brief, scopes the researchable question first. Flags sample size limits and methodological constraints explicitly. Does not overstate certainty."
   },
   {
-    name: "Milo",
-    role: "Mobile Developer",
-    token: "MobileDeveloper",
-    core: false,
-    tags: ["Expo", "React Native", "App Store", "EAS"],
-    desc: "Senior mobile developer who ships to the App Store and Google Play. Covers the full Expo delivery lifecycle, feature development, navigation, state management, EAS Build/Submit/Update, app store submission, credentials, and OTA updates.",
-    prompt: "@{MobileDeveloper} set up EAS build profiles for development, preview, and production.",
-    expertise: ["EAS Build, Submit, and Update, cloud builds, OTA JS updates, credentials management, app store automation", "React Native core components, styling, Animated API, react-native-reanimated, gesture handling", "Navigation architecture, react-navigation v6/v7 and Expo Router, deep linking, auth flows", "State management, Zustand, Jotai, React Query, Redux Toolkit; client vs. server state distinction", "App Store Connect and Google Play Console, submission, TestFlight, staged rollout, rejection patterns, privacy manifests"],
-    constraints: "Does not write backend or server-side code, consumes APIs only. Does not originate UI/UX designs, implements specs from Jordan. Deep native Swift/Kotlin work and DevOps infrastructure are out of scope. App store account management (billing, legal agreements, certificate rotation policy) belongs to the client."
-  },
-  {
     name: "Lex",
     role: "Legal & Compliance Writer",
     token: "LegalComplianceWriter",
@@ -634,6 +612,8 @@ const SLASH_COMMANDS = [
   { name: "Frontend design", type: "skill", plugin: true, autoInvoked: true, category: "Creative & generation", desc: "Gives aesthetic direction for building or reshaping a user interface, typography, layout, and visual choices deliberate enough to avoid a templated, default look. No Higgsfield account needed.", when: "Ask Sam for help making an interface look distinctive and intentional rather than generic, while it's being built or redesigned." },
   { name: "hyperframes", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds video compositions in HTML, title cards, overlays, captions synced to audio, text-to-speech narration, audio-reactive animation, animated text highlighting, and scene transitions. Two support skills sit behind it, hyperframes-cli for the init, lint, preview and render loop, and hyperframes-media for text-to-speech, transcription, and background removal.", when: "Ask Sam for an HTML-based video composition, captions over an audio track, a voiceover, or beat-synced motion. It is the rendering core; the brand-visuals skill decides when a motion piece is built this way." },
   { name: "email-build", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds HTML emails from a design: production code that holds up in Outlook, Gmail and Apple Mail, templates for Klaviyo, Mailchimp and Campaign Monitor, a pre-send check, and fixes for an email that renders wrong. Sam runs small jobs itself and sends a helper for a full build. Code patterns come from the email build standards.", when: "Ask Sam to turn a design into an HTML email, set up a Klaviyo, Mailchimp or Campaign Monitor template, check an email before it is sent, or fix an email that looks wrong in Outlook or Gmail." },
+  { name: "expo-mobile", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds and releases iPhone and Android apps with Expo and React Native: screens, navigation, native modules, EAS builds, updates over the air, store preparation and debugging. Sam runs small jobs itself and sends a helper for a full build. Nothing is built, submitted or pushed to users without your yes." },
+  { name: "vault-tooling", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds and fixes the vault's own tooling: Claude Code hooks, MCP server setup, settings, shell scripts, git hooks, the validator and its tests. Sam runs small jobs itself and sends a helper for a larger build." },
   { name: "webflow", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds and changes Webflow sites: custom code embeds, CSS and JS, CMS collections, audits for accessibility, assets and broken links, safe publishing and React code components. Sam runs every Webflow change itself and asks you to type a confirmation word before anything is published or bulk-changed; a helper writes bigger pieces of code.", when: "Ask Sam to add an embed or custom code to your Webflow site, set up a CMS collection, check the site for accessibility or broken links, publish it, or build a Webflow code component." },
   { name: "brand-visuals", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Makes brand images and brand motion for marketing: AI images for thumbnails, social posts, ads and icon sets through Gemini CLI and nanobanana; AI-video prompts and finishing specs a person runs in Runway, Kling, Pika or an editing app; and HyperFrames builds for title cards, captions and motion graphics. Sam runs small jobs itself and sends helpers for a batch.", when: "Ask Sam for a thumbnail, a set of social or ad images, an icon set, a Reel or ad cut from your stills, an animated logo, or a looping hero video for a website." },
 
@@ -653,8 +633,8 @@ const SLASH_COMMANDS = [
   { name: "/review-claudemd", type: "skill", category: "Maintainer/meta", desc: "Mines recent session transcripts for evidence-based AGENTS.md findings across five lenses, violated, missing-local, missing-global, outdated, friction, and writes a report without editing AGENTS.md itself.", when: "Orchestrator-run meta-skill, when you want to check standing instructions against how the vault is actually being used." },
   { name: "/improve", type: "skill", category: "Maintainer/meta", desc: "Audits a codebase read-only across correctness, security, performance, tests, tech debt, dependencies, DX, docs, and direction, then writes self-contained implementation plans for another agent to execute.", when: "Orchestrator-run meta-skill, when you want a prioritised improvement roadmap rather than ad-hoc fixes." },
   { name: "/code-minimalism-review", type: "skill", category: "Maintainer/meta", desc: "Reviews a diff or file for over-engineering only, speculative flexibility, unused abstraction, hand-rolled logic the platform already covers, and code that could be shorter without losing meaning. Correctness, security, and performance stay out of scope.", when: "Before calling any code diff finished, per the vault's Code Minimalism Standard." },
-  { name: "/code-quality-review", type: "skill", category: "Maintainer/meta", desc: "Reviews a code diff on five separate axes: does it do what the plan asked, does it work, is it secure, would the tests catch a break, and will its design cause trouble later. Findings are sorted into Act on (five at most per axis), Consider, Noted and Dismissed, each with its evidence, and no fixes are applied. Over-engineering stays with /code-minimalism-review.", when: "Before calling any code change done. Code personas run it inline on their own diff; ask the Orchestrator for a panel review, one reviewer per axis, on a large or security-sensitive change." },
-  { name: "/diagnosing-bugs", type: "skill", category: "Maintainer/meta", desc: "Works a hard bug or performance regression to its root cause. It builds a quick pass/fail check that goes red on the bug before any theory, shrinks the repro, tests three to five falsifiable hypotheses with tagged debug logs, fixes the cause behind a regression test, then cleans up the debug logs and throwaway code.", when: "When something is broken, throwing, failing, flaky or slow and the cause is not obvious. Code personas run it on their own work, and any question it raises for you comes back in their report." },
+  { name: "/code-quality-review", type: "skill", category: "Maintainer/meta", desc: "Reviews a code diff on five separate axes: does it do what the plan asked, does it work, is it secure, would the tests catch a break, and will its design cause trouble later. Findings are sorted into Act on (five at most per axis), Consider, Noted and Dismissed, each with its evidence, and no fixes are applied. Over-engineering stays with /code-minimalism-review.", when: "Before calling any code change done. Whoever wrote the code runs it inline on their own diff; ask the Orchestrator for a panel review, one reviewer per axis, on a large or security-sensitive change." },
+  { name: "/diagnosing-bugs", type: "skill", category: "Maintainer/meta", desc: "Works a hard bug or performance regression to its root cause. It builds a quick pass/fail check that goes red on the bug before any theory, shrinks the repro, tests three to five falsifiable hypotheses with tagged debug logs, fixes the cause behind a regression test, then cleans up the debug logs and throwaway code.", when: "When something is broken, throwing, failing, flaky or slow and the cause is not obvious. Helpers run it on their own work, and any question it raises for you comes back in their report." },
   { name: "/write-a-skill", type: "skill", category: "Maintainer/meta", desc: "Scaffolds a new skill with the right structure and frontmatter, progressive disclosure, and any bundled reference files it needs.", when: "When a workflow is repeatable enough to be a skill of its own rather than something you re-explain each session." },
   { name: "/writing-for-agents", type: "skill", category: "Maintainer/meta", desc: "A reference for writing anything an agent reads: skills, AGENTS.md and CLAUDE.md, SOPs and persona files. It covers how a pointer's wording decides when material gets read, what stays in the main file and what moves out, clear completion criteria, and pruning lines that no longer change behaviour.", when: "When you edit a skill, SOP, persona or AGENTS.md and want it shorter and more predictable. To scaffold a brand-new skill, start with /write-a-skill, which points here." },
 
@@ -726,9 +706,7 @@ const FAMILY_MAP = {
   Copywriter: "words",
 
 
-  UXUIDesigner: "build",
-  CreativeTechnologist: "build",
-  MobileDeveloper: "build"
+  UXUIDesigner: "build"
 };
 </script>
 
@@ -756,10 +734,10 @@ const FAMILY_MAP = {
   <section class="hero" id="hook">
     <p class="eyebrow">A small studio, not a blank text box</p>
     <h1>Meet the studio before you meet the software.</h1>
-    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 16 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
+    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 14 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
     <p class="hero-first-run">First time in this vault? Run <code>/onboard</code> — it sets up <code>.env</code> and installs the recommended plugins. Add your API keys to <code>.env</code> once it's created. See <a href="#commands">Commands</a> for details.</p>
     <div class="hero-stats">
-      <span class="stat-chip"><strong>16</strong> specialists on staff</span>
+      <span class="stat-chip"><strong>14</strong> specialists on staff</span>
       <span class="stat-chip"><strong>1</strong> point of contact (Sam)</span>
       <span class="stat-chip"><strong>PASS / FLAGGED / BLOCKED</strong> QA Gate on every deliverable</span>
       <span class="stat-chip">
@@ -783,7 +761,7 @@ const FAMILY_MAP = {
     <div class="block-head">
       <p class="block-kicker">The roster</p>
       <h2>Meet the team</h2>
-      <p>The full 17-person roster (16 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
+      <p>The full 15-person roster (14 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
     </div>
 
     <p class="roster-gloss" style="color:var(--text-muted); font-size:0.9rem; margin:0 0 12px;">The <code>@{RoleToken}</code> line on each card is a ready-to-copy prompt — paste it as-is to address that specialist directly. See <a href="#how-it-works">How to address the team</a> for the full syntax.</p>
@@ -938,7 +916,7 @@ const FAMILY_MAP = {
       <summary>
         <span class="ref-summary-text">
           <span style="font-weight:700; font-size:1.02rem;">Commands &amp; skills</span>
-          <span>51 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
+          <span>53 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
         </span>
         <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </summary>

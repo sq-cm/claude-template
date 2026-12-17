@@ -25,7 +25,7 @@ Reviews a code diff for what can go wrong: does it do what was asked, does it wo
 
 ## Modes
 
-- **Single reviewer (default).** Runs inline in the invoking session, the way you would run a linter. You take the five axes one after another and act as your own lead reviewer (Step 7). This is the mode for the two code personas (Mobile Developer, Creative Technologist) and for whoever runs a build through the `email-build` or `webflow` skill, reviewing their own diff before calling the work done, and for any other persona reviewing a diff it was handed. The Orchestrator runs this mode itself only for small work (AGENTS.md § Identity), such as a short diff it has already read; otherwise it routes single-reviewer work to a code persona, and it alone runs panel mode.
+- **Single reviewer (default).** Runs inline in the invoking session, the way you would run a linter. You take the five axes one after another and act as your own lead reviewer (Step 7). This is the mode for whoever runs a build through the `vault-tooling`, `expo-mobile`, `email-build` or `webflow` skill, reviewing their own diff before calling the work done, and for any persona reviewing a diff it was handed. The Orchestrator runs this mode itself only for small work (AGENTS.md § Identity), such as a short diff it has already read; otherwise it sends single-reviewer work to a plain helper, and it alone runs panel mode.
 - **Panel (`panel` in the request; Orchestrator only).** The Orchestrator dispatches one read-only reviewer per axis in parallel and does the lead judgment itself. See § Panel mode and AGENTS.md § Orchestrator-Only Operations.
 
 Over-engineering is not reviewed here. Run `code-minimalism-review` as well: the two skills do not overlap.
@@ -192,7 +192,7 @@ Leave out an empty bucket. An axis with no findings reads `No findings.` The sum
 Orchestrator only, on the explicit `panel` keyword. It costs several times the tokens of a single review, so keep it for large, high-stakes or security-sensitive diffs.
 
 1. The Orchestrator runs Steps 1 to 3 itself: the diff command, the commit list, the intent paragraph, and the spec and standards sources.
-2. It dispatches one read-only reviewer per axis, all in a single message. For a small diff it may give one reviewer two related axes (Correctness with Tests, say), but never Spec together with another axis, and never more than five reviewers. A two-axis reviewer reports each axis under its own heading. Reviewers are personas with priors for their axis, for example a code persona who did not write the diff. The persona that wrote the diff never reviews it, and the Senior Adviser is never a reviewer.
+2. It dispatches one read-only reviewer per axis, all in a single message. For a small diff it may give one reviewer two related axes (Correctness with Tests, say), but never Spec together with another axis, and never more than five reviewers. A two-axis reviewer reports each axis under its own heading. Reviewers are personas with priors for their axis, for example a plain helper that did not write the diff. The persona that wrote the diff never reviews it, and the Senior Adviser is never a reviewer.
 3. Each reviewer brief carries: the diff command and the commit list; the intent paragraph; the spec path (Spec reviewer) or the standards paths (the others); the absolute path of this file, with the sections to apply (its own axis under Step 5, plus Step 4 for the Tests reviewer, plus Step 6 and the finding line in § Output format for everyone); the target locale; and these two passages, verbatim:
 
    > You are read-only for this task. Do not create, edit, or delete any file. Any write invalidates your findings.
@@ -201,7 +201,7 @@ Orchestrator only, on the explicit `panel` keyword. It costs several times the t
 
    Panel reviewers are read-only and run in parallel on one shared tree, so they never run the Step 4 mutation probe or a rung-4 script. They stop at rung 3 and mark any finding that needs a run "probe recommended".
 4. The Orchestrator does Step 7 itself. It merges findings that describe the same issue, records which reviewer raised each one, weights a finding two reviewers raised independently above a lone one, and buckets them per axis. It never merges axes or reranks across them.
-5. The output follows § Output format, with the reviewers listed in the header. For a "probe recommended" finding that matters, the Orchestrator routes the probe to a code persona in single-reviewer mode.
+5. The output follows § Output format, with the reviewers listed in the header. For a "probe recommended" finding that matters, the Orchestrator sends the probe to a plain helper in single-reviewer mode.
 
 Panel output is conversational, never a Deliverable, and QA-exempt. If it is saved, it goes to the project's `02 Working/` or the active chat's `outputs/`.
 

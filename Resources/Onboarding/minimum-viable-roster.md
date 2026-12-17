@@ -1,6 +1,6 @@
 # Minimum Viable Roster (MVR)
 
-This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 16 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
+This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 14 personas; cuts happen in your studio's copy, via [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md). Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
 
 ---
 
@@ -57,11 +57,9 @@ Add these as you grow to 3–5 people and need deeper expertise.
 
 ---
 
-## Tier 4 — Full studio 5+ (6)
+## Tier 4 — Full studio 5+ (4)
 
 Add as your team grows and client scope broadens.
-
-**{CreativeTechnologist} Ellis** — `creative-technologist.md`. Prompt systems, AI pipelines, workflow design, and business workflow automation (n8n, Make, Zapier). Add when you need to automate creative production, build reliable AI-assisted systems, or connect client tools. Can be deferred if all work is bespoke.
 
 **Social publishing** — no persona. Scheduling, ready-to-post packages and community replies run through the `social-publishing` skill; social performance reporting is Dex's. Nothing to add or cut.
 
@@ -78,8 +76,6 @@ Add as your team grows and client scope broadens.
 **Brief qualification** — no persona. RFQ analysis, gap analysis and go/no-go framing run through the `qualify-brief` skill; nothing to add or cut.
 
 **Meta ads** — no persona. Ad spec checks, compliance flags and creative briefs run through the `meta-ads` skill; campaign results are Dex's. Nothing to add or cut.
-
-**{MobileDeveloper} Milo** — `mobile-developer.md`. React Native and app store delivery. Add only if mobile app development is in scope. Skip entirely for web-only studios.
 
 **{LegalComplianceWriter} Lex** — `legal-compliance-writer.md`. Drafts T&Cs, privacy policies, cookie notices, disclaimers, and NDAs across AU/US/EU — pre-counsel drafts for human lawyer review, never legal advice. Runs on the canonical 6-tool baseline: no WebFetch grant of his own, and the Orchestrator pre-fetches statute/regulator currency-of-law material for him before dispatch. Add when client work recurrently needs policy and compliance copy. Skip if legal documents are rare or always outsourced to a law firm.
 

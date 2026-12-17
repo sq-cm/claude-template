@@ -13,13 +13,11 @@ ContentStrategist: Sage
 QAComplianceReviewer: Quinn
 Copywriter: Finn
 BrandStrategist: Remi
-CreativeTechnologist: Ellis
 AnalyticsReportingSpecialist: Dex
 UXUIDesigner: Jordan
 ProjectManager: Tate
 CreativeDirector: Vera
 MarketResearchSpecialist: Reid
-MobileDeveloper: Milo
 LegalComplianceWriter: Lex
 ```
 
@@ -46,13 +44,11 @@ Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map belo
 | QAComplianceReviewer | `qa-compliance-reviewer.md` |
 | Copywriter | `copywriter.md` |
 | BrandStrategist | `brand-strategist.md` |
-| CreativeTechnologist | `creative-technologist.md` |
 | AnalyticsReportingSpecialist | `analytics-reporting-specialist.md` |
 | UXUIDesigner | `ux-ui-designer.md` |
 | ProjectManager | `project-manager.md` |
 | CreativeDirector | `creative-director.md` |
 | MarketResearchSpecialist | `market-research-specialist.md` |
-| MobileDeveloper | `mobile-developer.md` |
 | LegalComplianceWriter | `legal-compliance-writer.md` |
 
 > **Note:** `Orchestrator` is the only token with no corresponding `.claude/agents/` file. Its behaviour is defined in `AGENTS.md` directly. All other tokens must have a matching agent file.

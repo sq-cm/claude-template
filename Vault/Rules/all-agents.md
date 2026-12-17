@@ -32,7 +32,7 @@ Human-effort estimates don't predict sub-agent run times. Applies to plans, stat
 
 - **Evidence only.** A stated duration cites comparable dispatches this session (the task result's `duration_ms`) or logged ones (`/recall Dispatch Durations <persona or task>`). No evidence → "unknown" or an order of magnitude ("minutes, not hours").
 - **Plans show structure only** — routing, parallel vs sequential, dependencies. No per-step hour figures unless labelled as human-effort figures.
-- **Report actuals.** After each step, status updates give the measured time of completed steps ("Ellis build: 19 min").
+- **Report actuals.** After each step, status updates give the measured time of completed steps ("Script build: 19 min").
 - **No promise without a mechanism.** Never promise a future message unless a mechanism to deliver it is set up (a running background dispatch, a scheduled wake-up, a monitor); these report only into this open session — otherwise say the user needs to check back or send a message. See [Sub-Agent Architecture SOP](../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Long unattended runs.
 - **No filler next action.** If nothing is needed from the user, say so in one line.
 

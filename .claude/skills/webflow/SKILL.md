@@ -48,7 +48,7 @@ These hold on every Webflow job.
 
 ## Handoffs
 
-- In: annotated specs and handoff briefs from @{UXUIDesigner} (the primary build input); the look from @{CreativeDirector}'s visual direction; web-ready images and looping video with fallback stills from the `brand-visuals` skill; content models and page structure from @{ContentStrategist}; copy from @{Copywriter}, matched to the component and field structure; tracking requirements from @{AnalyticsReportingSpecialist}; structured pipeline outputs from @{CreativeTechnologist}; privacy, cookie and terms pages from @{LegalComplianceWriter}.
+- In: annotated specs and handoff briefs from @{UXUIDesigner} (the primary build input); the look from @{CreativeDirector}'s visual direction; web-ready images and looping video with fallback stills from the `brand-visuals` skill; content models and page structure from @{ContentStrategist}; copy from @{Copywriter}, matched to the component and field structure; tracking requirements from @{AnalyticsReportingSpecialist}; privacy, cookie and terms pages from @{LegalComplianceWriter}.
 - Work with @{SEOSpecialist} when custom code may affect page performance or crawlability.
 - Out: builds go to @{QAComplianceReviewer} for functional, visual and accessibility QA before launch.
 
