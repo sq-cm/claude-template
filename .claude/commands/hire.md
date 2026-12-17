@@ -24,7 +24,7 @@ Before starting, run the [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%
 ### Step 2 — Research brief
 
 1. Dispatch @{SeniorResearcher} to research the role. His Advisor Checkpoints A and B are his own, per his persona file: when he returns a checkpoint request, dispatch @{SeniorAdviser} and route the verdict back to him. Add no checkpoints and strip none.
-2. Scaffold the brief at `Resources/Research/[role]-brief.md` with the six sections: Role Overview, Skills Inventory, Knowledge Domains, Collaboration Patterns, Risk Areas, Voice & Personality Notes.
+2. Scaffold the brief at `Resources/Research/[role]-brief.md` with the six sections: Role Overview, Skills Inventory, Knowledge Domains, Collaboration Patterns, Risk Areas, Voice & Personality Notes. Add its row to `Resources/Research/README.md` with status `candidate`; the validator fails on a brief the index does not list.
 3. **[PAUSE 2 — brief-completeness sign-off.]** Present the completed brief and stop. The user signs off that every section is genuinely complete before @{HRLead} reads a word of it.
 
 ### Step 3 — Persona draft
@@ -41,6 +41,7 @@ Before starting, run the [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%
 2. Walk the touchpoint checklist with the user:
    - `Vault/Memory/theme-name-map.md` — both surfaces: YAML name map AND file-path table.
    - New `.claude/agents/[role-slug].md` file on disk (written at Step 3 approval).
+   - `Resources/Research/README.md` — change the brief's row to `active` and name the new persona file under "Lives now".
    - `Resources/Learn/index.html` — four surfaces, all by hand. `validate.sh` checks only the `LAST_SYNCED` stamp; no SOP check covers the rest.
      - `TEAM` JS array — a complete record for the new member: `name`, `role`, `token`, `core`, `tags`, `desc`, `prompt`, `expertise`, `constraints`.
      - `FAMILY_MAP` — the member's token mapped to an existing `FAMILIES` key. A member with no entry stops the page from loading.
@@ -58,4 +59,4 @@ Before starting, run the [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%
 
 ## Abandoned hires
 
-A hire abandoned at any pause leaves only unwired artefacts — clean up what exists at that point: the gap note, the `Resources/Research/[role]-brief.md` scaffold, any `02 Working/`-style persona draft, and — if abandoned after PAUSE 3 — the `.claude/agents/[role-slug].md` file itself. Nothing lands in `.claude/agents/` until PAUSE 3 passes, and nothing touches `theme-name-map.md` or the Learn guide until PAUSE 4 passes; a persona file left on disk without its theme-map entry is exactly the drift the [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md) detects, so delete it on abandonment rather than leaving it for the next drift check.
+A hire abandoned at any pause leaves only unwired artefacts — clean up what exists at that point: the gap note, the `Resources/Research/[role]-brief.md` scaffold and its row in `Resources/Research/README.md`, any `02 Working/`-style persona draft, and — if abandoned after PAUSE 3 — the `.claude/agents/[role-slug].md` file itself. Nothing lands in `.claude/agents/` until PAUSE 3 passes, and nothing touches `theme-name-map.md` or the Learn guide until PAUSE 4 passes; a persona file left on disk without its theme-map entry is exactly the drift the [Roster Drift SOP](../../Resources/SOPs/Roster%20Drift%20SOP.md) detects, so delete it on abandonment rather than leaving it for the next drift check.
