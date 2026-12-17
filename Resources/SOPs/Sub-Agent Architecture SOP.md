@@ -83,7 +83,7 @@ Reply:            status | files written | commands run + results | deviations |
 
 ## Parallel writers
 
-AGENTS.md § Parallel Fan-Out sends independent steps out together, and that includes several dispatches of one persona on separate chunks (three Ellis briefs, say). All of them work in the main session's checkout on its branch: sub-agents share it by default, and the `WorktreeCreate` hook in `.claude/settings.json` blocks the worktree isolation that would separate them. Nothing keeps parallel writers apart except their briefs. Two writers on one file overwrite each other, and two commits at once race on the git index and mix changes. The [Memory Protocol SOP](Memory%20Protocol%20SOP.md) records the same failure for parallel writes to memory files.
+AGENTS.md § Parallel Fan-Out sends independent steps out together, and that includes several dispatches of one persona or helper on separate chunks (three `vault-tooling` briefs, say). All of them work in the main session's checkout on its branch: sub-agents share it by default, and the `WorktreeCreate` hook in `.claude/settings.json` blocks the worktree isolation that would separate them. Nothing keeps parallel writers apart except their briefs. Two writers on one file overwrite each other, and two commits at once race on the git index and mix changes. The [Memory Protocol SOP](Memory%20Protocol%20SOP.md) records the same failure for parallel writes to memory files.
 
 When two or more dispatches that can write files run at the same time (one message, or background runs that overlap):
 
@@ -135,16 +135,16 @@ AGENTS.md § Parallel Fan-Out sends independent steps out together; this section
 - If the fault traces to an upstream todo, reopen that todo (status back to `todo`) and re-run it first; everything downstream of it waits again.
 - A second failure of the same todo goes to the user, not to a third dispatch. If the user rules to move on without it, the Orchestrator resets its paths that git doesn't ignore, as above, before the next step starts, marks it `failed: skipped by user`, and leaves its dependents `blocked: T<n>`. Its git-ignored leftovers stay in place, and the Orchestrator lists them to the user.
 
-**Durations.** Put each todo's `duration_ms` in its status (`done · 19 min`) and its ID in the task words of `/log-session`'s `## Dispatch Durations` line (`Ellis | T2 presets (plan 215) | wave 1 | 19 min`). That line is the evidence Vault/Rules/all-agents.md § Time Estimates & Status asks for.
+**Durations.** Put each todo's `duration_ms` in its status (`done · 19 min`) and its ID in the task words of `/log-session`'s `## Dispatch Durations` line (`Helper (vault-tooling) | T2 presets (plan 215) | wave 1 | 19 min`). That line is the evidence Vault/Rules/all-agents.md § Time Estimates & Status asks for.
 
-**Worked example.** One Ellis build that used to be a single dispatch, split into four todos:
+**Worked example.** One build that used to be a single dispatch, split into four todos:
 
 | ID | Owner | Output | Done when | Depends on | Files written |
 |---|---|---|---|---|---|
-| T1 | Ellis | `scripts/build.py` | `python scripts/build.py samples/in.json` exits 0 | — | `scripts/build.py`; side effect `build/sample/` |
-| T2 | Ellis | `presets/presets.yaml` | every preset parses against `presets/schema.json` | — | `presets/presets.yaml` |
-| T3 | Ellis | `tests/results.md` | harness passes for every preset | T1, T2 | `tests/results.md`; side effect `build/` |
-| T4 | Ellis | `docs/guide.md` | the guide's commands run as written | T3 | `docs/guide.md`; side effect `build/guide-check/` |
+| T1 | Helper | `scripts/build.py` | `python scripts/build.py samples/in.json` exits 0 | — | `scripts/build.py`; side effect `build/sample/` |
+| T2 | Helper | `presets/presets.yaml` | every preset parses against `presets/schema.json` | — | `presets/presets.yaml` |
+| T3 | Helper | `tests/results.md` | harness passes for every preset | T1, T2 | `tests/results.md`; side effect `build/` |
+| T4 | Helper | `docs/guide.md` | the guide's commands run as written | T3 | `docs/guide.md`; side effect `build/guide-check/` |
 
 - T1, T3 and T4 all write under `build/`. That is allowed because each pair is linked by Depends on, so they never run at the same time. T2 shares no path with any of them.
 - Wave 1: T1 and T2 in one message (disjoint files).

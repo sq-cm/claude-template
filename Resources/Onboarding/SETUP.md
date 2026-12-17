@@ -142,7 +142,7 @@ See `Resources/SOPs/Theme SOP.md` for the full workflow.
 
 - Vault deployed from template
 - Theme: [default / name of theme applied]
-- Active team size: 16
+- Active team size: 14
 - Notes: [anything worth remembering from setup]
 ```
 
@@ -168,7 +168,7 @@ If you plan to use doc-URL references instead (or as well), drop documentation U
 
 ## Step 6 — Verify the vault
 
-Ask Sam: `check the roster` — Sam will confirm all 16 team members are present and correctly linked.
+Ask Sam: `check the roster` — Sam will confirm all 14 team members are present and correctly linked.
 
 ---
 

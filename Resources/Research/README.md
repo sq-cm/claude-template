@@ -5,7 +5,7 @@ This folder holds the research briefs the Senior Researcher writes before a role
 | Brief | Status | Lives now | Evidence |
 |-------|--------|-----------|----------|
 | `analytics-reporting-specialist-brief.md` | active | `.claude/agents/analytics-reporting-specialist.md` | Basis section |
-| `automation-architect-brief.md` | folded | `.claude/agents/creative-technologist.md` | Basis section; CHANGELOG #455 |
+| `automation-architect-brief.md` | candidate | — | Folded into the Creative Technologist in #455, then left without a home when that persona was retired on 17/12/2026 |
 | `brand-strategist-brief.md` | active | `.claude/agents/brand-strategist.md` | Basis section |
 | `business-analyst-brief.md` | folded | `.claude/skills/qualify-brief/` | CHANGELOG #455 |
 | `cinema-showrunner-brief.md` | folded | `.claude/skills/ai-film/` | CHANGELOG #441 |
@@ -13,13 +13,13 @@ This folder holds the research briefs the Senior Researcher writes before a role
 | `content-strategist-brief.md` | active | `.claude/agents/content-strategist.md` | Basis section |
 | `copywriter-brief.md` | active | `.claude/agents/copywriter.md` | Basis section |
 | `creative-director-brief.md` | active | `.claude/agents/creative-director.md` | Basis section |
-| `creative-technologist-brief.md` | active | `.claude/agents/creative-technologist.md` | Basis section |
+| `creative-technologist-brief.md` | folded | `.claude/skills/vault-tooling/` | Vault tooling only; the AI-pipeline and automation work was not carried over |
 | `email-developer-brief.md` | folded | `.claude/skills/email-build/` | CHANGELOG #450 |
 | `hr-lead-brief.md` | active | `.claude/agents/hr-lead.md` | Basis section |
 | `legal-compliance-writer-brief.md` | active | `.claude/agents/legal-compliance-writer.md` | Basis section |
 | `market-research-specialist-brief.md` | active | `.claude/agents/market-research-specialist.md` | Basis section |
 | `meta-ads-specialist-brief.md` | folded | `.claude/skills/meta-ads/` | CHANGELOG #456 |
-| `mobile-developer-brief.md` | active | `.claude/agents/mobile-developer.md` | Basis section |
+| `mobile-developer-brief.md` | folded | `.claude/skills/expo-mobile/` | Persona retired into the skill on 17/12/2026 |
 | `project-manager-brief.md` | active | `.claude/agents/project-manager.md` | Basis section |
 | `qa-compliance-reviewer-brief.md` | active | `.claude/agents/qa-compliance-reviewer.md` | Basis section |
 | `seedance-2-skill-original-candidate.md` | folded | `.claude/skills/seedance-bilingual-director/` | Archived draft of the skill; CHANGELOG #64 |

@@ -43,7 +43,7 @@ artifacts:
 [the Orchestrator's handoffs in order — e.g. "{Orchestrator} → {SeniorResearcher} (research) → {HRLead} (persona draft) → {Orchestrator} (announce)"]
 
 ## Dispatch Durations
-[One line per sub-agent dispatch: "Persona | task (a few words) | parallel group or — | N min", e.g. "Ellis | R12 print build | group A | 19 min". Run time = `duration_ms` from the task result's usage, rounded to whole minutes; under 30 seconds → "<1 min", not "0 min". Follow-up rounds to the same agent are separate lines. No reported duration → "n/a"; never guess. No dispatches → "none".]
+[One line per sub-agent dispatch: "Persona | task (a few words) | parallel group or — | N min", e.g. "Helper (vault-tooling) | R12 print build | group A | 19 min". Run time = `duration_ms` from the task result's usage, rounded to whole minutes; under 30 seconds → "<1 min", not "0 min". Follow-up rounds to the same agent are separate lines. No reported duration → "n/a"; never guess. No dispatches → "none".]
 
 ## @{SeniorAdviser} Checkpoints
 [List each invocation: "Checkpoint A — [topic] — ruling: [summary]" or "none"]

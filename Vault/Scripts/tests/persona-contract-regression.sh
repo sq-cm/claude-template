@@ -326,7 +326,7 @@ def failures(hire, drift):
     check("hire-readme-team-member-count", "team members" in readme)
     check("hire-readme-requirements-and-fallback-figures",
           "under Requirements" in readme and "`.claude/agents/senior-adviser.md`" in readme
-          and "`OPUS55_PIN_COUNT=16`" in readme)
+          and "`OPUS55_PIN_COUNT=14`" in readme)
     onboarding = line_with(step, "Onboarding headcounts") or ""
     check("hire-names-onboarding-headcounts",
           "`Resources/Onboarding/SETUP.md`" in onboarding
@@ -432,7 +432,7 @@ mutations += [
     ("README roster row dropped from /hire", "hire-readme-roster-row",
      swap(hire, "the roster table row, ", ""), drift),
     ("fallback figures dropped from /hire", "hire-readme-requirements-and-fallback-figures",
-     swap(hire, "`OPUS55_PIN_COUNT=16`", "the counters"), drift),
+     swap(hire, "`OPUS55_PIN_COUNT=14`", "the counters"), drift),
     ("onboarding headcounts dropped from /hire", "hire-names-onboarding-headcounts",
      swap(hire, "`Resources/Onboarding/team-onboarding-guide.md`", "the guide"), drift),
     ("interim freshness warning no longer expected", "hire-interim-freshness-warning-expected",

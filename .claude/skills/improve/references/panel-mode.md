@@ -29,7 +29,7 @@ Worked default for governance-surface audits (five judges, by role):
 
 | Lens | Role token |
 |---|---|
-| Architecture, simplicity, dead references | CreativeTechnologist |
+| Architecture, simplicity, dead references | none: a `general-purpose` helper, with the lens in its brief |
 | Governance, SOP coherence | ProjectManager |
 | Persona, roster, tool registry | HRLead |
 | Docs, onboarding | ContentStrategist |
