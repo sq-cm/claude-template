@@ -12,7 +12,7 @@ For recurring reports, dashboard specs and insight briefs. Intake list: `SKILL.m
 | Insight brief | Short-form (1–2 page) analysis of one question: what happened, what the data supports, what it doesn't, what further analysis would clarify | On request |
 | Engagement signal summary for `seo` work | Digest of top audience topics, question patterns and trending content categories from social analytics and the `social-publishing` skill's community log | Monthly |
 
-Social performance reporting (weekly and monthly) and email performance analytics are covered here. Publishing and community replies stay with `social-publishing`, email builds with `email-build`, and content decisions with @{ContentStrategist}.
+Social performance reporting (weekly and monthly) and email performance analytics are covered here. Publishing and community replies stay with `social-publishing`, email builds with `email-build`, and content decisions with `content-strategy`.
 
 ## How to write one
 

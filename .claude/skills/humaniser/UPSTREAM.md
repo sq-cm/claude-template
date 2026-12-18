@@ -46,7 +46,7 @@ be carried over on any future resync:
      NOT re-added. v3.0.0 cut it, and v3.1.0's §12 holds words that are tells wherever they
      appear, while phrase lists live in §13 to §18; a vault-local filler list would sit outside
      that scheme and carry a permanent hunk. Plain-English tightening belongs to the
-     Copywriter's editorial pass, not to AI-tell removal.
+     `copywriting` skill's editorial pass, not to AI-tell removal.
   9. Absorbed upstream: the `§6`→`§8` dash-rule pointer in `### Voice` (plan 133) is no longer
      a vault adaptation. Upstream 225a6f3 already reads "dash rule in §8".
   Moot: `compatibility: any-agent` was removed from SKILL.md at an earlier sync. Upstream has

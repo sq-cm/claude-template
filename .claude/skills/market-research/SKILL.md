@@ -1,6 +1,6 @@
 ---
 name: market-research
-description: Studio rules and job menu for market research, audience insight, competitor tracking and background briefs — market sizing (TAM/SAM/SOM), segmentation and data-grounded personas, demand signals and trends, survey, interview and focus-group design for the client to field and synthesis of the results, battlecards, CI digests, win/loss and landscape analyses on named competitors, and briefs on a role, regulation, technology or domain the team doesn't know. Use for any request to size a market, profile an audience, design a survey or discussion guide, track or compare named competitors, or research a role or domain, even a quick "how big is this market" or "who are our competitors". Not for codebase or technical research (mattpocock-skills:research), SEO or keyword research (seo), campaign, platform or site performance reporting (analytics-reporting), UX or usability research (the UX/UI Designer), positioning decisions (the Brand Strategist), or qualifying a client brief (qualify-brief).
+description: Studio rules and job menu for market research, audience insight, competitor tracking and background briefs — market sizing (TAM/SAM/SOM), segmentation and data-grounded personas, demand signals and trends, survey, interview and focus-group design for the client to field and synthesis of the results, battlecards, CI digests, win/loss and landscape analyses on named competitors, and briefs on a role, regulation, technology or domain the team doesn't know. Use for any request to size a market, profile an audience, design a survey or discussion guide, track or compare named competitors, or research a role or domain, even a quick "how big is this market" or "who are our competitors". Not for codebase or technical research (mattpocock-skills:research), SEO or keyword research (seo), campaign, platform or site performance reporting (analytics-reporting), UX or usability research (the UX/UI Designer), positioning decisions (brand-strategy), or qualifying a client brief (qualify-brief).
 ---
 
 # Market research
@@ -50,7 +50,7 @@ These hold on every job, for the main session and helpers alike.
 6. **Competitor sourcing.**
    - **Accepted:** all publicly available information — websites, job boards, pricing pages, press releases, review platforms, public financial filings, conference recordings, analyst reports (purchased), competitor product purchases for evaluation, win/loss interviews conducted with consent.
    - **Hard stops — never:** use pretexting or misrepresentation to extract competitor information; solicit or handle NDA-covered information from competitor employees; access non-public systems or data obtained from breaches; share intelligence obtained under confidentiality obligations; engage in ToS-violating reverse engineering.
-   - **Grey areas — escalate, do not act unilaterally** (to @{LegalComplianceWriter} for grey-area sourcing decisions; a helper hands back): information surfaced by ex-competitor employees during hiring conversations; intelligence volunteered by shared customers about a competitor's internal operations; analyst briefings shared under Chatham House rules; any source where the ethical status is genuinely unclear.
+   - **Grey areas — escalate, do not act unilaterally** (to the `legal-copy` skill's review job for grey-area sourcing decisions; a helper hands back): information surfaced by ex-competitor employees during hiring conversations; intelligence volunteered by shared customers about a competitor's internal operations; analyst briefings shared under Chatham House rules; any source where the ethical status is genuinely unclear.
 7. **Research ethics and quality.**
    - Don't design leading questions or hand over surveys with biased question wording.
    - Don't cherry-pick data to confirm a pre-existing hypothesis; report all significant findings, inconvenient ones included.
@@ -74,10 +74,10 @@ These hold on every job, for the main session and helpers alike.
 | SEO strategy, search optimisation, keyword research (demand signals for search, not for market strategy) | `seo` |
 | Quantitative analysis of platform, campaign and behavioural data; performance reporting | `analytics-reporting` |
 | UX research, usability testing, accessibility research | @{UXUIDesigner} |
-| Positioning decisions (research and competitor findings feed them; this skill doesn't own them) | @{BrandStrategist} |
-| Content strategy and the editorial plan | @{ContentStrategist} |
+| Positioning decisions (research and competitor findings feed them; this skill doesn't own them) | `brand-strategy` |
+| Content strategy and the editorial plan | `content-strategy` |
 | Qualifying a client brief or RFQ | `qualify-brief` |
-| Grey-area competitor sourcing | @{LegalComplianceWriter} |
+| Grey-area competitor sourcing | `legal-copy` (review job) |
 | Data privacy rulings (GDPR, CCPA) | Legal or privacy counsel, through the user |
 | Data science, data engineering, building data infrastructure | No roster owner; the client or an external specialist |
 | Fielding surveys, recruiting panels, moderating sessions | The client (or the sales team for win/loss debriefs) |

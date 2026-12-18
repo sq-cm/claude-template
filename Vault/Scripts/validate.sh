@@ -142,7 +142,7 @@ warn_sources=()
 [ -d "$PROJECT_ROOT/Vault/Memory/Notes" ] && warn_sources+=("$PROJECT_ROOT/Vault/Memory/Notes")
 [ -d "$PROJECT_ROOT/Resources/Research" ] && warn_sources+=("$PROJECT_ROOT/Resources/Research")
 
-KNOWN_BENIGN_TOKENS=$'AnalyticsReportingSpecialist\nCinemaShowrunner\nCompetitiveIntelligenceSpecialist\nCopyWriter\nCreativeTechnologist\nHRLead\nMarketResearchSpecialist\nMobileDeveloper\nn\nPaidMediaSpecialist\nProjectManager\nSeedanceDirector\nSeniorResearcher\nSEOSpecialist\nStillsDirector\nToken\nUXDesigner\nVideoMotionProducer\nVisualAIProducer'
+KNOWN_BENIGN_TOKENS=$'AnalyticsReportingSpecialist\nBrandStrategist\nCinemaShowrunner\nCompetitiveIntelligenceSpecialist\nContentStrategist\nCopyWriter\nCopywriter\nCreativeTechnologist\nHRLead\nLegalComplianceWriter\nMarketResearchSpecialist\nMobileDeveloper\nn\nPaidMediaSpecialist\nProjectManager\nSeedanceDirector\nSeniorResearcher\nSEOSpecialist\nStillsDirector\nToken\nUXDesigner\nVideoMotionProducer\nVisualAIProducer'
 
 if [ ${#warn_sources[@]} -gt 0 ]; then
     warn_tokens=$(
@@ -339,8 +339,8 @@ echo ""
 echo "--- Check 7: Doc counts match README assertions ---"
 check7_pass=true
 
-TRIPWIRE_AGENT_COUNT=8
-TRIPWIRE_SKILL_COUNT=46
+TRIPWIRE_AGENT_COUNT=4
+TRIPWIRE_SKILL_COUNT=50
 
 live_agent_count=$(ls "$AGENTS_DIR"/*.md 2>/dev/null | grep -Ecv '/(CLAUDE|AGENTS)\.md$' | tr -d ' ')
 live_skill_count=$(find "$PROJECT_ROOT/.claude/skills" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
@@ -470,11 +470,11 @@ echo "--- Check 10: Persona model pins match documented tiers ---"
 check10_pass=true
 ALLOWED_MODELS="claude-sonnet-5 claude-opus-5-5 claude-fable-5-2"
 FABLE_PIN_COUNT=1
-OPUS55_PIN_COUNT=7
+OPUS55_PIN_COUNT=3
 ALLOWED_EFFORTS="low medium high xhigh max"
 XHIGH_EFFORT_COUNT=0
-HIGH_EFFORT_COUNT=5
-MEDIUM_EFFORT_COUNT=3
+HIGH_EFFORT_COUNT=2
+MEDIUM_EFFORT_COUNT=2
 xhigh_effort_live=0
 high_effort_live=0
 medium_effort_live=0

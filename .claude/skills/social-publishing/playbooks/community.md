@@ -10,13 +10,13 @@ Sort each interaction into one of three:
 |---|---|---|
 | Routine | questions, thanks, praise, simple complaints the brand voice guide covers | draft a reply |
 | Escalate | sensitive, off-script or reputationally risky: anger that's building, a complaint about safety or harm, media or influencer contact, anything the escalation triggers name | to the user, with the reason; no reply drafted |
-| Lex first | anything touching financial claims, regulated products or consumer rights | to @{LegalComplianceWriter} before a reply is drafted |
+| Legal review first | anything touching financial claims, regulated products or consumer rights | draft the reply, then it goes to the `legal-copy` skill's review job, run by a fresh helper that did not write it, before it is posted |
 
 Watch the thread, not only the comment: when a thread is turning, escalate before it becomes a problem.
 
 ## Drafting a reply
 
-- Use the brand voice reference from @{BrandStrategist}. Off-brand edge cases go to @{BrandStrategist} through the main session.
+- Use the brand voice reference from the `brand-strategy` skill. Off-brand edge cases go to the main session for the `brand-strategy` skill.
 - Short, specific, human. Answer what was asked. Don't promise what the brand hasn't approved.
 - Run the `humaniser` skill on each draft.
 

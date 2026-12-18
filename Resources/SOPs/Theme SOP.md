@@ -66,10 +66,7 @@ Illustrative archetypes for the canonical core roles. For any role not listed (l
 |------|-----------------------|
 | Orchestrator | Leader, king, chief, main protagonist |
 | Senior Adviser | Elder advisor, oracle, strategist |
-| Content Strategist | Storyteller, bard, communicator |
 | QA Compliance Reviewer | Judge, guardian, rule-keeper |
-| Copywriter | Wordsmith, poet, persuader |
-| Brand Strategist | Identity-keeper, philosopher, visionary |
 | UX/UI Designer | Empathic builder, interface shaper, user advocate |
 | Creative Director | Visionary leader, taste-maker, aesthetic judge |
 
@@ -216,7 +213,7 @@ If there is no successor: set the YAML value to `null` (e.g. `SeniorAdviser: nul
 
 ## What the sync script covers (and what it doesn't)
 
-`Vault/Scripts/sync-theme.sh` updates the H1 line of each persona file in `.claude/agents/` to match the YAML block in `Vault/Memory/theme-name-map.md`. It only rewrites the Name portion of the H1; the Role Label tail (e.g. `— UX/UI Designer`, `— Copywriter`) is preserved verbatim. That is the script's entire scope.
+`Vault/Scripts/sync-theme.sh` updates the H1 line of each persona file in `.claude/agents/` to match the YAML block in `Vault/Memory/theme-name-map.md`. It only rewrites the Name portion of the H1; the Role Label tail (e.g. `— UX/UI Designer`, `— QA Compliance Reviewer`) is preserved verbatim. That is the script's entire scope.
 
 It does not update:
 - `@Name` cross-references inside persona bodies
@@ -247,7 +244,7 @@ If a rename, find-replace, or script step fails mid-batch, the Orchestrator halt
 
 ### Missing baseline (legacy vaults)
 
-If `Vault/Memory/theme-change-log.md` has no baseline entry on a revert attempt, the Orchestrator halts and asks the user to confirm the original default names. For reference, the factory defaults at last SOP update were: Sam, Odin, Sage, Quinn, Finn, Remi, Jordan, Vera, Lex. Check `Vault/Memory/theme-name-map.md` for any roles added since.
+If `Vault/Memory/theme-change-log.md` has no baseline entry on a revert attempt, the Orchestrator halts and asks the user to confirm the original default names. For reference, the factory defaults at last SOP update were: Sam, Odin, Quinn, Jordan, Vera. Check `Vault/Memory/theme-name-map.md` for any roles added since.
 
 ---
 

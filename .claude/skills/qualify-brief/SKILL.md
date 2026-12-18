@@ -30,7 +30,7 @@ These hold on every qualification.
 ## When to hand off
 
 - **The brief needs background research first** (an unfamiliar industry, client type, technical domain or competitive landscape): flag it; the Orchestrator may run the `market-research` skill for it.
-- **A regulated industry** (fintech, healthcare, insurance) where compliance rules would shape scope or risk: flag it for @{LegalComplianceWriter} as well.
+- **A regulated industry** (fintech, healthcare, insurance) where compliance rules would shape scope or risk: flag it for the `legal-copy` skill's review job as well.
 - **Clarifying questions for the client:** list them in the qualified brief. The user decides how they reach the client.
 
 ## Review

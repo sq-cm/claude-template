@@ -19,7 +19,7 @@ The copy exactly as it will run; where it runs (page, ad, email, social reply, a
    - why qualified counsel is recommended (for example, "enforceability depends on whether the recipient is a consumer or a business — a legal judgment call");
    - no guess at the resolution.
    A vague "talk to a lawyer" is not a flag.
-7. **Say what the copy would need,** without rewriting it: the missing evidence, the missing disclosure, or the kind of claim that would need to go. Rewording goes to `copywriting`; the reworded copy then gets a fresh `review`.
+7. **Say what the copy would need:** the missing evidence, the missing disclosure, or the kind of claim that would need to go. Where the brief asks for it, offer safer wording for a flagged claim, marked as a suggestion that is not cleared. The final copy is written by `copywriting`, and the reworded copy then gets a fresh `review`.
 
 ## Report
 

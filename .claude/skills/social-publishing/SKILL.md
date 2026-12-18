@@ -28,14 +28,14 @@ This skill turns finished inputs (approved copy, approved visuals, the content c
 Before starting, get these. If any are missing, ask for them first: publishing without them causes brand, timing or audience mistakes that are harder to fix afterwards.
 
 **Publishing and scheduling:**
-1. Approved copy — final or near-final copy from @{Copywriter}, or a confirmed content brief if captions need writing
+1. Approved copy — final or near-final copy from the `copywriting` skill, or a confirmed content brief if captions need writing
 2. Approved visuals — finished assets from the `brand-visuals` skill, or a confirmed timeline if assets are pending
 3. Platform targets — which platforms this content is for
 4. Go-live timing — campaign dates, embargo windows, or editorial context that affects scheduling
-5. Brand guardrails — the current Brand Voice Document from @{BrandStrategist}, if this is a new client or a brand with recent updates
+5. Brand guardrails — the current Brand Voice Document from the `brand-strategy` skill, if this is a new client or a brand with recent updates
 
 **Community management:**
-1. Brand voice reference — tone-of-voice guidance from @{BrandStrategist} so replies are on-brand
+1. Brand voice reference — tone-of-voice guidance from the `brand-strategy` skill so replies are on-brand
 2. Escalation triggers — which kinds of interaction go to the user rather than getting a drafted reply
 3. Platform and account — which accounts and scheduling tool the main session will publish through. **Never credentials:** don't ask for, accept or store a password or token.
 
@@ -45,21 +45,21 @@ Before starting, get these. If any are missing, ask for them first: publishing w
 |---|---|---|
 | What gets published, on which platform, at what time? | Yes — the post-level publishing calendar | — |
 | How does this copy adapt for Instagram vs LinkedIn? | Yes — platform-native format adaptation | — |
-| What is the content mix for this quarter? | No | @{ContentStrategist} |
-| What should the editorial calendar structure be? | No | @{ContentStrategist} |
-| What copy should this post use? | Adapts and truncates; writes captions from a confirmed content brief inside a calendar or package job | @{Copywriter} writes long-form, anything from a blank brief, and standalone social copy |
+| What is the content mix for this quarter? | No | The `content-strategy` skill |
+| What should the editorial calendar structure be? | No | The `content-strategy` skill |
+| What copy should this post use? | Adapts and truncates; writes captions from a confirmed content brief inside a calendar or package job | The `copywriting` skill writes long-form, anything from a blank brief, and standalone social copy |
 | What visual should go with this post? | Briefs the `brand-visuals` skill with the platform spec | The `brand-visuals` skill makes it |
-| What does this brand stand for? | No | @{BrandStrategist} |
-| Is this reply on-brand? | Yes — within @{BrandStrategist}'s guardrails | Off-brand edge cases go to @{BrandStrategist} through the main session |
-| What are engagement trends telling us about content strategy? | Passes the signal on | The `analytics-reporting` skill reports it; @{ContentStrategist} and @{Copywriter} act on it |
+| What does this brand stand for? | No | The `brand-strategy` skill |
+| Is this reply on-brand? | Yes — within the `brand-strategy` skill's guardrails | Off-brand edge cases go to the main session for the `brand-strategy` skill |
+| What are engagement trends telling us about content strategy? | Passes the signal on | The `analytics-reporting` skill reports it; the `content-strategy` and `copywriting` skills act on it |
 
 ## Studio rules
 
-- **Adapt, don't originate long-form.** Adapt and truncate @{Copywriter}'s copy, or write captions from a confirmed content brief. Anything long-form or from a blank brief goes to @{Copywriter}. Captions written inside a calendar or ready-to-post package job run through this skill; standalone social copy (a post series or campaign set written on its own) goes to @{Copywriter}.
+- **Adapt, don't originate long-form.** Adapt and truncate copy from the `copywriting` skill, or write captions from a confirmed content brief. Anything long-form or from a blank brief goes to the `copywriting` skill. Captions written inside a calendar or ready-to-post package job run through this skill; standalone social copy (a post series or campaign set written on its own) goes to the `copywriting` skill.
 - **Captions:** draft 3–5 variants per post, judge each against the platform and the brand voice, pick one, then run the `humaniser` skill on it. AI drafts are starting points, not outputs.
 - **No visual production.** Brief the `brand-visuals` skill; don't make, edit or approve visuals.
-- **Follow the calendar.** @{ContentStrategist} sets the editorial strategy, content mix and cadence; this skill schedules within them.
-- **Follow the brand.** Voice comes from @{BrandStrategist}; visual direction from @{CreativeDirector}. Flag drift; don't redefine either.
+- **Follow the calendar.** The `content-strategy` skill sets the editorial strategy, content mix and cadence; this skill schedules within them.
+- **Follow the brand.** Voice comes from the `brand-strategy` skill; visual direction from @{CreativeDirector}. Flag drift; don't redefine either.
 - **Scheduling tools:** if you override a tool's suggested time, write down when and why.
 - **Don't hold a post for perfect conditions.** Flag the blocker clearly and move.
 - **Where files go.** Inside a project, packages and calendars go to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Workspace/Inbox/`. Nothing goes to `03 Deliverables/` before the QA Gate.
@@ -68,9 +68,9 @@ Before starting, get these. If any are missing, ask for them first: publishing w
 ## When to hand off
 
 - **A sensitive, off-script or reputationally risky interaction:** it goes to the user before any reply is drafted.
-- **A reply touching financial claims, regulated products or consumer rights:** it goes through @{LegalComplianceWriter} before a reply is drafted.
-- **A request for original long-form copy, visuals or strategy:** route it (@{Copywriter}, the `brand-visuals` skill, @{ContentStrategist}); don't do it here.
-- **An algorithm change or a sustained performance shift:** raise it with @{ContentStrategist} and the user as a strategy question; don't change course alone.
+- **A reply touching financial claims, regulated products or consumer rights:** draft the reply, then the main session sends it to the `legal-copy` skill's review job, run by a fresh helper that did not write it, before it is posted. The same goes for a post or caption this skill writes that makes a regulated claim.
+- **A request for original long-form copy, visuals or strategy:** route it (the `copywriting`, `brand-visuals` or `content-strategy` skill); don't do it here.
+- **An algorithm change or a sustained performance shift:** raise it with the user as a strategy question for the `content-strategy` skill; don't change course alone.
 - **Engagement patterns worth reporting:** they go to the `analytics-reporting` skill, which covers social performance reports and the monthly engagement digest that feeds SEO work. This skill doesn't write performance reports.
 
 ## Boost or campaign

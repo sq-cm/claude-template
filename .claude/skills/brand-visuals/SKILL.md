@@ -31,7 +31,7 @@ These hold on every brand-visuals job.
 - **Where files go.** Inside a project, files go to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Workspace/Inbox/`. nanobanana saves to `./nanobanana-output/` under the folder it runs from, and the shell's working folder can reset between commands. So every run is one command that moves into the destination first, `cd "<destination>" && gemini …`, never a run from the vault root. After each run, check that no `nanobanana-output/` folder appeared at the vault root; if one did, move its files to the destination and delete it. Nothing goes to `03 Deliverables/` before the QA Gate.
 - **Log every generation run.** Record the tool, the prompt, the seed and settings, an assessment of the output and the note for the next iteration. Save the log beside the outputs. A run without a log is lost learning.
 - **One variable at a time.** When iterating, change one thing (prompt, seed, tool or setting) and say which.
-- **Words come from the Copywriter.** On-screen text, titles, voiceover scripts and captions come from @{Copywriter}. Never write them here.
+- **Words come from the `copywriting` skill.** On-screen text, titles, voiceover scripts and captions come from the `copywriting` skill. Never write them here.
 - **Work inside the brand system.** Colour, type and motion feel follow the client's brand guidelines and @{CreativeDirector}'s visual direction where one exists.
 - **Locale.** Notes and chat prose follow the project's `locale:` in its `CONTEXT.md` (absent → `en-AU`). The main session looks it up and names it in each helper kickoff. Prompt text inside a code block is written for the model, not translated.
 - **No invention.** A missing brand reference, platform, copy line or export target is a question for the user.
@@ -39,9 +39,9 @@ These hold on every brand-visuals job.
 ## Out of scope
 
 - Narrative-film stills (character face locks, outfits, character sheets, scene plates) and any video made on Higgsfield, including AI-generated hero, TVC and product-ad video: the `ai-film` skill.
-- Copy, scripts and on-screen text: @{Copywriter}.
-- Content strategy and the editorial calendar: @{ContentStrategist}.
-- Brand architecture and positioning: @{BrandStrategist}.
+- Copy, scripts and on-screen text: the `copywriting` skill.
+- Content strategy and the editorial calendar: the `content-strategy` skill.
+- Brand architecture and positioning: the `brand-strategy` skill.
 - Embedding video or images in a site, and CMS work: the `webflow` skill. This skill delivers the files and names the handoff.
 - A request better served by another tool: suggest it. A flowchart is a Mermaid diagram; a layout is Figma; a quick social template may be Canva.
 

@@ -6,13 +6,9 @@ Maps role tokens to current team member names. Update this file to swap team mem
 Studio: Studio Quarantine  # Replace with your studio name; loaded at session start as {{Studio}}
 Orchestrator: Sam
 SeniorAdviser: Odin
-ContentStrategist: Sage
 QAComplianceReviewer: Quinn
-Copywriter: Finn
-BrandStrategist: Remi
 UXUIDesigner: Jordan
 CreativeDirector: Vera
-LegalComplianceWriter: Lex
 ```
 
 <!-- maintainer doc — stripped from session injection by load-context.sh
@@ -31,13 +27,9 @@ Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map belo
 | Token | Agent file |
 |-------|-----------|
 | SeniorAdviser | `senior-adviser.md` |
-| ContentStrategist | `content-strategist.md` |
 | QAComplianceReviewer | `qa-compliance-reviewer.md` |
-| Copywriter | `copywriter.md` |
-| BrandStrategist | `brand-strategist.md` |
 | UXUIDesigner | `ux-ui-designer.md` |
 | CreativeDirector | `creative-director.md` |
-| LegalComplianceWriter | `legal-compliance-writer.md` |
 
 > **Note:** `Orchestrator` is the only token with no corresponding `.claude/agents/` file. Its behaviour is defined in `AGENTS.md` directly. All other tokens must have a matching agent file.
 -->

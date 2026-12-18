@@ -4,7 +4,7 @@
 # deliberately broken in-memory copies fail on the assertion that guards them.
 #
 # Legal determinations: whether a claim is legally defensible is reserved for
-# qualified counsel. The Legal and Compliance Writer never states a
+# qualified counsel. The legal-copy skill never states a
 # lawful/unlawful conclusion and escalates to qualified counsel.
 #
 # Plan 277: validate.sh Check 5 refuses WebFetch, ctx_* and browser_* tools
@@ -16,7 +16,7 @@
 
 set -u
 
-PERSONA=".claude/agents/legal-compliance-writer.md"
+PERSONA=".claude/skills/legal-copy/SKILL.md"  # the legal-copy skill (plan 305 group 3; was the Legal and Compliance Writer persona)
 QA_PERSONA=".claude/agents/qa-compliance-reviewer.md"
 
 for f in "$PERSONA" "$QA_PERSONA"; do
@@ -52,6 +52,13 @@ def failures(persona, qa):
     check("persona-no-lawful-unlawful-conclusion",
           'never states a "lawful/unlawful" conclusion' in persona)
     check("persona-escalates-to-qualified-counsel", "escalate to qualified counsel" in persona)
+    # The verbatim disclaimer survives the move into the legal-copy skill.
+    check("legal-notice-disclaimer-present",
+          "> **LEGAL NOTICE:** This document was prepared" in persona
+          and "It does not constitute legal advice." in persona)
+    # A claim review never runs in the helper that wrote the copy.
+    check("review-runs-in-fresh-helper",
+          "always a fresh plain helper that did not write the copy" in persona)
     # A QA pass is not legal clearance either.
     check("qa-leaves-legal-interpretation-to-counsel",
           "Legal interpretation sits with counsel, not QA" in qa)
@@ -82,6 +89,10 @@ mutations = [
      swap(persona, "escalate to qualified counsel", "resolve in-house"), qa),
     ("persona allowed a lawful/unlawful conclusion", "persona-no-lawful-unlawful-conclusion",
      swap(persona, 'never states a "lawful/unlawful" conclusion', 'may state a "lawful/unlawful" conclusion'), qa),
+    ("disclaimer softened", "legal-notice-disclaimer-present",
+     swap(persona, "It does not constitute legal advice.", "It is general guidance."), qa),
+    ("review allowed in the writing helper", "review-runs-in-fresh-helper",
+     swap(persona, "always a fresh plain helper that did not write the copy", "the helper that wrote the copy"), qa),
     ("QA allowed to interpret the law", "qa-leaves-legal-interpretation-to-counsel",
      persona, swap(qa, "Legal interpretation sits with counsel, not QA", "QA settles legal interpretation")),
 ]

@@ -6,17 +6,17 @@ This folder holds the research briefs written before a role is built as a person
 |-------|--------|-----------|----------|
 | `analytics-reporting-specialist-brief.md` | folded | `.claude/skills/analytics-reporting/SKILL.md` | Retired 18/12/2026 into the `analytics-reporting` skill (plan 305) |
 | `automation-architect-brief.md` | candidate | — | Folded into the Creative Technologist in #455, then left without a home when that persona was retired on 17/12/2026 |
-| `brand-strategist-brief.md` | active | `.claude/agents/brand-strategist.md` | Basis section |
+| `brand-strategist-brief.md` | folded | `.claude/skills/brand-strategy/SKILL.md` | Retired 18/12/2026 into the `brand-strategy` skill (plan 305) |
 | `business-analyst-brief.md` | folded | `.claude/skills/qualify-brief/` | CHANGELOG #455 |
 | `cinema-showrunner-brief.md` | folded | `.claude/skills/ai-film/` | CHANGELOG #441 |
 | `competitive-intelligence-specialist-brief.md` | folded | `.claude/skills/market-research/SKILL.md` | Basis section; CHANGELOG #452 |
-| `content-strategist-brief.md` | active | `.claude/agents/content-strategist.md` | Basis section |
-| `copywriter-brief.md` | active | `.claude/agents/copywriter.md` | Basis section |
+| `content-strategist-brief.md` | folded | `.claude/skills/content-strategy/SKILL.md` | Retired 18/12/2026 into the `content-strategy` skill (plan 305) |
+| `copywriter-brief.md` | folded | `.claude/skills/copywriting/SKILL.md` | Retired 18/12/2026 into the `copywriting` skill (plan 305) |
 | `creative-director-brief.md` | active | `.claude/agents/creative-director.md` | Basis section |
 | `creative-technologist-brief.md` | folded | `.claude/skills/vault-tooling/` | Vault tooling only; the AI-pipeline and automation work was not carried over |
 | `email-developer-brief.md` | folded | `.claude/skills/email-build/` | CHANGELOG #450 |
 | `hr-lead-brief.md` | folded | — | Retired 18/12/2026 with the hiring pipeline; no skill (plan 305) |
-| `legal-compliance-writer-brief.md` | active | `.claude/agents/legal-compliance-writer.md` | Basis section |
+| `legal-compliance-writer-brief.md` | folded | `.claude/skills/legal-copy/SKILL.md` | Retired 18/12/2026 into the `legal-copy` skill (plan 305) |
 | `market-research-specialist-brief.md` | folded | `.claude/skills/market-research/SKILL.md` | Retired 18/12/2026 into the `market-research` skill (plan 305) |
 | `mobile-developer-brief.md` | folded | `.claude/skills/expo-mobile/` | Persona retired into the skill on 17/12/2026 |
 | `project-manager-brief.md` | folded | `Resources/SOPs/Sub-Agent Architecture SOP.md` § Tracking work through delivery | Retired 18/12/2026; the Orchestrator tracks delivery (plan 305) |
