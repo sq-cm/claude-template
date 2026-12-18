@@ -19,13 +19,17 @@ The copy exactly as it will run; where it runs (page, ad, email, social reply, a
    - why qualified counsel is recommended (for example, "enforceability depends on whether the recipient is a consumer or a business — a legal judgment call");
    - no guess at the resolution.
    A vague "talk to a lawyer" is not a flag.
-7. **Say what the copy would need:** the missing evidence, the missing disclosure, or the kind of claim that would need to go. Where the brief asks for it, offer safer wording for a flagged claim, marked as a suggestion that is not cleared. The final copy is written by `copywriting`, and the reworded copy then gets a fresh `review`.
+7. **Say what the copy would need,** without rewriting it: the missing evidence, the missing disclosure, or the kind of claim that would need to go. Rewording goes to `copywriting`; the reworded copy then gets a fresh `review`. If the brief asks the review for rewrites, decline that part in one line and say where it goes.
 
 ## Report
 
 The disclaimer from SKILL.md § Mandatory Disclaimer as the cover notation, dated. Then a table with one row per claim or provision: the quote, its location, its type, the evidence supplied, the risk level (stop / flag / no issue found), the law touched and what it would need. Then the provisions to brief to human counsel, and anything declined and why.
 
 "No issue found" is the strongest thing a review says. It is never "lawful", "compliant" or "cleared".
+
+## Referrals that are not copy
+
+Some routes send a setup or a set of answers rather than copy: a tracking plan that may capture personal information (`analytics-reporting`), a regulated-industry flag on a brief (`qualify-brief`), or app-store privacy answers (`expo-mobile`). Run the same procedure on what was sent. Each data flow, answer or brief term is a row: quote it, say which rules it touches (privacy, consent, sector rules), flag the risk precisely, and say what it would need. The same limits apply: no lawful or compliant ruling, and human counsel decides.
 
 ## Grey-area sourcing questions
 
