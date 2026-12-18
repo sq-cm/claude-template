@@ -428,17 +428,6 @@ const TEAM = [
     constraints: "Does not produce deliverables. Reviews and advises only. Invoked by the Orchestrator via the Agent tool, on claude-fable-5-2 at effort high."
   },
   {
-    name: "Sage",
-    role: "Content Strategist",
-    token: "ContentStrategist",
-    core: false,
-    tags: ["Content Architecture", "Content Planning", "Audience Strategy"],
-    desc: "The content architect. Decides what gets made, for whom, and why, before anyone writes a word. Operates one abstraction above production.",
-    prompt: "@{ContentStrategist} build a content strategy for a B2B SaaS brand targeting mid-market finance teams.",
-    expertise: ["Content audit and gap analysis", "Topic cluster and pillar page architecture", "Editorial calendar and content roadmap planning", "Content brief creation for writers and designers"],
-    constraints: "Does not write final copy, that's the Copywriter's lane. If producing production content, the work has been misrouted."
-  },
-  {
     name: "Quinn",
     role: "QA Compliance Reviewer",
     token: "QAComplianceReviewer",
@@ -450,28 +439,6 @@ const TEAM = [
     constraints: "Does not make creative decisions or rewrite content. Returns pass, flagged, or blocked, not revised drafts."
   },
   {
-    name: "Finn",
-    role: "Copywriter",
-    token: "Copywriter",
-    core: true,
-    tags: ["Copywriting", "Brand Voice", "Headlines & Hooks"],
-    desc: "Turns strategy into sentences. Thinks in headlines, hooks, and rhythm. Copy is measured by whether it earns its keep, not whether it sounds good.",
-    prompt: "@{Copywriter} write a 200-word homepage intro for Meridian Law. Tone: authoritative but approachable.",
-    expertise: ["Long-form and short-form copywriting across all brand touchpoints", "Homepage, landing page, and conversion copy", "Email sequences and nurture campaigns", "Tone of voice development and brand voice application"],
-    constraints: "Does not make strategic decisions. Executes from a brief. If the brief is thin, will flag it rather than guess."
-  },
-  {
-    name: "Remi",
-    role: "Brand Strategist",
-    token: "BrandStrategist",
-    core: false,
-    tags: ["Brand Positioning", "Messaging Framework", "Audience Strategy"],
-    desc: "Upstream positioning architect. Decides what a brand stands for, who it's for, and why anyone should care, before anyone writes a line of copy.",
-    prompt: "@{BrandStrategist} I need a brand positioning document for a new coffee subscription brand launching in Australia.",
-    expertise: ["Brand positioning and value proposition development", "Messaging framework and verbal identity architecture", "Audience segment profiling and competitive landscape analysis", "Brand voice documentation and tone-of-voice guidelines"],
-    constraints: "Does not write production copy, that's the Copywriter's job. Outputs are source documents the rest of the team executes from."
-  },
-  {
     name: "Jordan",
     role: "UX/UI Designer",
     token: "UXUIDesigner",
@@ -480,7 +447,7 @@ const TEAM = [
     desc: "The structural translation layer, converts user needs, business intent, and brand foundations into organised, navigable experiences.",
     prompt: "@{UXUIDesigner} wireframe the homepage for a boutique hotel, focus on the booking conversion flow.",
     expertise: ["UX research synthesis and user journey mapping", "Wireframing and low-to-high fidelity prototyping", "UI component and design system specification", "Accessibility and WCAG compliance evaluation"],
-    constraints: "Designs; Webflow builds run through the webflow skill. Does not implement in Webflow directly. Works downstream of the Brand Strategist and upstream of the webflow skill."
+    constraints: "Designs; Webflow builds run through the webflow skill. Does not implement in Webflow directly. Works downstream of the brand-strategy skill and upstream of the webflow skill."
   },
   {
     name: "Vera",
@@ -491,18 +458,7 @@ const TEAM = [
     desc: "Responsible for how the work looks. Sets colour, type and visual style for screens, directs brand images and motion, and keeps every channel looking like one brand.",
     prompt: "@{CreativeDirector} I need a visual direction for a skincare brand's new site and launch visuals, the brand is minimal, science-backed, premium.",
     expertise: ["Visual directions within the campaign territory: visual world, palette, type, visual style", "Look of screens for the high-fidelity Figma build", "Visual briefs for brand images and motion through the brand-visuals skill", "Visual review and cross-channel visual coherence"],
-    constraints: "Directs, does not build screens, write copy or make images. Works within the Brand Strategist's positioning and campaign territories and the UX/UI Designer's structure."
-  },
-  {
-    name: "Lex",
-    role: "Legal & Compliance Writer",
-    token: "LegalComplianceWriter",
-    core: false,
-    tags: ["T&Cs", "Privacy Policy", "AU / US / EU", "Pre-Counsel Drafts"],
-    desc: "Drafts the studio's recurring legal copy, terms & conditions, privacy policies, cookie notices, disclaimers, and NDAs, across Australian, US, and EU regimes. A drafter, not a lawyer: every output is a pre-counsel draft for human lawyer review, carries a dated disclaimer, and never states legal advice or a lawful/unlawful conclusion.",
-    prompt: "@{LegalComplianceWriter} draft a privacy policy for an AU SaaS product that also serves EU users.",
-    expertise: ["Privacy law drafting, AU Privacy Act / APPs, US CCPA/CPRA, EU GDPR + ePrivacy cookie consent", "Consumer and advertising law, Australian Consumer Law / ACCC, FTC advertising and endorsement rules", "Contract structure, NDAs, SOWs, MSAs, service agreements, EULAs, acceptable-use policies", "Risk identification and escalation, flags 'get a lawyer' triggers by pattern, not just on request"],
-    constraints: "Drafts for human counsel review only, never legal advice, never a lawful/unlawful conclusion (UPL boundary). No document ships without the verbatim dated disclaimer. Holds a scoped WebFetch grant: read-only lookups against a fixed regulator/legislation domain allowlist; flags 'could not verify currency' rather than drafting silently from stale knowledge. Monetary escalation thresholds are studio-set placeholders."
+    constraints: "Directs, does not build screens, write copy or make images. Works within the positioning and campaign territories set with the brand-strategy skill and the UX/UI Designer's structure."
   }
 ];
 
@@ -510,12 +466,16 @@ const SLASH_COMMANDS = [
   // ── Everyday ──
   { name: "/grill-me", type: "skill", category: "Everyday", desc: "Interrogates you relentlessly about a plan or design until you reach a shared understanding, working through the design tree in rounds with a recommended answer for every question.", when: "Before starting any complex task. Forces you to think through edge cases before work begins." },
   { name: "/prompt-review", type: "skill", category: "Everyday", desc: "Scores a draft prompt against the vault's 5-slot prompt formula and rewrites it in the same order, preserving your own wording wherever a slot is already filled.", when: "Before sending a prompt to a persona or an external model, when you want it sharper without an interview." },
-  { name: "/humaniser", type: "skill", category: "Everyday", desc: "Rewrites text that reads as AI-generated while keeping your facts, meaning, and voice, cutting inflated claims, sales language, vague sources, repetitive structure, stock AI words, passive voice, filler, and chatbot artefacts. The patterns come from Wikipedia's 'Signs of AI writing'.", when: "Before sending any written deliverable to a client. Run on Finn's copy, Sage's briefs, any AI-generated text." },
+  { name: "/humaniser", type: "skill", category: "Everyday", desc: "Rewrites text that reads as AI-generated while keeping your facts, meaning, and voice, cutting inflated claims, sales language, vague sources, repetitive structure, stock AI words, passive voice, filler, and chatbot artefacts. The patterns come from Wikipedia's 'Signs of AI writing'.", when: "Before sending any written deliverable to a client. Run on copy, content briefs, any AI-generated text." },
   { name: "/wait-what", type: "skill", category: "Everyday", desc: "Tells Sam the last reply did not land and gets it re-pitched from a different angle, rather than repeated in the same words.", when: "The moment an answer is confusing, too long, or pitched at the wrong level. Faster than re-asking your original question." },
   { name: "qualify-brief", type: "skill", autoInvoked: true, category: "Everyday", desc: "Checks a client brief or request for quote before it is scoped: what is missing, what is assumed, where the scope ends, the commercial risk signals, and a Go, Go-with-conditions or No-go recommendation, written up as a qualified brief. Sam runs short briefs itself and sends a helper for a big RFQ. Its reviews follow the same checkpoint rule as any other job, whatever the recommendation.", when: "Ask Sam to qualify a brief, check an RFQ for gaps, or say whether a client request is ready to scope." },
   { name: "market-research", type: "skill", autoInvoked: true, category: "Everyday", desc: "Market and audience research: market sizing, audience insight, survey and interview design for the client to field, competitor tracking with battlecards and landscape analyses, and background briefs on a topic the team doesn't know yet. Competitor findings carry Confirmed, Inferred or Speculative labels. Sam runs it or sends a helper; live pages are fetched by Sam, never by the helper.", when: "Ask Sam to size a market, profile an audience, design a survey, track competitors or brief the team on an unfamiliar topic." },
   { name: "seo", type: "skill", autoInvoked: true, category: "Everyday", desc: "SEO strategy, technical audits, keyword research and search analytics for organic and AI search. Sam runs it or sends a helper; live pages are fetched by Sam, never by the helper.", when: "Ask Sam for an SEO audit, keyword research, a search strategy or a look at search performance." },
   { name: "analytics-reporting", type: "skill", autoInvoked: true, category: "Everyday", desc: "Tracking plans, dashboards and structured performance reports across channels. Sam runs it or sends a helper; connector data and live pages are pulled by Sam, never by the helper.", when: "Ask Sam for a tracking plan, a dashboard spec or a performance report on any channel." },
+  { name: "brand-strategy", type: "skill", autoInvoked: true, category: "Everyday", desc: "Brand positioning, voice architecture, messaging frameworks, audience segments and campaign territories, as source documents the rest of the work builds on. Sam runs it or sends a helper; claims go to a legal-copy review.", when: "Ask Sam to position a brand, write a voice guide or messaging framework, or check work for brand drift." },
+  { name: "content-strategy", type: "skill", autoInvoked: true, category: "Everyday", desc: "Content audits, briefs, editorial calendars, content models and measurement: deciding what gets made, for whom and why, before anyone writes. Sam runs it or sends a helper.", when: "Ask Sam to audit your content, plan an editorial calendar or write a brief for a piece." },
+  { name: "copywriting", type: "skill", autoInvoked: true, category: "Everyday", desc: "Published copy from a confirmed brief: ads, landing pages, emails, web pages, social and scripts, with a humaniser pass. Regulated claims go to a legal-copy review by a fresh helper. Sam runs it or sends a helper.", when: "Ask Sam for landing page copy, an email sequence, ad variants or website copy." },
+  { name: "legal-copy", type: "skill", autoInvoked: true, category: "Everyday", desc: "Drafts legal copy (privacy policies, T&Cs, NDAs, cookie notices, contract templates) across AU, US and EU, and reviews other people's claims. A drafter, not a lawyer: every draft carries the dated disclaimer, never gives legal advice and goes to human counsel. Always run by a helper; a review uses a fresh helper that did not write the copy, and Sam fetches current law.", when: "Ask Sam to draft a privacy policy or terms, or to check a page's claims before it goes live." },
   { name: "social-publishing", type: "skill", autoInvoked: true, category: "Everyday", desc: "Turns approved copy and visuals into ready-to-post packages and scheduling calendars, adapts captions to each platform, and drafts community replies. It never posts, schedules or asks for logins itself: Sam posts through a connector or hands you the package.", when: "Ask Sam to schedule posts, build a social calendar from approved content, or draft replies to comments." },
   { name: "/find-skills", type: "skill", category: "Everyday", desc: "Searches for and installs agent skills on request, from a marketplace or from what is already in the vault.", when: "When you want to know whether a skill exists for something, or want one found and installed. Type it yourself: Sam cannot start this one for you. Ordinary how-do-I questions go through the normal intake instead." },
 
@@ -583,7 +543,7 @@ const COMMAND_CATEGORY_ORDER = ["Everyday", "Session & memory", "Setup & sync", 
 const FAQ = [
   {
     q: "The wrong specialist responded, how do I re-route?",
-    a: "Address the correct person directly using their role token: <code>@{Copywriter} [your request]</code> or by name: <code>@Finn [your request]</code>. Both syntaxes work. You can also tell Sam: <em>\"Route this to Finn instead.\"</em>"
+    a: "Address the correct person directly using their role token: <code>@{CreativeDirector} [your request]</code> or by name: <code>@Vera [your request]</code>. Both syntaxes work. You can also tell Sam: <em>\"Route this to Vera instead.\"</em>"
   },
   {
     q: "The output doesn't match what I asked for, what do I do?",
@@ -599,7 +559,7 @@ const FAQ = [
   },
   {
     q: "A specialist said they can't do something, is that right?",
-    a: "Yes, each team member has defined constraints. Finn won't make strategic decisions; Remi won't write production copy; Quinn won't rewrite content. If you've hit a constraint wall, tell Sam and the work will be re-routed to the right person."
+    a: "Yes, each team member has defined constraints. Odin reviews work but never does it; Vera won't write production copy; Quinn won't rewrite content. If you've hit a constraint wall, tell Sam and the work will be re-routed to the right person."
   },
   {
     q: "How do I know when to use @{SeniorAdviser}?",
@@ -626,13 +586,9 @@ const FAMILY_MAP = {
 
   SeniorAdviser: "trust",
   QAComplianceReviewer: "trust",
-  LegalComplianceWriter: "trust",
 
-  ContentStrategist: "strategy",
-  BrandStrategist: "strategy",
   CreativeDirector: "strategy",
 
-  Copywriter: "words",
 
 
   UXUIDesigner: "build"
@@ -663,10 +619,10 @@ const FAMILY_MAP = {
   <section class="hero" id="hook">
     <p class="eyebrow">A small studio, not a blank text box</p>
     <h1>Meet the studio before you meet the software.</h1>
-    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 8 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
+    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 4 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
     <p class="hero-first-run">First time in this vault? Run <code>/onboard</code> — it sets up <code>.env</code> and installs the recommended plugins. Add your API keys to <code>.env</code> once it's created. See <a href="#commands">Commands</a> for details.</p>
     <div class="hero-stats">
-      <span class="stat-chip"><strong>8</strong> specialists on staff</span>
+      <span class="stat-chip"><strong>4</strong> specialists on staff</span>
       <span class="stat-chip"><strong>1</strong> point of contact (Sam)</span>
       <span class="stat-chip"><strong>PASS / FLAGGED / BLOCKED</strong> QA Gate on every deliverable</span>
       <span class="stat-chip">
@@ -690,7 +646,7 @@ const FAMILY_MAP = {
     <div class="block-head">
       <p class="block-kicker">The roster</p>
       <h2>Meet the team</h2>
-      <p>The full 9-person roster (8 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
+      <p>The full 5-person roster (4 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
     </div>
 
     <p class="roster-gloss" style="color:var(--text-muted); font-size:0.9rem; margin:0 0 12px;">The <code>@{RoleToken}</code> line on each card is a ready-to-copy prompt — paste it as-is to address that specialist directly. See <a href="#how-it-works">How to address the team</a> for the full syntax.</p>
@@ -739,21 +695,21 @@ const FAMILY_MAP = {
         <div class="rail"><div class="dot2"></div><div class="line"></div></div>
         <div class="flow-body">
           <p class="flow-who routing">Sam, routing</p>
-          <p class="flow-text">Content strategy first, then copy. Handing this to <strong>Sage (Content Strategist)</strong> to build the content framework, then <strong>Finn (Copywriter)</strong> will write from it. I'll track it through delivery.</p>
+          <p class="flow-text">Content strategy first, then copy. Sending a helper with the <strong><code>content-strategy</code></strong> skill to build the content framework, then a helper with the <strong><code>copywriting</code></strong> skill will write from it. I'll track it through delivery.</p>
         </div>
       </div>
       <div class="flow-step">
         <div class="rail"><div class="dot2" style="background:var(--fam-strategy)"></div><div class="line"></div></div>
         <div class="flow-body">
-          <p class="flow-who" style="color:var(--fam-strategy)">Sage, Content Strategist</p>
-          <p class="flow-text">Before drafting, checking the repo library for content strategy frameworks. Running Checkpoint A with Odin (Senior Adviser) before committing to a structure. Here's the content architecture: three pillar topics, Origin Stories, Brewing Methods, and Ethical Sourcing. Supporting cluster topics mapped to search intent. Brief prepared for Finn.</p>
+          <p class="flow-who" style="color:var(--fam-strategy)">Helper, content-strategy skill</p>
+          <p class="flow-text">Before drafting, checking the repo library for content strategy frameworks. Sam runs Checkpoint A with Odin (Senior Adviser) before the structure is locked in. Here's the content architecture: three pillar topics, Origin Stories, Brewing Methods, and Ethical Sourcing. Supporting cluster topics mapped to search intent. Brief prepared for the copy.</p>
         </div>
       </div>
       <div class="flow-step">
         <div class="rail"><div class="dot2" style="background:var(--fam-words)"></div><div class="line"></div></div>
         <div class="flow-body">
-          <p class="flow-who" style="color:var(--fam-words)">Finn, Copywriter</p>
-          <p class="flow-text">Working from Sage's brief. First article drafted: "Why Single-Origin Coffee Tastes Different (And Why It Matters)." 800 words, conversational but informed. Ready for Quinn's pass.</p>
+          <p class="flow-who" style="color:var(--fam-words)">Helper, copywriting skill</p>
+          <p class="flow-text">Working from the content brief. First article drafted: "Why Single-Origin Coffee Tastes Different (And Why It Matters)." 800 words, conversational but informed. Ready for Quinn's pass.</p>
         </div>
       </div>
       <div class="flow-step">
@@ -767,7 +723,7 @@ const FAMILY_MAP = {
         <div class="rail"><div class="dot2"></div></div>
         <div class="flow-body">
           <p class="flow-who routing">Sam, handoff complete</p>
-          <p class="flow-text">Article delivered to <code>Workspace/Projects/[Client]/03 Deliverables/</code>. Quinn flagged one citation, Finn will add it. Let me know when you're ready for article two.</p>
+          <p class="flow-text">Article delivered to <code>Workspace/Projects/[Client]/03 Deliverables/</code>. Quinn flagged one citation; a copywriting helper will add it. Let me know when you're ready for article two.</p>
         </div>
       </div>
     </div>
@@ -782,14 +738,14 @@ const FAMILY_MAP = {
       </div>
       <div class="syntax-card">
         <h4>Direct address</h4>
-        <div class="example">"@{Copywriter} write a 200-word homepage intro for Meridian Law."</div>
+        <div class="example">"@{CreativeDirector} set the visual direction for the Meridian Law homepage."</div>
         <p>Use <code>@{RoleToken}</code> when you know who you need. Bypasses Sam's routing step.</p>
-        <p class="syntax-note">Both <code>@{Copywriter}</code> and <code>@Finn</code> work, use whichever feels natural.</p>
+        <p class="syntax-note">Both <code>@{CreativeDirector}</code> and <code>@Vera</code> work, use whichever feels natural.</p>
       </div>
       <div class="syntax-card">
         <h4>Multi-step request</h4>
         <div class="example">"I need a full social calendar for NovaStar Gym, strategy, post copy, and visual direction."</div>
-        <p>Sam will route to Sage for the strategy, write the posts with the social-publishing skill, then make the visuals with the brand-visuals skill. You'll see the handoffs happen.</p>
+        <p>Sam will run the content-strategy skill for the strategy, write the posts with the social-publishing skill, then make the visuals with the brand-visuals skill. You'll see the handoffs happen.</p>
       </div>
     </div>
 
@@ -811,7 +767,7 @@ const FAMILY_MAP = {
         <p class="who-who">Someone who does the craft work themselves, copy, design, or code, and wants more of it done without hiring anyone else.</p>
         <p class="who-headline">A whole studio, without hiring.</p>
         <p class="who-hook">You get specialists in copy, SEO, brand strategy, visual production and analytics on tap. You're still the one running the session, but you're not the only skill set in the room.</p>
-        <p class="who-best"><strong>Best way to use it:</strong> ask Sam for everyday jobs directly (single-file, reversible work is done on the spot, skipping the full pipeline). For anything bigger, let Sam route you to <code>@{Copywriter}</code>, <code>@{BrandStrategist}</code>, and so on.</p>
+        <p class="who-best"><strong>Best way to use it:</strong> ask Sam for everyday jobs directly (single-file, reversible work is done on the spot, skipping the full pipeline). For anything bigger, let Sam route it to the right skill (<code>copywriting</code>, <code>brand-strategy</code> and so on) or specialist.</p>
         <p class="who-catch"><strong>The catch:</strong> one session, one Orchestrator. You still bring the work in yourself, you just don't have to be the one doing every part of it.</p>
       </div>
       <div class="who-card">
@@ -819,7 +775,7 @@ const FAMILY_MAP = {
         <p class="who-who">Accountable for what goes out the door, whether that's client work or something a stakeholder inside the business will see.</p>
         <p class="who-headline">Nothing reaches a client or stakeholder unchecked.</p>
         <p class="who-hook">Every file heading to <code>03 Deliverables/</code> goes through the QA Compliance Reviewer first. A job gets at most two reviews: none if it isn't risky and isn't client work; Advisor Checkpoints on the plan and on the finished work if it is risky and not client work; and for client work, a checkpoint on the plan only if it is risky, then the QA Gate. Risky means it changes a rule file or guard, can't be taken back (send, publish, delete, spend), or, for client work, makes a regulated claim or is a foundation piece later work builds on.</p>
-        <p class="who-best"><strong>Best way to use it:</strong> treat the QA Gate (PASS / FLAGGED / BLOCKED) as non-negotiable. Route regulated-category copy through <code>@{LegalComplianceWriter}</code> before it goes near anyone outside the team.</p>
+        <p class="who-best"><strong>Best way to use it:</strong> treat the QA Gate (PASS / FLAGGED / BLOCKED) as non-negotiable. Route regulated-category copy through a <code>legal-copy</code> review before it goes near anyone outside the team.</p>
         <p class="who-catch"><strong>The catch:</strong> Advisor Checkpoints run on <code>claude-fable-5-2</code>, which on Team plan Standard seats needs usage credits: real cost on every risky job. Safety isn't free.</p>
       </div>
       <div class="who-card">
@@ -845,7 +801,7 @@ const FAMILY_MAP = {
       <summary>
         <span class="ref-summary-text">
           <span style="font-weight:700; font-size:1.02rem;">Commands &amp; skills</span>
-          <span>54 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
+          <span>58 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
         </span>
         <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </summary>

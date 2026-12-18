@@ -10,7 +10,7 @@ Confirm all six before any generation or build. Missing points are questions, as
 2. **Duration.** Target runtime in seconds; list every cut (for example a 15 s cut and a 30 s cut).
 3. **Visual style and brand constraints.** The brand system, source stills or style references, mood references, prior approved work. No visual reference → make the stills first with the images playbook, or ask.
 4. **Content intent.** Awareness, product demo, campaign carrier, web section. It drives pacing and structure.
-5. **Copy or script.** On-screen text, titles and voiceover come from @{Copywriter} and are confirmed before production.
+5. **Copy or script.** On-screen text, titles and voiceover come from the `copywriting` skill and are confirmed before production.
 6. **Destination.** Who receives the final files and in what format: the `webflow` skill for a web embed, the project folder for client delivery, or a direct export for social upload.
 
 ## Pick the lane

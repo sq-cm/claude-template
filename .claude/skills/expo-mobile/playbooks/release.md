@@ -38,7 +38,7 @@ Put the client's own steps in the order they can be done: accounts, project link
 - [ ] Version and build numbers are higher than the last upload; identifiers are right
 - [ ] API URLs and OTA channel are production
 - [ ] Permission strings and entitlements match what the app does
-- [ ] iOS privacy manifest, App Store privacy answers and Play Data safety match what the app and its SDKs collect, with wording from @{LegalComplianceWriter}
+- [ ] iOS privacy manifest, App Store privacy answers and Play Data safety match what the app and its SDKs collect, with wording from the `legal-copy` skill and checked by its review job
 - [ ] Screenshots and metadata show the real app at the currently required sizes
 - [ ] Reviewer notes are ready, and the user enters any demo login in the store console, never in a file
 - [ ] No placeholder content, broken links or crashes; account deletion and sign-in options meet current rules

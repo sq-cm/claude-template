@@ -8,7 +8,7 @@
 
 Most AI setups give you one assistant with no governance layer. This gives you a structured pipeline — routing, specialist roles, and checkpoints — modelled as a team so you can address it naturally.
 
-The **Orchestrator** is the single point of contact for every request. They do small work themselves and route the rest to the right specialist: SEO audits go to a helper with the `seo` skill, brand copy goes to Finn, UX reviews go to Jordan. Each team member has a detailed persona file defining their expertise, voice, constraints, and relationships.
+The **Orchestrator** is the single point of contact for every request. They do small work themselves and route the rest to the right specialist: SEO audits go to a helper with the `seo` skill, brand copy goes to a helper with the `copywriting` skill, UX reviews go to Jordan. Each team member has a detailed persona file defining their expertise, voice, constraints, and relationships.
 
 The team grows with you. When you hit a capability gap, the Orchestrator adds a skill with the `write-a-skill` skill rather than a new persona. No new infrastructure needed — just new files.
 
@@ -69,16 +69,12 @@ See ["Who this is for"](Resources/Learn/index.html) on the Learn page for who th
 | Role | Description |
 |------|------|
 | [Orchestrator](AGENTS.md) | Routes requests, manages the roster, does small work itself |
-| [Copywriter](.claude/agents/copywriter.md) | Ad copy, landing pages, emails, social captions, website copy |
-| [Brand Strategist](.claude/agents/brand-strategist.md) | Positioning, voice architecture, messaging frameworks, brand governance |
-| [Content Strategist](.claude/agents/content-strategist.md) | Content architecture, audits, editorial planning, briefs, measurement |
 | [UX/UI Designer](.claude/agents/ux-ui-designer.md) | IA, wireframing, interaction design, UX writing, Figma handoff |
 | [QA Compliance Reviewer](.claude/agents/qa-compliance-reviewer.md) | Quality gates — reviews deliverables before they reach the client |
 | [Creative Director](.claude/agents/creative-director.md) | Visual direction: look of screens, brand visuals, cross-channel visual coherence |
-| [Legal and Compliance Writer](.claude/agents/legal-compliance-writer.md) | Drafts T&Cs, privacy policies, disclaimers, NDAs across AU/US/EU — pre-counsel drafts for human lawyer review, never legal advice |
 | [Senior Adviser](.claude/agents/senior-adviser.md) | Checkpoint reviewer — consulted on risky work: before it starts and, unless it is client work, after it is finished |
 
-Research, SEO and analytics are skills, not personas: [`market-research`](.claude/skills/market-research/SKILL.md), [`seo`](.claude/skills/seo/SKILL.md) and [`analytics-reporting`](.claude/skills/analytics-reporting/SKILL.md). The Orchestrator runs them or hands them to a plain helper.
+Research, SEO, analytics, brand, content, copy and legal copy are skills, not personas: [`market-research`](.claude/skills/market-research/SKILL.md), [`seo`](.claude/skills/seo/SKILL.md), [`analytics-reporting`](.claude/skills/analytics-reporting/SKILL.md), [`brand-strategy`](.claude/skills/brand-strategy/SKILL.md), [`content-strategy`](.claude/skills/content-strategy/SKILL.md), [`copywriting`](.claude/skills/copywriting/SKILL.md) and [`legal-copy`](.claude/skills/legal-copy/SKILL.md). The Orchestrator runs them or hands them to a plain helper; a `legal-copy` job always runs in a plain helper, and a claim review runs in a fresh helper that did not write the copy.
 
 ---
 
@@ -104,7 +100,7 @@ The Orchestrator will preview changes and ask for confirmation before touching a
 ## Requirements
 
 - [Claude Code](https://claude.ai/code) — the CLI or desktop app
-- Access to Claude models. Seven personas run on `claude-opus-5-5`, @{QAComplianceReviewer} among them since 12/11/2026. Only @{SeniorAdviser} runs on **Claude Fable 5.2** (`claude-fable-5-2`), its pin since 10/11/2026 (see the [Persona Template SOP](Resources/SOPs/Persona%20Template%20SOP.md) § Model assignment). On Team plan Standard seats Fable needs usage credits: without Fable access you cannot run Advisor Checkpoints, and there is no fallback for this (the Odin Fallback SOP excludes credit errors). The QA Gate itself does not need Fable credits. If you set your user-level `advisorModel`, it must be `claude-fable-5-2` (see the [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Advisor-model pairing). To go back to `claude-opus-5-5` at `effort: xhigh` for @{SeniorAdviser}, change the `model:` pin and set `effort:` from `high` to `xhigh` in `.claude/agents/senior-adviser.md`, and in `Vault/Scripts/validate.sh` set `FABLE_PIN_COUNT=0`, `OPUS55_PIN_COUNT=8`, `XHIGH_EFFORT_COUNT=1` and `HIGH_EFFORT_COUNT=4` so Check 10 accepts the change. This edit is local-only too, per the note above: the pre-commit hook blocks committing it, so it stays an uncommitted change, and the daily pull skips and `/update` stops until you stash it. Run `git stash`, then `/update`, then `git stash pop`; the pop conflicts whenever the template has changed those lines.
+- Access to Claude models. Three personas run on `claude-opus-5-5`, @{QAComplianceReviewer} among them since 12/11/2026. Only @{SeniorAdviser} runs on **Claude Fable 5.2** (`claude-fable-5-2`), its pin since 10/11/2026 (see the [Persona Template SOP](Resources/SOPs/Persona%20Template%20SOP.md) § Model assignment). On Team plan Standard seats Fable needs usage credits: without Fable access you cannot run Advisor Checkpoints, and there is no fallback for this (the Odin Fallback SOP excludes credit errors). The QA Gate itself does not need Fable credits. If you set your user-level `advisorModel`, it must be `claude-fable-5-2` (see the [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § Advisor-model pairing). To go back to `claude-opus-5-5` at `effort: xhigh` for @{SeniorAdviser}, change the `model:` pin and set `effort:` from `high` to `xhigh` in `.claude/agents/senior-adviser.md`, and in `Vault/Scripts/validate.sh` set `FABLE_PIN_COUNT=0`, `OPUS55_PIN_COUNT=4`, `XHIGH_EFFORT_COUNT=1` and `HIGH_EFFORT_COUNT=1` so Check 10 accepts the change. This edit is local-only too, per the note above: the pre-commit hook blocks committing it, so it stays an uncommitted change, and the daily pull skips and `/update` stops until you stash it. Run `git stash`, then `/update`, then `git stash pop`; the pop conflicts whenever the template has changed those lines.
 - A POSIX shell and `bash`. On Windows this means Git Bash, which ships with Git for Windows. The vault's hooks are bash scripts, and `.claude/settings.json` invokes them through a shell expression that needs a POSIX shell to evaluate before it needs `bash` itself.
 - `jq`. Required by the vault's hooks and the validator, including the hook that runs first-time setup. Without it, auto-onboarding is skipped and `Vault/Memory/onboarding-errors.md` records why.
 - `git`. For cloning the repo, the pull-only update flow, and the commit hooks.
@@ -122,11 +118,11 @@ These are the dependencies the vault's scripts actually use, confirmed by readin
 ```
 Claude - TEMPLATE/
 ├── .claude/
-│   ├── agents/                        ← persona files for all 8 team members
+│   ├── agents/                        ← persona files for all 4 team members
 │   ├── commands/                      ← slash commands (/onboard, /update, /handoff-save, /handoff-load, …)
 │   ├── hooks/                         ← SessionStart / UserPromptSubmit bash hooks
 │   ├── output-styles/                 ← reply styles (ELI5, ASD-STE100); switch with /output-style
-│   ├── skills/                        ← 46 reusable skill modules (see its README.md)
+│   ├── skills/                        ← 50 reusable skill modules (see its README.md)
 │   └── settings.json                  ← permissions, hooks, enabledPlugins
 ├── Workspace/                         ← your work, notes and chats (git-ignored except the Template and READMEs)
 │   ├── Projects/

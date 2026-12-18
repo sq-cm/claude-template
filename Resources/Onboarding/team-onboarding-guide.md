@@ -8,7 +8,7 @@ This document is for you if someone handed you access to this system and you wan
 
 Think of it as a group chat with a team of specialists — except the specialists are AI, they're available any time, and they already know their jobs.
 
-There's a coordinator — the **Orchestrator** — who receives everything you send and routes it to the right person. Behind the Orchestrator is a team of 8 specialists: a copywriter, a content strategist, a UX designer, a brand strategist, and more. Each one has a defined area of expertise and clear limits on what they will and won't do. They don't overstep each other's lanes, and they hand work off cleanly between them.
+There's a coordinator — the **Orchestrator** — who receives everything you send and routes it to the right person. Behind the Orchestrator is a team of 4 specialists: a senior adviser, a QA reviewer, a creative director and a UX designer. The Orchestrator also runs skills for copy, content strategy, brand strategy, legal copy and more. Each one has a defined area of expertise and clear limits on what they will and won't do. They don't overstep each other's lanes, and they hand work off cleanly between them.
 
 You don't manage the routing. You just talk to the Orchestrator — or directly to whoever you need — and the work gets done.
 
@@ -18,19 +18,19 @@ You don't manage the routing. You just talk to the Orchestrator — or directly 
 
 Here's how this maps to work you might already be doing:
 
-**You need a first draft of something** — send a brief to Finn (Copywriter). He'll write to spec and flag anything unclear rather than guess.
+**You need a first draft of something** — send a brief to the Orchestrator. It writes to spec with the `copywriting` skill and flags anything unclear rather than guessing.
 
-**You're working on a client's website content** — Sage (Content Strategist) can audit what exists, identify gaps, and structure a plan. The `seo` skill can layer in keyword and search intent guidance. The `webflow` skill handles the CMS side.
+**You're working on a client's website content** — the `content-strategy` skill can audit what exists, identify gaps, and structure a plan. The `seo` skill can layer in keyword and search intent guidance. The `webflow` skill handles the CMS side.
 
 **You're preparing a social media calendar** — The `social-publishing` skill can build the calendar. The `brand-visuals` skill can brief out the images.
 
-**You need a brand audit or positioning review** — Remi (Brand Strategist) handles messaging architecture, value proposition work, and brand voice documentation.
+**You need a brand audit or positioning review** — the `brand-strategy` skill handles the messaging framework, value proposition work, and brand voice documentation.
 
 **You're reviewing a piece of work before it goes to a client** — Quinn (QA Compliance Reviewer) runs a structured review against the brief and flags inconsistencies.
 
 **You want research on a competitor, market, or topic** — the `market-research` skill produces documented research briefs, not bullet-point summaries.
 
-You can also mix these. A real request might go: the Orchestrator routes to Sage for strategy, Sage briefs Finn for copy, the QA Compliance Reviewer reviews before delivery. You're not managing that handoff — the team is.
+You can also mix these. A real request might go: the Orchestrator plans the strategy with the `content-strategy` skill, writes the copy with the `copywriting` skill, then the QA Compliance Reviewer reviews before delivery. You're not managing that handoff — the team is.
 
 ---
 
@@ -56,14 +56,14 @@ That's it. You're in.
 The Orchestrator will assess the request and route it to the best-fit team member.
 
 **Direct address — you choose who handles it:**
-> "@Finn I need a 200-word intro paragraph for the Meridian Law homepage. Tone: authoritative but approachable."
+> "@Quinn Please review the Meridian Law homepage draft against the brief before it goes to the client."
 
 The `@Name` format goes directly to that person, bypassing Sam's routing step. Use it when you already know who you need.
 
 **Multi-step request — the Orchestrator coordinates the handoffs:**
 > "I need a full social calendar for NovaStar Gym: strategy, post copy, and visual direction for Instagram."
 
-The Orchestrator will route to Sage for the strategy, write the posts with the `social-publishing` skill, then make the visuals with the `brand-visuals` skill. You'll see the work handed off and built up in stages.
+The Orchestrator will plan the strategy with the `content-strategy` skill, write the posts with the `social-publishing` skill, then make the visuals with the `brand-visuals` skill. You'll see the work handed off and built up in stages.
 
 **Want to write better requests?** There's a one-page cheat sheet that gives you a fill-in-the-blank formula and a 10-second checklist for any request you send the team. See [Prompt Formula Cheat Sheet](../Learn/prompt-formula-cheat-sheet.md).
 
@@ -103,6 +103,6 @@ If you ask for something and no one on the current team can cover it, the Orches
 
 ## One thing worth knowing
 
-The team members are specific about their scope. A copywriter won't make strategic decisions; a strategist won't write the final copy. This is intentional — it keeps the quality of each discipline high and makes the work easier to review. If you feel like you're being bounced around, that's the system working correctly. Sam holds the thread.
+The team members are specific about their scope. A reviewer won't rewrite the work it checks; a designer won't write the final copy. This is intentional — it keeps the quality of each discipline high and makes the work easier to review. If you feel like you're being bounced around, that's the system working correctly. Sam holds the thread.
 
 If you have questions about the team itself — who does what, how to use a feature, or whether someone can help with a specific task — just ask the Orchestrator directly.

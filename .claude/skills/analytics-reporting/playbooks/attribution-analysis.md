@@ -20,7 +20,7 @@ Paid campaign performance is reported across channels, Meta included. Media plan
 
 - **Cohorts and segments:** which audience segments convert, engage or churn differently, and why (with stated confidence).
 - **Funnels:** where in the conversion journey users drop off, with hypotheses tied to page-level behaviour data.
-- **Content performance:** which formats, topics and pages drive engagement, return visits and conversion assists. Surface the data; what to make next is @{ContentStrategist}'s call.
+- **Content performance:** which formats, topics and pages drive engagement, return visits and conversion assists. Surface the data; what to make next is a `content-strategy` call.
 
 ## Done when
 

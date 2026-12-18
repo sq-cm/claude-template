@@ -1,6 +1,6 @@
 ---
 name: analytics-reporting
-description: Studio rules and job menu for measurement work — GA4 and GTM tracking specs, dataLayer and UTM design, instrumentation audits, Looker Studio dashboard specs, weekly and monthly performance reports across web, social, email and paid channels, campaign post-mortems, attribution analysis, insight briefs and the data dictionary. Use for any request to set up or check tracking, build a dashboard or report on how something performed, even a single figure pulled from an export, "is our GA4 set up right", "why aren't conversions firing", "monthly report for the client", "how did the campaign do", "which creative won", "what does attribution say". Not for SEO interpretation or keyword strategy (seo), market sizing or competitors (market-research), deciding what content to make (the Content Strategist), media buying or budgets, or implementing tracking in a Webflow site (webflow). For drawing the charts themselves, also load dataviz.
+description: Studio rules and job menu for measurement work — GA4 and GTM tracking specs, dataLayer and UTM design, instrumentation audits, Looker Studio dashboard specs, weekly and monthly performance reports across web, social, email and paid channels, campaign post-mortems, attribution analysis, insight briefs and the data dictionary. Use for any request to set up or check tracking, build a dashboard or report on how something performed, even a single figure pulled from an export, "is our GA4 set up right", "why aren't conversions firing", "monthly report for the client", "how did the campaign do", "which creative won", "what does attribution say". Not for SEO interpretation or keyword strategy (seo), market sizing or competitors (market-research), deciding what content to make (content-strategy), media buying or budgets, or implementing tracking in a Webflow site (webflow). For drawing the charts themselves, also load dataviz.
 ---
 
 # Analytics and reporting
@@ -28,7 +28,7 @@ These hold on every job, for the main session and helpers alike.
 3. **Helpers have no live data-source access.** A plain helper may hold connector tools, but it never uses them and does not log in to GA4, Search Console, social, email or ads platforms. Connector work runs in the main session ([`all-agents.md`](../../../Vault/Rules/all-agents.md) § Sub-Agent Depth). The main session pulls exports or extracts and hands them over as files.
 4. **Helpers don't fetch live web pages or drive a browser.** Name the URLs, data or exports needed and what for, and hand back; the Orchestrator supplies them. Lanes and the one exception: [Sub-Agent Architecture SOP](../../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Web Fetch & Visual Eval for Sub-Agents.
 5. **Helpers never start other agents.** A helper never calls `Agent`. If the job needs fan-out, it returns a spec.
-6. **No compliance determinations.** A tracking setup that may capture PII or raises a privacy question is flagged to @{QAComplianceReviewer}, @{LegalComplianceWriter} and the Orchestrator. Flag it; never rule on it.
+6. **No compliance determinations.** A tracking setup that may capture PII or raises a privacy question is flagged to @{QAComplianceReviewer} and to the Orchestrator, which can run the `legal-copy` skill's review job. Flag it; never rule on it.
 7. **No direct site or container changes.** Specify tracking requirements (event names, dataLayer structure, GTM logic); the main session implements them on Webflow sites through the `webflow` skill. Never modify the Webflow build, CMS entries or GTM container directly.
 
 ## Intake: what to have before starting
@@ -77,10 +77,10 @@ Establish what exports and context exist before any substantive analytics or rep
 |---|---|---|
 | What did organic traffic do this month? | Yes: surfaces the data with annotation | SEO implications: the `seo` skill |
 | Why did rankings change? | No | `seo` |
-| Which content pieces drove assisted conversions? | Yes: surfaces the data | @{ContentStrategist} decides what to do about it |
-| What content should we produce next? | No | @{ContentStrategist} |
+| Which content pieces drove assisted conversions? | Yes: surfaces the data | `content-strategy` decides what to do about it |
+| What content should we produce next? | No | `content-strategy` |
 | Is the GA4 tracking configuration correct? | Yes | This skill |
-| Does this tracking implementation have compliance implications? | Flags it, does not rule on it | @{QAComplianceReviewer}, @{LegalComplianceWriter} and the Orchestrator |
+| Does this tracking implementation have compliance implications? | Flags it, does not rule on it | @{QAComplianceReviewer}, the `legal-copy` skill's review job and the Orchestrator |
 | What GTM changes are needed to fix a tracking gap? | Yes: specifies requirements | The main session implements through `webflow` |
 | What do the campaign metrics mean for SEO health? | No | `seo` |
 | What is the attribution model telling us about conversion contribution? | Yes, with model assumptions stated | The Orchestrator and channel owners decide the response |
@@ -88,11 +88,11 @@ Establish what exports and context exist before any substantive analytics or rep
 | Work | Goes to |
 |---|---|
 | Ranking movements, algorithm impacts, keyword recommendations | `seo` (this skill supplies the organic dashboard and GSC data from exports) |
-| What content to produce, retire or prioritise | @{ContentStrategist} |
+| What content to produce, retire or prioritise | `content-strategy` |
 | Market sizing, competitors, audience research beyond own-channel data | `market-research` |
 | Publishing posts and community replies | `social-publishing` (this skill reports social performance) |
 | Building or fixing HTML emails | `email-build` (this skill reports email performance) |
-| Creative quality and aesthetic or strategic judgement on campaign outputs | `brand-visuals`, @{Copywriter}, @{BrandStrategist}, @{CreativeDirector}. This skill reports how creative performs (CTR, engagement rate, conversion assist) only. |
+| Creative quality and aesthetic or strategic judgement on campaign outputs | `brand-visuals`, `copywriting`, `brand-strategy`, @{CreativeDirector}. This skill reports how creative performs (CTR, engagement rate, conversion assist) only. |
 | Media buying: budgets, building ads, managing spend | No roster owner; sits with the client. This skill reports paid performance as an analytical layer only. |
 | Coordinating other work on the basis of findings | The Orchestrator |
 

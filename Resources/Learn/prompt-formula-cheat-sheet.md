@@ -69,7 +69,7 @@ The formula covers what to ask for. How hard the model works is a setting; how m
 
 ## Claude Code Micro-Tips
 
-- **Route and scope in one message.** Addressing a specialist directly with `@{RoleToken}` (e.g. `@{Copywriter}`) plus the formula gets the right team member a complete brief in one send. Open requests with no `@` go to Sam for routing.
+- **Route and scope in one message.** Addressing a specialist directly with `@{RoleToken}` (e.g. `@{QAComplianceReviewer}`) plus the formula gets the right team member a complete brief in one send. Open requests with no `@` go to Sam for routing.
 - **Reference files by path.** "Fix the bug in `src/utils/auth.ts` line 42" beats "fix the auth bug."
 - **Share relevant background up front.** Drip-feeding context mid-task causes course corrections that cost more than the original prompt.
 - **Ask for a plan when you want a review gate.** On hard or ambiguous work, "show me the approach before writing any code" catches wrong assumptions before they're baked in. Skip it on work you'd approve unread — the extra turn is a cost, and asking for a plan on a task the model could just do encourages over-planning.

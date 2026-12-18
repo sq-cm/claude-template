@@ -29,10 +29,10 @@ Post-level, rolling two weeks at least. One row per post: date and time, platfor
 
 ## Captions
 
-- Start from @{Copywriter}'s copy, or from a confirmed content brief when the job is to write captions.
+- Start from the `copywriting` skill's copy, or from a confirmed content brief when the job is to write captions.
 - Draft 3–5 variants; judge each against the platform (character limits, where the fold falls, link handling, hashtag norms) and the brand voice; pick one.
 - Run the `humaniser` skill on the chosen caption.
-- Long-form copy, or copy with no brief behind it, goes back to @{Copywriter}.
+- Long-form copy, or copy with no brief behind it, goes back to the `copywriting` skill.
 
 ## Asset brief to `brand-visuals`
 

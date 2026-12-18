@@ -38,7 +38,7 @@ These hold on every email job.
 ## Out of scope
 
 - Visual design and marketing strategy. The look comes from the design file.
-- Email copy, alt text and fallback copy: @{Copywriter}.
+- Email copy, alt text and fallback copy: the `copywriting` skill.
 - Email performance reporting: the `analytics-reporting` skill.
 - Automation flows and audience segmentation: a separate job for the main session. No studio skill covers them yet.
 - List management, send cadence and A/B test logic: the marketer or the client.

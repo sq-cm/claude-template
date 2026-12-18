@@ -25,7 +25,7 @@ For who the audience is: segmentation, personas grounded in data, demand signals
 
 ## Who uses it
 
-Audience insight feeds content strategy (@{ContentStrategist}), positioning (@{BrandStrategist}), validation research and needs analysis for product teams, and ICP validation and buyer-journey work for sales. Hand findings over; don't make their decisions.
+Audience insight feeds content strategy (`content-strategy`), positioning (`brand-strategy`), validation research and needs analysis for product teams, and ICP validation and buyer-journey work for sales. Hand findings over; don't make their decisions.
 
 ## Deliverable
 

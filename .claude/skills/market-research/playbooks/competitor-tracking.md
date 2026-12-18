@@ -27,6 +27,6 @@ Every claim carries its label. Communicate uncertainty plainly, and say "I don't
 ## Who uses it
 
 - **Sales:** a two-way flow. Battlecards go out to sales reps; their win/loss context comes back in.
-- @{BrandStrategist} for positioning implications. Findings feed positioning work; this skill doesn't own positioning decisions.
-- @{ContentStrategist} for competitor messaging analysis.
+- `brand-strategy` for positioning implications. Findings feed positioning work; this skill doesn't own positioning decisions.
+- `brand-strategy` for competitor messaging analysis.
 - `seo` for competitor search presence.

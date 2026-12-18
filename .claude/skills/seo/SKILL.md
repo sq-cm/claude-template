@@ -1,6 +1,6 @@
 ---
 name: seo
-description: Studio rules and job menu for search engine optimisation — SEO strategy, technical SEO audits (crawlability, indexation, Core Web Vitals, structured data), keyword research and search intent mapping, topic clusters and content gaps, link profile reviews, local and international SEO, Search Console, GA4 and CrUX analysis, algorithm update recovery, and AI search (GEO, AI Overviews, AI citations). Use for any SEO question, even a quick one, "audit our SEO", "why did our rankings drop", "what keywords should we target", "check our schema", "set up hreflang", "how do we show up in AI Overviews". Not for building the fixes in Webflow (webflow), performance dashboards or traffic reporting (analytics-reporting), market, audience or competitor research or a background brief on a new topic (market-research), writing the copy (the Copywriter), the editorial calendar (the Content Strategist), or paid search and paid social.
+description: Studio rules and job menu for search engine optimisation — SEO strategy, technical SEO audits (crawlability, indexation, Core Web Vitals, structured data), keyword research and search intent mapping, topic clusters and content gaps, link profile reviews, local and international SEO, Search Console, GA4 and CrUX analysis, algorithm update recovery, and AI search (GEO, AI Overviews, AI citations). Use for any SEO question, even a quick one, "audit our SEO", "why did our rankings drop", "what keywords should we target", "check our schema", "set up hreflang", "how do we show up in AI Overviews". Not for building the fixes in Webflow (webflow), performance dashboards or traffic reporting (analytics-reporting), market, audience or competitor research or a background brief on a new topic (market-research), writing the copy (copywriting), the editorial calendar (content-strategy), or paid search and paid social.
 ---
 
 # SEO
@@ -58,8 +58,8 @@ A full engagement runs in phases: discovery (technical audit, Search Console ana
 
 | Work | Goes to |
 |---|---|
-| Editorial layer of keyword-to-content mapping (joint ownership; technical SEO — crawl, schema, architecture — stays here) | @{ContentStrategist} |
-| E-E-A-T and topic clusters in the writing | @{ContentStrategist} and @{Copywriter} |
+| Editorial layer of keyword-to-content mapping (joint ownership; technical SEO — crawl, schema, architecture — stays here) | `content-strategy` |
+| E-E-A-T and topic clusters in the writing | `content-strategy` and `copywriting` |
 | Technical fixes and Core Web Vitals work on a Webflow site | `webflow` skill; the main session implements them |
 | GA4 and Search Console dashboards and reporting (that skill surfaces the data; this one interprets the SEO implications) | `analytics-reporting` skill |
 | Monthly digest of audience topics and high-engagement keywords from social channels (an input to this work) | Supplied by the `analytics-reporting` skill |

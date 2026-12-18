@@ -1,6 +1,6 @@
 # Minimum Viable Roster (MVR)
 
-This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 8 personas; cuts happen in your studio's copy. Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
+This document is for **clone operators** — if you're running a small creative/marketing studio (2–5 people), this guide helps you decide which AI team members to keep and which to remove from your studio's copy. The template upstream keeps all 4 personas; cuts happen in your studio's copy. Do this in the studio's own maintainer copy, not in a teammate clone (one whose push URL is `no_push`). A teammate clone can't commit these deletions, and its updates stop.
 
 ---
 
@@ -27,15 +27,15 @@ For each persona, the entry shows the agent file name, why it's essential (or wh
 
 ---
 
-## Tier 2 — Solo/duo add (4)
+## Tier 2 — Solo/duo add (1)
 
 Add these if you're a 1–2 person studio doing content strategy, copywriting, or brand work.
 
-**{ContentStrategist} Sage** — `content-strategist.md`. Content architecture and audit. Essential if you produce blog posts, landing pages, or editorial content. Skip if you only build websites or do ads.
+**Content strategy** — no persona. Content architecture and audit run through the `content-strategy` skill; nothing to add or cut.
 
-**{BrandStrategist} Remi** — `brand-strategist.md`. Brand positioning and messaging frameworks. Keep if clients need positioning work; skip if you're purely execution-focused.
+**Brand strategy** — no persona. Brand positioning and messaging frameworks run through the `brand-strategy` skill; nothing to add or cut.
 
-**{Copywriter} Finn** — `copywriter.md`. Long-form and short-form copy. Non-negotiable if copy is part of your output — homepage, email, ads, social. Skip only if another studio handles all copy.
+**Copywriting** — no persona. Long-form and short-form copy run through the `copywriting` skill; nothing to add or cut.
 
 **{CreativeDirector} Vera** — `creative-director.md`. Visual direction: the look of screens, brand visuals and visual coherence across channels. Skip if you're too small for a separate visual-direction layer; the client's brand guidelines and Jordan's spec may be enough.
 
@@ -53,7 +53,7 @@ Add these as you grow to 3–5 people and need deeper expertise.
 
 ---
 
-## Tier 4 — Full studio 5+ (2)
+## Tier 4 — Full studio 5+ (1)
 
 Add as your team grows and client scope broadens.
 
@@ -71,9 +71,9 @@ Add as your team grows and client scope broadens.
 
 **Brief qualification** — no persona. RFQ analysis, gap analysis and go/no-go framing run through the `qualify-brief` skill; nothing to add or cut.
 
-**Meta ads** — no persona and no skill. Ad spec checks and creative briefs go back to the user; regulated ad claims still go through Lex, and campaign results go through the `analytics-reporting` skill. Nothing to add or cut.
+**Meta ads** — no persona and no skill. Ad spec checks and creative briefs go back to the user; regulated ad claims still go through the `legal-copy` skill, and campaign results go through the `analytics-reporting` skill. Nothing to add or cut.
 
-**{LegalComplianceWriter} Lex** — `legal-compliance-writer.md`. Drafts T&Cs, privacy policies, cookie notices, disclaimers, and NDAs across AU/US/EU — pre-counsel drafts for human lawyer review, never legal advice. Runs on the canonical 6-tool baseline: no WebFetch grant of his own, and the Orchestrator pre-fetches statute/regulator currency-of-law material for him before dispatch. Add when client work recurrently needs policy and compliance copy. Skip if legal documents are rare or always outsourced to a law firm.
+**Legal and compliance copy** — no persona. Pre-counsel drafts of T&Cs, privacy policies, cookie notices, disclaimers and NDAs, and claim checks, run through the `legal-copy` skill; nothing to add or cut.
 
 AI-film work (character films, music videos on Higgsfield) has no persona. The main session runs it through the `ai-film` skill, so there is nothing to keep or cut.
 
