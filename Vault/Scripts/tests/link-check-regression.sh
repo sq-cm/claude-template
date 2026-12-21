@@ -159,6 +159,42 @@ git -C "$D" add docs/inner.md
 run
 clean "a list-marker fence line inside a fence does not close it"
 
+new_repo
+printf '%s\n' '> Example:' '> ```markdown' '> [gone](missing.md)' '> ```' 'Text' > "$D/docs/quotefence.md"
+git -C "$D" add docs/quotefence.md
+run
+clean "a link inside a blockquote fence is skipped"
+
+new_repo
+printf '%s\n' '> ```' '> code' '> ```' '[gone](missing.md)' > "$D/docs/afterquote.md"
+git -C "$D" add docs/afterquote.md
+run
+has "a broken link after a closed blockquote fence fails" "FAIL: Broken link in docs/afterquote.md: 'missing.md'"
+
+new_repo
+printf '%s\n' '> ```' '> code' '' '[gone](missing.md)' '- ```' '  x' '  ```' > "$D/docs/quoteends.md"
+git -C "$D" add docs/quoteends.md
+run
+has "a blockquote fence ends with its blockquote, so a later broken link fails" "FAIL: Broken link in docs/quoteends.md: 'missing.md'"
+
+new_repo
+printf '%s\n' '```' '> ```' '[gone](missing.md)' '```' > "$D/docs/quoteinside.md"
+git -C "$D" add docs/quoteinside.md
+run
+clean "a quoted fence line inside a plain fence does not close it"
+
+new_repo
+printf '%s\n' '[gone](missing.md)' > "$D/docs/locked.md"
+git -C "$D" add docs/locked.md
+chmod 000 "$D/docs/locked.md"
+if { : < "$D/docs/locked.md"; } 2>/dev/null; then
+  echo "skip  unreadable file fails (chmod cannot block reads here, e.g. root or Git Bash)"
+else
+  run
+  has "an unreadable .md file fails" "FAIL: Unreadable file docs/locked.md"
+fi
+chmod 644 "$D/docs/locked.md"
+
 D="$T/nogit"
 mkdir -p "$D" || exit 2
 printf '%s\n' '[gone](missing.md)' > "$D/a.md"

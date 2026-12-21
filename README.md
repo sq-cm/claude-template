@@ -48,7 +48,7 @@ A job gets at most two reviews. The Orchestrator names them when the job comes i
 - **Risky, not client work** — the Senior Adviser checks the plan (Checkpoint A) and the finished work (Checkpoint B).
 - **Client work** (headed for `03 Deliverables/`) — Checkpoint A only if it is risky, then the QA Gate; no Checkpoint B.
 
-A job is risky when it changes a rule file or guard, can't be taken back (send, publish, delete, spend), or, for client work, makes a claim in a regulated area or is a foundation piece later work builds on. Hiring is the one exception. Full rule: [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint.
+A job is risky when it changes a rule file or guard, can't be taken back (send, publish, delete, spend), or, for client work, makes a claim in a regulated area or is a foundation piece later work builds on. Full rule: [Advisor Checkpoints SOP](Resources/SOPs/Advisor%20Checkpoints%20SOP.md) § When to run a checkpoint.
 
 **Key files:**
 - `AGENTS.md` — the orchestrator's brain; defines the Orchestrator's rules: small work, routing, checkpoints and the QA Gate (the team list is in `Vault/Memory/theme-name-map.md`)

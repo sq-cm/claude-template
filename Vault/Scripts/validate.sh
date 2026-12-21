@@ -265,9 +265,14 @@ check_links_file() {
             $0 = substr($0, i + 3)
         }
         # A fence may open after a list marker ("- ```"); it closes on a bare
-        # fence line, so the two are matched separately.
+        # fence line, so the two are matched separately. A fence may also sit
+        # in a blockquote ("> ```"); it closes on a quoted fence line, or when
+        # the blockquote ends (the first line without ">"), and that line is
+        # then read as normal text.
+        in_fence && fence_quoted && $0 !~ /^[[:space:]]*>/ { in_fence = 0; fence_quoted = 0 }
+        in_fence && fence_quoted { if ($0 ~ /^[[:space:]]*(>[[:space:]]*)+(```|~~~)/) { in_fence = 0; fence_quoted = 0 }; next }
         in_fence { if ($0 ~ /^[[:space:]]*(```|~~~)/) in_fence = 0; next }
-        /^[[:space:]]*(([-*+]|[0-9]+[.)])[[:space:]]+)?(```|~~~)/ { in_fence = 1; next }
+        /^[[:space:]]*(>[[:space:]]*)*(([-*+]|[0-9]+[.)])[[:space:]]+)?(```|~~~)/ { in_fence = 1; fence_quoted = ($0 ~ /^[[:space:]]*>/); next }
         !in_fence && !just_closed && /^[[:space:]]*<!--/ {
             rest = substr($0, index($0, "<!--") + 4)
             i = index(rest, "-->")
@@ -277,7 +282,7 @@ check_links_file() {
         !in_fence { print }
         END {
             if (in_comment) print "](<!--UNCLOSED-->)"
-            if (in_fence) print "](<!--UNCLOSED-FENCE-->)"
+            if (in_fence && !fence_quoted) print "](<!--UNCLOSED-FENCE-->)"
         }
     ' "$source_file" 2>/dev/null | LC_ALL=C grep -Eo '\]\([^)]+\)' | LC_ALL=C sed 's/^](//' | LC_ALL=C sed 's/)$//' | while IFS= read -r raw_target; do
         case "$raw_target" in
@@ -322,6 +327,12 @@ check6_file_count=0
 while IFS= read -r -d '' check6_rel; do
     check6_file_count=$((check6_file_count + 1))
     [ -f "$PROJECT_ROOT/$check6_rel" ] || continue
+    # Opening the file is the real test; -r can say yes where a read fails.
+    if ! { : < "$PROJECT_ROOT/$check6_rel"; } 2>/dev/null; then
+        fail "Unreadable file $check6_rel: its links were not checked"
+        check6_pass=false
+        continue
+    fi
     while IFS= read -r check6_msg; do
         fail "$check6_msg"
         check6_pass=false
