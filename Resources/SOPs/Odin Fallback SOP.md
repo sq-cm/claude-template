@@ -25,7 +25,13 @@ The Orchestrator re-invokes the @{SeniorAdviser} agent call with identical promp
 
 ### Step 2 — Self-review if retry fails
 
-If the Orchestrator's second call also fails, the Orchestrator performs a structured self-review in place of @{SeniorAdviser}, on the plan or finished work it was about to send:
+If the Orchestrator's second call also fails, the Orchestrator performs a structured self-review in place of @{SeniorAdviser}, on the plan or finished work it was about to send. It starts with yes/no checks, where they apply, and records each result:
+
+- `bash Vault/Scripts/validate.sh` passes
+- the regression tests in `Vault/Scripts/tests/` that touch the changed files pass
+- every file the plan or work names exists (check with Glob or `ls`)
+
+A failing check is fixed before going on. Then the judgement part:
 
 1. Re-read the plan or deliverable as if seeing it for the first time
 2. Answer these three questions explicitly in their response:
@@ -34,7 +40,7 @@ If the Orchestrator's second call also fails, the Orchestrator performs a struct
    - *Is there a simpler approach I haven't considered?*
 3. If the answer to any question surfaces a real concern, address it before proceeding
 
-### Step 3 — Flag the miss
+### Step 3 — Flag the fallback
 
 After completing the self-review, the Orchestrator notes the fallback inline:
 
@@ -44,7 +50,7 @@ After completing the self-review, the Orchestrator notes the fallback inline:
 
 ### Step 4 — Log to memory
 
-Append an entry to `Vault/Memory/odin-misses.md` (create if absent):
+Append an entry to `Vault/Memory/odin-fallbacks.md`. If the file is absent, create it with a short heading and a one-line comment saying it logs times the Senior Adviser could not be reached; `odin-misses.md` is the separate log of what he missed. Each entry uses these columns:
 
 ```
 | Date | Persona | Checkpoint | Reason | Self-review risk noted |
@@ -55,7 +61,7 @@ Append an entry to `Vault/Memory/odin-misses.md` (create if absent):
 ## What does NOT change
 
 - The task still proceeds — fallback is not a blocker
-- Checkpoint B (before declaring done), where the job has one, still requires the self-review even if Checkpoint A was also a miss
+- Checkpoint B (before declaring done), where the job has one, still requires the self-review even if Checkpoint A was also a fallback
 - The Orchestrator's tracking obligations are unchanged
 
 ---

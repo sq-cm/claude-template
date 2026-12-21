@@ -30,6 +30,7 @@ Skills installed in this directory. Each is a SKILL.md-based capability invocabl
 
 | Skill | Purpose | Primary users |
 |-------|---------|--------------|
+| `advisor-checkpoint` | Fill-in form for a Checkpoint A or B request to the Senior Adviser, and the shape of his reply; the Advisor Checkpoints SOP owns the rules, this skill holds the form | Orchestrator (the Senior Adviser reads it by path) |
 | `ai-film` | Studio rules and job menu for AI-film work on Higgsfield — bibles, character and location references, video prompts, continuity checks; a short `SKILL.md`, `worker.md` for batch helpers, `playbooks/` and `references/` templates; names which drop-4 skill does each job | Main session (plain helpers for batches) |
 | `analytics-reporting` | Studio rules for tracking plans, dashboards and structured performance reports across channels; connector data and live pages come from the main session, never a helper's own fetch | Orchestrator; plain helpers for full reports |
 | `brainstorming` | Structured creative ideation before feature or content work | All |

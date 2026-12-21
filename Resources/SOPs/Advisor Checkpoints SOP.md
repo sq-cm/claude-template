@@ -107,6 +107,8 @@ The checkpoint is a three-leg handoff. The consulting helper never calls the `Ag
 
 If a dispatch fails, the Orchestrator owns the retry per the [Odin Fallback SOP](Odin%20Fallback%20SOP.md) (Step 1).
 
+The fill-in form for the request is in the [`advisor-checkpoint` skill](../../.claude/skills/advisor-checkpoint/SKILL.md). This section owns the contract; the skill holds the form.
+
 ---
 
 ## How to treat the Senior Adviser's advice
@@ -126,6 +128,8 @@ These are enforced in the Senior Adviser's persona file and must not be relaxed 
 - **Name the risk or missing constraint**, not a style preference.
 - **Evidence-anchored** — weight what's in the transcript over hypotheticals.
 - **Reconcile explicitly** when the requester's evidence contradicts earlier advice.
+
+The reply template that applies these rules is in the [`advisor-checkpoint` skill](../../.claude/skills/advisor-checkpoint/SKILL.md).
 
 ---
 

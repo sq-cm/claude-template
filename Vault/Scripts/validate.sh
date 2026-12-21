@@ -340,7 +340,7 @@ echo "--- Check 7: Doc counts match README assertions ---"
 check7_pass=true
 
 TRIPWIRE_AGENT_COUNT=2
-TRIPWIRE_SKILL_COUNT=52
+TRIPWIRE_SKILL_COUNT=53
 
 live_agent_count=$(ls "$AGENTS_DIR"/*.md 2>/dev/null | grep -Ecv '/(CLAUDE|AGENTS)\.md$' | tr -d ' ')
 live_skill_count=$(find "$PROJECT_ROOT/.claude/skills" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
@@ -844,7 +844,8 @@ echo "--- Check 17: Learn-page catalog exact-set parity (LEARN_OMITTED) ---"
 LEARN_FILE="$PROJECT_ROOT/Resources/Learn/index.html"
 COMMANDS_DIR="$PROJECT_ROOT/.claude/commands"
 
-LEARN_OMITTED="skill:brainstorming
+LEARN_OMITTED="skill:advisor-checkpoint
+skill:brainstorming
 skill:dispatching-parallel-agents
 skill:handoff
 skill:hyperframes-cli
