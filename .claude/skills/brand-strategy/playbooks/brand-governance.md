@@ -8,7 +8,7 @@ The question is brand coherence, not craft: does this piece express the position
 
 - Review against the current positioning document, voice document and messaging framework. If none exists, say so; don't review against an imagined brand.
 - Report each finding against the principle or claim it breaks, with what would bring it back in line.
-- No line edits and no craft feedback: language craft goes to the `copywriting` skill. For visual work, review @{CreativeDirector}'s direction and executions for positioning fit, not aesthetics.
+- No line edits and no craft feedback: language craft goes to the `copywriting` skill. For visual work, review the direction from the `visual-direction` skill and its executions for positioning fit, not aesthetics.
 - A claim that may carry legal risk is flagged for the `legal-copy` review job, not judged here.
 
 ## Brand health review

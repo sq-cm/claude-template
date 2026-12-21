@@ -5,7 +5,7 @@ For content models, taxonomy, style guides, content-level messaging architecture
 ## Content models
 
 - Define each content type by its fields and components: name, field type, required or optional, character limits, allowed values, and how it relates to other types.
-- Add the page structure requirements: which components appear, in what order, and what each must communicate. Wireframes and layout go to @{UXUIDesigner}.
+- Add the page structure requirements: which components appear, in what order, and what each must communicate. Wireframes and layout go to the `ux-design` skill.
 - The spec is implemented by the main session through the `webflow` skill. Never touch the CMS.
 
 **Success signal:** the spec can be implemented through the `webflow` skill without a clarification call.

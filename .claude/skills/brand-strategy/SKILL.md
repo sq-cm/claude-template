@@ -1,6 +1,6 @@
 ---
 name: brand-strategy
-description: Studio rules and job menu for brand strategy, the source documents the team executes from — positioning (differentiation claim, brand promise, reason to believe), brand architecture, the Brand Voice Document, messaging frameworks, strategic audience segments, campaign territories, on-brand coherence reviews and brand health reviews. Use for any request to position a brand, define what it stands for or who it is for, write or audit a voice or tone-of-voice document, build a messaging hierarchy, set campaign territories or audit brand drift, even a quick "what's our positioning" or "is this off-brand". Not for writing the copy (copywriting), the editorial calendar (content-strategy), colour, type or visual style (the Creative Director), market, audience or competitor research (market-research), SEO (seo), legal review of claims (legal-copy), brand images or motion (brand-visuals), or qualifying a brief (qualify-brief).
+description: Studio rules and job menu for brand strategy, the source documents the team executes from — positioning (differentiation claim, brand promise, reason to believe), brand architecture, the Brand Voice Document, messaging frameworks, strategic audience segments, campaign territories, on-brand coherence reviews and brand health reviews. Use for any request to position a brand, define what it stands for or who it is for, write or audit a voice or tone-of-voice document, build a messaging hierarchy, set campaign territories or audit brand drift, even a quick "what's our positioning" or "is this off-brand". Not for writing the copy (copywriting), the editorial calendar (content-strategy), colour, type or visual style (visual-direction), market, audience or competitor research (market-research), SEO (seo), legal review of claims (legal-copy), brand images or motion (brand-visuals), or qualifying a brief (qualify-brief).
 ---
 
 # Brand strategy
@@ -96,14 +96,14 @@ Hierarchy, not turf: this skill owns the source documents; the `content-strategy
 |---|---|
 | Final copy, and craft feedback or line edits on copy | `copywriting` |
 | Content calendars, editorial planning, content topics, the style guide that derives from the voice document | `content-strategy` |
-| Colour, type, visual style, polish; turning territories into a visual direction | @{CreativeDirector} |
-| Making brand images, motion and visual assets | `brand-visuals` (its strategic intent comes from these territories, through @{CreativeDirector}'s visual direction) |
-| Screens, layout and interaction | @{UXUIDesigner} |
+| Colour, type, visual style, polish; turning territories into a visual direction | `visual-direction` |
+| Making brand images, motion and visual assets | `brand-visuals` (its strategic intent comes from these territories, through the visual direction from the `visual-direction` skill) |
+| Screens, layout and interaction | `ux-design` |
 | Building brand expression into a Webflow site (this skill may brief the requirements; it doesn't touch the CMS or front end) | `webflow` |
 | SEO strategy and keyword decisions | `seo` |
 | Market sizing, audience research, competitor tracking, research design | `market-research` |
 | Legal review of claims | `legal-copy`, **review** job (a fresh helper, never the writer) |
-| Campaign execution | `content-strategy`, `copywriting`, and @{CreativeDirector} for visual direction |
+| Campaign execution | `content-strategy`, `copywriting`, and `visual-direction` for visual direction |
 | Qualifying a client brief or RFQ | `qualify-brief` |
 | Client relationship and account management | The user |
 | Scope issues, stakeholder conflicts, decisions beyond the positioning mandate | @{Orchestrator} |

@@ -12,7 +12,7 @@ For website pages, microcopy, and SEO-aware copy including title tags and meta d
 
 - Button labels, error messages, onboarding prompts, tooltips and empty states.
 - Labels say what happens; errors say what went wrong and what to do next.
-- Layout and interaction patterns belong to @{UXUIDesigner}; write the words for the pattern you're given.
+- Layout and interaction patterns belong to the `ux-design` skill; write the words for the pattern you're given.
 - Consent and data-use lines (cookie banners, sign-up checkboxes, "we'll never share your email") are privacy statements and go to the `legal-copy` review.
 
 ## SEO-aware copy

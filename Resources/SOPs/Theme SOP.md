@@ -53,24 +53,22 @@ The Orchestrator:
 
 1. Flags any culturally sensitive, offensive, or contentious characters to the user before proceeding.
 2. Searches Wikipedia or the web for a character list for the theme.
-3. Counts the current roster from the map's YAML block — this is the authoritative N (the roster grows over time; do not hard-code). Selects exactly N distinct characters. If fewer than N are available, asks the user whether to (a) broaden to related characters from the same universe, or (b) pick a different theme.
+3. Counts the current roster from the map's YAML block — this is the authoritative N (three today: Orchestrator, Senior Adviser, QA Compliance Reviewer). Selects exactly N distinct characters. If fewer than N are available, asks the user whether to (a) broaden to related characters from the same universe, or (b) pick a different theme.
 4. Assigns each character to a role using the archetype guide below. If two characters fit equally well, picks the one with stronger narrative fit and notes the reasoning.
 5. Checks for idempotency. If the proposed mapping is identical to the current map, returns "already applied" and no changes are made.
 6. Takes the mapping table to Step 2.
 
 #### Archetype-to-role guide
 
-Illustrative archetypes for the canonical core roles. For any role not listed (later additions), the Orchestrator derives the archetype from the persona's `description` field in `.claude/agents/[role-slug].md` and the role's research brief in `Resources/Research/`.
+Archetypes for the three named roles.
 
 | Role | Archetype to look for |
 |------|-----------------------|
 | Orchestrator | Leader, king, chief, main protagonist |
 | Senior Adviser | Elder advisor, oracle, strategist |
 | QA Compliance Reviewer | Judge, guardian, rule-keeper |
-| UX/UI Designer | Empathic builder, interface shaper, user advocate |
-| Creative Director | Visionary leader, taste-maker, aesthetic judge |
 
-> The live roster (`Vault/Memory/theme-name-map.md`) is authoritative. Later additions use archetypes derived from their persona/brief at theme-application time.
+> The live roster (`Vault/Memory/theme-name-map.md`) is authoritative.
 
 ### Step 2 — Dry-run preview
 
@@ -91,11 +89,11 @@ On confirmation, the Orchestrator performs the following in order:
 1. Copy current `Vault/Memory/theme-name-map.md` to `Vault/Memory/theme-name-map-[YYYYMMDD-HHMM].md`.
 2. Update `Vault/Memory/theme-name-map.md` — replace YAML values with new names. Role tokens (keys) are immutable; only the names (values) change.
 
-**3b. Sync persona file headers.** Run `bash Vault/Scripts/sync-theme.sh`. The script updates the H1 line of each persona file in `.claude/agents/` so it matches the map.
+**3b. Sync persona file headers.** Run `bash Vault/Scripts/sync-theme.sh`. The script updates the H1 line of the two persona files in `.claude/agents/` (`senior-adviser.md`, `qa-compliance-reviewer.md`) so it matches the map. The Orchestrator has no persona file.
 
 **3c. Cross-file find-replace (manual).** The script only covers persona H1 headers. The Orchestrator must perform a manual sweep across the following for any name references:
 1. `AGENTS.md` — name references (file paths are role-token-based and need no rename).
-2. All persona files in `.claude/agents/` — `@Name` cross-references to other team members. (The H1 is already handled by the script.)
+2. Both persona files in `.claude/agents/` — `@Name` cross-references to other team members. (The H1 is already handled by the script.)
 3. SOPs in `Resources/SOPs/` — most use `@{RoleToken}`, but several carry display names directly. Don't rely on a fixed list: grep the folder for each current display name (the vault-wide grep in the final check below catches stragglers).
 4. `Resources/Onboarding/SETUP.md`, `Resources/Onboarding/team-onboarding-guide.md` — directory tree and any prose name references.
 5. `Resources/Learn/index.html` and any sibling JS/data files in `Resources/Learn/` — `TEAM` array name fields and the `LAST_SYNCED` constant.
@@ -197,11 +195,11 @@ Vault/Archive/Team/[Role Name]/[YYYY-YYYY-OldName]/
 
 Copy `.claude/agents/[role-slug].md` to the archive folder. The role's persona file in `.claude/agents/` stays in place for the successor; the archive copy preserves the tenure record.
 
-### Step 3 — Add successor (if applicable)
+### Step 3 — Add the successor
 
-If there is a successor: update `Vault/Memory/theme-name-map.md` YAML to point the role token at the new person, then run Workflow C from Step 2.
+Update `Vault/Memory/theme-name-map.md` YAML to point the role token at the new person, then run Workflow C from Step 2.
 
-If there is no successor: set the YAML value to `null` (e.g. `SeniorAdviser: null`) and leave the persona file in `.claude/agents/` in place. The role token stays reserved; routing to `@{RoleToken}` will surface the unfilled-role state. Do not delete the YAML line — that breaks the role token contract.
+Every named role needs a successor: a theme operation never leaves a role empty. Specialist know-how lives in skills run by helpers, not in named roles, so retiring a role is not a theme operation.
 
 ### Step 4 — Log
 
@@ -213,7 +211,7 @@ If there is no successor: set the YAML value to `null` (e.g. `SeniorAdviser: nul
 
 ## What the sync script covers (and what it doesn't)
 
-`Vault/Scripts/sync-theme.sh` updates the H1 line of each persona file in `.claude/agents/` to match the YAML block in `Vault/Memory/theme-name-map.md`. It only rewrites the Name portion of the H1; the Role Label tail (e.g. `— UX/UI Designer`, `— QA Compliance Reviewer`) is preserved verbatim. That is the script's entire scope.
+`Vault/Scripts/sync-theme.sh` updates the H1 line of each persona file in `.claude/agents/` to match the YAML block in `Vault/Memory/theme-name-map.md`. It only rewrites the Name portion of the H1; the Role Label tail (e.g. `— Senior Adviser`, `— QA Compliance Reviewer`) is preserved verbatim. That is the script's entire scope.
 
 It does not update:
 - `@Name` cross-references inside persona bodies
@@ -244,7 +242,7 @@ If a rename, find-replace, or script step fails mid-batch, the Orchestrator halt
 
 ### Missing baseline (legacy vaults)
 
-If `Vault/Memory/theme-change-log.md` has no baseline entry on a revert attempt, the Orchestrator halts and asks the user to confirm the original default names. For reference, the factory defaults at last SOP update were: Sam, Odin, Quinn, Jordan, Vera. Check `Vault/Memory/theme-name-map.md` for any roles added since.
+If `Vault/Memory/theme-change-log.md` has no baseline entry on a revert attempt, the Orchestrator halts and asks the user to confirm the original default names. For reference, the factory defaults at last SOP update were: Sam, Odin, Quinn.
 
 ---
 

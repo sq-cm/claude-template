@@ -1,6 +1,6 @@
 ---
 name: market-research
-description: Studio rules and job menu for market research, audience insight, competitor tracking and background briefs — market sizing (TAM/SAM/SOM), segmentation and data-grounded personas, demand signals and trends, survey, interview and focus-group design for the client to field and synthesis of the results, battlecards, CI digests, win/loss and landscape analyses on named competitors, and briefs on a role, regulation, technology or domain the team doesn't know. Use for any request to size a market, profile an audience, design a survey or discussion guide, track or compare named competitors, or research a role or domain, even a quick "how big is this market" or "who are our competitors". Not for codebase or technical research (mattpocock-skills:research), SEO or keyword research (seo), campaign, platform or site performance reporting (analytics-reporting), UX or usability research (the UX/UI Designer), positioning decisions (brand-strategy), or qualifying a client brief (qualify-brief).
+description: Studio rules and job menu for market research, audience insight, competitor tracking and background briefs — market sizing (TAM/SAM/SOM), segmentation and data-grounded personas, demand signals and trends, survey, interview and focus-group design for the client to field and synthesis of the results, battlecards, CI digests, win/loss and landscape analyses on named competitors, and briefs on a role, regulation, technology or domain the team doesn't know. Use for any request to size a market, profile an audience, design a survey or discussion guide, track or compare named competitors, or research a role or domain, even a quick "how big is this market" or "who are our competitors". Not for codebase or technical research (mattpocock-skills:research), SEO or keyword research (seo), campaign, platform or site performance reporting (analytics-reporting), UX or usability research (ux-design), positioning decisions (brand-strategy), or qualifying a client brief (qualify-brief).
 ---
 
 # Market research
@@ -73,7 +73,7 @@ These hold on every job, for the main session and helpers alike.
 | Codebase, library or technical research | `mattpocock-skills:research` |
 | SEO strategy, search optimisation, keyword research (demand signals for search, not for market strategy) | `seo` |
 | Quantitative analysis of platform, campaign and behavioural data; performance reporting | `analytics-reporting` |
-| UX research, usability testing, accessibility research | @{UXUIDesigner} |
+| UX research, usability testing, accessibility research | `ux-design` |
 | Positioning decisions (research and competitor findings feed them; this skill doesn't own them) | `brand-strategy` |
 | Content strategy and the editorial plan | `content-strategy` |
 | Qualifying a client brief or RFQ | `qualify-brief` |

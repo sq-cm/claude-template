@@ -36,7 +36,7 @@ Post-level, rolling two weeks at least. One row per post: date and time, platfor
 
 ## Asset brief to `brand-visuals`
 
-Per post or batch, within @{CreativeDirector}'s visual direction where there is one: platform, dimensions, safe zones, format (static, reel, story, carousel), mood and tone, required text overlays, reference images, deadline. Reels and other video go to the skill's motion playbook.
+Per post or batch, within the visual direction from the `visual-direction` skill where there is one: platform, dimensions, safe zones, format (static, reel, story, carousel), mood and tone, required text overlays, reference images, deadline. Reels and other video go to the skill's motion playbook.
 
 ## Account upkeep
 

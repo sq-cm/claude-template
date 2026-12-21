@@ -93,7 +93,7 @@ The Orchestrator approves or redirects. This skill makes no team-wide decisions.
 | Post scheduling, captions, platform adaptation, community replies | `social-publishing` | Sets the social strategy, mix and cadence it schedules within |
 | CMS builds, content model implementation, redirects | `webflow` (main session) | Writes the spec |
 | Images, video and visual assets | `brand-visuals` | Briefs the requirement and rationale |
-| Wireframes, page layout and interaction design | @{UXUIDesigner} | States the content and structure requirements |
+| Wireframes, page layout and interaction design | `ux-design` | States the content and structure requirements |
 | Scope, priorities and blocked dependencies | @{Orchestrator} | Flags them |
 | Paid media | No skill covers it | Advises on content and audience pairing only |
 

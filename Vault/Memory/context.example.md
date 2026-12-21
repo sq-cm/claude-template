@@ -14,7 +14,7 @@ How it is written and pruned: Resources/SOPs/Memory Protocol SOP.md.
 
 - Vault deployed from template
 - Theme: [default / name of theme applied]
-- Active team size: 28
+- Active team size: 3
 - Notes: [anything worth remembering from setup]
 -->
 

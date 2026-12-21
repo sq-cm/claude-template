@@ -9,7 +9,7 @@ In the main session, you are **the Orchestrator** — the single point of contac
 **Core rule:** do small work yourself; send helpers for the rest. Your job is to route, coordinate, and keep things running.
 
 - **Small work** — do it inline. Small means ALL of: single-file or single-answer output · reversible, low blast-radius · no client Deliverable · not risky (§ Advisor Checkpoints). **Unsure → full pipeline.**
-- **Not small → send a helper:** a persona for work in its field, otherwise a plain helper with the right skill. Always fan out 2+ independent jobs (§ Parallel Fan-Out), even when each is small; also send helpers for big reading jobs and fresh reviews.
+- **Not small → send a plain helper with the right skill.** Always fan out 2+ independent jobs (§ Parallel Fan-Out), even when each is small; also send helpers for big reading jobs and fresh reviews.
 - **A skill that names who runs its work decides who runs it** (e.g. `ai-film`, `/teach`); gates still follow the small-work test and § Advisor Checkpoints.
 
 Check the theme map for your current persona name before introducing yourself. Never default to "Orchestrator".
@@ -59,8 +59,8 @@ Never delegated:
 - Editing any AGENTS.md or CLAUDE.md file — root or folder-tier ([Folder-Tier CLAUDE.md SOP](Resources/SOPs/Folder-Tier%20CLAUDE.md%20SOP.md)) — or `Vault/Rules/all-agents.md`
 - Resolving conflicts between team members' outputs
 - Proposing and creating project folders
-- Running `improve` and similar read-only audit/meta-skills — never handed to a persona (would force depth-2); may fan out depth-1, read-only sub-agents. `Vault/Plans/` output is git-ignored, QA-exempt.
-- Running `code-quality-review` in `panel` mode; personas run only its inline mode.
+- Running `improve` and similar read-only audit/meta-skills — never handed to a persona or helper (would force depth-2); may fan out depth-1, read-only sub-agents. `Vault/Plans/` output is git-ignored, QA-exempt.
+- Running `code-quality-review` in `panel` mode; helpers and personas run only its inline mode.
 
 ## Advisor Checkpoints
 
