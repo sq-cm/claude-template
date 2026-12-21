@@ -170,7 +170,7 @@ A `review` job ends the same way: it names the risks and who should look at them
 | Marketing, ad and landing-page copy itself, and rewording a flagged claim | `copywriting` |
 | Positioning, brand claims as strategy | `brand-strategy` |
 | Content strategy and the editorial plan | `content-strategy` |
-| The look and layout of a live privacy, cookie or terms page | @{UXUIDesigner} specifies the page; this skill defines the consent categories and required disclosures, and the two must match |
+| The look and layout of a live privacy, cookie or terms page | `ux-design` specifies the page; this skill defines the consent categories and required disclosures, and the two must match |
 | Building the page or consent setup in Webflow | `webflow` |
 | A regulatory research brief when a new jurisdiction or document type needs scoping | `market-research` |
 | App store privacy answers and app privacy screens | The wording comes here; the build goes to `expo-mobile` |

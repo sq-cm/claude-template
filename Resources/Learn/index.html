@@ -191,15 +191,6 @@
     position:absolute; left:12px; top:50%; transform:translateY(-50%); width:15px; height:15px;
     color:var(--text-muted); pointer-events:none;
   }
-  .seg{
-    display:inline-flex; border:1px solid var(--border-strong); border-radius:999px; overflow:hidden;
-    flex:none;
-  }
-  .seg button{
-    border:none; background:var(--surface); color:var(--text-muted); font-weight:700;
-    font-size:0.85rem; padding:10px 16px; cursor:pointer; min-height:44px;
-  }
-  .seg button[aria-pressed="true"]{background:var(--accent); color:var(--accent-contrast);}
   .roster-count{font-size:0.82rem; color:var(--text-muted); white-space:nowrap;}
 
   .family-legend{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px;}
@@ -212,22 +203,10 @@
   .fam-chip[aria-pressed="true"]{border-color:currentColor; background:var(--tint);}
   .fam-chip[data-fam="ops"]{color:var(--fam-ops);}
   .fam-chip[data-fam="trust"]{color:var(--fam-trust);}
-  .fam-chip[data-fam="strategy"]{color:var(--fam-strategy);}
-  .fam-chip[data-fam="words"]{color:var(--fam-words);}
-  .fam-chip[data-fam="visual"]{color:var(--fam-visual);}
-  .fam-chip[data-fam="build"]{color:var(--fam-build);}
   .fam-chip[data-fam="ops"] .dot{background:var(--fam-ops);}
   .fam-chip[data-fam="trust"] .dot{background:var(--fam-trust);}
-  .fam-chip[data-fam="strategy"] .dot{background:var(--fam-strategy);}
-  .fam-chip[data-fam="words"] .dot{background:var(--fam-words);}
-  .fam-chip[data-fam="visual"] .dot{background:var(--fam-visual);}
-  .fam-chip[data-fam="build"] .dot{background:var(--fam-build);}
   .fam-chip[data-fam="ops"][aria-pressed="true"]{background:var(--fam-ops-tint);}
   .fam-chip[data-fam="trust"][aria-pressed="true"]{background:var(--fam-trust-tint);}
-  .fam-chip[data-fam="strategy"][aria-pressed="true"]{background:var(--fam-strategy-tint);}
-  .fam-chip[data-fam="words"][aria-pressed="true"]{background:var(--fam-words-tint);}
-  .fam-chip[data-fam="visual"][aria-pressed="true"]{background:var(--fam-visual-tint);}
-  .fam-chip[data-fam="build"][aria-pressed="true"]{background:var(--fam-build-tint);}
 
   /* ---------- roster grid ---------- */
   .roster-grid{
@@ -402,7 +381,7 @@
 
 <!-- ═══════════ DATA (single source of truth, edit here when roster, commands or FAQ change) ═══════════ -->
 <script>
-const LAST_SYNCED = "2026-12-18";
+const LAST_SYNCED = "2026-12-21";
 
 const TEAM = [
   {
@@ -411,9 +390,9 @@ const TEAM = [
     token: "Orchestrator",
     core: true,
     tags: ["Request Routing", "Team Coordination", "Roster Management"],
-    desc: "The face of the team and single point of contact for every request. Does small jobs itself and routes the rest to the right person.",
+    desc: "The face of the team and single point of contact for every request. Does small jobs itself and sends a helper with the right skill for the rest.",
     prompt: "Hi, I need help creating a social media strategy for a new client.",
-    expertise: ["Request triage and routing to the right specialist", "Team roster management, archiving, announcing", "Conflict resolution between team members' outputs", "Meta-operations: editing AGENTS.md or CLAUDE.md"],
+    expertise: ["Request triage and routing to a helper with the right skill", "Team roster management, archiving, announcing", "Conflict resolution between team members' outputs", "Meta-operations: editing AGENTS.md or CLAUDE.md"],
     constraints: "Does small work itself; routes the rest. Only the Orchestrator may edit AGENTS.md or CLAUDE.md, or update the roster."
   },
   {
@@ -437,35 +416,13 @@ const TEAM = [
     prompt: "@{QAComplianceReviewer} review this blog post against the client brief before it goes to the client.",
     expertise: ["Accuracy and fact verification against source material", "Brand safety and tone-of-voice compliance", "Brief adherence review, does the output match what was asked?", "AI-output-specific QA, hallucination detection, unverified claims"],
     constraints: "Does not make creative decisions or rewrite content. Returns pass, flagged, or blocked, not revised drafts."
-  },
-  {
-    name: "Jordan",
-    role: "UX/UI Designer",
-    token: "UXUIDesigner",
-    core: false,
-    tags: ["UX Design", "UI Systems", "Wireframing"],
-    desc: "The structural translation layer, converts user needs, business intent, and brand foundations into organised, navigable experiences.",
-    prompt: "@{UXUIDesigner} wireframe the homepage for a boutique hotel, focus on the booking conversion flow.",
-    expertise: ["UX research synthesis and user journey mapping", "Wireframing and low-to-high fidelity prototyping", "UI component and design system specification", "Accessibility and WCAG compliance evaluation"],
-    constraints: "Designs; Webflow builds run through the webflow skill. Does not implement in Webflow directly. Works downstream of the brand-strategy skill and upstream of the webflow skill."
-  },
-  {
-    name: "Vera",
-    role: "Creative Director",
-    token: "CreativeDirector",
-    core: false,
-    tags: ["Visual Direction", "Look of Screens", "Visual Identity"],
-    desc: "Responsible for how the work looks. Sets colour, type and visual style for screens, directs brand images and motion, and keeps every channel looking like one brand.",
-    prompt: "@{CreativeDirector} I need a visual direction for a skincare brand's new site and launch visuals, the brand is minimal, science-backed, premium.",
-    expertise: ["Visual directions within the campaign territory: visual world, palette, type, visual style", "Look of screens for the high-fidelity Figma build", "Visual briefs for brand images and motion through the brand-visuals skill", "Visual review and cross-channel visual coherence"],
-    constraints: "Directs, does not build screens, write copy or make images. Works within the positioning and campaign territories set with the brand-strategy skill and the UX/UI Designer's structure."
   }
 ];
 
 const SLASH_COMMANDS = [
   // ── Everyday ──
   { name: "/grill-me", type: "skill", category: "Everyday", desc: "Interrogates you relentlessly about a plan or design until you reach a shared understanding, working through the design tree in rounds with a recommended answer for every question.", when: "Before starting any complex task. Forces you to think through edge cases before work begins." },
-  { name: "/prompt-review", type: "skill", category: "Everyday", desc: "Scores a draft prompt against the vault's 5-slot prompt formula and rewrites it in the same order, preserving your own wording wherever a slot is already filled.", when: "Before sending a prompt to a persona or an external model, when you want it sharper without an interview." },
+  { name: "/prompt-review", type: "skill", category: "Everyday", desc: "Scores a draft prompt against the vault's 5-slot prompt formula and rewrites it in the same order, preserving your own wording wherever a slot is already filled.", when: "Before sending a prompt to a helper or an external model, when you want it sharper without an interview." },
   { name: "/humaniser", type: "skill", category: "Everyday", desc: "Rewrites text that reads as AI-generated while keeping your facts, meaning, and voice, cutting inflated claims, sales language, vague sources, repetitive structure, stock AI words, passive voice, filler, and chatbot artefacts. The patterns come from Wikipedia's 'Signs of AI writing'.", when: "Before sending any written deliverable to a client. Run on copy, content briefs, any AI-generated text." },
   { name: "/wait-what", type: "skill", category: "Everyday", desc: "Tells Sam the last reply did not land and gets it re-pitched from a different angle, rather than repeated in the same words.", when: "The moment an answer is confusing, too long, or pitched at the wrong level. Faster than re-asking your original question." },
   { name: "qualify-brief", type: "skill", autoInvoked: true, category: "Everyday", desc: "Checks a client brief or request for quote before it is scoped: what is missing, what is assumed, where the scope ends, the commercial risk signals, and a Go, Go-with-conditions or No-go recommendation, written up as a qualified brief. Sam runs short briefs itself and sends a helper for a big RFQ. Its reviews follow the same checkpoint rule as any other job, whatever the recommendation.", when: "Ask Sam to qualify a brief, check an RFQ for gaps, or say whether a client request is ready to scope." },
@@ -495,7 +452,7 @@ const SLASH_COMMANDS = [
   { name: "/import-ref", type: "command", category: "Setup & sync", desc: "Imports the documentation URLs you list, indexing each via ctx_fetch_and_index. On a teammate copy, list them in Resources/Refs/IMPORT.local.md and they are recorded in INDEX.local.md; the maintainer uses IMPORT.md and INDEX.md. `rehydrate` mode rebuilds a fresh machine's local KB from those indexes; it does not refresh the content.", when: "During setup, or whenever you add new reference docs to the vault." },
 
   // ── Deliverables & learning ──
-  { name: "/teach", type: "skill", category: "Deliverables & learning", desc: "Runs a personal interactive tutoring loop on any topic you want to learn. Sam handles this inline rather than routing it to a persona. Learning data is saved git-ignored under Vault/Learning/&lt;topic&gt;/ and never counts as a client deliverable.", when: "When you want to learn something rather than produce client work. Sam always runs it inline, whatever its size." },
+  { name: "/teach", type: "skill", category: "Deliverables & learning", desc: "Runs a personal interactive tutoring loop on any topic you want to learn. Sam handles this inline rather than handing it to a helper. Learning data is saved git-ignored under Vault/Learning/&lt;topic&gt;/ and never counts as a client deliverable.", when: "When you want to learn something rather than produce client work. Sam always runs it inline, whatever its size." },
 
   // ── Creative & generation ──
   { name: "/prototype", type: "skill", category: "Creative & generation", desc: "Builds a throwaway prototype to answer one design question, either a single-file HTML demo anyone can click through for a state or logic model, or several radically different UI variations toggleable from a single route.", when: "When you want to test a design by using it rather than describing it, a data model, a state machine, or a look you are still deciding on." },
@@ -509,6 +466,8 @@ const SLASH_COMMANDS = [
   { name: "email-build", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds HTML emails from a design: production code that holds up in Outlook, Gmail and Apple Mail, templates for Klaviyo, Mailchimp and Campaign Monitor, a pre-send check, and fixes for an email that renders wrong. Sam runs small jobs itself and sends a helper for a full build. Code patterns come from the email build standards.", when: "Ask Sam to turn a design into an HTML email, set up a Klaviyo, Mailchimp or Campaign Monitor template, check an email before it is sent, or fix an email that looks wrong in Outlook or Gmail." },
   { name: "expo-mobile", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds and releases iPhone and Android apps with Expo and React Native: screens, navigation, native modules, EAS builds, updates over the air, store preparation and debugging. Sam runs small jobs itself and sends a helper for a full build. Nothing is built, submitted or pushed to users without your yes.", when: "Ask Sam to add a screen to your iPhone or Android app, fix a crash or a failed build, upgrade Expo, or get the app ready for TestFlight or the stores." },
   { name: "vault-tooling", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds and fixes the vault's own tooling: Claude Code hooks, MCP server setup, settings, shell scripts, git hooks, the validator and its tests. Sam runs small jobs itself and sends a helper for a larger build.", when: "Ask Sam to add or fix a hook, set up an MCP server, change a vault script, or write a test for one." },
+  { name: "visual-direction", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Sets how the work looks: visual directions within the campaign territory (visual world, palette, type, visual style), the look of screens for the high-fidelity Figma build, visual briefs for brand images and motion, and visual review so every channel looks like one brand. It directs: screens are built with the webflow, email-build or expo-mobile skills, copy comes from the copywriting skill and images from the brand-visuals skill. Sam runs it or sends a helper.", when: "Ask Sam for a visual direction for a site or launch, the look of a set of screens, a visual brief for images or motion, or a check that your channels look consistent." },
+  { name: "ux-design", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "UX research synthesis, information architecture, user journeys, wireframes and prototypes, interaction design, design system specs, accessibility (WCAG) review and annotated Figma handoff. It designs: builds run through the webflow, email-build or expo-mobile skills. Sam runs it or sends a helper.", when: "Ask Sam to map a user journey, plan a site's structure, wireframe a page or flow, spec a design system, check a design for accessibility, or prepare a handoff for the build." },
   { name: "webflow", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Builds and changes Webflow sites: custom code embeds, CSS and JS, CMS collections, audits for accessibility, assets and broken links, safe publishing and React code components. Sam runs every Webflow change itself and asks you to type a confirmation word before anything is published or bulk-changed; a helper writes bigger pieces of code.", when: "Ask Sam to add an embed or custom code to your Webflow site, set up a CMS collection, check the site for accessibility or broken links, publish it, or build a Webflow code component." },
   { name: "brand-visuals", type: "skill", autoInvoked: true, category: "Creative & generation", desc: "Makes brand images and brand motion for marketing: AI images for thumbnails, social posts, ads and icon sets through Gemini CLI and nanobanana; AI-video prompts and finishing specs a person runs in Runway, Kling, Pika or an editing app; and HyperFrames builds for title cards, captions and motion graphics. Sam runs small jobs itself and sends helpers for a batch.", when: "Ask Sam for a thumbnail, a set of social or ad images, an icon set, a Reel or ad cut from your stills, an animated logo, or a looping hero video for a website." },
 
@@ -542,8 +501,8 @@ const COMMAND_CATEGORY_ORDER = ["Everyday", "Session & memory", "Setup & sync", 
 
 const FAQ = [
   {
-    q: "The wrong specialist responded, how do I re-route?",
-    a: "Address the correct person directly using their role token: <code>@{CreativeDirector} [your request]</code> or by name: <code>@Vera [your request]</code>. Both syntaxes work. You can also tell Sam: <em>\"Route this to Vera instead.\"</em>"
+    q: "The wrong skill was used, how do I re-route?",
+    a: "Tell Sam what kind of work you meant: <em>\"Use the visual-direction skill for this instead.\"</em> Sam re-routes it to a helper with the right skill. Addressing someone directly with <code>@{RoleToken}</code> works only for Odin (<code>@{SeniorAdviser}</code>) and Quinn (<code>@{QAComplianceReviewer}</code>); for any other work, just ask."
   },
   {
     q: "The output doesn't match what I asked for, what do I do?",
@@ -551,15 +510,15 @@ const FAQ = [
   },
   {
     q: "I don't know who to ask for a task.",
-    a: "Just describe what you need, don't use any <code>@</code> address. Sam intercepts all unaddressed messages and routes to the best-fit specialist. You never need to know the roster to get work done."
+    a: "Just describe what you need, don't use any <code>@</code> address. Sam intercepts all unaddressed messages and either does the work or routes it to a helper with the right skill. You never need to know which skill does what to get work done."
   },
   {
     q: "The team is using wrong names, how do I fix it?",
     a: "Names are part of the shared template, so only the maintainer can set or reset them. On a teammate copy, send the maintainer your request. On the maintainer's copy, send: <em>\"Set theme to [your theme]\"</em>. Sam will research character names, match them to roles, show a preview, and ask for confirmation before changing anything. Or say <em>\"reset theme\"</em> to return to defaults."
   },
   {
-    q: "A specialist said they can't do something, is that right?",
-    a: "Yes, each team member has defined constraints. Odin reviews work but never does it; Vera won't write production copy; Quinn won't rewrite content. If you've hit a constraint wall, tell Sam and the work will be re-routed to the right person."
+    q: "Odin or Quinn said they can't do something, is that right?",
+    a: "Yes, each has defined constraints. Odin reviews work but never does it; Quinn won't rewrite content. If you've hit a constraint wall, tell Sam and the work will be re-routed to a helper with the right skill."
   },
   {
     q: "How do I know when to use @{SeniorAdviser}?",
@@ -571,27 +530,17 @@ const FAQ = [
   }
 ];
 
-/* ---- Discipline colour map: single 6-family source of truth (replaces D1's 7-key map) ---- */
+/* ---- Discipline colour map: single source of truth for the team's disciplines ---- */
 const FAMILIES = [
   { key: "ops", label: "Leadership & Ops" },
-  { key: "trust", label: "Trust & Quality" },
-  { key: "strategy", label: "Strategy" },
-  { key: "words", label: "Words" },
-  { key: "visual", label: "Visual & Motion" },
-  { key: "build", label: "Design & Build" }
+  { key: "trust", label: "Trust & Quality" }
 ];
 
 const FAMILY_MAP = {
   Orchestrator: "ops",
 
   SeniorAdviser: "trust",
-  QAComplianceReviewer: "trust",
-
-  CreativeDirector: "strategy",
-
-
-
-  UXUIDesigner: "build"
+  QAComplianceReviewer: "trust"
 };
 </script>
 
@@ -619,17 +568,17 @@ const FAMILY_MAP = {
   <section class="hero" id="hook">
     <p class="eyebrow">A small studio, not a blank text box</p>
     <h1>Meet the studio before you meet the software.</h1>
-    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio of specialists. <strong>Sam the Orchestrator</strong> sits at the front desk; 4 named personas work behind them, routing your request to whoever owns that kind of work, checking it before it ships, and remembering what they learned last time. You don't manage the routing. You just describe what you need.</p>
+    <p class="hero-lead">This isn't a content generator you point at a blank page. It's a small studio. <strong>Sam the Orchestrator</strong> sits at the front desk and either does the work or sends a helper loaded with the skill for that kind of work; Odin checks the plan on risky jobs, Quinn checks client work before it ships, and the studio remembers what it learned last time. You don't manage the routing. You just describe what you need.</p>
     <p class="hero-first-run">First time in this vault? Run <code>/onboard</code> — it sets up <code>.env</code> and installs the recommended plugins. Add your API keys to <code>.env</code> once it's created. See <a href="#commands">Commands</a> for details.</p>
     <div class="hero-stats">
-      <span class="stat-chip"><strong>4</strong> specialists on staff</span>
+      <span class="stat-chip"><strong>3</strong> named roles: Sam, Odin and Quinn</span>
       <span class="stat-chip"><strong>1</strong> point of contact (Sam)</span>
-      <span class="stat-chip"><strong>PASS / FLAGGED / BLOCKED</strong> QA Gate on every deliverable</span>
+      <span class="stat-chip"><strong>PASS / FLAGGED / BLOCKED</strong> QA Gate on client work before it moves to <code>03 Deliverables/</code></span>
       <span class="stat-chip">
         <span class="stat-swatches" aria-hidden="true">
-          <span style="background:var(--fam-ops)"></span><span style="background:var(--fam-trust)"></span><span style="background:var(--fam-strategy)"></span><span style="background:var(--fam-words)"></span><span style="background:var(--fam-visual)"></span><span style="background:var(--fam-build)"></span>
+          <span style="background:var(--fam-ops)"></span><span style="background:var(--fam-trust)"></span>
         </span>
-        6 disciplines, colour-coded below
+        2 disciplines, colour-coded below
       </span>
     </div>
 
@@ -646,20 +595,16 @@ const FAMILY_MAP = {
     <div class="block-head">
       <p class="block-kicker">The roster</p>
       <h2>Meet the team</h2>
-      <p>The full 5-person roster (4 specialists plus Sam), colour-coded by discipline. Search by name, role, or skill, filter to the core team (specialists always on the roster, as opposed to optional hires), or click any card for full expertise and constraints.</p>
+      <p>Three named roles, colour-coded by discipline: Sam runs the studio, Odin and Quinn check the work. Every other kind of work, from copy and SEO to visual direction and wireframes, runs as a skill: Sam does it or sends a helper with the skill loaded. See <a href="#commands">Commands &amp; skills</a> for the full list. Search by name, role, or skill, or click any card for full expertise and constraints.</p>
     </div>
 
-    <p class="roster-gloss" style="color:var(--text-muted); font-size:0.9rem; margin:0 0 12px;">The <code>@{RoleToken}</code> line on each card is a ready-to-copy prompt — paste it as-is to address that specialist directly. See <a href="#how-it-works">How to address the team</a> for the full syntax.</p>
+    <p class="roster-gloss" style="color:var(--text-muted); font-size:0.9rem; margin:0 0 12px;">The <code>@{RoleToken}</code> on each card is how you address that role directly; Quinn's card has a ready-to-copy prompt. See <a href="#how-it-works">How to address the team</a> for the full syntax.</p>
 
     <div class="roster-controls">
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <label for="rosterSearch" class="visually-hidden">Search the team</label>
-        <input type="search" id="rosterSearch" placeholder="Search by name, role, or skill (e.g. &quot;copy&quot;, &quot;QA&quot;, &quot;visual&quot;)">
-      </div>
-      <div class="seg" role="group" aria-label="Filter team by tier">
-        <button type="button" id="filterAll" aria-pressed="true">All</button>
-        <button type="button" id="filterCore" aria-pressed="false">Core team</button>
+        <input type="search" id="rosterSearch" placeholder="Search by name, role, or skill (e.g. &quot;QA&quot;, &quot;routing&quot;, &quot;review&quot;)">
       </div>
       <span class="roster-count" id="rosterCount" aria-live="polite"></span>
     </div>
@@ -709,21 +654,21 @@ const FAMILY_MAP = {
         <div class="rail"><div class="dot2" style="background:var(--fam-words)"></div><div class="line"></div></div>
         <div class="flow-body">
           <p class="flow-who" style="color:var(--fam-words)">Helper, copywriting skill</p>
-          <p class="flow-text">Working from the content brief. First article drafted: "Why Single-Origin Coffee Tastes Different (And Why It Matters)." 800 words, conversational but informed. Ready for Quinn's pass.</p>
+          <p class="flow-text">Working from the content brief. First article drafted in <code>02 Working/</code>: "Why Single-Origin Coffee Tastes Different (And Why It Matters)." 800 words, conversational but informed. Ready for Quinn's pass.</p>
         </div>
       </div>
       <div class="flow-step">
         <div class="rail"><div class="dot2" style="background:var(--fam-trust)"></div><div class="line"></div></div>
         <div class="flow-body">
           <p class="flow-who" style="color:var(--fam-trust)">Quinn, QA Reviewer</p>
-          <p class="flow-text"><strong>Result: Pass.</strong> Article aligns with brief. No unverified claims. Tone consistent. One suggestion: add a source citation on the altitude flavour profile claim. Returning to Sam.</p>
+          <p class="flow-text"><strong>Result: Flagged.</strong> Article aligns with brief and tone is consistent, but the altitude flavour profile claim has no source citation. Returning to Sam for revision.</p>
         </div>
       </div>
       <div class="flow-step">
         <div class="rail"><div class="dot2"></div></div>
         <div class="flow-body">
           <p class="flow-who routing">Sam, handoff complete</p>
-          <p class="flow-text">Article delivered to <code>Workspace/Projects/[Client]/03 Deliverables/</code>. Quinn flagged one citation; a copywriting helper will add it. Let me know when you're ready for article two.</p>
+          <p class="flow-text">The copywriting helper added the citation and Quinn re-reviewed it: <strong>Pass</strong>. Only now has the article moved to <code>Workspace/Projects/[Client]/03 Deliverables/</code>; nothing goes there while a flag is still open. Let me know when you're ready for article two.</p>
         </div>
       </div>
     </div>
@@ -734,13 +679,13 @@ const FAMILY_MAP = {
       <div class="syntax-card">
         <h4>Open request</h4>
         <div class="example">"I need a first draft of a client welcome email for a new skincare brand."</div>
-        <p>No <code>@</code> needed. Sam reads your request and routes it to the best-fit specialist.</p>
+        <p>No <code>@</code> needed. Sam reads your request and does it or routes it to a helper with the right skill.</p>
       </div>
       <div class="syntax-card">
         <h4>Direct address</h4>
-        <div class="example">"@{CreativeDirector} set the visual direction for the Meridian Law homepage."</div>
-        <p>Use <code>@{RoleToken}</code> when you know who you need. Bypasses Sam's routing step.</p>
-        <p class="syntax-note">Both <code>@{CreativeDirector}</code> and <code>@Vera</code> work, use whichever feels natural.</p>
+        <div class="example">"@{QAComplianceReviewer} review this landing page against the Meridian Law brief."</div>
+        <p>Use <code>@{RoleToken}</code> to reach Odin (<code>@{SeniorAdviser}</code>) or Quinn (<code>@{QAComplianceReviewer}</code>) directly. That's the only direct address there is: for specialist work such as visual direction or wireframes, just ask, and Sam routes it to a helper with the right skill.</p>
+        <p class="syntax-note">Both <code>@{QAComplianceReviewer}</code> and <code>@Quinn</code> work, use whichever feels natural.</p>
       </div>
       <div class="syntax-card">
         <h4>Multi-step request</h4>
@@ -766,8 +711,8 @@ const FAMILY_MAP = {
         <h3>Marketer, designer, or developer</h3>
         <p class="who-who">Someone who does the craft work themselves, copy, design, or code, and wants more of it done without hiring anyone else.</p>
         <p class="who-headline">A whole studio, without hiring.</p>
-        <p class="who-hook">You get specialists in copy, SEO, brand strategy, visual production and analytics on tap. You're still the one running the session, but you're not the only skill set in the room.</p>
-        <p class="who-best"><strong>Best way to use it:</strong> ask Sam for everyday jobs directly (single-file, reversible work is done on the spot, skipping the full pipeline). For anything bigger, let Sam route it to the right skill (<code>copywriting</code>, <code>brand-strategy</code> and so on) or specialist.</p>
+        <p class="who-hook">You get skills for copy, SEO, brand strategy, design, visual production and analytics on tap. You're still the one running the session, but you're not the only skill set in the room.</p>
+        <p class="who-best"><strong>Best way to use it:</strong> ask Sam for everyday jobs directly (single-file, reversible work is done on the spot, skipping the full pipeline). For anything bigger, let Sam route it to the right skill (<code>copywriting</code>, <code>brand-strategy</code> and so on).</p>
         <p class="who-catch"><strong>The catch:</strong> one session, one Orchestrator. You still bring the work in yourself, you just don't have to be the one doing every part of it.</p>
       </div>
       <div class="who-card">
@@ -801,7 +746,7 @@ const FAMILY_MAP = {
       <summary>
         <span class="ref-summary-text">
           <span style="font-weight:700; font-size:1.02rem;">Commands &amp; skills</span>
-          <span>58 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
+          <span>60 entries across 8 categories. Some you type, others Sam brings in automatically.</span>
         </span>
         <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </summary>
@@ -944,10 +889,8 @@ const FAMILY_MAP = {
   var grid=document.getElementById('rosterGrid');
   var countEl=document.getElementById('rosterCount');
   var searchInput=document.getElementById('rosterSearch');
-  var filterAllBtn=document.getElementById('filterAll');
-  var filterCoreBtn=document.getElementById('filterCore');
   var legendEl=document.getElementById('familyLegend');
-  var state={ q:'', tier:'all', fam:'all' };
+  var state={ q:'', fam:'all' };
 
   /* ---- family legend chips (text label + colour, never colour-only) ---- */
   FAMILIES.forEach(function(f){
@@ -969,19 +912,6 @@ const FAMILY_MAP = {
       chip.setAttribute('aria-pressed', chip.dataset.fam===state.fam ? 'true' : 'false');
     });
   }
-
-  function setTier(tier){
-    state.tier=tier;
-    filterAllBtn.setAttribute('aria-pressed', tier==='all'?'true':'false');
-    filterCoreBtn.setAttribute('aria-pressed', tier==='core'?'true':'false');
-    try{ localStorage.setItem('learn-roster-tier', tier); }catch(e){}
-    renderRoster();
-  }
-  filterAllBtn.addEventListener('click', function(){ setTier('all'); });
-  filterCoreBtn.addEventListener('click', function(){ setTier('core'); });
-  var storedTier=null;
-  try{ storedTier=localStorage.getItem('learn-roster-tier'); }catch(e){}
-  setTier(storedTier==='core'?'core':'all');
 
   searchInput.addEventListener('input', function(){
     state.q=searchInput.value.trim().toLowerCase();
@@ -1021,7 +951,6 @@ const FAMILY_MAP = {
   function renderRoster(){
     var q=state.q;
     var filtered=TEAM.filter(function(m){
-      if(state.tier==='core'&&!m.core) return false;
       if(state.fam!=='all'&&m._fam!==state.fam) return false;
       if(q&&m._search.indexOf(q)===-1) return false;
       return true;

@@ -7,8 +7,6 @@ Studio: Studio Quarantine  # Replace with your studio name; loaded at session st
 Orchestrator: Sam
 SeniorAdviser: Odin
 QAComplianceReviewer: Quinn
-UXUIDesigner: Jordan
-CreativeDirector: Vera
 ```
 
 <!-- maintainer doc — stripped from session injection by load-context.sh
@@ -17,19 +15,17 @@ CreativeDirector: Vera
 Studio name is available to branded outputs via the `{{Studio}}` token. Change it to your studio's name before producing client deliverables.
 -->
 
-Persona files: `.claude/agents/<role-slug>.md`, slug = token in kebab-case with acronyms flattened (`QAComplianceReviewer` → `qa-compliance-reviewer`, `UXUIDesigner` → `ux-ui-designer`); `Orchestrator` has no agent file — its behaviour lives in `AGENTS.md`. Full table below (comment-wrapped — visible in the file, stripped at injection).
+Persona files: `.claude/agents/<role-slug>.md`, slug = token in kebab-case with acronyms flattened (`QAComplianceReviewer` → `qa-compliance-reviewer`); `Orchestrator` has no agent file — its behaviour lives in `AGENTS.md`. Full table below (comment-wrapped — visible in the file, stripped at injection).
 
 <!-- maintainer doc — stripped from session injection by load-context.sh
 ## File Path Convention
 
-Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map below — naive camelCase→kebab conversion breaks on acronym-heavy tokens (e.g. `UXUIDesigner`, `QAComplianceReviewer`).
+Persona files live at `.claude/agents/[role-slug].md`. Use the explicit map below — naive camelCase→kebab conversion breaks on acronym-heavy tokens (e.g. `QAComplianceReviewer`).
 
 | Token | Agent file |
 |-------|-----------|
 | SeniorAdviser | `senior-adviser.md` |
 | QAComplianceReviewer | `qa-compliance-reviewer.md` |
-| UXUIDesigner | `ux-ui-designer.md` |
-| CreativeDirector | `creative-director.md` |
 
 > **Note:** `Orchestrator` is the only token with no corresponding `.claude/agents/` file. Its behaviour is defined in `AGENTS.md` directly. All other tokens must have a matching agent file.
 -->

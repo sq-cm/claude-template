@@ -48,14 +48,14 @@ These hold on every Webflow job.
 
 ## Handoffs
 
-- In: annotated specs and handoff briefs from @{UXUIDesigner} (the primary build input); the look from @{CreativeDirector}'s visual direction; web-ready images and looping video with fallback stills from the `brand-visuals` skill; content models and page structure from the `content-strategy` skill; copy from the `copywriting` skill, matched to the component and field structure; tracking requirements from the `analytics-reporting` skill; privacy, cookie and terms pages from the `legal-copy` skill.
+- In: annotated specs and handoff briefs from the `ux-design` skill (the primary build input); the look from the `visual-direction` skill's visual direction; web-ready images and looping video with fallback stills from the `brand-visuals` skill; content models and page structure from the `content-strategy` skill; copy from the `copywriting` skill, matched to the component and field structure; tracking requirements from the `analytics-reporting` skill; privacy, cookie and terms pages from the `legal-copy` skill.
 - Use the `seo` skill when custom code may affect page performance or crawlability.
 - Out: builds go to @{QAComplianceReviewer} for functional, visual and accessibility QA before launch.
 
 ## Out of scope
 
-- Wireframes, IA and handoff specs: @{UXUIDesigner}.
-- The look of screens: @{CreativeDirector}.
+- Wireframes, IA and handoff specs: `ux-design`.
+- The look of screens: `visual-direction`.
 - Copy: the `copywriting` skill. Content models as specs: the `content-strategy` skill.
 - Checking claims, consent or privacy wording on a page: the `legal-copy` skill's review job, run by a fresh helper that did not write the copy.
 - Tracking requirements: the `analytics-reporting` skill specifies them; this skill implements them.

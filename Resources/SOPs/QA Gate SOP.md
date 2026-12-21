@@ -33,9 +33,9 @@ files state it as pointers to this section, except the sites listed under
 1. **Every written deliverable** — any client-facing or durable written
    artefact: briefs, proposals, copy, emails, reports — gets a `/humaniser`
    pass before it is finalised. No exceptions for short documents.
-2. **Sequencing.** The producing persona runs `/humaniser` on the finished
+2. **Sequencing.** The producing helper runs `/humaniser` on the finished
    draft before Checkpoint B (where the job has one), and always before the
-   QA Gate review — see the Sequence diagram below. A persona with no `Skill`
+   QA Gate review. A persona with no `Skill`
    tool reads `.claude/skills/humaniser/SKILL.md` and applies it to the draft
    directly, in the declared locale; that counts as the `/humaniser` run.
 3. **Review routing.** Humaniser output is reviewed by @{QAComplianceReviewer}

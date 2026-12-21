@@ -17,7 +17,7 @@ Assume they are a skilled developer, but know almost nothing about our toolset o
 
 **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
 
-> **Vault depth rule:** Only the Orchestrator dispatches sub-agents. A routed persona running this skill dispatches none itself and returns any fan-out it needs as a spec to the Orchestrator (Vault/Rules/all-agents.md § Sub-Agent Depth).
+> **Vault depth rule:** Only the Orchestrator dispatches sub-agents. A dispatched helper running this skill dispatches none itself and returns any fan-out it needs as a spec to the Orchestrator (Vault/Rules/all-agents.md § Sub-Agent Depth).
 
 **Context:** If working in an isolated worktree, it should have been created by the Orchestrator at execution time.
 
@@ -65,7 +65,7 @@ independently testable deliverable.
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** Execute this plan task-by-task. In this vault, per-task sub-agent dispatch is the Orchestrator's job — a routed persona executes inline and returns to the Orchestrator between tasks. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** Execute this plan task-by-task. In this vault, per-task sub-agent dispatch is the Orchestrator's job — a dispatched helper executes inline and returns to the Orchestrator between tasks. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -194,7 +194,7 @@ them to review the plan and choose an execution method before implementation.
 
 **1. Orchestrator-dispatched** - return this plan to the Orchestrator, who dispatches sub-agents for the tasks, sized and sent in waves as Sub-Agent Architecture SOP § Breaking work into todos says, with review between tasks
 
-**2. Inline execution** - execute tasks in this session (a routed persona, or the main session when every task is small work per AGENTS.md § Identity), batch execution, pausing between batches for review
+**2. Inline execution** - execute tasks in this session (a dispatched helper, or the main session when every task is small work per AGENTS.md § Identity), batch execution, pausing between batches for review
 
 **For this plan I recommend <one of the two>, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a shipped mistake would cost>. Does the plan capture what you want, and which approach should we use?"**
 

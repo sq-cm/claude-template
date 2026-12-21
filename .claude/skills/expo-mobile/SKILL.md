@@ -1,6 +1,6 @@
 ---
 name: expo-mobile
-description: Studio rules and job menu for iOS and Android apps built with Expo and React Native — screens and components, navigation and deep links, state and API work, native modules and config plugins, SDK upgrades, EAS Build, Submit and Update setup, App Store and Google Play preparation, and crash or performance debugging. Use for any request to build, fix, review, upgrade or release an Expo or React Native app, even a one-line component fix, "add a screen to the app", "the EAS build failed", "push an OTA update", "it works on iOS but not Android", "get this into TestFlight". Not for originating a design or interaction pattern (the UX/UI Designer), backend or server-side code, websites (webflow for Webflow sites), Swift or Kotlin apps, store account administration, or privacy policy wording (legal-copy).
+description: Studio rules and job menu for iOS and Android apps built with Expo and React Native — screens and components, navigation and deep links, state and API work, native modules and config plugins, SDK upgrades, EAS Build, Submit and Update setup, App Store and Google Play preparation, and crash or performance debugging. Use for any request to build, fix, review, upgrade or release an Expo or React Native app, even a one-line component fix, "add a screen to the app", "the EAS build failed", "push an OTA update", "it works on iOS but not Android", "get this into TestFlight". Not for originating a design or interaction pattern (ux-design), backend or server-side code, websites (webflow for Webflow sites), Swift or Kotlin apps, store account administration, or privacy policy wording (legal-copy).
 ---
 
 # Expo mobile
@@ -53,8 +53,8 @@ These hold on every job, for the main session and helpers alike.
 |---|---|
 | Server code, databases, the API itself | The client's backend team; no roster owner. Agree the contract before building against it. |
 | Novel Swift or Kotlin, beyond a thin config plugin or bridging a well-documented module | A native specialist, through the user |
-| Layout, interaction patterns, gesture behaviour | @{UXUIDesigner} |
-| Colour and type direction | @{CreativeDirector} |
+| Layout, interaction patterns, gesture behaviour | `ux-design` |
+| Colour and type direction | `visual-direction` |
 | Privacy policy wording, and what the store privacy answers claim | The `legal-copy` skill: it drafts the wording; checking the privacy answers is its review job, run by a fresh helper that did not write them |
 | Developer accounts, billing, team members, legal agreements, certificate policy, post-launch strategy | The client or their account manager |
 | CI/CD beyond EAS, servers, hosting | The client or an external specialist |

@@ -8,7 +8,7 @@ This document is for you if someone handed you access to this system and you wan
 
 Think of it as a group chat with a team of specialists — except the specialists are AI, they're available any time, and they already know their jobs.
 
-There's a coordinator — the **Orchestrator** — who receives everything you send and routes it to the right person. Behind the Orchestrator is a team of 4 specialists: a senior adviser, a QA reviewer, a creative director and a UX designer. The Orchestrator also runs skills for copy, content strategy, brand strategy, legal copy and more. Each one has a defined area of expertise and clear limits on what they will and won't do. They don't overstep each other's lanes, and they hand work off cleanly between them.
+There's a coordinator — the **Orchestrator** — who receives everything you send and routes it to the right person. Behind the Orchestrator are two reviewers: a senior adviser, who checks the plan and the result on risky work, and a QA reviewer, who checks client work before it goes out. Specialist work runs as helpers the Orchestrator loads with a skill: copy, content strategy, brand strategy, legal copy, visual direction, UX design and more. Each one has a defined area of expertise and clear limits on what they will and won't do. They don't overstep each other's lanes, and they hand work off cleanly between them.
 
 You don't manage the routing. You just talk to the Orchestrator — or directly to whoever you need — and the work gets done.
 
@@ -42,7 +42,7 @@ You can also mix these. A real request might go: the Orchestrator plans the stra
 
 2. **Open the right folder.** In Claude Code, open the workspace folder you've been given access to (it will be named something like `Claude - [Studio Name]`). This is important — the AI team only exists inside this folder.
 
-3. **Say hello to the Orchestrator.** Just type normally. You don't need a special command or syntax. Something like "Hi, I need help writing a client email" is enough. The Orchestrator will respond, tell you who they're handing the work to, and that person will take over.
+3. **Say hello to the Orchestrator.** Just type normally. You don't need a special command or syntax. Something like "Hi, I need help writing a client email" is enough. The Orchestrator will respond, tell you which skill or reviewer it's using, and get the work under way.
 
 That's it. You're in.
 
@@ -53,7 +53,7 @@ That's it. You're in.
 **Open request — the Orchestrator decides who handles it:**
 > "I need to write a brief for a new client's brand refresh."
 
-The Orchestrator will assess the request and route it to the best-fit team member.
+The Orchestrator will assess the request and route it to the best-fit skill or reviewer.
 
 **Direct address — you choose who handles it:**
 > "@Quinn Please review the Meridian Law homepage draft against the brief before it goes to the client."
@@ -85,8 +85,6 @@ Want the detail on why this works the way it does? See the [Memory Protocol SOP]
 
 If you ask for something and no one on the current team can cover it, the Orchestrator will tell you there's a gap. Adding a skill changes the shared template, so only the maintainer can do it: send them the gap and why you need it.
 
-**Running a small team?** See [Minimum Viable Roster](minimum-viable-roster.md) for guidance on which personas to keep and which to remove from your clone.
-
 ---
 
 ## Things you don't need to worry about
@@ -103,6 +101,6 @@ If you ask for something and no one on the current team can cover it, the Orches
 
 ## One thing worth knowing
 
-The team members are specific about their scope. A reviewer won't rewrite the work it checks; a designer won't write the final copy. This is intentional — it keeps the quality of each discipline high and makes the work easier to review. If you feel like you're being bounced around, that's the system working correctly. Sam holds the thread.
+Skills and reviewers are specific about their scope. A reviewer won't rewrite the work it checks; the `ux-design` skill won't write the final copy. This is intentional — it keeps the quality of each discipline high and makes the work easier to review. If you feel like you're being bounced around, that's the system working correctly. Sam holds the thread.
 
 If you have questions about the team itself — who does what, how to use a feature, or whether someone can help with a specific task — just ask the Orchestrator directly.

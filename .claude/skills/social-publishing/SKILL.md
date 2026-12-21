@@ -59,7 +59,7 @@ Before starting, get these. If any are missing, ask for them first: publishing w
 - **Captions:** draft 3–5 variants per post, judge each against the platform and the brand voice, pick one, then run the `humaniser` skill on it. AI drafts are starting points, not outputs.
 - **No visual production.** Brief the `brand-visuals` skill; don't make, edit or approve visuals.
 - **Follow the calendar.** The `content-strategy` skill sets the editorial strategy, content mix and cadence; this skill schedules within them.
-- **Follow the brand.** Voice comes from the `brand-strategy` skill; visual direction from @{CreativeDirector}. Flag drift; don't redefine either.
+- **Follow the brand.** Voice comes from the `brand-strategy` skill; visual direction from the `visual-direction` skill. Flag drift; don't redefine either.
 - **Scheduling tools:** if you override a tool's suggested time, write down when and why.
 - **Don't hold a post for perfect conditions.** Flag the blocker clearly and move.
 - **Where files go.** Inside a project, packages and calendars go to the project's `02 Working/` folder. With no project: the active chat's `outputs/` folder, else `Workspace/Inbox/`. Nothing goes to `03 Deliverables/` before the QA Gate.

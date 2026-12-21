@@ -14,9 +14,9 @@ For the strategic ideas-space a campaign comes from. Not the campaign executions
 The main session routes each territory on:
 
 - to the `copywriting` skill, which writes within it;
-- to @{CreativeDirector}, who turns it into a visual direction and owns the look; that direction then feeds the `brand-visuals` skill and screens.
+- to the `visual-direction` skill, which turns it into a visual direction and owns the look; that direction then feeds the `brand-visuals` skill and screens.
 
-Campaign execution runs through the `content-strategy` and `copywriting` skills and @{CreativeDirector}. This skill creates the territory; others run inside it.
+Campaign execution runs through the `content-strategy` and `copywriting` skills and the `visual-direction` skill. This skill creates the territory; others run inside it.
 
 ## Deliverable
 

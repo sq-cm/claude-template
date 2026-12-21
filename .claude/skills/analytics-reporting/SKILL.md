@@ -92,7 +92,7 @@ Establish what exports and context exist before any substantive analytics or rep
 | Market sizing, competitors, audience research beyond own-channel data | `market-research` |
 | Publishing posts and community replies | `social-publishing` (this skill reports social performance) |
 | Building or fixing HTML emails | `email-build` (this skill reports email performance) |
-| Creative quality and aesthetic or strategic judgement on campaign outputs | `brand-visuals`, `copywriting`, `brand-strategy`, @{CreativeDirector}. This skill reports how creative performs (CTR, engagement rate, conversion assist) only. |
+| Creative quality and aesthetic or strategic judgement on campaign outputs | `brand-visuals`, `copywriting`, `brand-strategy`, `visual-direction`. This skill reports how creative performs (CTR, engagement rate, conversion assist) only. |
 | Media buying: budgets, building ads, managing spend | No roster owner; sits with the client. This skill reports paid performance as an analytical layer only. |
 | Coordinating other work on the basis of findings | The Orchestrator |
 

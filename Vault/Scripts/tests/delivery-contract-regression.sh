@@ -770,7 +770,7 @@ def doc_failures(text, kind, check):
               block is not None and block.startswith("6. **Log broken surroundings.**"))
         if block is None:
             return None
-        check("sop-orchestrator-only-writer", "personas don't write to the file" in norm(block))
+        check("sop-orchestrator-only-writer", "sub-agents don't write to the file" in norm(block))
 
     n = norm(block)
     check("record-format-kept",
@@ -838,7 +838,7 @@ SYN_SOP = (
     "Orchestrator adds one line to `Vault/Logs/problems.md` (git-ignored): `- DD/MM/YYYY HH:MM | "
     "<queue file name, or \"no queue\"> | <part or session> | <what broke, sanitised> | continued: "
     "<what was done>` or `stopped: <why>`. Carry on when the work can still be finished correctly "
-    "without the broken thing; stop when it can't. Personas don't write to the file: the Orchestrator "
+    "without the broken thing; stop when it can't. Sub-agents don't write to the file: the Orchestrator "
     "logs what a hand-back reports.\n"
     "   " + RULE + "\n\n"
     "### Session queues and the 200k soft limit\n\n"

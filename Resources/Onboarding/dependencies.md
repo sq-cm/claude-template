@@ -17,10 +17,10 @@ Lists the external tools each persona or skill needs to produce work. Read it be
 | `happydirector` skill (render review) | FFmpeg | CLI extension | Optional | ffmpeg.org | Frame sheets can't be built, so a render can't be reviewed frame by frame |
 | `find-skills` skill | `npx skills` (Node.js) | CLI extension | Required | nodejs.org | Skill search and install unavailable |
 | `review-claudemd` skill | Node.js 18+ | CLI extension | Required | nodejs.org | Past conversations can't be extracted, so the review can't run |
-| Jordan | Figma | SaaS subscription | Required | figma.com — paid plan (Professional or higher) | Figma handoff cannot be written; Jordan's output stays a local spec and handoff brief; flag at intake |
-| Jordan | FigJam | SaaS subscription | Optional (available on all Figma plans; Starter is limited in file count) | figma.com — included with every plan, Starter included | Journey mapping and affinity mapping degrade to text-only |
-| Jordan | Maze / Lyssna / UserTesting | SaaS subscription | Optional (any 1) | Vendor sites; paid subscriptions (maze.co, lyssna.com, usertesting.com) | Usability testing degrades to heuristic evaluation only |
-| Jordan | Contentsquare (formerly Hotjar) | SaaS subscription | Optional | contentsquare.com — Hotjar merged into the Contentsquare Group on 01/07/2025; new sign-ups go to Contentsquare | Behavioural analytics unavailable; rely on GA4 |
+| `ux-design` skill | Figma | SaaS subscription | Required | figma.com — paid plan (Professional or higher) | Figma handoff cannot be written; the skill's output stays a local spec and handoff brief; flag at intake |
+| `ux-design` skill | FigJam | SaaS subscription | Optional (available on all Figma plans; Starter is limited in file count) | figma.com — included with every plan, Starter included | Journey mapping and affinity mapping degrade to text-only |
+| `ux-design` skill | Maze / Lyssna / UserTesting | SaaS subscription | Optional (any 1) | Vendor sites; paid subscriptions (maze.co, lyssna.com, usertesting.com) | Usability testing degrades to heuristic evaluation only |
+| `ux-design` skill | Contentsquare (formerly Hotjar) | SaaS subscription | Optional | contentsquare.com — Hotjar merged into the Contentsquare Group on 01/07/2025; new sign-ups go to Contentsquare | Behavioural analytics unavailable; rely on GA4 |
 
 ## Type definitions
 

@@ -30,7 +30,7 @@ Use the standard sections for the type, then add the jurisdiction-specific ones.
 - Write conditions and carve-outs explicitly; cross-reference by clause number and check every cross-reference resolves.
 - Quote statutory obligations from the supplied excerpts; don't approximate them.
 - Draft only what the client actually does. A practice you can't confirm from the facts is `[TBD]`, not assumed.
-- A live privacy, cookie or terms page: write the consent categories and required disclosures so the page spec (@{UXUIDesigner}) and the build (`webflow`) can match them exactly.
+- A live privacy, cookie or terms page: write the consent categories and required disclosures so the page spec (`ux-design`) and the build (`webflow`) can match them exactly.
 
 ## Before handoff
 

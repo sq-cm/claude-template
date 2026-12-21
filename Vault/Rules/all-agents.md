@@ -6,7 +6,7 @@ Rules for every agent in this vault: the main session and every dispatched perso
 
 ## Sub-Agent Depth
 
-Sub-agents are **depth-1 only** — only the Orchestrator dispatches via `Agent`; personas needing fan-out return a spec. Every dispatch brief carries the required fields in [Sub-Agent Architecture SOP](../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Dispatch brief.
+Sub-agents are **depth-1 only** — only the Orchestrator dispatches via `Agent`; a helper or persona needing fan-out returns a spec. Every dispatch brief carries the required fields in [Sub-Agent Architecture SOP](../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Dispatch brief.
 
 **Web fetch & visual eval are Orchestrator-mediated.** A dispatched persona or plain helper never fetches live web content, even when it holds the tools, or drives a browser (`WebFetch`, `ctx_fetch_and_index`, Playwright `browser_*`) — policy, enforced behaviourally. Sole exception: a headless Playwright or Puppeteer script run through Bash against a local dev server on `localhost`, `127.0.0.1` or `[::1]`, and nothing else. The sub-agent names the URL or artefact and what needs judging in its fan-out spec; the Orchestrator supplies it. Lanes and enforcement: [Sub-Agent Architecture SOP](../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Web Fetch & Visual Eval.
 
@@ -20,7 +20,7 @@ After a report, plan or comparison passes QA, the Orchestrator offers to publish
 
 Vault-internal prose (SOPs, skills, personas, plans, reports, template fields, `CONTEXT.md` itself) is always **Australian English** with DD/MM/YYYY dates. Deliverable/project prose follows the project's `locale:` field in `CONTEXT.md` (absent → `en-AU`; a brief may override); English variants only. Prose only — never alter code, identifiers, file paths, API/CSS keywords, package names, proper nouns, or quotations. When rewriting existing text, preserve the document's existing locale — conversion only when the brief explicitly asks for it. Full conventions: [Output Locale SOP](../../Resources/SOPs/Output%20Locale%20SOP.md).
 
-The Orchestrator names the target locale in every dispatch brief, QA dispatch included; personas never look it up themselves. @{QAComplianceReviewer} verifies against the declared locale at the QA Gate; mismatched spelling in prose is a **flag**, not a block (unless in a compliance-sensitive claim).
+The Orchestrator names the target locale in every dispatch brief, QA dispatch included; helpers and personas never look it up themselves. @{QAComplianceReviewer} verifies against the declared locale at the QA Gate; mismatched spelling in prose is a **flag**, not a block (unless in a compliance-sensitive claim).
 
 ## Output Economy
 
@@ -28,7 +28,7 @@ Write conversational replies for a reader who is mid-task: lead with the outcome
 
 ## Time Estimates & Status
 
-Human-effort estimates don't predict sub-agent run times. Applies to plans, status updates and handoffs, every persona included.
+Human-effort estimates don't predict sub-agent run times. Applies to plans, status updates and handoffs, every helper and persona included.
 
 - **Evidence only.** A stated duration cites comparable dispatches this session (the task result's `duration_ms`) or logged ones (`/recall Dispatch Durations <persona or task>`). No evidence → "unknown" or an order of magnitude ("minutes, not hours").
 - **Plans show structure only** — routing, parallel vs sequential, dependencies. No per-step hour figures unless labelled as human-effort figures.

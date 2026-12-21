@@ -12,7 +12,7 @@ This folder holds the research briefs written before a role is built as a person
 | `competitive-intelligence-specialist-brief.md` | folded | `.claude/skills/market-research/SKILL.md` | Basis section; CHANGELOG #452 |
 | `content-strategist-brief.md` | folded | `.claude/skills/content-strategy/SKILL.md` | Retired 18/12/2026 into the `content-strategy` skill (plan 305) |
 | `copywriter-brief.md` | folded | `.claude/skills/copywriting/SKILL.md` | Retired 18/12/2026 into the `copywriting` skill (plan 305) |
-| `creative-director-brief.md` | active | `.claude/agents/creative-director.md` | Basis section |
+| `creative-director-brief.md` | folded | `.claude/skills/visual-direction/SKILL.md` | Retired 21/12/2026 into the `visual-direction` skill (plan 305) |
 | `creative-technologist-brief.md` | folded | `.claude/skills/vault-tooling/` | Vault tooling only; the AI-pipeline and automation work was not carried over |
 | `email-developer-brief.md` | folded | `.claude/skills/email-build/` | CHANGELOG #450 |
 | `hr-lead-brief.md` | folded | — | Retired 18/12/2026 with the hiring pipeline; no skill (plan 305) |
@@ -28,7 +28,7 @@ This folder holds the research briefs written before a role is built as a person
 | `seo-specialist-brief.md` | folded | `.claude/skills/seo/SKILL.md` | Retired 18/12/2026 into the `seo` skill (plan 305) |
 | `social-media-manager-brief.md` | folded | `.claude/skills/social-publishing/` | CHANGELOG #456; standalone copy went to the Copywriter |
 | `stills-director-brief.md` | folded | `.claude/skills/ai-film/` | CHANGELOG #441 |
-| `ux-ui-designer-brief.md` | active | `.claude/agents/ux-ui-designer.md` | Basis section |
+| `ux-ui-designer-brief.md` | folded | `.claude/skills/ux-design/SKILL.md` | Retired 21/12/2026 into the `ux-design` skill (plan 305) |
 | `video-motion-producer-brief.md` | folded | `.claude/skills/brand-visuals/` | CHANGELOG #451 |
 | `visual-ai-producer-brief.md` | folded | `.claude/skills/brand-visuals/` | CHANGELOG #451 |
 | `webflow-developer-brief.md` | folded | `.claude/skills/webflow/` | CHANGELOG #457 |

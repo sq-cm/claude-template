@@ -142,7 +142,7 @@ See `Resources/SOPs/Theme SOP.md` for the full workflow.
 
 - Vault deployed from template
 - Theme: [default / name of theme applied]
-- Active team size: 12
+- Active team size: 3
 - Notes: [anything worth remembering from setup]
 ```
 
@@ -168,7 +168,7 @@ If you plan to use doc-URL references instead (or as well), drop documentation U
 
 ## Step 6 — Verify the vault
 
-Ask Sam: `check the roster` — Sam will confirm all 8 team members are present and correctly linked.
+Ask Sam: `check the roster` — Sam will confirm the 3 named team members (Sam, Odin and Quinn) are present, and that the 2 persona files (`senior-adviser.md`, `qa-compliance-reviewer.md`) are correctly linked. Specialist work runs as helpers with skills, so it needs no roster check.
 
 ---
 

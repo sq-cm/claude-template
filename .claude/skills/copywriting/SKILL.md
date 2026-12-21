@@ -85,8 +85,8 @@ These hold on every job, for the main session and helpers alike.
 | HTML email builds and ESP templates | `email-build` |
 | SEO strategy, keyword research, technical SEO (crawl, schema, architecture) | `seo` |
 | Images, video, motion | `brand-visuals` |
-| Visual direction where copy and image share a layout | @{CreativeDirector} |
-| Layout and interaction patterns around microcopy | @{UXUIDesigner} |
+| Visual direction where copy and image share a layout | `visual-direction` |
+| Layout and interaction patterns around microcopy | `ux-design` |
 | CMS entry and Webflow builds | `webflow` |
 | Copy performance reporting | `analytics-reporting` |
 | Market, audience or competitor research | `market-research` |

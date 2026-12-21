@@ -14,7 +14,7 @@ For paid ads, landing pages, sales pages and email sequences. Hard rules are in 
 
 - Hero headline, subheading, body sections, social proof framing and CTA copy.
 - Testimonials, star ratings, "results" figures and before/after framing are claims: list them for the `legal-copy` review (SKILL.md § Hard rules 3).
-- Where copy and image share a layout, @{CreativeDirector}'s visual direction applies.
+- Where copy and image share a layout, the visual direction from the `visual-direction` skill applies.
 - For a Webflow page, get the component, field and character limits from the Orchestrator, read from the build, before finalising (see [web-and-ui.md](web-and-ui.md)).
 
 ## Sales pages
