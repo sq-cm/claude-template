@@ -49,24 +49,26 @@ Use `/log-session` for retrospective (what happened). Use `/handoff-save` for pr
 
    **Orca — ask, then open a tab.** Tool still absent after the `ToolSearch` → check the host with exactly this command in the Bash tool, one call with nothing else in it:
    ```bash
-   echo "TERM_PROGRAM=[${TERM_PROGRAM-}] ORCA_TERMINAL_HANDLE=[${ORCA_TERMINAL_HANDLE:+set}]"
+   echo "TERM_PROGRAM=[${TERM_PROGRAM-}] ORCA_TERMINAL_HANDLE=[${ORCA_TERMINAL_HANDLE:+set}] ORCA_CLI_COMMAND=[${ORCA_CLI_COMMAND:+set}]"
    ```
-   Output `TERM_PROGRAM=[Orca] ORCA_TERMINAL_HANDLE=[set]` → ask one yes/no question (AskUserQuestion): "Open a new session to continue?" No or no answer → stop. Any other output, or the check is denied or fails → no question, no launch, no retry; the paste line is already printed.
+   Orca host → ask one yes/no question (AskUserQuestion): "Open a new session to continue?" No or no answer → stop. It is an Orca host when the output shows `TERM_PROGRAM=[Orca]` with `ORCA_TERMINAL_HANDLE=[set]` (an Orca terminal), or `ORCA_CLI_COMMAND=[set]` (an Orca agent chat, which has no terminal handle; Orca sets this variable only in sessions it starts). Any other output, or the check is denied or fails → no question, no launch, no retry; the paste line is already printed.
 
-   Never check both variables with one `printenv`: given two names it prints only the first on macOS and still exits 0, so an Orca session reads as a plain terminal. The Bash permission prompt for the check is expected.
+   Never check the variables with one `printenv`: given two names it prints only the first on macOS and still exits 0, so an Orca session reads as a plain terminal. The Bash permission prompt for the check is expected.
 
    Yes → run the launch with the Bash tool. Fill in:
-   - `<claude>`: absolute path from `command -v claude`; on Windows convert with `cygpath -m` (forward slashes; it returns the `.exe` path). Not found → say so in one line, skip. New tabs may not have `~/.local/bin` on PATH, so never launch a bare `claude`.
-   - `<rel>`: the saved file's path relative to the vault root, forward slashes.
    - `<orca>`: `$ORCA_CLI_COMMAND` if set, else `orca`.
+   - `<vault root>`: the vault root's absolute path, forward slashes.
+   - `<rel>`: the saved file's path relative to the vault root, forward slashes.
    - `<slug>`: the handoff's slug.
 
-   Opens a new tab named `Resume: <slug>` and switches to it (`--focus`). `orca terminal create` opens the tab in the current worktree, so the new tab starts in the vault root (tested), there is no `cd`, and the relative path resolves. Quote `<claude>` inside `--command` only if it contains spaces. The `MSYS_NO_PATHCONV=1` prefix stops Git Bash on Windows rewriting the `/handoff-load …` argument into a file path; it is harmless elsewhere.
+   `orca agent launch` starts Claude Code the way Orca's own new-agent tab does, so Orca tracks the new tab as an agent. `--surface terminal` keeps it a terminal tab whatever the user's Chat | CLI setting, and `--focus` switches to it. The new tab starts in the vault root, so the relative path resolves (tested 21/12/2026 in an Orca terminal: a launch without `--worktree` started there, and `orca worktree show` resolves `path:<vault root>` to the same workspace; the chat-session path is untested). The `MSYS_NO_PATHCONV=1` prefix stops Git Bash on Windows rewriting the `/handoff-load …` prompt into a file path; it is harmless elsewhere.
    ```bash
-   MSYS_NO_PATHCONV=1 <orca> terminal create --title "Resume: <slug>" --focus --command '<claude> "/handoff-load <rel>"' --json
+   MSYS_NO_PATHCONV=1 <orca> agent launch --agent claude --surface terminal --worktree "path:<vault root>" --focus --prompt "/handoff-load <rel>" --json
    ```
 
-   Launch fails (non-zero exit, an error, or a JSON `"surface"` other than `"visible"`, meaning the session runs but no tab shows) → say so in one line, skip. Never retry, and never fail the save over it. The Bash permission prompt for the launch is expected.
+   The launch worked when `result.prompt.outcome` is `journaled` or `handed-to-terminal`. Then name the tab, since `agent launch` takes no title: when `result.outcome.handle` is non-empty, run `<orca> terminal rename --terminal <result.outcome.handle> --title "Resume: <slug>" --json`. Empty handle → skip the rename, because without `--terminal` it renames the active tab. A failed rename is not reported.
+
+   Reply lost (the error names an `operationId`) → re-issue the same command once with `--retry-launch <operationId>` added; never a second fresh launch. Any other failure (non-zero exit, an error, or another `prompt.outcome`) → say so in one line, skip. Never fail the save over it. The Bash permission prompts for the launch and rename are expected.
 7. **Stop.** Once step 6 is done, end the turn, whichever path it took: card, Orca launch, no launch, or failure. Don't carry on with the conversation's task, start the handoff's Next Concrete Action, or take any further action; the work continues in the resumed session or wherever the paste line is run.
 
 ## Handoff Template

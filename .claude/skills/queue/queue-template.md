@@ -34,7 +34,7 @@ Order: **<part 1> → <part 2> → …**
 4. **Intake rules.** The rulings above cover the parts as written. Skip grill-me and plan approval for them and log the skip with this file's path. New scope, a design choice the part leaves open, or a STOP condition goes to the user.
 5. **Start the next session**, only after your part is finished and `main` is clean. Prompt: `Read <this file's path> and follow it.` Routes, in order:
    1. Claude app: `mcp__ccd_session__start_session` (load it with `ToolSearch` if deferred) with `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: false`. It starts by itself, no card.
-   2. Orca: `orca agent launch --agent claude --worktree "path:<vault root>" --prompt "<prompt>" --json`; check `result.prompt.outcome` is `journaled` or `handed-to-terminal`. Reply lost → `--retry-launch <operationId>`, never a second fresh launch.
+   2. Orca: `orca agent launch --agent claude --surface terminal --worktree "path:<vault root>" --prompt "<prompt>" --json`; check `result.prompt.outcome` is `journaled` or `handed-to-terminal`. Reply lost → `--retry-launch <operationId>`, never a second fresh launch.
    3. Paste text: end with "Open a new Claude Code session in `<vault root>` and paste: `<prompt>`".
 
    In your last message, tell the user which part you finished (PR number or output) and how the next session started. Then stop: don't start another part in your own session.
