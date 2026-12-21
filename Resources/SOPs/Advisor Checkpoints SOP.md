@@ -10,9 +10,7 @@
 
 On risky work, having a stronger reviewer check the plan before substantive work and check the output before handoff catches structural mistakes cheaply — before they become files, embeds, or briefs that are hard to unwind.
 
-This SOP is a Claude-Code-native adaptation of Anthropic's Advisor tool pattern. The native advisor server-tool ships in Claude Code — Claude consults a stronger model at decision points, governed by the `advisorModel` setting. We layer our own discipline on top: rather than leaving advisor calls to Claude's discretion, we spawn a strong-model subagent at *fixed* checkpoints. Same spirit: cheap executor for the bulk of work, strong reviewer at the moments that matter.
-
-**Advisor-model pairing (load-bearing).** The platform requires the advisor to be **at least as capable as the request model** — peer is allowed, weaker is rejected, and a Fable request model accepts only a Fable advisor. @{SeniorAdviser} runs on `claude-fable-5-2` and @{QAComplianceReviewer} on `claude-opus-5-5`, both by user ruling. On Team plan Standard seats Fable models need usage credits. `advisorModel` is a user-level setting the repo cannot ship. Leaving it unset is valid; if it is set, it must be `claude-fable-5-2`, otherwise Senior Adviser dispatches fail with `cannot be used as an advisor when the request model is '<model>'`. When `advisorModel` is set to `claude-fable-5-2`, a QA Compliance Reviewer dispatch also carries a Fable advisor; whether that draws on Fable usage credits is untested as at 12/11/2026. Any clone that raises a gatekeeper above its `advisorModel` must raise `advisorModel` to match.
+This SOP is a Claude-Code-native adaptation of Anthropic's Advisor tool pattern. Claude Code's built-in advisor tool, where Claude chose when to consult a stronger model, is deprecated and off from 05/01/2027 ([Claude Code docs](https://code.claude.com/docs/en/advisor), read 21/12/2026), and checkpoints don't depend on it. We use our own discipline instead: rather than leaving advisor calls to Claude's discretion, we spawn a strong-model subagent at *fixed* checkpoints. Same spirit: cheap executor for the bulk of work, strong reviewer at the moments that matter.
 
 ---
 
@@ -47,6 +45,8 @@ A job is **risky** when it does any one of these:
 Everything else is not risky, including a lookup, a draft in `02 Working/` and an edit to a plain document or to a script that is not a guard. Unsure → treat the job as risky. A risky job is never small work (AGENTS.md § Identity).
 
 **Who decides.** The Orchestrator picks the row when the job comes in and says so in one line with the reason ("Risky: it edits an SOP. Checkpoint A before drafting, Checkpoint B after."). The user can overrule it either way.
+
+**Reviews that concern the Senior Adviser.** When a job changes `.claude/agents/senior-adviser.md`, the [Odin Fallback SOP](Odin%20Fallback%20SOP.md), or a rule in this SOP about how they are consulted or reviewed, a fresh `general-purpose` helper with no prior context stands in for them at Checkpoints A and B. These are still Checkpoints A and B and count as such. The user rules on judgement calls.
 
 **What counts as a review.** Only Checkpoint A, Checkpoint B and the QA Gate. These do not count and are never a reason to skip one:
 
