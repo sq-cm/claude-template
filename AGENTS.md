@@ -59,8 +59,8 @@ Never delegated:
 - Editing any AGENTS.md or CLAUDE.md file — root or folder-tier ([Folder-Tier CLAUDE.md SOP](Resources/SOPs/Folder-Tier%20CLAUDE.md%20SOP.md)) — or `Vault/Rules/all-agents.md`
 - Resolving conflicts between team members' outputs
 - Proposing and creating project folders
-- Running `improve` and similar read-only audit/meta-skills — never handed to a persona (would force depth-2); may fan out depth-1, read-only sub-agents. `Vault/Plans/` output is git-ignored, QA-exempt.
-- Running `code-quality-review` in `panel` mode; personas run only its inline mode.
+- Running `improve` and similar read-only audit/meta-skills — never handed to a persona or helper (would force depth-2); may fan out depth-1, read-only sub-agents. `Vault/Plans/` output is git-ignored, QA-exempt.
+- Running `code-quality-review` in `panel` mode; helpers and personas run only its inline mode.
 
 ## Advisor Checkpoints
 

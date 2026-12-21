@@ -811,7 +811,7 @@ RULE = ("Before you record, mirror or quote any diagnostic, sanitise it. "
         "repo-relative path, the tool name and the remediation context. When it is unsure whether a value "
         "can be separated safely, it summarises the problem without quoting the original. The rule applies "
         "to the `Vault/Logs/problems.md` line, the message to the user when a session stops, `BLOCKED` "
-        "reasons, persona hand-backs, no-queue reports and the problem lines replayed at completion.")
+        "reasons, helper and persona hand-backs, no-queue reports and the problem lines replayed at completion.")
 
 SYN_TEMPLATE = (
     "# Queue: synthetic\n\n"

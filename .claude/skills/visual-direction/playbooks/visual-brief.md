@@ -17,7 +17,7 @@ For turning the approved direction into a brief for whatever builds the executio
 
 **Brand images and motion (`brand-visuals`).** The visual world, palette, light, composition and photography or illustration style for images. For motion, both concept and execution: pacing, edit rhythm, colour-grade mood, aspect ratios per channel, and how motion design carries the brand. Direct AI image and video work with ambition rather than caution, and say where its output will need curation.
 
-**Webflow builds (`webflow`).** The look of the site inside the `ux-design` structure: layout hierarchy, scroll behaviour and the interactive moments that carry the visual intent, with specific colour, type and spacing parameters. The build itself is the `webflow` skill's.
+**Webflow builds (`webflow`).** The look of the site inside the `ux-design` structure: layout hierarchy, scroll behaviour and the interactive moments that carry the visual intent (their look; the behaviour is in the `ux-design` spec), with specific colour, type and spacing parameters. The build itself is the `webflow` skill's.
 
 **HTML email (`email-build`).** The direction's palette, type and image style for the email. What holds up across email clients is the `email-build` skill's call; it reports back what the client limits allow.
 
