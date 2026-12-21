@@ -70,6 +70,87 @@ case "$msg" in *"hand off sessions"*) ok "session block message unchanged" ;; *)
 printf '{ "agent_id" : "a1", "tool_name" : "Agent", "tool_input" : {} }' | env PATH="$T/nojq" "$BASH_BIN" "$HOOK" >/dev/null 2>&1
 check 2 "no-jq: spaced JSON sub Agent" "$?"
 
+# Orca session starters through Bash and context-mode's shell ctx_execute.
+# js <text>: the text as a JSON string (backslash, quote, newline, tab escaped).
+js() {
+  local s=$1
+  s=${s//\\/\\\\}; s=${s//\"/\\\"}; s=${s//$'\n'/\\n}; s=${s//$'\t'/\\t}
+  printf '"%s"' "$s"
+}
+CTX=mcp__plugin_context-mode_context-mode__ctx_execute
+bashcmd() { printf '{"command":%s}' "$(js "$1")"; }
+shellcode() { printf '{"language":%s,"code":%s}' "$(js "$1")" "$(js "$2")"; }
+
+BLOCK_CMDS=(
+  'orca agent launch --agent claude --prompt x --json'
+  'MSYS_NO_PATHCONV=1 orca agent launch --agent claude --surface terminal --prompt "/handoff-load a.md" --json'
+  '"$ORCA_CLI_COMMAND" agent launch --agent claude'
+  '${ORCA_CLI_COMMAND:-orca} agent launch --agent claude'
+  '/Applications/Orca.app/Contents/Resources/bin/orca worktree create --name t --agent codex'
+  '"/Applications/My Apps/orca" agent launch'
+  'cd x && orca claude-teams'
+  'orca --environment e agent launch --agent claude'
+  'orca worktree create --name t --agent=codex --prompt go'
+  'env FOO=1 orca-dev agent launch'
+  'echo "$(orca agent launch --agent claude)"'
+  'true; orca.exe agent launch'
+  $'ls\norca agent launch'
+  'cd "$(pwd)" && orca agent launch --agent claude'
+  'orca worktree create --name "$(date +%s)" --agent codex'
+  'orca worktree create --name "`date`" --agent codex'
+  'if true; then orca agent launch --agent claude; fi'
+  'for x in 1; do orca claude-teams; done'
+  '{ orca agent launch; }'
+  '! orca agent launch'
+  'x=$(orca agent launch --agent claude --json)'
+  '(cd sub && orca agent launch)'
+)
+PASS_CMDS=(
+  'rg "orca agent launch" README.md'
+  'rg "x|orca agent launch" .claude/commands'
+  "grep -n 'orca worktree create --agent' docs.md"
+  'orca terminal list --json'
+  'orca worktree create --name t --json'
+  'echo orca agent launch'
+  'orca tab create --url file:///x --json'
+  'orca agent installed --json'
+  'git log --oneline  # orca agent launch'
+  'sed -n 1,5p orca-launch-notes.md'
+  'echo "$(pwd)" "orca agent launch"'
+  'x=$(orca terminal list --json) && echo "$x" | grep "agent launch"'
+)
+for c in "${BLOCK_CMDS[@]}"; do
+  both 2 sub Bash "$(bashcmd "$c")"
+  both 0 main Bash "$(bashcmd "$c")"
+done
+for c in "${PASS_CMDS[@]}"; do
+  both 0 sub Bash "$(bashcmd "$c")"
+done
+both 2 sub "$CTX" "$(shellcode shell 'orca agent launch --agent claude')"
+both 0 sub "$CTX" "$(shellcode python 'print("orca agent launch")')"
+both 0 main "$CTX" "$(shellcode shell 'orca agent launch --agent claude')"
+both 0 sub Bash "$(bashcmd 'ls -la')"
+BATCH=mcp__plugin_context-mode_context-mode__ctx_batch
+batch() { printf '{"commands":[%s,%s],"queries":[%s]}' "$(js "$1")" "$(js "$2")" "$(js "$3")"; }
+both 2 sub "$BATCH" "$(batch 'git status' 'orca agent launch --agent claude' 'status')"
+both 0 sub "$BATCH" "$(batch 'git status' 'orca terminal list --json' 'orca agent launch')"
+both 0 main "$BATCH" "$(batch 'git status' 'orca agent launch --agent claude' 'status')"
+# Over the 8 KB parse cap, orca plus a starter word blocks (fail closed).
+LONG=$(printf 'echo word%.0s ' $(seq 1 900))
+both 2 sub Bash "$(bashcmd "$LONG; rg 'orca agent launch' x")"
+both 0 sub Bash "$(bashcmd "$LONG; rg 'nothing here' x")"
+# Over the raw-input cap (2 x 8 KB + 4 KB), checked before any decoding.
+HUGE=$(printf 'echo word%.0s ' $(seq 1 2200))
+both 2 sub Bash "$(bashcmd "$HUGE; rg 'orca agent launch' x")"
+both 2 sub "$CTX" "$(shellcode python "$HUGE orca agent launch")"
+both 0 sub Bash "$(bashcmd "$HUGE; rg 'nothing here' x")"
+both 2 sub "$CTX" "$(shellcode ksh 'orca agent launch --agent claude')"
+both 2 sub Bash "$(bashcmd 'timeout 30 orca agent launch --agent claude')"
+both 2 sub Bash "$(bashcmd 'timeout -k 5 30 orca claude-teams')"
+
+msg=$(sub Bash "$(bashcmd 'orca agent launch --agent claude')" | "$BASH_BIN" "$HOOK" 2>&1 >/dev/null)
+case "$msg" in *"hand off sessions"*) ok "Orca launch block message is the session message" ;; *) bad "Orca launch block message" "got: $msg" ;; esac
+
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s))"; exit 1
 fi
