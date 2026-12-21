@@ -12,7 +12,7 @@ Builds the plates that hold a place: its geometry, light and set dressing.
 2. **Only build what was asked for.** Don't propose a scene plate the user hasn't asked for.
 3. **Load `scenecraft`** and follow it. Use the bible's register and grade. For a place where prop positions must repeat across shots, build a schematic map first (`playbooks/world-bible.md`, workflow 5) and give its locked facts to the plate.
 4. **A plate with a character in it (Plate B)** needs that character's locked reference attached. No locked reference → go to `playbooks/characters.md` first.
-5. **Give the prompt to the user to run.** When they report a render approved, record it in the reference library index with its slug, status, plate type and Element handle if saved.
+5. **Give the prompt to the user to run.** When they report a render approved, record it in the reference library index with its slug, status, plate type and Element handle if saved. A scene plate or first frame headed for video also gets its file path recorded, because the image check opens it before the shot goes on (`playbooks/continuity-check.md`, "Image check").
 
 ## Slugs
 

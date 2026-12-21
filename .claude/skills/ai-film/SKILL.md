@@ -21,9 +21,9 @@ This skill holds the studio's own rules for AI-film work and says which skill do
 | A character: face, hair or markings, outfit, character sheet, speaking voice reference | [playbooks/characters.md](playbooks/characters.md) | `castkit`, then `voicesheet` |
 | A location, scene plate, coverage set, or first frame for a video shot | [playbooks/locations.md](playbooks/locations.md) | `scenecraft` |
 | A video prompt | [playbooks/video-prompt.md](playbooks/video-prompt.md) | `shotcaller`, `magicut`, `happydirector`, `motiondojo`, `seedance-bilingual-director` |
-| A check before stills go to video, or a render that came back wrong | [playbooks/continuity-check.md](playbooks/continuity-check.md) | the skill that wrote the prompt |
+| A check before stills go to video (the paperwork, then each still against its locked references), or a render that came back wrong | [playbooks/continuity-check.md](playbooks/continuity-check.md) | the skill that wrote the prompt |
 
-A full production runs them in that order: bible, characters, locations, continuity check, video prompts.
+A full production runs them in that order: bible, characters, locations, continuity check (paperwork, then image check), video prompts.
 
 ## Studio rules
 
@@ -36,7 +36,7 @@ These hold on every AI-film job, on top of whatever the upstream skill says.
 - **Names.** A character's name carries no identity in a prompt, so describe the character instead. The exception is a saved Higgsfield asset: use an Element handle or a trained character's name exactly as the user gives it.
 - **No invention.** A missing wardrobe detail, marker, handle, runtime or scene element is a question for the user, never a guess.
 - **Wait at the check.** Each upstream skill shows a pre-prompt check. Wait for the user's answer before writing the prompt. A small change to an approved prompt skips the check.
-- **Continuity gaps stop the shot.** If a reference or rule is missing mid-production, stop, fix the bible or build the reference, then carry on.
+- **Continuity gaps stop the shot.** If a reference or rule is missing mid-production, stop, fix the bible or build the reference, then carry on. A still that has not passed the image check (`playbooks/continuity-check.md`) does not go to video.
 
 ## What is not AI-film work
 

@@ -131,6 +131,10 @@ Reference slots
 - [ ] Total reference count is within the target version's cap (9 on Seedance 2.0, 50 on 2.5)
 - [ ] Priority order is documented
 
+Image check (video shots only)
+- [ ] Still checked: `[file path]` (N/A if the shot goes to video on references alone)
+- [ ] Image check: PASS
+
 ---
 
 ## Destination handoff
