@@ -229,11 +229,6 @@
     background:var(--tint, var(--surface-2)); color:var(--fam-col, var(--text-muted));
     white-space:nowrap; font-family:"SFMono-Regular", Consolas, monospace; flex:none;
   }
-  .core-badge{
-    font-size:0.66rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em;
-    color:var(--accent); border:1px solid var(--accent); border-radius:5px; padding:2px 6px;
-    align-self:flex-start;
-  }
   .card-tags{display:flex; flex-wrap:wrap; gap:6px;}
   .card-tags span{
     font-size:0.72rem; background:var(--surface-2); border:1px solid var(--border); border-radius:5px;
@@ -388,7 +383,6 @@ const TEAM = [
     name: "Sam",
     role: "Orchestrator",
     token: "Orchestrator",
-    core: true,
     tags: ["Request Routing", "Team Coordination", "Roster Management"],
     desc: "The face of the team and single point of contact for every request. Does small jobs itself and sends a helper with the right skill for the rest.",
     prompt: "Hi, I need help creating a social media strategy for a new client.",
@@ -399,7 +393,6 @@ const TEAM = [
     name: "Odin",
     role: "Senior Adviser",
     token: "SeniorAdviser",
-    core: true,
     tags: ["Quality Review", "Checkpoint Analysis", "Strategic Oversight"],
     desc: "The team's reviewer of last resort. Consulted at key checkpoints, not day-to-day execution. Spots the flaw in the approach before it becomes durable.",
     prompt: "Internal use only. Odin is invoked by the Orchestrator at checkpoints, not directly by users.",
@@ -410,7 +403,6 @@ const TEAM = [
     name: "Quinn",
     role: "QA Compliance Reviewer",
     token: "QAComplianceReviewer",
-    core: true,
     tags: ["Accuracy Verification", "Brand Safety", "Content QA"],
     desc: "The last gate before anything leaves the studio. Not a collaborator, a gate. Measures finished work against a defined standard and returns a verdict.",
     prompt: "@{QAComplianceReviewer} review this blog post against the client brief before it goes to the client.",
@@ -925,12 +917,11 @@ const FAMILY_MAP = {
     var expertiseList=m.expertise.map(function(e){ return '<li>'+e+'</li>'; }).join('');
     var isInternal=m.token==='SeniorAdviser';
     return (
-      '<article class="card" role="listitem" style="--fam-col:'+famColorVar+'; --tint:'+famTintVar+'" data-family="'+m._fam+'" data-core="'+(m.core?'true':'false')+'">'+
+      '<article class="card" role="listitem" style="--fam-col:'+famColorVar+'; --tint:'+famTintVar+'" data-family="'+m._fam+'">'+
         '<div class="card-top">'+
           '<div class="card-id"><h3>'+m.name+'</h3><p class="card-role">'+m.role+'</p><p class="fam-label">'+famLabel+'</p></div>'+
           '<span class="token-pill">@{'+m.token+'}</span>'+
         '</div>'+
-        (m.core?'<span class="core-badge">Core team</span>':'')+
         '<div class="card-tags">'+m.tags.map(function(t){ return '<span>'+t+'</span>'; }).join('')+'</div>'+
         '<p class="card-desc">'+m.desc+'</p>'+
         '<div class="prompt-box">'+
