@@ -301,7 +301,6 @@
     "context-mode@context-mode": true,
     "caveman@caveman": true,
     "document-skills@anthropic-agent-skills": true,
-    "claude-mem@thedotmack": true,
     "skill-creator@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true
   },
@@ -318,12 +317,6 @@
         "repo": "JuliusBrussee/caveman"
       },
       "autoUpdate": false
-    },
-    "thedotmack": {
-      "source": {
-        "source": "github",
-        "repo": "thedotmack/claude-mem"
-      }
     },
     "anthropic-agent-skills": {
       "source": {

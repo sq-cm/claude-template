@@ -17,13 +17,13 @@ Order: **<part 1> → <part 2> → …**
 | :- | :- | :- | :- | :- | :- |
 | 1 | <name> | plan / task | `<path>` | <check> | TODO |
 
-- Status lives in this table. <Plans only: the part's row in `Vault/Plans/README.md` too, kept in step.> <claude-mem only: the work-state list `<name>` mirrors it; update both.>
+- Status lives in this table. <Plans only: the part's row in `Vault/Plans/README.md` too, kept in step.>
 - Strictly one part at a time. Parts share one checkout. Cut each branch from `main` only after the previous part has merged.
 
 ## What you do
 
 0. **Detach (desktop app only).** A session started with the app's start-session tool nests under the session that started it: that session is woken each time this one ends a turn, and archiving it archives this one. If `printenv CLAUDE_CODE_ENTRYPOINT` prints `claude-desktop`, load `mcp__ccd_session_mgmt__detach_session` (one `ToolSearch` with `select:mcp__ccd_session_mgmt__detach_session` if deferred) and call it once with `session_id` `"self"`. Already top-level → go on. Tool missing or refused → say so in one line and go on; never retry.
-1. **Pick your part.** Find the first row in the table whose status is not `DONE`. A status is the first word of its cell. `TODO` → that row is your part. No such row → "Queue empty". Anything else (`BLOCKED`, or a status you don't recognise) → stop here: tell the user which row it is and its reason, change no row, keep this file and the mirror, and don't start a session. This is not "If you have to stop"; nothing new has gone wrong. Only the user's resolution, written into this file with the row set back to `TODO`, restarts the queue, and the re-test in step 2 still runs.
+1. **Pick your part.** Find the first row in the table whose status is not `DONE`. A status is the first word of its cell. `TODO` → that row is your part. No such row → "Queue empty". Anything else (`BLOCKED`, or a status you don't recognise) → stop here: tell the user which row it is and its reason, change no row, keep this file, and don't start a session. This is not "If you have to stop"; nothing new has gone wrong. Only the user's resolution, written into this file with the row set back to `TODO`, restarts the queue, and the re-test in step 2 still runs.
 2. **Re-test before acting.** `git status --short` is empty, the branch is `main`, `git pull` is current, there's no leftover branch for your part, and `gh pr list` shows no open PR for it. Run the part's own drift check if it has one. Anything off → "If you have to stop".
 3. **Run the part.**
    - **Plan part:** the plan pipeline. Checkpoint A on the plan before any change, where the part's row gives one (`Resources/SOPs/Advisor Checkpoints SOP.md` § When to run a checkpoint; must-fixes go into the plan file first) → branch → build (governance edits by the Orchestrator, code by a helper; workers don't commit) → check the helper's claims against git and re-run the plan's verification yourself → Checkpoint B on the diff, where the row gives one → push, open the PR (`gh pr create --body-file`), add the CHANGELOG line once the PR number exists, push, squash-merge → confirm the commit is on `main` → mark the README row `DONE`.
@@ -64,10 +64,10 @@ Log and carry on when the part can still be finished correctly without the broke
 
 A STOP condition, a refusal, a premise that fails the re-test, or a decision only the user can make:
 
-- Don't improvise, and don't start the next session. Tell the user plainly what stopped, sanitised as in "Reporting problems", and what you need from them (two options at most, with your pick). Mark the part's row `BLOCKED <DD/MM/YYYY> — <reason>` (and the README row and the mirror, where they exist).
+- Don't improvise, and don't start the next session. Tell the user plainly what stopped, sanitised as in "Reporting problems", and what you need from them (two options at most, with your pick). Mark the part's row `BLOCKED <DD/MM/YYYY> — <reason>` (and the README row, where there is one).
 
 ## Queue empty
 
-Every row is `DONE`: close the mirror list if there is one, tell the user the queue is finished with one line per part (PR number or output), show the lines in `Vault/Logs/problems.md` that carry this file's name, sanitised as in "Reporting problems" (or say there were none), delete this file, and don't launch anything.
+Every row is `DONE`: tell the user the queue is finished with one line per part (PR number or output), show the lines in `Vault/Logs/problems.md` that carry this file's name, sanitised as in "Reporting problems" (or say there were none), delete this file, and don't launch anything.
 
-Any row that is not `DONE` means the queue is not empty: go back to step 1, and keep this file and the mirror open.
+Any row that is not `DONE` means the queue is not empty: go back to step 1, and keep this file.

@@ -1,5 +1,5 @@
 ---
-description: "Runs first-time workspace setup: pull-only repo lock, .env and local memory, Caveman, claude-mem, recommended plugins, onboarding guide."
+description: "Runs first-time workspace setup: pull-only repo lock, .env and local memory, Caveman, recommended plugins, onboarding guide."
 ---
 
 # /onboard
@@ -133,7 +133,7 @@ After a Windows install, refresh PATH and retry `node --version`. If that instal
 
 **Once Node.js is confirmed**, confirm the Caveman plugin is installed (its hooks run via Node at session start). The vault's `.claude/settings.json` already declares the caveman marketplace and enables `caveman@caveman`, so Claude Code installs it at the trust prompt. `autoUpdate` is explicitly `false` (see the accepted-risk note in `Resources/Onboarding/SETUP.md`), so the user runs `/plugin marketplace update` manually to get the latest.
 
-**If it isn't installed**, don't install it yourself: as with Steps 8 and 9, you can't run `/plugin`. Print these commands for the user to run:
+**If it isn't installed**, don't install it yourself: as with Step 8, you can't run `/plugin`. Print these commands for the user to run:
 
 ```
 /plugin marketplace add JuliusBrussee/caveman
@@ -146,36 +146,17 @@ Then write `{"snoozed_until":"YYYY-MM-DD"}` (30 days on) for `tier2_caveman` in 
 
 ---
 
-## Step 8 — Install claude-mem
+## Step 8 — Install recommended plugins
 
-claude-mem is declared in `.claude/settings.json` (`extraKnownMarketplaces` + `enabledPlugins` — see that file for the canonical roster) and auto-installs on first launch after the trust prompt. The manual steps below are only for when auto-install failed (check `/plugin`).
+The full recommended plugin roster is declared in `.claude/settings.json` (`extraKnownMarketplaces` + `enabledPlugins`) and auto-installs on first launch after the trust prompt. For whichever plugin failed to auto-install (check `/plugin`), print its commands below for the user to run.
 
-**Steps 8 and 9 are the user's to run.** You can't run `/plugin`, and you never install a plugin through Bash, whatever the permission mode. Print the exact `/plugin` commands for any plugin that is missing and let the user run them.
+**This step is the user's to run.** You can't run `/plugin`, and you never install a plugin through Bash, whatever the permission mode. Print the exact `/plugin` commands for any plugin that is missing and let the user run them.
 
 **Plugin flag values.** A `tier2_plugin_*` key in `Vault/Memory/onboarding-flags.json` is read from Claude Code's install state, so never write `true` to one. You only ever write one of two values:
 - `"skipped"`: the user doesn't want this plugin. Permanent; onboarding stops asking.
 - `{"snoozed_until":"YYYY-MM-DD"}`: the commands have been shown, so ask again after that date (30 days on). Use this for a failed install too.
 
 The same two values work on every `tier2_*` key. An installed plugin always counts as done, whatever its flag says.
-
-The marketplace registers as `thedotmack`, not `claude-mem` — Claude Code takes the name from the upstream manifest's `name` field, not from the repo slug or the `extraKnownMarketplaces` key. `claude-mem@thedotmack` is therefore correct; do not "correct" the marketplace half back to `claude-mem` — that ID resolves to nothing.
-
-```
-/plugin marketplace add thedotmack/claude-mem
-/plugin install claude-mem@thedotmack
-```
-
-Once the user has run them, report: "claude-mem installed ✓ — restart Claude Code to activate memory hooks."
-
-If the plugin command fails or is unavailable, print:
-
-> ⚠️ claude-mem skipped — plugin marketplace unavailable. Install manually: `/plugin marketplace add thedotmack/claude-mem` then `/plugin install claude-mem@thedotmack`
-
----
-
-## Step 9 — Install recommended plugins
-
-The full recommended plugin roster is declared in `.claude/settings.json` (`extraKnownMarketplaces` + `enabledPlugins`) and auto-installs on first launch after the trust prompt. For whichever plugin failed to auto-install (check `/plugin`), print its commands below for the user to run, as in Step 8.
 
 **context-mode** (context-window management):
 ```
@@ -235,7 +216,7 @@ Clones that used higgsfield before 30/09/2026: run `/plugin install higgsfield@h
 ---
 
 
-## Step 10 — Setup complete
+## Step 9 — Setup complete
 
 Read the team roster from `Vault/Memory/theme-name-map.md` (the role → name map and file-path table) and print it. Root `AGENTS.md` carries no roster table — its `## Theme & Roster` section only points to the name map.
 
@@ -249,7 +230,7 @@ Then print:
 
 ---
 
-## Step 11 — Open the onboarding guide
+## Step 10 — Open the onboarding guide
 
 Open `Resources/Learn/index.html` in the default browser:
 

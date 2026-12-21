@@ -183,27 +183,25 @@ def failures(text):
     check("pick-any-other-status-stops", STOP_ALL in pick)
     check("pick-stop-reports-row-and-reason", "tell the user which row it is and its reason" in pick)
     check("pick-stop-changes-no-row", "change no row" in pick)
-    check("pick-stop-keeps-file-and-mirror", "keep this file and the mirror" in pick)
+    check("pick-stop-keeps-file", "keep this file" in pick)
     check("pick-stop-launches-nothing", "don't start a session" in pick)
     check("pick-stop-is-not-if-you-have-to-stop", 'This is not "If you have to stop"' in pick)
     check("resume-only-on-user-resolution",
           "Only the user's resolution" in pick and "back to `TODO`" in pick and "re-test in step 2" in pick)
 
-    # Queue empty: wording. Closing the mirror, "finished" and the deletion
-    # belong to the all-DONE branch alone.
+    # Queue empty: wording. "finished" and the deletion belong to the
+    # all-DONE branch alone.
     body = empty.strip()
     check("empty-only-when-every-row-done", body.startswith(EMPTY_NEW))
     done_branch, sep, other_branch = body.partition(NOT_DONE_BRANCH)
     check("empty-has-a-not-done-branch", sep != "")
-    check("empty-all-done-closes-mirror-finishes-deletes",
-          "close the mirror list" in done_branch
-          and "the queue is finished" in done_branch
+    check("empty-all-done-finishes-deletes",
+          "the queue is finished" in done_branch
           and "delete this file" in done_branch
           and "don't launch anything" in done_branch)
-    check("empty-not-done-branch-keeps-file-and-mirror",
+    check("empty-not-done-branch-keeps-file",
           sep != ""
-          and "keep this file and the mirror" in other_branch
-          and "close the mirror" not in other_branch
+          and "keep this file" in other_branch
           and "finished" not in other_branch
           and "delete this file" not in other_branch)
     check("empty-still-shows-problem-lines", "Vault/Logs/problems.md" in done_branch)
@@ -275,9 +273,9 @@ mutations = [
      swap(template, STOP_ALL, STOP_BLOCKED_ONLY)),
     ("stop rule removed from the pick step", "pick-any-other-status-stops",
      swap(template, STOP_ALL, "Anything else \u2192 use your judgement")),
-    ("mirror closed while a row is not DONE", "empty-not-done-branch-keeps-file-and-mirror",
-     swap(template, "keep this file and the mirror open.", "close the mirror list and keep this file.")),
-    ("deletion moved out of the all-DONE branch", "empty-all-done-closes-mirror-finishes-deletes",
+    ("file deleted while a row is not DONE", "empty-not-done-branch-keeps-file",
+     swap(template, "go back to step 1, and keep this file.", "go back to step 1, and delete this file.")),
+    ("deletion moved out of the all-DONE branch", "empty-all-done-finishes-deletes",
      swap(template, "delete this file, and don't launch anything.", "and don't launch anything.")),
     ("status read as the whole cell", "table-status-is-the-leading-word-of-a-live-cell",
      swap(template, LEADING_WORD, "A status is its whole cell")),

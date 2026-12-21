@@ -55,53 +55,71 @@ run_hook() {
 has()   { case "$CTX" in *"$2"*) ok "$1" ;; *) bad "$1" "context lacks '$2'" ;; esac; }
 lacks() { case "$CTX" in *"$2"*) bad "$1" "context has '$2'" ;; *) ok "$1" ;; esac; }
 
-# claude-mem counts as missing iff its key is on the Missing flags line.
-mem_missing() {
+# context-mode is the stand-in plugin for install detection: it counts as
+# missing iff its key is on the Missing flags line.
+standin_missing() {
   local line
   line=$(printf '%s\n' "$CTX" | grep '^Missing flags:')
-  case "$line " in *" tier2_plugin_claude_mem "*) return 0 ;; esac
+  case "$line " in *" tier2_plugin_context_mode "*) return 0 ;; esac
   return 1
 }
-expect_mem() {
+expect_standin() {
   if [ "$2" = missing ]; then
-    mem_missing && ok "$1" || bad "$1" "claude-mem counted as installed"
+    standin_missing && ok "$1" || bad "$1" "context-mode counted as installed"
   else
-    mem_missing && bad "$1" "claude-mem counted as missing" || ok "$1"
+    standin_missing && bad "$1" "context-mode counted as missing" || ok "$1"
   fi
 }
 
+# The real hook still requires the stand-in, and claude-mem is gone from the
+# hook and the shared settings. An unreadable or empty input fails, never passes.
+REAL_KEYS=$(grep '^REQUIRED_KEYS=' "$HOOK")
+if [ -z "$REAL_KEYS" ]; then
+  bad "real hook REQUIRED_KEYS" "no REQUIRED_KEYS= line found in $HOOK"
+else
+  case "$REAL_KEYS" in *tier2_plugin_context_mode*) ok "real hook: stand-in key required" ;; *) bad "real hook" "REQUIRED_KEYS lacks tier2_plugin_context_mode, so the stand-in cases test nothing" ;; esac
+  case "$REAL_KEYS" in *claude_mem*) bad "real hook" "REQUIRED_KEYS still has a claude_mem key" ;; *) ok "real hook: no claude_mem key" ;; esac
+fi
+if [ ! -s .claude/settings.json ]; then
+  bad "real settings" ".claude/settings.json is missing or empty"
+else
+  for word in claude-mem thedotmack; do
+    grep -qF "$word" .claude/settings.json && bad "real settings" "still names $word" || ok "real settings: no $word"
+  done
+fi
+
 # (a) The @marketplace half of a plugin ID must match.
 newcase record-wrong
-enable "claude-mem@wrong-mkt"; record "claude-mem@right-mkt"; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
+enable "context-mode@wrong-mkt"; record "context-mode@right-mkt"; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
 run_hook "record, wrong marketplace"
-expect_mem "record, wrong marketplace: not installed" missing
+expect_standin "record, wrong marketplace: not installed" missing
 has "top-up: no-faking rule" "$NO_FAKE"
 
 newcase cache-wrong
-enable "claude-mem@wrong-mkt"; cache right-mkt claude-mem; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
+enable "context-mode@wrong-mkt"; cache right-mkt context-mode; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
 run_hook "cache, wrong marketplace"
-expect_mem "cache, wrong marketplace: not installed" missing
+expect_standin "cache, wrong marketplace: not installed" missing
 
 newcase record-right
-enable "claude-mem@right-mkt"; record "claude-mem@right-mkt"; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
+enable "context-mode@right-mkt"; record "context-mode@right-mkt"; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
 run_hook "record, right marketplace"
-expect_mem "record, right marketplace: installed" installed
+expect_standin "record, right marketplace: installed" installed
 
 newcase cache-right
-enable "claude-mem@right-mkt"; cache right-mkt claude-mem; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
+enable "context-mode@right-mkt"; cache right-mkt context-mode; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
 run_hook "cache, right marketplace"
-expect_mem "cache, right marketplace: installed" installed
+expect_standin "cache, right marketplace: installed" installed
 
 # (b) No env sample: report it and leave tier1_env_copy unset.
 newcase env-missing
-enable "claude-mem@right-mkt"
+enable "context-mode@right-mkt"
 run_hook "env sample missing"
 has "env sample missing: Tier 1 line" "env=no $SAMPLE found;"
 has "env sample missing: leave-unset clause" "env=no $SAMPLE found (for tier1_env_copy), the tracked sample is missing from a partial pull, so leave that key unset rather than true"
 has "first run: no-faking rule" "$NO_FAKE"
 
 newcase env-present
-enable "claude-mem@right-mkt"; flags "$ALL_BUT_PLUGINS"
+enable "context-mode@right-mkt"; flags "$ALL_BUT_PLUGINS"
 printf 'KEY=\n' > "$D/$SAMPLE"
 run_hook "env sample present, key unset"
 has "env sample present: copied" "env=created from $SAMPLE;"
@@ -109,24 +127,24 @@ has "env sample present: copied" "env=created from $SAMPLE;"
 
 # (c) A non-empty CLAUDE_CODE_PLUGIN_CACHE_DIR replaces the plugins root; empty falls back.
 newcase cachedir-record
-enable "claude-mem@right-mkt"; P="$T/cachedir-record/root"; PCD="$P"; record "claude-mem@right-mkt"; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
+enable "context-mode@right-mkt"; P="$T/cachedir-record/root"; PCD="$P"; record "context-mode@right-mkt"; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
 run_hook "plugin cache dir, record"
-expect_mem "plugin cache dir, record: installed" installed
+expect_standin "plugin cache dir, record: installed" installed
 
 newcase cachedir-cache
-enable "claude-mem@right-mkt"; P="$T/cachedir-cache/root"; PCD="$P"; cache right-mkt claude-mem; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
+enable "context-mode@right-mkt"; P="$T/cachedir-cache/root"; PCD="$P"; cache right-mkt context-mode; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
 run_hook "plugin cache dir, cache"
-expect_mem "plugin cache dir, cache: installed" installed
+expect_standin "plugin cache dir, cache: installed" installed
 
 newcase cachedir-elsewhere
-enable "claude-mem@right-mkt"; record "claude-mem@right-mkt"; PCD="$T/cachedir-elsewhere/root"; mkdir -p "$PCD"; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
+enable "context-mode@right-mkt"; record "context-mode@right-mkt"; PCD="$T/cachedir-elsewhere/root"; mkdir -p "$PCD"; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
 run_hook "plugin cache dir, record only under config dir"
-expect_mem "plugin cache dir, record only under config dir: not installed" missing
+expect_standin "plugin cache dir, record only under config dir: not installed" missing
 
 newcase cachedir-empty
-enable "claude-mem@right-mkt"; record "claude-mem@right-mkt"; PCD=""; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
+enable "context-mode@right-mkt"; record "context-mode@right-mkt"; PCD=""; flags "$ALL_BUT_PLUGINS,\"tier1_env_copy\":true"
 run_hook "plugin cache dir empty"
-expect_mem "plugin cache dir empty: falls back to config dir" installed
+expect_standin "plugin cache dir empty: falls back to config dir" installed
 
 # (d) Windows jq ends every output line with CRLF. A wrapper around the real jq
 # simulates that here; it is not evidence from real Windows.
@@ -172,9 +190,9 @@ TIER1_DONE='"tier1_git_hooks":true,"tier1_env_copy":true,"tier1_node":"skipped",
 
 onboarding_case() {
   newcase "$1"
-  printf '%s\n' '{"enabledPlugins":{"claude-mem@mkt-a":true,"context-mode@mkt-a":true,"document-skills@mkt-a":true},"extraKnownMarketplaces":{"mkt-a":{"source":{"source":"github","repo":"owner/mkt-a"}}}}' > "$D/.claude/settings.json"
-  printf '%s\n' claude-mem@mkt-a context-mode@mkt-a document-skills@mkt-a > "$D/Vault/Memory/.onboarding-plugin-snapshot"
-  record "claude-mem@mkt-a"
+  printf '%s\n' '{"enabledPlugins":{"context-mode@mkt-a":true,"document-skills@mkt-a":true},"extraKnownMarketplaces":{"mkt-a":{"source":{"source":"github","repo":"owner/mkt-a"}}}}' > "$D/.claude/settings.json"
+  printf '%s\n' context-mode@mkt-a document-skills@mkt-a > "$D/Vault/Memory/.onboarding-plugin-snapshot"
+  record "context-mode@mkt-a"
 }
 missing_line() { printf '%s\n' "$CTX" | grep '^Missing flags:'; }
 
@@ -245,18 +263,27 @@ for EOL in LF CRLF; do
 
   n="$EOL onboarding"
   onboarding_case "onboarding-$EOL"
-  flags "$TIER1_DONE"',"tier2_caveman":"skipped","tier2_plugin_context_mode":{"snoozed_until":"9999-12-31"},"tier2_plugin_document_skills":{"snoozed_until":"2000-01-01"},"tier2_plugin_skill_creator":"skipped"'
+  flags "$TIER1_DONE"',"tier2_caveman":"skipped","tier2_plugin_document_skills":{"snoozed_until":"2000-01-01"},"tier2_plugin_skill_creator":"skipped"'
   run_hook "$n"
-  is "$n: installed, done, skipped and snoozed keys are not missing" \
+  is "$n: installed, done, skipped and expired-snooze keys are counted right" \
     "Missing flags: tier2_plugin_document_skills tier2_plugin_frontend_design" "$(missing_line)"
   is "$n: install line" \
     "2 plugin(s) declared in settings aren't installed: document-skills, frontend-design. To install, run: /plugin marketplace add owner/mkt-a; /plugin install document-skills@mkt-a; /plugin install frontend-design" \
     "$(printf '%s\n' "$CTX" | grep 'declared in settings')"
   is "$n: no error logged" "" "$(cat "$D/Vault/Memory/onboarding-errors.md" 2>/dev/null)"
 
+  # Four plugin keys cannot hold five states at once, so the active snooze on a
+  # plugin key gets its own case: same vault, skill_creator snoozed, not skipped.
+  n="$EOL onboarding, active snooze"
+  onboarding_case "snoozed-$EOL"
+  flags "$TIER1_DONE"',"tier2_caveman":"skipped","tier2_plugin_document_skills":{"snoozed_until":"2000-01-01"},"tier2_plugin_skill_creator":{"snoozed_until":"9999-12-31"}'
+  run_hook "$n"
+  is "$n: snoozed key is not missing" \
+    "Missing flags: tier2_plugin_document_skills tier2_plugin_frontend_design" "$(missing_line)"
+
   n="$EOL onboarding, CR inside a flag value"
   onboarding_case "inner-cr-$EOL"
-  flags "$TIER1_DONE"',"tier2_caveman":"skip\rped","tier2_plugin_context_mode":"skipped","tier2_plugin_document_skills":"skipped","tier2_plugin_skill_creator":"skipped","tier2_plugin_frontend_design":"skipped"'
+  flags "$TIER1_DONE"',"tier2_caveman":"skip\rped","tier2_plugin_document_skills":"skipped","tier2_plugin_skill_creator":"skipped","tier2_plugin_frontend_design":"skipped"'
   run_hook "$n"
   is "$n: not read as skipped" "Missing flags: tier2_caveman" "$(missing_line)"
 
@@ -347,7 +374,7 @@ fi
 vault265() {
   newcase "p265-$1"
   mkdir -p "$D/.githooks" "$D/.git" "$D/Resources/Onboarding"
-  enable "claude-mem@right-mkt"
+  enable "context-mode@right-mkt"
   printf 'FAKE_API_KEY=synthetic-not-a-secret\n' > "$D/$SAMPLE"
   printf '# Synthetic local memory seed\n' > "$D/Vault/Memory/context.example.md"
   printf '# Synthetic notes seed\n' > "$D/Resources/Onboarding/Notes.example.md"
@@ -542,38 +569,38 @@ done
 chmod +x "$T/p271-bin"/*/cygpath
 
 RAW271=https://raw.githubusercontent.com/owner/mkt-271/HEAD
-serve "$RAW271/.claude-plugin/marketplace.json" '{"plugins":[{"name":"claude-mem","source":"./plugins/claude-mem"}]}'
-serve "$RAW271/plugins/claude-mem/.claude-plugin/plugin.json" '{"version":"2.0.0"}'
+serve "$RAW271/.claude-plugin/marketplace.json" '{"plugins":[{"name":"context-mode","source":"./plugins/context-mode"}]}'
+serve "$RAW271/plugins/context-mode/.claude-plugin/plugin.json" '{"version":"2.0.0"}'
 
 MISS271_NONE="Missing flags: tier2_caveman"
-MISS271_MEM="Missing flags: tier2_caveman tier2_plugin_claude_mem"
-FOREIGN271="claude-mem@mkt-271 is installed for another project only: use the /plugin menu in this vault"
-scoped271() { printf 'claude plugin marketplace update mkt-271 && claude plugin update claude-mem@mkt-271 --scope %s' "$1"; }
+MISS271_STANDIN="Missing flags: tier2_caveman tier2_plugin_context_mode"
+FOREIGN271="context-mode@mkt-271 is installed for another project only: use the /plugin menu in this vault"
+scoped271() { printf 'claude plugin marketplace update mkt-271 && claude plugin update context-mode@mkt-271 --scope %s' "$1"; }
 # upd271 VERSION COMMAND-LINE: the version hook's full notification.
 upd271() {
-  printf 'Plugin updates available (nothing was changed):\n- claude-mem %s → 2.0.0\nTo update, in a terminal:\n  %s\nOr in a session: /plugin marketplace update <marketplace>, then update the plugin from the /plugin menu. Restart Claude Code afterwards.' "$1" "$2"
+  printf 'Plugin updates available (nothing was changed):\n- context-mode %s → 2.0.0\nTo update, in a terminal:\n  %s\nOr in a session: /plugin marketplace update <marketplace>, then update the plugin from the /plugin menu. Restart Claude Code afterwards.' "$1" "$2"
 }
 
-# case271 NAME: a vault with claude-mem@mkt-271 enabled and every other key done
+# case271 NAME: a vault with context-mode@mkt-271 enabled and every other key done
 # or skipped except tier2_caveman, so the Missing flags line always exists and
-# names claude-mem only when the hook counts it as not installed.
+# names context-mode only when the hook counts it as not installed.
 # K_OS picks the stub directory; "-" in K_HOME, K_UP or K_PROJ means unset.
 case271() {
   newcase "p271-$1"
   B271="$T/p271-$1"
   K_OS=unix; K_HOME="$B271/home"; K_UP=-; K_CFG=""; K_PCD=""; K_PROJ="$D"; K_MAP=""
   HERE271="$D"; THERE271="/elsewhere/other vault"
-  printf '%s\n' '{"enabledPlugins":{"claude-mem@mkt-271":true},"extraKnownMarketplaces":{"mkt-271":{"source":{"source":"github","repo":"owner/mkt-271"}}}}' > "$D/.claude/settings.json"
-  printf '%s\n' claude-mem@mkt-271 > "$D/Vault/Memory/.onboarding-plugin-snapshot"
-  flags "$TIER1_DONE"',"tier2_plugin_context_mode":"skipped","tier2_plugin_document_skills":"skipped","tier2_plugin_skill_creator":"skipped","tier2_plugin_frontend_design":"skipped"'
+  printf '%s\n' '{"enabledPlugins":{"context-mode@mkt-271":true},"extraKnownMarketplaces":{"mkt-271":{"source":{"source":"github","repo":"owner/mkt-271"}}}}' > "$D/.claude/settings.json"
+  printf '%s\n' context-mode@mkt-271 > "$D/Vault/Memory/.onboarding-plugin-snapshot"
+  flags "$TIER1_DONE"',"tier2_plugin_document_skills":"skipped","tier2_plugin_skill_creator":"skipped","tier2_plugin_frontend_design":"skipped"'
 }
-# rec271 PLUGINS-ROOT ROWS: a v2 record whose claude-mem rows are the jq
+# rec271 PLUGINS-ROOT ROWS: a v2 record whose context-mode rows are the jq
 # expression ROWS ($here = HERE271, $there = THERE271).
 rec271() {
   mkdir -p "$1"
-  jq -n --arg here "$HERE271" --arg there "$THERE271" "{version: 2, plugins: {\"claude-mem@mkt-271\": ($2)}}" > "$1/installed_plugins.json"
+  jq -n --arg here "$HERE271" --arg there "$THERE271" "{version: 2, plugins: {\"context-mode@mkt-271\": ($2)}}" > "$1/installed_plugins.json"
 }
-cache271() { mkdir -p "$1/cache/mkt-271/claude-mem/1.0.0"; : > "$1/cache/mkt-271/claude-mem/1.0.0/plugin.json"; }
+cache271() { mkdir -p "$1/cache/mkt-271/context-mode/1.0.0"; : > "$1/cache/mkt-271/context-mode/1.0.0/plugin.json"; }
 
 # env271 CMD...: runs CMD from the vault with the case's environment only.
 env271() {
@@ -603,10 +630,10 @@ run271() {
 # results, then the ownership agreement between them.
 check271() {
   local want onb ver
-  [ "$2" = installed ] && want="$MISS271_NONE" || want="$MISS271_MEM"
-  is "$1: onboarding counts claude-mem $2" "$want" "$(missing_line)"
+  [ "$2" = installed ] && want="$MISS271_NONE" || want="$MISS271_STANDIN"
+  is "$1: onboarding counts context-mode $2" "$want" "$(missing_line)"
   is "$1: version notice" "$3" "$MSG"
-  case " $(missing_line) " in *" tier2_plugin_claude_mem "*) onb=missing ;; *) onb=installed ;; esac
+  case " $(missing_line) " in *" tier2_plugin_context_mode "*) onb=missing ;; *) onb=installed ;; esac
   case "$MSG" in *"--scope "*) ver=own ;; *"another project only"*) ver=foreign ;; *) ver=none ;; esac
   case "$onb/$ver" in
     installed/foreign|missing/own) bad "$1: hooks agree on ownership" "onboarding says $onb, the version hook says $ver" ;;
@@ -720,7 +747,7 @@ for sc in managed enterprise; do
   for cached in yes no; do
     [ "$cached" = yes ] && how=cached || how=uncached
     rows271 "$sc-only-$how" "[{scope: \"$sc\", version: \"1.0.0\"}]" "$cached"
-    is "$n: onboarding counts claude-mem installed" "$MISS271_NONE" "$(missing_line)"
+    is "$n: onboarding counts context-mode installed" "$MISS271_NONE" "$(missing_line)"
     not_in_text "$n: no scoped command" "$MSG" "--scope"
   done
 done
