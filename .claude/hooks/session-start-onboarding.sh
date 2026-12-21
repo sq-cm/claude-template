@@ -152,7 +152,7 @@ if [ -f "$DIR/Vault/Scripts/migrate-to-workspace.sh" ]; then
 fi
 
 SETTINGS="$DIR/Vault/Memory/onboarding-flags.json"
-REQUIRED_KEYS="tier1_git_hooks tier1_env_copy tier1_node tier2_caveman tier2_plugin_claude_mem tier2_plugin_context_mode tier2_plugin_document_skills tier2_plugin_skill_creator tier2_plugin_frontend_design tier1_notes_seed"
+REQUIRED_KEYS="tier1_git_hooks tier1_env_copy tier1_node tier2_caveman tier2_plugin_context_mode tier2_plugin_document_skills tier2_plugin_skill_creator tier2_plugin_frontend_design tier1_notes_seed"
 
 PLUGIN_SHORT=""
 NONPLUGIN_KEYS=""
@@ -189,7 +189,7 @@ if [ -f "$SETTINGS" ]; then
 fi
 
 # A plugin that is loaded and cached can be missing from Claude Code's install
-# record (claude-mem was, on two machines, on 30/09/2026), and the single
+# record (one plugin was, on two machines, on 30/09/2026), and the single
 # startup read races the trust-prompt auto-install.
 PLUGIN_RECORD_STATE="absent"
 INSTALLED_IDS=""

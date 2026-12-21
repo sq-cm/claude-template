@@ -17,7 +17,7 @@ Order: **<part 1> → <part 2> → …**
 | :- | :- | :- | :- | :- | :- |
 | 1 | <name> | plan / task | `<path>` | <check> | TODO |
 
-- Status lives in this table. <Plans only: the part's row in `Vault/Plans/README.md` too, kept in step.> <claude-mem only: the work-state list `<name>` mirrors it; update both.>
+- Status lives in this table. <Plans only: the part's row in `Vault/Plans/README.md` too, kept in step.>
 - Strictly one part at a time. Parts share one checkout. Cut each branch from `main` only after the previous part has merged.
 
 ## What you do

@@ -228,7 +228,7 @@ Applies when the Orchestrator runs work nobody is watching: background `Agent` d
 
 ### Session queues and the 200k soft limit
 
-A session queue runs big work as parts, one after another, each in a fresh session that starts the next when its part is done. The queue file in `Vault/Queues/` (git-ignored) and the handoffs are the source of truth; a claude-mem work-state list mirrors them where claude-mem is installed.
+A session queue runs big work as parts, one after another, each in a fresh session that starts the next when its part is done. The queue file in `Vault/Queues/` (git-ignored) and the handoffs are the source of truth.
 
 - **When.** In plan mode the Orchestrator marks a plan multi-session when it has 2+ big parts that each need their own reviews, or is too big for one session; the user approves the marker with the plan. Anyone can also say "run this as a queue". Helpers inside one session still run side by side when they edit separate files.
 - **How.** The [`/queue` skill](../../.claude/skills/queue/SKILL.md) holds the recipe: check the parts, write the queue file from its template, start the first session. The Orchestrator runs it itself; typing `/queue` is optional.

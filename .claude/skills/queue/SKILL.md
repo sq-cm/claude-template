@@ -7,7 +7,7 @@ description: Sets up a session queue that runs big work as parts, one after anot
 
 The Orchestrator runs this itself when an approved plan is marked multi-session or the user asks for a queue. Typing `/queue` is optional. Only the main session runs it: sub-agents can't start sessions (`subagent-session-guard.sh` blocks them).
 
-A queue is a file in `Vault/Queues/` (git-ignored) that each fresh session reads and follows. The queue file and the handoffs are the source of truth. A claude-mem work-state list is a mirror, kept only where its tools exist.
+A queue is a file in `Vault/Queues/` (git-ignored) that each fresh session reads and follows. The queue file and the handoffs are the source of truth.
 
 ## When to use it
 
@@ -26,7 +26,7 @@ Inside one session, helpers still run side by side when they edit separate files
    - the parts in order, with any dependencies between them;
    - the user's rulings that bind the run (grill-me answers, plan approval), dated;
    - the pipeline per part type (keep only the branches the queue uses);
-   - where status lives: the queue file's own part list; for plans, the README rows too; the claude-mem list only if `work_state_write` exists in this session;
+   - where status lives: the queue file's own part list; for plans, the README rows too;
    - the stop rules.
    Delete template guidance lines that don't apply. Don't leave a `<…>` placeholder, apart from the fields a session fills in later (the problem-log line, the `BLOCKED` row).
 3. **Start the first session** with the prompt `Read <queue file path> and follow it.` Try the routes in this order and stop at the first that works:
