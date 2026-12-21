@@ -134,6 +134,7 @@ Reference slots
 Image check (video shots only)
 - [ ] Still checked: `[file path]` (N/A if the shot goes to video on references alone)
 - [ ] Image check: PASS
+- [ ] Whole-set check done for the scene
 
 ---
 
