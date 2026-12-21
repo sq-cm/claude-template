@@ -1,7 +1,7 @@
 # SOP — Odin Fallback (Adviser Unavailable)
 
 **Purpose:** Define team behaviour when an Advisor Checkpoint cannot complete — model unavailable, timeout, or empty response.
-**Audience:** The Orchestrator, who dispatches @{SeniorAdviser} on a persona's behalf and owns the retry. The consulting persona still performs the self-review substitute when the adviser is unavailable.
+**Audience:** The Orchestrator, who dispatches @{SeniorAdviser}, owns the retry, and performs the self-review substitute when the adviser is unavailable.
 **Status:** Active. Owned by the Orchestrator.
 
 ---
@@ -25,7 +25,7 @@ The Orchestrator re-invokes the @{SeniorAdviser} agent call with identical promp
 
 ### Step 2 — Self-review if retry fails
 
-If the Orchestrator's second call also fails, the Orchestrator reports the adviser unavailable to the consulting persona, which then performs a structured self-review in place of @{SeniorAdviser}:
+If the Orchestrator's second call also fails, the Orchestrator performs a structured self-review in place of @{SeniorAdviser}, on the plan or finished work it was about to send:
 
 1. Re-read the plan or deliverable as if seeing it for the first time
 2. Answer these three questions explicitly in their response:
@@ -36,7 +36,7 @@ If the Orchestrator's second call also fails, the Orchestrator reports the advis
 
 ### Step 3 — Flag the miss
 
-After completing the self-review, the persona notes the fallback inline:
+After completing the self-review, the Orchestrator notes the fallback inline:
 
 ```
 ⚠️ Advisor Checkpoint [A|B] — adviser unavailable. Self-review substituted. Risk: [one-line summary].

@@ -84,9 +84,6 @@ Duplicate this folder, rename it `Claude - [YourCompany]`, and open that copy in
 **Add a capability (maintainer copy only):**
 Tell the Orchestrator you have a capability gap. It adds a skill with the `write-a-skill` skill.
 
-**Remove a team member (maintainer copy only):**
-Tell the Orchestrator to archive them. The Orchestrator moves the persona file to `Vault/Archive/` and removes them from the roster.
-
 **Apply a theme (maintainer copy only):**
 Rename the team to match a theme of your choice (Greek myths, Studio Ghibli, etc.):
 > "Set theme to [your theme]"
@@ -163,4 +160,4 @@ MIT. Fork it, adapt it, theme it, extend it.
 
 ## Contributing
 
-Issues and PRs welcome. If you build a new persona, SOP, or skill worth sharing — open a PR with a brief description of what it covers and why.
+Issues and PRs welcome. If you build a new SOP or skill worth sharing — open a PR with a brief description of what it covers and why.

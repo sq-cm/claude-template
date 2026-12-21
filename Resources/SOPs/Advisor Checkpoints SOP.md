@@ -1,7 +1,7 @@
 # SOP — Advisor Checkpoints
 
 **Purpose:** Define how and when the team consults the Senior Adviser during risky work.
-**Audience:** Every working persona plus the Orchestrator at routing.
+**Audience:** The Orchestrator at routing and at each checkpoint, and every helper working a risky job.
 **Status:** Active. Owned by the Orchestrator.
 
 ---
@@ -20,7 +20,7 @@ This SOP is a Claude-Code-native adaptation of Anthropic's Advisor tool pattern.
 
 The Senior Adviser is the team's advisor-only persona. They live at `.claude/agents/senior-adviser.md`. They may read and search files to check a claim, but never write or edit files or produce deliverables — they only return short enumerated advice when consulted (shape rules below).
 
-The Senior Adviser is **not** directly addressable by the user. They are invoked only by **the Orchestrator**, via the `Agent` tool using the registered **Senior Adviser** agent type (which carries the model pin). Per the depth-1 sub-agent rule, consulting personas never invoke the tool themselves — they return a checkpoint request to the Orchestrator, which dispatches the Senior Adviser and routes the verdict back.
+The Senior Adviser is **not** directly addressable by the user. They are invoked only by **the Orchestrator**, via the `Agent` tool using the registered **Senior Adviser** agent type (which carries the model pin). Per the depth-1 sub-agent rule, helpers never invoke the tool themselves — they return a checkpoint request to the Orchestrator, which dispatches the Senior Adviser and routes the verdict back.
 
 ---
 
@@ -70,8 +70,8 @@ Other files use **full-pipeline work** for any job that is not small work (AGENT
 
 ## The two checkpoints
 
-1. **Checkpoint A — before substantive work.** After orientation (file reads, fetches, clarifying questions) but *before* writing, committing, or declaring an interpretation. The persona returns a checkpoint request to the Orchestrator with their intended approach; the Orchestrator dispatches the Senior Adviser and routes the verdict back.
-2. **Checkpoint B — before declaring done.** After the deliverable is **durable** (file written, brief saved, image set produced). The persona returns a checkpoint request to the Orchestrator for a final review before handoff; the Orchestrator dispatches the Senior Adviser and routes the verdict back.
+1. **Checkpoint A — before substantive work.** After orientation (file reads, fetches, clarifying questions) but *before* writing, committing, or declaring an interpretation. The working helper returns a checkpoint request to the Orchestrator with their intended approach; the Orchestrator dispatches the Senior Adviser and routes the verdict back.
+2. **Checkpoint B — before declaring done.** After the deliverable is **durable** (file written, brief saved, image set produced). The working helper returns a checkpoint request to the Orchestrator for a final review before handoff; the Orchestrator dispatches the Senior Adviser and routes the verdict back.
 
 When the Orchestrator does the work itself, or a plain helper does it, the Orchestrator dispatches each checkpoint directly at the same two points.
 
@@ -79,7 +79,7 @@ When the Orchestrator does the work itself, or a plain helper does it, the Orche
 
 ## How to invoke the Senior Adviser
 
-On receiving a persona's checkpoint request, the Orchestrator dispatches the registered **Senior Adviser** agent type — the persona file, response-shape rules, and model pin travel with the type, so no pasted preamble or model override is needed:
+On receiving a helper's checkpoint request, the Orchestrator dispatches the registered **Senior Adviser** agent type — the persona file, response-shape rules, and model pin travel with the type, so no pasted preamble or model override is needed:
 
 ```
 Agent(
@@ -91,7 +91,7 @@ Agent(
 )
 ```
 
-The Orchestrator narrates the checkpoint in the consulting persona's voice so the user can see when advice is being sought:
+The Orchestrator narrates the checkpoint so the user can see when advice is being sought:
 
 > "Checkpoint A — consulting @{SeniorAdviser} before drafting."
 
@@ -99,11 +99,11 @@ The Orchestrator narrates the checkpoint in the consulting persona's voice so th
 
 ## Checkpoint-request contract
 
-The checkpoint is a three-leg handoff. The consulting persona never calls the `Agent` tool — it requests, and the Orchestrator dispatches.
+The checkpoint is a three-leg handoff. The consulting helper never calls the `Agent` tool — it requests, and the Orchestrator dispatches.
 
 - **Persona → Orchestrator (the request):** the task context, a pointer to the current plan or draft, the specific question, and which checkpoint this is (A or B).
-- **Orchestrator → Odin (the dispatch):** the persona's request, dispatched via the registered Senior Adviser agent type (the block above).
-- **Odin → Orchestrator → persona (the return):** Odin's ≤100-word enumerated verdict, which the Orchestrator routes back to the persona, narrated in the persona's voice.
+- **Orchestrator → Odin (the dispatch):** the helper's request, dispatched via the registered Senior Adviser agent type (the block above).
+- **Odin → Orchestrator → helper (the return):** Odin's ≤100-word enumerated verdict, which the Orchestrator routes back to the helper.
 
 If a dispatch fails, the Orchestrator owns the retry per the [Odin Fallback SOP](Odin%20Fallback%20SOP.md) (Step 1).
 
@@ -113,7 +113,7 @@ If a dispatch fails, the Orchestrator owns the retry per the [Odin Fallback SOP]
 
 - **Give it serious weight.** A passing self-test is not evidence the advice is wrong — it's evidence your test doesn't check what the advice is checking.
 - **Don't silently override.** If primary-source evidence in your transcript contradicts the advice (the file says X, the data shows Y), surface the conflict in one more call to @{SeniorAdviser}: *"I found X, you suggested Y, which constraint breaks the tie?"* A reconcile call is cheaper than committing to the wrong branch.
-- **Two calls at most.** On a risky job that is not client work, plan for exactly two @{SeniorAdviser} calls (Checkpoint A + Checkpoint B); on risky client work, one (Checkpoint A). More than three means either the task was misrouted or the persona is thrashing — loop back to @{Orchestrator}.
+- **Two calls at most.** On a risky job that is not client work, plan for exactly two @{SeniorAdviser} calls (Checkpoint A + Checkpoint B); on risky client work, one (Checkpoint A). More than three means either the task was misrouted or the work is thrashing — loop back to @{Orchestrator}.
 
 ---
 
@@ -125,10 +125,10 @@ These are enforced in the Senior Adviser's persona file and must not be relaxed 
 - **Enumerated steps, not prose explanations.**
 - **Name the risk or missing constraint**, not a style preference.
 - **Evidence-anchored** — weight what's in the transcript over hypotheticals.
-- **Reconcile explicitly** when the persona's evidence contradicts earlier advice.
+- **Reconcile explicitly** when the requester's evidence contradicts earlier advice.
 
 ---
 
 ## Cost notes
 
-- Flagship-model subagent calls bill at that model's rates, but only for the advisor turn. The persona's own output stays on the persona's pinned model.
+- Flagship-model subagent calls bill at that model's rates, but only for the advisor turn. The requester's own output stays on its own model.
