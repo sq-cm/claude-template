@@ -1445,7 +1445,7 @@ echo ""
 
 # The sub-agent guard is the hook backstop for depth 1: it must be tracked and
 # registered under PreToolUse for each tool it blocks (matcher split on `|`).
-echo "--- Check 27: Sub-agent guard hook (tracked, registered for Agent, Task and session tools) ---"
+echo "--- Check 27: Sub-agent guard hook (tracked, registered for Agent, Task, Bash, context-mode shell tools and session tools) ---"
 check27_pass=true
 check27_rel=".claude/hooks/subagent-session-guard.sh"
 if [ ! -f "$PROJECT_ROOT/$check27_rel" ]; then
@@ -1460,7 +1460,7 @@ if [ ! -f "$SETTINGS_FILE" ]; then
     fail "settings.json missing — cannot confirm the sub-agent guard is registered"
     check27_pass=false
 elif command -v jq >/dev/null 2>&1; then
-    for check27_tool in Agent Task mcp__ccd_session__start_session mcp__ccd_session__hand_off_to_session; do
+    for check27_tool in Agent Task Bash mcp__plugin_context-mode_context-mode__ctx_execute mcp__plugin_context-mode_context-mode__ctx_batch mcp__ccd_session__start_session mcp__ccd_session__hand_off_to_session; do
         if [ -z "$(jq -r --arg t "$check27_tool" '
               .hooks.PreToolUse[]? | select((.matcher // "") | split("|") | index($t))
               | .hooks[]?.command // empty' "$SETTINGS_FILE" 2>/dev/null | grep -F "subagent-session-guard.sh")" ]; then
@@ -1473,7 +1473,7 @@ elif ! grep -qF "subagent-session-guard.sh" "$SETTINGS_FILE"; then
     check27_pass=false
 fi
 
-$check27_pass && pass "sub-agent guard tracked and registered for Agent, Task and the session tools"
+$check27_pass && pass "sub-agent guard tracked and registered for Agent, Task, Bash, ctx_execute, ctx_batch and the session tools"
 echo ""
 
 # The redact test feeds key-shaped strings through the redactor, so it must

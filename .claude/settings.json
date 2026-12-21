@@ -137,7 +137,7 @@
         ]
       },
       {
-        "matcher": "Agent|Task|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session",
+        "matcher": "Agent|Task|Bash|mcp__plugin_context-mode_context-mode__ctx_execute|mcp__plugin_context-mode_context-mode__ctx_batch|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session",
         "hooks": [
           {
             "type": "command",
