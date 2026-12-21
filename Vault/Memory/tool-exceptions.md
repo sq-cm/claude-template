@@ -53,3 +53,4 @@ Narrowings **below** the 6-tool baseline are recorded here for the same audit pu
 | Persona | Granted tools | Removed from baseline | Rationale | Date | Plan |
 |---|---|---|---|---|---|
 | Odin (Senior Adviser) | `Read, Glob, Grep` | `Write, Edit, Bash` | Advice-only role — persona (:59 "No execution") and Advisor Checkpoints SOP state Odin never writes files, runs tools, or produces deliverables; the full grant was a false capability contract (audit C4). | 2026-07-11 | phase-4-personas |
+| Quinn (QA Compliance Reviewer, `qa-compliance-reviewer`) | `Read, Write, Glob, Grep, Bash` | `Edit` | She writes a new QA record for each review and never revises a deliverable, so Edit had no use. | 2026-12-21 | open-items-6-9 |

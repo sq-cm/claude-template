@@ -191,7 +191,7 @@ The session-note protocol applies only to memories created from 25/05/2026 on.
 | `context.md` | Per-clone local index; the `/memory-reconcile` + bootstrap target | Git-ignored, seeded from `context.example.md`; absorbs all local writes |
 | `theme-name-map.md` | Direct edit (theme swaps) | Hook-loaded; needs a stable path |
 | `feedback_*.md` | Direct edit by @{Orchestrator} on user feedback | Singleton, single-writer |
-| `theme-change-log.md`, `odin-misses.md`, `repo-conflicts.md` | Append-only single-writer logs | Already gitignored per-clone |
+| `theme-change-log.md`, `odin-misses.md`, `odin-fallbacks.md`, `repo-conflicts.md` | Append-only single-writer logs | Already gitignored per-clone |
 | `audit_*.md` | Created by audit runs, indexed in `context.md` | Maintainer history; consider archiving on cloner side |
 
 ---

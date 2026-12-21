@@ -98,6 +98,7 @@ Vault/Logs/Palace/
 # Per-vault append-only memory logs — diverge per machine, not part of template seed
 Vault/Memory/theme-change-log.md
 Vault/Memory/odin-misses.md
+Vault/Memory/odin-fallbacks.md
 Vault/Memory/repo-conflicts.md
 Vault/Memory/roster-drift-log.md
 

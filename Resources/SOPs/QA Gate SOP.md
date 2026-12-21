@@ -60,7 +60,7 @@ time.
 | **FLAGGED** | Specific issues returned to the producing helper for revision. After revision, @{QAComplianceReviewer} re-reviews. |
 | **BLOCKED** | File does not move until all blocking issues are resolved. May require routing back to the plan, and to Checkpoint A where the job has one. |
 
-@{QAComplianceReviewer}'s report cites specific lines, standards, and revision points where applicable. Vague verdicts are not acceptable.
+@{QAComplianceReviewer}'s report cites specific lines, standards, and revision points where applicable. Vague verdicts are not acceptable. The report is also saved as its own file, one per review, at the path in the [QA Compliance Reviewer persona](../../.claude/agents/qa-compliance-reviewer.md) § Constraints & Guardrails (`<project>/02 Working/QA/<YYYY-MM-DD>-<deliverable>.md` inside a project).
 
 ## Locale check
 

@@ -117,7 +117,7 @@ Claude - TEMPLATE/
 │   ├── commands/                      ← slash commands (/onboard, /update, /handoff-save, /handoff-load, …)
 │   ├── hooks/                         ← SessionStart / UserPromptSubmit bash hooks
 │   ├── output-styles/                 ← reply styles (ELI5, ASD-STE100); switch with /output-style
-│   ├── skills/                        ← 52 reusable skill modules (see its README.md)
+│   ├── skills/                        ← 53 reusable skill modules (see its README.md)
 │   └── settings.json                  ← permissions, hooks, enabledPlugins
 ├── Workspace/                         ← your work, notes and chats (git-ignored except the Template and READMEs)
 │   ├── Projects/
