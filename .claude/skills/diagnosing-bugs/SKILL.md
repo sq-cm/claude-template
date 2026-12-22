@@ -47,7 +47,7 @@ Spend disproportionate effort here: work through the options below, and combine 
 1. **Failing test** at whatever seam reaches the bug: unit, integration, e2e.
 2. **Curl / HTTP script** against a running local dev server.
 3. **CLI invocation** with a fixture input, diffing stdout against a known-good snapshot.
-4. **Headless browser script** (Playwright / Puppeteer) that drives the UI and asserts on DOM/console/network. Point it at a local dev server. A routed persona does not fetch live web content or use MCP `browser_*` tools: name the URL and what to observe in a fan-out spec, and the Orchestrator supplies the capture (Sub-Agent Architecture SOP § Web Fetch & Visual Eval).
+4. **Headless browser script** (Playwright / Puppeteer) that drives the UI and asserts on DOM/console/network. Point it at a local dev server. A routed persona does not fetch live web content or use MCP `browser_*` tools: name the URL and what to observe in a fan-out spec, and the Orchestrator supplies the capture (Sub-Agent Runs and Permissions SOP § Web Fetch & Visual Eval).
 5. **Replay a captured trace.** Save a real network request / payload / event log to disk; replay it through the code path in isolation.
 6. **Throwaway harness.** Spin up a minimal subset of the system (one service, mocked deps) that exercises the bug code path with a single function call.
 7. **Property / fuzz loop.** If the bug is "sometimes wrong output", run 1000 random inputs and look for the failure mode.

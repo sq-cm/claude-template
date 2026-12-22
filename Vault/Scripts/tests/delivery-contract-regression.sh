@@ -15,7 +15,7 @@
 # from the SOP's wording the same way and run over synthetic handoffs.
 #
 # Plan 266, unattended diagnostics: the queue template's Reporting problems
-# section and the Sub-Agent Architecture SOP's Long unattended runs item 6
+# section and the Sub-Agent Runs and Permissions SOP's Long unattended runs item 6
 # each carry the same sanitisation rule (what the Orchestrator removes, what
 # it keeps, the [removed] marker, the summary fallback, the routes it covers)
 # and neither asks for exact error text. Only the documents' wording is
@@ -32,10 +32,11 @@
 set -u
 
 TEMPLATE=".claude/skills/queue/queue-template.md"
-UNATTENDED_SOP="Resources/SOPs/Sub-Agent Architecture SOP.md"
+DELIVERY_SOP="Resources/SOPs/Sub-Agent Architecture SOP.md"
+UNATTENDED_SOP="Resources/SOPs/Sub-Agent Runs and Permissions SOP.md"
 RULE_SOP="Resources/SOPs/Advisor Checkpoints SOP.md"
 AGENTS_MD="AGENTS.md"
-for f in "$TEMPLATE" "$UNATTENDED_SOP" "$RULE_SOP" "$AGENTS_MD"; do
+for f in "$TEMPLATE" "$DELIVERY_SOP" "$UNATTENDED_SOP" "$RULE_SOP" "$AGENTS_MD"; do
   [ -f "$f" ] || { echo "Cannot find $f. Run this from the repo root."; exit 2; }
 done
 command -v python3 >/dev/null 2>&1 || { echo "python3 not found"; exit 2; }
@@ -1053,7 +1054,7 @@ PY
 
 FAILED=0
 python3 "$T/queue_template.py" "$TEMPLATE" || FAILED=1
-python3 "$T/handoff_sop.py" "$UNATTENDED_SOP" || FAILED=1
+python3 "$T/handoff_sop.py" "$DELIVERY_SOP" || FAILED=1
 python3 "$T/diagnostics_266.py" "$TEMPLATE" "$UNATTENDED_SOP" || FAILED=1
 python3 "$T/review_rule.py" "$RULE_SOP" "$AGENTS_MD" || FAILED=1
 
