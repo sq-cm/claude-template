@@ -136,11 +136,15 @@ Claude - TEMPLATE/
 │   └── SOPs/                          ← Advisor Checkpoints, Repo Consultation, etc.
 ├── Vault/                             ← persistent internal storage (full map: Vault/README.md)
 │   ├── Archive/                       ← retired projects and personas
+│   ├── Config/                        ← per-clone model and effort choices (git-ignored)
 │   ├── Learning/                      ← personal /teach workspaces (git-ignored)
 │   ├── Logs/                          ← session captures and handoffs (git-ignored), clone and import failure logs, CHANGELOG-Archive.md (older changelog months)
 │   ├── Memory/                        ← persistent session memory
 │   ├── Plans/                         ← /improve audit plans (git-ignored)
-│   └── Scripts/                       ← validate.sh — the consistency checker
+│   ├── Queues/                        ← /queue session queue files (git-ignored)
+│   ├── Rules/                         ← all-agents.md — rules for every agent
+│   ├── Scripts/                       ← validate.sh — the consistency checker
+│   └── Specs/                         ← brainstorming design specs (git-ignored)
 ├── AGENTS.md                          ← orchestrator rules (roster: Vault/Memory/theme-name-map.md)
 ├── CLAUDE.md                          ← stub (@Vault/Rules/all-agents.md): rules for every agent
 ├── README.md                          ← this file
