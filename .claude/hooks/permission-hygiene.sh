@@ -120,7 +120,7 @@ RULES="allow rules"
 [ "$TOTAL" -eq 1 ] && RULES="allow rule"
 MSG="Permission hygiene: .claude/settings.local.json has $TOTAL $RULES (threshold $THRESHOLD)."
 [ -n "$FLAGGED" ] && MSG="$MSG Flagged: $FLAGGED."
-MSG="$MSG Review and prune by hand: Resources/SOPs/Sub-Agent Architecture SOP.md § Auto mode and permissions."
+MSG="$MSG Review and prune by hand: Resources/SOPs/Sub-Agent Runs and Permissions SOP.md § Auto mode and permissions."
 
 jq -n --arg m "$MSG" '{systemMessage: $m}' 2>/dev/null
 exit 0

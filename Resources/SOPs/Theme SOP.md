@@ -47,7 +47,7 @@ Triggered by: "Set theme to Vikings", "Re-theme to Pokémon", "Change names to G
 
 ### Step 1 — Research the theme
 
-The Orchestrator runs pre-flight checks, then researches the theme itself in the main session, where web search and fetch run ([Sub-Agent Architecture SOP](Sub-Agent%20Architecture%20SOP.md) § Web Fetch & Visual Eval for Sub-Agents). The job: find N characters (where N = current roster size; check `Vault/Memory/theme-name-map.md`), assign them to our roles using archetype matching, and build a confirmation table.
+The Orchestrator runs pre-flight checks, then researches the theme itself in the main session, where web search and fetch run ([Sub-Agent Runs and Permissions SOP](Sub-Agent%20Runs%20and%20Permissions%20SOP.md) § Web Fetch & Visual Eval for Sub-Agents). The job: find N characters (where N = current roster size; check `Vault/Memory/theme-name-map.md`), assign them to our roles using archetype matching, and build a confirmation table.
 
 The Orchestrator:
 

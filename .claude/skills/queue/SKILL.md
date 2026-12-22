@@ -37,4 +37,4 @@ Inside one session, helpers still run side by side when they edit separate files
 
 ## The 200k soft limit
 
-A session in this vault gets a soft-limit message from hooks when Claude Code first tries to auto-compact between about 180k and 300k tokens (auto-compaction is blocked in that band, so nothing is cut off mid-task). Outside the band there is no message. The queue template says what to do when it appears. Background: [Sub-Agent Architecture SOP](../../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Long unattended runs.
+A session in this vault gets a soft-limit message from hooks when Claude Code first tries to auto-compact between about 180k and 300k tokens (auto-compaction is blocked in that band, so nothing is cut off mid-task). Outside the band there is no message. The queue template says what to do when it appears. Background: [Sub-Agent Runs and Permissions SOP](../../../Resources/SOPs/Sub-Agent%20Runs%20and%20Permissions%20SOP.md) § Long unattended runs.
