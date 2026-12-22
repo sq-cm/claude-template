@@ -242,6 +242,65 @@ run frobnicate
 check "bad usage: exit 2" '[ "$RC" = 2 ]'
 reset_repo
 
+# --- set repairs an invalid choices file ---
+# A retired model: set replaces the bad line, or set default drops it.
+RETIRED="QAComplianceReviewer: claude-opus-5-5 high"
+choices "SeniorAdviser: claude-opus-5-6 xhigh" "$RETIRED"
+run set QAComplianceReviewer claude-sonnet-5-6 high
+check "retired model, set new: exit 0, no complaint" '[ "$RC" = 0 ] && [ -z "$OUT" ]'
+check "retired model, set new: line replaced, other kept" '[ "$(cat "$R/$CH")" = "SeniorAdviser: claude-opus-5-6 xhigh
+QAComplianceReviewer: claude-sonnet-5-6 high" ]'
+check "retired model, set new: both choices applied" '[ "$(fm "$SA" model)" = claude-opus-5-6 ] && [ "$(fm "$QA" model)" = claude-sonnet-5-6 ]'
+reset_repo
+choices "SeniorAdviser: claude-opus-5-6 xhigh" "$RETIRED"
+run set QAComplianceReviewer default
+check "retired model, set default: exit 0, line dropped" '[ "$RC" = 0 ] && [ "$(cat "$R/$CH")" = "SeniorAdviser: claude-opus-5-6 xhigh" ]'
+check "retired model, set default: other choice applied, QA on the template" '[ "$(fm "$SA" model)" = claude-opus-5-6 ] && ! flagged "$QA"'
+reset_repo
+
+# A token spelt another way for the same persona is replaced, not duplicated.
+choices "seniorAdviser: claude-opus-5-6 high"
+run set SeniorAdviser claude-sonnet-5-6 low
+check "same persona, other spelling: one line left, applied" '[ "$RC" = 0 ] && [ "$(cat "$R/$CH")" = "SeniorAdviser: claude-sonnet-5-6 low" ] && [ "$(fm "$SA" effort)" = low ]'
+reset_repo
+
+# Two bad lines, repaired one at a time.
+choices "SeniorAdviser: claude-opus-5-5 high" "$RETIRED"
+run set SeniorAdviser claude-opus-5-6 xhigh
+check "two bad lines, first set: exit 2, first choice kept in the file" '[ "$RC" = 2 ] && grep -qx "SeniorAdviser: claude-opus-5-6 xhigh" "$R/$CH" && ! grep -q "^SeniorAdviser: claude-opus-5-5" "$R/$CH"'
+check "two bad lines, first set: names only the line still bad" 'printf "%s" "$OUT" | grep -q "line 1: model claude-opus-5-5" && ! printf "%s" "$OUT" | grep -q "line 2"'
+check "two bad lines, first set: says saved, not that nothing changed" 'printf "%s" "$OUT" | grep -q "SeniorAdviser was saved" && ! printf "%s" "$OUT" | grep -q "nothing changed"'
+check "two bad lines, first set: nothing applied yet" '! flagged "$SA" && ! flagged "$QA" && [ -z "$(g status --porcelain)" ]'
+run set QAComplianceReviewer claude-sonnet-5-6 low
+check "two bad lines, second set: exit 0, both applied" '[ "$RC" = 0 ] && [ "$(fm "$SA" model)" = claude-opus-5-6 ] && [ "$(fm "$QA" model)" = claude-sonnet-5-6 ]'
+reset_repo
+choices "SeniorAdviser: claude-opus-5-5 high" "$RETIRED"
+run set SeniorAdviser default
+check "two bad lines, first set default: exit 2, says removed" '[ "$RC" = 2 ] && printf "%s" "$OUT" | grep -q "SeniorAdviser was removed" && [ "$(cat "$R/$CH")" = "$RETIRED" ]'
+reset_repo
+
+# A persona the template removed: set default drops its line, set <model> does not add one.
+choices "JuniorAdviser: claude-opus-5-6 high" "SeniorAdviser: claude-opus-5-6 xhigh"
+snapshot before; run set JuniorAdviser claude-sonnet-5-6 low; snapshot after
+check "removed persona, set model: refused, file untouched" '[ "$RC" = 2 ] && printf "%s" "$OUT" | grep -q "unknown role token JuniorAdviser" && cmp -s "$T/before" "$T/after"'
+run set JuniorAdviser default
+check "removed persona, set default: line dropped, other choice applied" '[ "$RC" = 0 ] && [ "$(cat "$R/$CH")" = "SeniorAdviser: claude-opus-5-6 xhigh" ] && flagged "$SA"'
+snapshot before; run set JuniorAdviser default; snapshot after
+check "unknown token with no line, set default: refused, file untouched" '[ "$RC" = 2 ] && cmp -s "$T/before" "$T/after"'
+
+# Values with whitespace are not list members, even when the words are.
+reset_repo
+choices "SeniorAdviser: claude-opus-5-6 xhigh"
+snapshot before; run set SeniorAdviser "claude-sonnet-5-6 claude-opus-5-6" high; snapshot after
+check "model with a space: refused, file untouched" '[ "$RC" = 2 ] && cmp -s "$T/before" "$T/after"'
+choices "SeniorAdviser: claude-opus-5-6 xhigh"
+snapshot before; run set SeniorAdviser claude-opus-5-6 "low medium"; snapshot after
+check "effort with a space: refused, file untouched" '[ "$RC" = 2 ] && cmp -s "$T/before" "$T/after"'
+choices "SeniorAdviser: claude-opus-5-6 xhigh"
+snapshot before; run set $'SeniorAdviser\nx' default; snapshot after
+check "token with a newline: refused, file untouched" '[ "$RC" = 2 ] && cmp -s "$T/before" "$T/after"'
+reset_repo
+
 # --- notices: only for a kept choice whose template default changed ---
 BASE=$(g rev-parse HEAD)
 awk '{ sub(/^effort: xhigh$/, "effort: high"); print }' "$R/$QA" > "$T/qa" && cat "$T/qa" > "$R/$QA"

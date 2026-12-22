@@ -1255,6 +1255,27 @@ for mode in manual unattended; do
   check "unapply refused, $mode: nothing moved, edit and choice kept" 'unchanged && grep -qx "my own line" "$V/$PERSONA" && grep -qx "model: claude-opus-5-6" "$V/$PERSONA"'
 done
 
+# The steps exit 5 prints must work as printed in an ordinary clone, where the
+# real pre-commit hook refuses to commit a persona file. The test runs the
+# indented command lines of the message in order.
+fixture_c choice-refused-steps
+unset CLAUDE_TEMPLATE_MAINTAINER
+mkdir -p "$V/.githooks" "$V/.git/info" "$V/Workspace/Inbox" && cp .githooks/pre-commit "$V/.githooks/pre-commit" \
+  && chmod +x "$V/.githooks/pre-commit" && printf '%s\n' /.githooks/ /Workspace/ >> "$V/.git/info/exclude" \
+  && vg config core.hooksPath .githooks || setup_failed "pre-commit hook"
+upstream template.md two
+echo "my own line" >> "$V/$PERSONA"
+run
+STEPS="$(printf '%s\n' "$OUT" | sed -n 's/^  //p' | sed "s|<file>|$PERSONA|g")"
+check "exit-5 steps: exit 5 prints commands to run" '[ "$CODE" -eq 5 ] && [ -n "$STEPS" ]'
+check "exit-5 steps: only a maintainer is told to commit" '! printf "%s\n" "$OUT" | grep -i commit | grep -qvi maintainer'
+check "exit-5 steps: every printed command succeeds" '[ -n "$STEPS" ] && (cd "$V" && printf "%s\n" "set -e" "$STEPS" | bash >/dev/null 2>&1)'
+check "exit-5 steps: the edit is saved under Workspace/" 'grep -qx "my own line" "$V/Workspace/Inbox/${PERSONA##*/}"'
+run
+check "exit-5 steps: /update then succeeds with the choice applied" '[ "$CODE" -eq 0 ] && [ "$(now main)" = "$TIP" ] && replayed 1 && applied && ! grep -qx "my own line" "$V/$PERSONA"'
+vg update-index --no-skip-worktree -- "$PERSONA"; echo "my own line" >> "$V/$PERSONA"; vg add "$PERSONA"
+check "exit-5 steps: the pre-commit hook was live and refuses the persona" '! vg commit -qm persona >/dev/null 2>&1'
+
 fixture_c choice-up-to-date
 run
 check "choice, exit 9: nothing moved, still applied" '[ "$CODE" -eq 9 ] && unchanged && applied'
