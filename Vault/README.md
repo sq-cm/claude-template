@@ -10,6 +10,7 @@ Persistent internal storage for the studio. Everything in `Vault/` is durable an
 | `Memory/Sessions/` | Per-clone, gitignored. Stage-1 destination for new memories — pending `/memory-reconcile`. |
 | `Memory/Notes/<YYYY-MM>/` | Per-clone, gitignored (skeleton kept via `.gitkeep`). Stage-2 destination after reconcile; `context.md` points here. |
 | `Rules/`       | `all-agents.md`: rules for every agent (main session and sub-agents), loaded by the root `CLAUDE.md`. Governance artefact: Orchestrator-only edits, prompts before any edit. |
+| `Config/`      | Per-clone persona model and effort choices, in `model-choices.local.md`. Written by `Vault/Scripts/model-choices.sh` (`set` records a choice and creates the folder on first use; `apply` writes the choices into the persona files). Git-ignored, with nothing tracked, so a fresh clone has no `Config/` until the first `set`. |
 | `Learning/`    | Personal `/teach` workspaces, one subfolder per topic. Git-ignored except `README.md` (data is personal, Drive-backed, never pushed). |
 | `Archive/`     | Retired projects, personas, briefs, artefacts. Preserves original folder structure.      |
 | `Logs/`        | Append-only operational logs. `Sessions/Captures/` holds the plain-text copy of every turn that the `capture-log.sh` Stop hook writes (git-ignored, with best-effort cleanup: when a new session saves its first turn, the hook deletes whole files last modified more than 90 days ago, and a resumed session updates its file's last-modified date (not the date in its name), so old turns can stay longer than 90 days); `Handoffs/` holds `/handoff-save` briefs (git-ignored); `.soft-limit/` holds the soft-limit hooks' per-session flags (git-ignored); `problems.md` holds one line per problem an unattended session hit (git-ignored); `CHANGELOG-Archive.md` holds the older months of the root `CHANGELOG.md` (tracked). |
@@ -51,12 +52,14 @@ Repo conventions, not storage folders:
 | `install.bat` | Installer script (Windows) for new team members |
 | `.env` | API keys and secrets (git-ignored) |
 | `.env.example` | Template for `.env` — safe to commit |
+| `.mcp.json` | Project MCP server settings (git-ignored, may hold secrets). Optional; made by copying `.mcp.json.example` |
+| `.mcp.json.example` | Template for `.mcp.json` — safe to commit. Ships with an empty `mcpServers` block |
 
 API keys and secrets live in `.env` at the vault root (git-ignored). Copy `.env.example` to `.env` before first use.
 
 ### Tool/VCS dotfolder carve-out
 
-Dotfolders managed by external tooling (`.git/`, `.githooks/`, `.obsidian/`, `.vscode/`, `.claude/`) are exempt from the no-new-root-folders rule. Dotfiles such as `.gitignore` and `.gitattributes` are likewise exempt from the permitted-files table — repo conventions only. (`.env` and `.env.example` appear in the file table for clarity since they carry vault-level secrets policy.)
+Dotfolders managed by external tooling (`.git/`, `.githooks/`, `.obsidian/`, `.vscode/`, `.claude/`) are exempt from the no-new-root-folders rule. Dotfiles such as `.gitignore` and `.gitattributes` are likewise exempt from the permitted-files table — repo conventions only. (`.env`, `.env.example`, `.mcp.json` and `.mcp.json.example` appear in the file table for clarity since they carry vault-level secrets policy.)
 
 ### `.claude/` write-permission rationale
 
