@@ -18,6 +18,9 @@
 #                                 (apply and set's apply step do nothing while a
 #                                 rebase, merge, cherry-pick or revert is running)
 #   set <Token> default           remove the choice, then apply
+#                                 (set also repairs a file with invalid lines,
+#                                 one persona at a time: it saves its own change,
+#                                 then exits 2 naming any line still invalid)
 #
 # Any persona file with skip-worktree set is treated as applied by this script;
 # nothing else in the vault sets that flag on .claude/agents/.
@@ -47,6 +50,8 @@ usage() {
 }
 
 in_list() {
+    # "a b" would match inside " a b c ".
+    case "$1" in *[[:space:]]*) return 1 ;; esac
     case " $2 " in *" $1 "*) return 0 ;; esac
     return 1
 }
@@ -118,7 +123,8 @@ restore() {
 
 # Parse and validate the whole choices file before anything is written.
 # Sets CHOICES to "path<TAB>model<TAB>effort<TAB>token" lines. Returns 2 on
-# any invalid line, after naming each one.
+# any invalid line, after naming each one and printing $1, if given, in place
+# of "nothing changed".
 CHOICES=""
 load_choices() {
     CHOICES=""
@@ -158,7 +164,7 @@ EOF
         CHOICES="$CHOICES$p	$model	$effort	$token
 "
     done < "$CHOICES_REL"
-    [ "$bad" = 0 ] || { echo "model-choices: nothing changed; fix the line(s) above" >&2; return 2; }
+    [ "$bad" = 0 ] || { echo "model-choices: ${1:-nothing changed; fix the line(s) above}" >&2; return 2; }
     return 0
 }
 
@@ -236,7 +242,7 @@ cmd_unapply() {
         flagged="$flagged $p"
     done
     if [ "$refused" = 1 ]; then
-        echo "model-choices: nothing changed. Move those edits elsewhere, or run git update-index --no-skip-worktree <file> and commit or discard them." >&2
+        echo "model-choices: nothing changed. Save a copy of those edits under Workspace/ or propose them to the template maintainer, then run git update-index --no-skip-worktree <file> and git checkout -- <file>. Only the maintainer can commit them." >&2
         exit 3
     fi
     for p in $flagged; do restore "$p" || exit 1; done
@@ -303,18 +309,25 @@ EOF
 
 cmd_set() {
     [ $# -eq 2 ] || [ $# -eq 3 ] || usage
-    local token="$1" model="$2" effort="${3:-}" p why
+    local token="$1" model="$2" effort="${3:-}" p why saved
     if [ $# -eq 2 ]; then
         [ "$model" = "default" ] || usage
     else
         in_list "$model" "$ALLOWED_MODELS" || { echo "model-choices: model $model is not one of: $ALLOWED_MODELS" >&2; exit 2; }
         in_list "$effort" "$ALLOWED_EFFORTS" || { echo "model-choices: effort $effort is not one of: $ALLOWED_EFFORTS" >&2; exit 2; }
     fi
-    printf '%s\n' "$token" | grep -Eq '^[A-Za-z]+$' || { echo "model-choices: role token must be letters only" >&2; exit 2; }
-    p=$(persona_for "$token") || { echo "model-choices: $p" >&2; exit 2; }
-    load_choices || exit 2
+    case "$token" in ''|*[!A-Za-z]*) echo "model-choices: role token must be letters only" >&2; exit 2 ;; esac
+    if ! p=$(persona_for "$token"); then
+        # default may still drop the line of a persona the template has removed.
+        why="$p" p=""
+        if [ $# -eq 3 ] || ! grep -q "^$token:" "$CHOICES_REL" 2>/dev/null; then
+            echo "model-choices: $why" >&2
+            exit 2
+        fi
+    fi
 
-    # Copy every line except existing choices for this persona; then add the new one.
+    # Copy every line except existing choices for this persona; then add the
+    # new one. The old file may be invalid: set is how a bad line is repaired.
     local line t
     : > "$TMP/choices"
     if [ -f "$CHOICES_REL" ]; then
@@ -322,7 +335,8 @@ cmd_set() {
             t="${line%$'\r'}"
             if printf '%s\n' "$t" | grep -Eq '^[A-Za-z]+:'; then
                 t="${t%%:*}"
-                [ "$(persona_for "$t" 2>/dev/null)" = "$p" ] && continue
+                [ "$t" = "$token" ] && continue
+                [ -n "$p" ] && [ "$(persona_for "$t" 2>/dev/null)" = "$p" ] && continue
             fi
             printf '%s\n' "$line" >> "$TMP/choices"
         done < "$CHOICES_REL"
@@ -333,6 +347,9 @@ cmd_set() {
     fi
     [ $# -eq 3 ] && echo "$token: $model $effort" >> "$TMP/choices"
     cat "$TMP/choices" > "$CHOICES_REL.tmp" && mv "$CHOICES_REL.tmp" "$CHOICES_REL" || exit 1
+    saved="saved"
+    [ $# -eq 3 ] || saved="removed"
+    load_choices "the choice for $token was $saved, but persona files are unchanged until the line(s) above are fixed" || exit 2
     cmd_apply
 }
 
