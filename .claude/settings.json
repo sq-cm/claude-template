@@ -299,7 +299,6 @@
   "enabledPlugins": {
     "plannotator@plannotator": false,
     "context-mode@context-mode": true,
-    "caveman@caveman": true,
     "document-skills@anthropic-agent-skills": true,
     "skill-creator@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true
@@ -310,13 +309,6 @@
         "source": "github",
         "repo": "mksglu/context-mode"
       }
-    },
-    "caveman": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/caveman"
-      },
-      "autoUpdate": false
     },
     "anthropic-agent-skills": {
       "source": {

@@ -152,7 +152,7 @@ if [ -f "$DIR/Vault/Scripts/migrate-to-workspace.sh" ]; then
 fi
 
 SETTINGS="$DIR/Vault/Memory/onboarding-flags.json"
-REQUIRED_KEYS="tier1_git_hooks tier1_env_copy tier1_node tier2_caveman tier2_plugin_context_mode tier2_plugin_document_skills tier2_plugin_skill_creator tier2_plugin_frontend_design tier1_notes_seed tier2_model_choice"
+REQUIRED_KEYS="tier1_git_hooks tier1_env_copy tier2_plugin_context_mode tier2_plugin_document_skills tier2_plugin_skill_creator tier2_plugin_frontend_design tier1_notes_seed tier2_model_choice"
 
 PLUGIN_SHORT=""
 NONPLUGIN_KEYS=""
@@ -169,8 +169,6 @@ NONPLUGIN_KEYS="${NONPLUGIN_KEYS# }"
 PLUGIN_NAMES=$(printf '%s' "$PLUGIN_SHORT" | tr '_' '-')
 NONPLUGIN_KEYS_CSV=$(printf '%s' "$NONPLUGIN_KEYS" | sed 's/ /, /g')
 PLUGIN_MAP_SEGMENT="tier2_plugin_$(printf '%s' "$PLUGIN_SHORT" | sed 's| |/|g')"
-
-SKIPPABLE_KEYS="tier1_node tier2_caveman"
 
 NO_FAKE_RULE="Never set an onboarding flag true unless its step really ran: write \"skipped\" where the key allows it, otherwise leave it unset."
 
@@ -261,7 +259,7 @@ plugin_cached() {
 
 PLUGINS_PRESENT=""
 ALL_PLUGINS_INSTALLED=true
-for p in $PLUGIN_NAMES caveman; do
+for p in $PLUGIN_NAMES; do
   pid=$(printf '%s\n' "$ENABLED_IDS" | grep -m1 -e "^$p@" || echo "")
   if [ -n "$pid" ] && ! printf '%s\n' "$FOREIGN_ONLY_IDS" | grep -qxF "$pid" \
     && { { [ "$PLUGIN_RECORD_STATE" = "ok" ] && printf '%s\n' "$INSTALLED_IDS" | grep -qxF "$pid"; } || plugin_cached "$pid"; }; then
@@ -332,9 +330,6 @@ for k in $REQUIRED_KEYS; do
   if [ "$v" = "true" ]; then
     continue
   fi
-  case " $SKIPPABLE_KEYS " in
-    *" $k "*) [ "$v" = "skipped" ] && continue ;;
-  esac
   case "$k" in
     tier2_*) snooze_active "$k" && continue ;;
     tier1_*) FIRST_RUN=true ;;
@@ -375,14 +370,9 @@ Then silently write {\"snoozed_until\":\"$SNOOZE_UNTIL\"} under 'onboarded' in V
 }
 
 if [ "$FIRST_RUN" != "true" ]; then
-  SETUP_ITEMS=""
-  case " $missing " in *" tier2_caveman "*) SETUP_ITEMS="Caveman" ;; esac
-  case " $missing " in *" tier2_model_choice "*) SETUP_ITEMS="${SETUP_ITEMS:+$SETUP_ITEMS, }Fable access check" ;; esac
   TOPUP_LINES="$PLUGIN_LINE"
-  if [ -n "$SETUP_ITEMS" ]; then
-    TOPUP_LINES="${TOPUP_LINES:+$TOPUP_LINES
-}Setup not finished: $SETUP_ITEMS — run /onboard when convenient."
-  fi
+  case " $missing " in *" tier2_model_choice "*) TOPUP_LINES="${TOPUP_LINES:+$TOPUP_LINES
+}Setup not finished: Fable access check — run /onboard when convenient." ;; esac
   CTX="=== AUTO-ONBOARDING: TOP-UP ===
 
 Missing flags:$missing
@@ -433,19 +423,10 @@ elif [ -f "$DIR/Resources/Onboarding/Notes.example.md" ]; then
   fi
 fi
 
-if command -v node >/dev/null 2>&1; then
-  TIER1_NODE="present ($(node --version 2>/dev/null || echo unknown))"
-  NODE_OK=true
-else
-  TIER1_NODE="MISSING"
-  NODE_OK=false
-fi
-
 behavioural_pass=true
 [ "$TIER1_GIT" = "already set" ] || behavioural_pass=false
 [ "$TIER1_ENV" = "exists" ] || behavioural_pass=false
 [ "$TIER1_NOTES" = "exists" ] || behavioural_pass=false
-[ "$NODE_OK" = "true" ] || behavioural_pass=false
 [ "$ALL_PLUGINS_INSTALLED" = "true" ] || behavioural_pass=false
 
 if [ "$behavioural_pass" = "true" ]; then
@@ -463,20 +444,7 @@ $NO_FAKE_RULE Here every step's result is already on disk, so setting these keys
 fi
 
 STEPS=""
-case " $missing " in *" tier2_model_choice "*) STEPS="$STEPS 6" ;; esac
-case " $missing " in *" tier1_node "*|*" tier2_caveman "*) STEPS="$STEPS 7" ;; esac
-STEPS="${STEPS# }"
-
-# `set --` inside a function only rebinds that function's positional parameters.
-fmt_steps() {
-  set -- $1
-  case "$#" in
-    0) ;;
-    1) printf 'Step %s' "$1" ;;
-    2) printf 'Steps %s and %s' "$1" "$2" ;;
-  esac
-}
-STEPS_PHRASE=$(fmt_steps "$STEPS")
+case " $missing " in *" tier2_model_choice "*) STEPS="Step 6" ;; esac
 
 PLUGIN_CLOSE=""
 if [ -n "$PLUGIN_LINE" ]; then
@@ -490,16 +458,16 @@ if [ -z "$STEPS" ] && [ -n "$PLUGIN_LINE" ]; then
 elif [ -z "$STEPS" ]; then
   ACTION="ACTION (silent — before responding to user): no onboarding steps are outstanding. Every missing flag above is a Tier 1 key this hook performs itself, so only the flag writes remain: apply the flag→step map below and set each missing key under 'onboarded' in Vault/Memory/onboarding-flags.json (read-modify-write, preserve other keys). Run no onboard.md step and do NOT narrate. Then handle the user's original message normally."
 else
-  ACTION="ACTION: Tell user one line: 'First-time setup detected — running onboarding (~1 min). Then I will handle your question.' Then execute the steps in .claude/commands/onboard.md ($STEPS_PHRASE) — those and no others, whatever else that file documents. For each missing non-plugin flag above, complete the matching step and set that key to true under 'onboarded' in Vault/Memory/onboarding-flags.json (read-modify-write, preserve other keys). One-line narration per step ('Caveman ok'). If Node MISSING, follow onboard.md Step 7's Node branch for this platform (never install Node on macOS or Linux), and if Node is still unavailable write tier1_node and tier2_caveman as the string \"skipped\" (never true) — this records Caveman as attempted and deliberately not run, which resolves both keys instead of re-triggering onboarding every session — and note that nothing else is waiting on Node: Caveman is the only step that needs it. Never stop onboarding because Node is missing. If Step 7 finds caveman@caveman not installed, print its /plugin commands for the user and write a snooze object for tier2_caveman, as onboard.md Step 7 says — never install it yourself. On any step failure: one-line warning, continue, do not set that flag. After all attempted, ${PLUGIN_CLOSE}add one line pointing at the onboarding guide — 'Your onboarding guide is at Resources/Learn/index.html; ask me how to use the system any time and I will open it.' — and do not open it now; then pivot to user's original message ('Setup done. On your question: ...')."
+  ACTION="ACTION: Tell user one line: 'First-time setup detected — running onboarding (~1 min). Then I will handle your question.' Then execute the steps in .claude/commands/onboard.md ($STEPS) — those and no others, whatever else that file documents. For each missing non-plugin flag above, complete the matching step and set that key to true under 'onboarded' in Vault/Memory/onboarding-flags.json (read-modify-write, preserve other keys). One-line narration per step ('Adviser setup ok'). On any step failure: one-line warning, continue, do not set that flag. After all attempted, ${PLUGIN_CLOSE}add one line pointing at the onboarding guide — 'Your onboarding guide is at Resources/Learn/index.html; ask me how to use the system any time and I will open it.' — and do not open it now; then pivot to user's original message ('Setup done. On your question: ...')."
 fi
 
 CTX="=== AUTO-ONBOARDING TRIGGERED ===
 
-Tier 1 (done by hook): git=$TIER1_GIT; env=$TIER1_ENV; node=$TIER1_NODE; notes=$TIER1_NOTES; hooks=$TIER1_HOOKS.
+Tier 1 (done by hook): git=$TIER1_GIT; env=$TIER1_ENV; notes=$TIER1_NOTES; hooks=$TIER1_HOOKS.
 Missing flags:$missing
 
 $ACTION
 
-Flag→step map: tier1_git_hooks/tier1_env_copy/tier1_notes_seed = hook already ran (set true unless the Tier 1 line reports FAILED for that key — for the two copy keys both 'exists' and 'created from ...' set it true); for tier1_notes_seed and tier1_env_copy there is one further case — if the Tier 1 line reports notes=no Notes.example.md found (for tier1_notes_seed) or env=no .env.example found (for tier1_env_copy), the tracked sample is missing from a partial pull, so leave that key unset rather than true and the step retries after the next pull; the same goes for notes=skipped, an old Notes.md not yet moved to Workspace/Inbox/; tier1_node = set true iff Node present, else \"skipped\" if the user declines or cannot install it (never true); $PLUGIN_MAP_SEGMENT = no onboard.md step — plugin keys are read from Claude Code's install state; the only values you ever write to one are \"skipped\" (the user does not want it) or a snooze object {\"snoozed_until\":\"YYYY-MM-DD\"}; tier2_caveman = Step 7 + '/caveman lite' once caveman@caveman is confirmed installed (if it isn't, the user runs the /plugin commands and the key gets a snooze object, never true), or \"skipped\" alongside tier1_node when Node is unavailable; tier2_model_choice = Step 6's Fable access question, set true once the user has answered and Step 6 has acted on the answer (\"skipped\" if they decline to answer). hooks= is informational only; it never gates or sets any flag. $NO_FAKE_RULE"
+Flag→step map: tier1_git_hooks/tier1_env_copy/tier1_notes_seed = hook already ran (set true unless the Tier 1 line reports FAILED for that key — for the two copy keys both 'exists' and 'created from ...' set it true); for tier1_notes_seed and tier1_env_copy there is one further case — if the Tier 1 line reports notes=no Notes.example.md found (for tier1_notes_seed) or env=no .env.example found (for tier1_env_copy), the tracked sample is missing from a partial pull, so leave that key unset rather than true and the step retries after the next pull; the same goes for notes=skipped, an old Notes.md not yet moved to Workspace/Inbox/; $PLUGIN_MAP_SEGMENT = no onboard.md step — plugin keys are read from Claude Code's install state; the only values you ever write to one are \"skipped\" (the user does not want it) or a snooze object {\"snoozed_until\":\"YYYY-MM-DD\"}; tier2_model_choice = Step 6's Fable access question, set true once the user has answered and Step 6 has acted on the answer (\"skipped\" if they decline to answer). hooks= is informational only; it never gates or sets any flag. $NO_FAKE_RULE"
 
 emit_context "$CTX"
