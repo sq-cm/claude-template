@@ -8,6 +8,7 @@ The shell scripts that check, update and migrate this vault. Commands, hooks and
 |---|---|---|
 | `validate.sh` | Read-only consistency checker for the template: roster, tokens, links, counts, hooks, regression tests and more, one numbered check each. | The maintainer by hand before committing; the git pre-commit hook `.githooks/pre-commit`, only when `CLAUDE_TEMPLATE_MAINTAINER=1`, and then as a warning that never blocks. |
 | `update.sh` | Pulls template changes from `origin/main` into `local/main` by rebase, under a lock, and reports the result as a numbered exit code. | `/update`; the SessionStart hook `.claude/hooks/update-check.sh` with `--unattended`, once a day at most. |
+| `model-choices.sh` | Applies this clone's own model and effort choices from `Vault/Config/model-choices.local.md` (git-ignored) to persona files, marks those files skip-worktree, and removes the choices again; also `set` and `status`. | `update.sh` (removes the choices before it moves branches, re-applies them on every exit except one that leaves a rebase open, when `apply` waits); the SessionStart hook `.claude/hooks/update-check.sh`, every session; `/onboard` and `/update`; by hand with `set <RoleToken> <model> <effort>` or `set <RoleToken> default`. |
 | `git-dfs-guard.sh` | Removes the " N" duplicates that Google Drive and similar sync tools create, in `.git/refs` (where they break `git fetch`) and in the working tree; a duplicate that differs from its original is kept and reported. | `update.sh`; `.claude/hooks/update-check.sh`, only when `update.sh` is absent. |
 | `link-folder.sh` | Adds, lists and removes links in `Workspace/` to folders outside the vault (symlinks on macOS and Linux, junctions on Windows). | The `/link-folder` skill. |
 | `migrate-notes-to-inbox.sh` | One-off move of an old root `Notes/` folder into `Inbox/`; never overwrites, and refuses when either folder is a link. | `.claude/hooks/session-start-onboarding.sh` with `--hook`; `update.sh` with `--hook`; `/update` and `/onboard` when the old folder is still there. `install.sh` and `install.bat` print the command for the user. |
@@ -39,6 +40,7 @@ Validator Check 26 runs every `tests/*.sh` from the repository root, one at a ti
 | `link-folder-regression.sh` | `link-folder.sh` add, list and remove, and its safety refusals. |
 | `load-orchestrator-rules-regression.sh` | The `.claude/hooks/load-orchestrator-rules.sh` hook. |
 | `migrate-workspace-regression.sh` | `migrate-to-workspace.sh` moves and clash handling. |
+| `model-choices-regression.sh` | `model-choices.sh`: a bad line changes nothing, apply and unapply leave `git status` clean, unknown tokens, a missing choices file, unapply refusing over other local edits, apply on a conflicted file. |
 | `onboarding-contract-regression.sh` | The structure of `/onboard`, including its legacy scratchpad migration step. |
 | `onboarding-regression.sh` | The onboarding and plugin-version SessionStart hooks, and validator Checks 14 and 25. |
 | `persona-contract-regression.sh` | Who-decides-what wording in skill, persona and command files, and validator Check 5's ban on web tools. |

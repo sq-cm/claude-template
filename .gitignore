@@ -87,6 +87,9 @@ Resources/Refs/IMPORT.local.md
 Resources/Refs/INDEX.local.md
 Vault/Logs/clone-failures.md
 
+# Per-clone model and effort choices for personas (plan 242)
+Vault/Config/*.local.md
+
 # Problem log for unattended sessions (plan 233)
 Vault/Logs/problems.md
 

@@ -479,28 +479,31 @@ echo ""
 
 echo "--- Check 10: Persona model pins match documented tiers ---"
 check10_pass=true
-ALLOWED_MODELS="claude-sonnet-5 claude-opus-5-5 claude-fable-5-2"
+ALLOWED_MODELS="claude-sonnet-5-6 claude-opus-5-6 claude-fable-5-2"
 FABLE_PIN_COUNT=1
-OPUS55_PIN_COUNT=1
+OPUS56_PIN_COUNT=1
 ALLOWED_EFFORTS="low medium high xhigh max"
-XHIGH_EFFORT_COUNT=0
-HIGH_EFFORT_COUNT=2
+XHIGH_EFFORT_COUNT=1
+HIGH_EFFORT_COUNT=1
 MEDIUM_EFFORT_COUNT=0
 xhigh_effort_live=0
 high_effort_live=0
 medium_effort_live=0
 fable_pin_live=0
-opus55_pin_live=0
+opus56_pin_live=0
 
 for fpath in "$AGENTS_DIR"/*.md; do
     fname=$(basename "$fpath")
     [[ "$fname" == "CLAUDE.md" || "$fname" == "AGENTS.md" ]] && continue
 
-    frontmatter=$(awk '
+    # The index blob, not the working file: model-choices.sh rewrites the
+    # working copy per clone (skip-worktree), and pre-commit must see what is
+    # staged. An untracked persona has no blob, so read the file itself.
+    frontmatter=$( { git -C "$PROJECT_ROOT" show ":./.claude/agents/$fname" 2>/dev/null || cat "$fpath"; } | awk '
         { sub(/\r$/, "") }
         /^---$/ { count++; if (count == 2) exit; next }
         count == 1 { print }
-    ' "$fpath")
+    ')
 
     model_pin=$(echo "$frontmatter" | sed -n 's/^model:[[:space:]]*//p' | head -1 | sed 's/[[:space:]]*$//')
 
@@ -519,7 +522,7 @@ for fpath in "$AGENTS_DIR"/*.md; do
     esac
 
     [ "$model_pin" = "claude-fable-5-2" ] && ((fable_pin_live++))
-    [ "$model_pin" = "claude-opus-5-5" ] && ((opus55_pin_live++))
+    [ "$model_pin" = "claude-opus-5-6" ] && ((opus56_pin_live++))
 
     effort_val=$(echo "$frontmatter" | sed -n 's/^effort:[[:space:]]*//p' | head -1 | sed 's/[[:space:]]*$//')
 
@@ -546,8 +549,8 @@ if [ "$fable_pin_live" -ne "$FABLE_PIN_COUNT" ]; then
     warn "claude-fable-5-2 pin count is $fable_pin_live, tripwire expects $FABLE_PIN_COUNT — update FABLE_PIN_COUNT in this script on any Fable promotion/revert (that is its job)"
 fi
 
-if [ "$opus55_pin_live" -ne "$OPUS55_PIN_COUNT" ]; then
-    warn "claude-opus-5-5 pin count is $opus55_pin_live, tripwire expects $OPUS55_PIN_COUNT — update OPUS55_PIN_COUNT in this script on any Opus 5.5 promotion/revert (that is its job)"
+if [ "$opus56_pin_live" -ne "$OPUS56_PIN_COUNT" ]; then
+    warn "claude-opus-5-6 pin count is $opus56_pin_live, tripwire expects $OPUS56_PIN_COUNT — update OPUS56_PIN_COUNT in this script on any Opus 5.6 promotion/revert (that is its job)"
 fi
 
 if [ "$xhigh_effort_live" -ne "$XHIGH_EFFORT_COUNT" ]; then

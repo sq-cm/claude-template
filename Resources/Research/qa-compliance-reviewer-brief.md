@@ -46,7 +46,7 @@ From `git log` on `.claude/agents/qa-compliance-reviewer.md` and `Resources/SOPs
 | 04/09/2026 | #323 | Locale severity lockstep: Quinn's file carries the compliance-sensitive block; QA Gate SOP gains § Locale check (now guarded by `validate.sh` Check 20) |
 | 23/09/2026 | #333, #335 | Roster moved to `claude-opus-5-5`; project instructions moved to AGENTS.md |
 | 15/10/2026 | #361 | Local exception: headless browser scripts against a local dev server allowed |
-| 10/11–12/11/2026 | #375, #377 | Briefly `claude-fable-5-2` at medium, then back to `claude-opus-5-5` at high (current pin) |
+| 10/11–12/11/2026 | #375, #377 | Briefly `claude-fable-5-2` at medium, then back to `claude-opus-5-5` at high (pin until 22/12/2026) |
 | 12/11/2026 | #378 | Plan 172 currency fixes to personas and briefs, this brief's predecessor included |
 | 03/12/2026 | #414 | Checkpoint-request contract stated in every persona |
 | 10/12/2026 | #435 | Sub-agents stop loading the Orchestrator's rules |
@@ -142,7 +142,7 @@ Line numbers are from the file as read on 21/12/2026.
 
 ### Recommendations outside this brief's scope (model, effort, tools)
 
-- **Model and effort.** `claude-opus-5-5` at `high` (set 12/11/2026, #377). Nothing in the pack argues for a change. No change recommended.
+- **Model and effort.** `claude-opus-5-6` at `xhigh` (set 22/12/2026 by user ruling; was `claude-opus-5-5` at `high` from 12/11/2026, #377). A clone can set its own choice in `Vault/Config/model-choices.local.md`.
 - **Tools.** The baseline `Read, Write, Edit, Glob, Grep, Bash`. Bash is what makes the localhost exception usable, so keep it. Write and Edit sit uneasily with "No content production", but she may need Write for a QA report file. Worth a maintainer ruling on whether she writes reports to disk; not changed here.
 
 ---

@@ -47,6 +47,8 @@ def check(data):
         return text[headings[n - 1].start():end]
 
     require("caveman" in step(7).lower(), "Step 7 must retain Caveman instructions")
+    require("Do you have Fable access" in step(6) and "`tier2_model_choice`" in step(6),
+            "Step 6 must ask the Fable access question and set tier2_model_choice")
 
     scratchpad = step(4).partition("Then check if `Workspace/Inbox/Notes.md` exists")[2]
     branches = re.findall(r"^- \*\*(.+?):\*\* (.+)$", scratchpad, re.MULTILINE)
@@ -82,6 +84,7 @@ try:
         ("duplicated insertion", data + b"repeated line\n" * LIMIT, "exceeds 64 KiB"),
         ("missing frontmatter", data.split(b"\n", 1)[1], "first-line frontmatter"),
         ("reordered headings", data.replace(b"## Step 6 ", b"## Step 8 ", 1), "ordered Step headings"),
+        ("lost Fable flag", data.replace(b"`tier2_model_choice`", b"`some_flag`"), "Fable access question"),
         ("missing legacy path", data.replace(b"`Inbox/Team/Notes.md`", b"`omitted.md`", 1), "legacy scratchpad path"),
         ("destination and legacy coexist", data.replace(b"leave both files untouched", b"merge both files", 1),
          "preserve and report a legacy file"),

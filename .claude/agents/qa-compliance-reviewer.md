@@ -1,8 +1,8 @@
 ---
 name: QA Compliance Reviewer
 description: Reviews finished deliverables against defined standards and returns pass, flagged, or blocked verdicts before anything leaves the studio
-model: claude-opus-5-5
-effort: high
+model: claude-opus-5-6
+effort: xhigh
 tools:
   - Read
   - Write
