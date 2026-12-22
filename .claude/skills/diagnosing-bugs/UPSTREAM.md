@@ -35,7 +35,7 @@ Carry all of these over any future upstream resync of source 1:
 2. **Glossary line repointed**: upstream's `GLOSSARY.md` and ADRs become the project's
    `Workspace/Projects/<name>/CONTEXT.md` and `HISTORY.md` (Vault/Rules/all-agents.md § Memory).
 3. **Loop option 4 (headless browser)**: local dev-server targets only; live web and MCP `browser_*`
-   go through the Orchestrator (Sub-Agent Architecture SOP § Web Fetch & Visual Eval).
+   go through the Orchestrator (Sub-Agent Runs and Permissions SOP § Web Fetch & Visual Eval).
 4. **Loop option 10 (HITL script)**: the agent's shell has no interactive stdin, so the user runs the
    edited copy in their own terminal and pastes back the `--- Captured ---` block. The copy goes to a
    scratch location, never a new vault root folder.
@@ -60,7 +60,7 @@ Carry all of these over any future upstream resync of source 1:
    `code-quality-review`.
 10. **Loop option 2 (curl / HTTP script)**: "a running dev server" becomes "a running local dev
     server" (plan 157), matching option 4. A remote dev server is live web content, which a routed
-    persona leaves to the Orchestrator (Sub-Agent Architecture SOP § Web Fetch & Visual Eval).
+    persona leaves to the Orchestrator (Sub-Agent Runs and Permissions SOP § Web Fetch & Visual Eval).
 11. **Phase 1 pressure line** (13/11/2026, plan 177): "Be aggressive. Be creative. Refuse to give
     up." becomes an outcome — work through the loop options, and combine them, before concluding
     no loop is possible. Prompt-audit finding: a motivational booster written for models that stopped

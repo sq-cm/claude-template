@@ -23,7 +23,7 @@ REQUIRED SUB-SKILL lines, the Subagent-driven / Native option names and the
 docs/superpowers/plans/ path. The base stays v6.1.1 for everything else.
 Vault adaptation (plan 142): one sentence added to the Global Constraints template after
 its bracketed guidance, pointing steps that need a human approval moment at Sub-Agent
-Architecture SOP § Auto mode and permissions.
+Runs and Permissions SOP § Auto mode and permissions.
 Vault adaptation (plan 148): one sentence added to the Global Constraints template pointing
 time figures at Vault/Rules/all-agents.md § Time Estimates & Status. The upstream "2-5 minutes" step line is
 kept as step granularity, not a duration prediction.

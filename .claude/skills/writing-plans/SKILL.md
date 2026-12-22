@@ -83,7 +83,7 @@ naming and copy rules, platform requirements — one line each, with exact
 values copied verbatim from the spec. Every task's requirements implicitly
 include this section.]
 
-Any step that needs a human approval moment follows Sub-Agent Architecture SOP § Auto mode and permissions: name the action and why, and never write "exit auto mode" as a routine step.
+Any step that needs a human approval moment follows Sub-Agent Runs and Permissions SOP § Auto mode and permissions: name the action and why, and never write "exit auto mode" as a routine step.
 
 Agent-run steps carry routing, parallel vs sequential and dependencies, not wall-clock figures; any time figure follows Vault/Rules/all-agents.md § Time Estimates & Status.
 

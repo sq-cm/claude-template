@@ -4,7 +4,7 @@ For UX audits of an existing site or flow, accessibility reviews, and checking a
 
 ## Getting the evidence
 
-A helper never fetches the page or opens a browser. It names each URL or artefact and what needs judging; the main session supplies fetched excerpts (Lane A) or Playwright screenshots (Lane B), per the [Sub-Agent Architecture SOP](../../../../Resources/SOPs/Sub-Agent%20Architecture%20SOP.md) § Web Fetch & Visual Eval for Sub-Agents. A build on a local dev server can be checked with a headless browser script under that section's Local exception. Figma files come as exports or main-session reads. Without the evidence, say what could not be checked; never report a clean result on no data.
+A helper never fetches the page or opens a browser. It names each URL or artefact and what needs judging; the main session supplies fetched excerpts (Lane A) or Playwright screenshots (Lane B), per the [Sub-Agent Runs and Permissions SOP](../../../../Resources/SOPs/Sub-Agent%20Runs%20and%20Permissions%20SOP.md) § Web Fetch & Visual Eval for Sub-Agents. A build on a local dev server can be checked with a headless browser script under that section's Local exception. Figma files come as exports or main-session reads. Without the evidence, say what could not be checked; never report a clean result on no data.
 
 ## Heuristic evaluation
 
