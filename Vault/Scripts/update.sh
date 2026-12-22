@@ -365,9 +365,14 @@ if [ -f "$MODEL_CHOICES" ]; then
   if [ "$CHOICES_RC" -eq 3 ]; then
     fail 5 "A persona file in .claude/agents/ has local edits besides your model choice, so /update cannot lift the choice for the rebase and no branch was moved." \
       "$CHOICES_OUT" \
-      "To see the edit: git update-index --no-skip-worktree <file>, then git diff -- <file>." \
-      "To keep it, commit only that edit on local/main (git add -p -- <file>, leaving out the model: and effort: lines), then drop the rest with git checkout -- <file>. To discard it, just run git checkout -- <file>." \
-      "Then run bash $MODEL_CHOICES apply and re-run /update."
+      "Run these in order for each file named above. The cp saves a copy with your edit (use another name if that one is taken), or you can propose the edit to the template maintainer. Leave the cp out to discard the edit." \
+      "  git update-index --no-skip-worktree <file>" \
+      "  git --no-pager diff -- <file>" \
+      "  cp <file> Workspace/Inbox/" \
+      "  git checkout -- <file>" \
+      "  bash $MODEL_CHOICES apply" \
+      "Then re-run /update." \
+      "Template maintainer only: to commit the edit instead of the cp, use git add -p -- <file>, leaving out the model: and effort: lines, then git commit."
   elif [ "$CHOICES_RC" -ne 0 ]; then
     fail 1 "Unexpected failure: model-choices.sh unapply exited $CHOICES_RC, so no branch was moved." \
       "$CHOICES_OUT" \
