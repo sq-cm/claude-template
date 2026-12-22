@@ -19,7 +19,7 @@ External claims cite only the research pack the Orchestrator fetched on 21/12/20
 - **What counts as a review.** Only A, B and the QA Gate. A reconcile call to Odin is part of the review it follows and never adds one.
 - **Output.** At most 100 words, as numbered steps, naming the risk or missing constraint rather than a style preference, weighted to evidence in the transcript, and reconciling openly when the requester's evidence contradicts earlier advice. This is the cost-control lever (Advisor Checkpoints SOP § Response-shape rules).
 - **Tools.** Read, Glob and Grep only. He checks claims against files but never writes, edits or produces deliverables.
-- **Model.** Frontmatter pins `claude-fable-5-2` at `effort: high`, set by user ruling. The Gatekeeper tier, credit rules and the way back (`claude-opus-5-5` at `xhigh`) live in Persona Template SOP § Model assignment.
+- **Model.** Frontmatter pins `claude-fable-5-2` at `effort: high`, set by user ruling. The Gatekeeper tier and credit rules live in Persona Template SOP § Model assignment. Without Fable access, a clone sets a local choice: `model-choices.sh set SeniorAdviser claude-opus-5-6 xhigh` (README § Requirements).
 - **When he's unavailable.** Retry once, then the Orchestrator self-reviews against three fixed questions and logs the miss. Config, credit and content-refusal failures are blockers with no self-review substitute (Odin Fallback SOP).
 
 ## 2. What changed since setup

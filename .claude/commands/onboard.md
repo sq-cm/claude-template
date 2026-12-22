@@ -87,12 +87,21 @@ Check if `.mcp.json` exists in the vault root. This step is **optional** — unl
 
 ---
 
-## Step 6 — Verify SOP path
+## Step 6 — Check the Senior Adviser setup
 
 Confirm `Resources/SOPs/Advisor Checkpoints SOP.md` exists.
 
 - **Found:** Report: "Advisor Checkpoints SOP ✓"
 - **Missing:** Warn the user: "⚠️ `Resources/SOPs/Advisor Checkpoints SOP.md` is missing. @{SeniorAdviser} checkpoints will not work until this file is restored from the template."
+
+@{SeniorAdviser} runs on Claude Fable 5.2 by default. Ask once: "Do you have Fable access (Claude Fable 5.2)? (yes / no / unsure)"
+
+- **No:** run `bash Vault/Scripts/model-choices.sh set SeniorAdviser claude-opus-5-6 xhigh` and relay its output. Report: "@{SeniorAdviser} set to Claude Opus 5.6 at xhigh effort for this copy of the vault."
+- **Yes or unsure:** change nothing. Report: "@{SeniorAdviser} stays on the template default."
+
+Once the answer has been acted on, set `tier2_model_choice` to `true` in `Vault/Memory/onboarding-flags.json` (read-modify-write, preserve other keys), so the question is asked once. If the user won't answer, write `"skipped"` instead. If the script exits non-zero, relay its output as a one-line warning, leave the flag unset and go on to Step 7.
+
+Then tell the user: "You can change any persona's model later with `bash Vault/Scripts/model-choices.sh set <RoleToken> <model> <effort>`, or go back to the template's choice with `bash Vault/Scripts/model-choices.sh set <RoleToken> default`. Your choice stays in this copy of the vault and survives `/update`."
 
 ---
 

@@ -19,7 +19,7 @@ trap 'rm -rf "$T"' EXIT
 # Built from parts: read-guard.sh blocks Bash commands that name this file.
 SAMPLE=".env"".example"
 NO_FAKE="Never set an onboarding flag true unless its step really ran"
-ALL_BUT_PLUGINS='"tier1_git_hooks":true,"tier1_node":true,"tier2_caveman":"skipped","tier1_notes_seed":true'
+ALL_BUT_PLUGINS='"tier1_git_hooks":true,"tier1_node":true,"tier2_caveman":"skipped","tier1_notes_seed":true,"tier2_model_choice":true'
 
 failures=0
 CTX=""
@@ -186,7 +186,7 @@ printf '{ not json\n' | "$T/crlf/jq" . >/dev/null 2>&1; got=$?
 [ "$want" -ne 0 ] || bad "jq wrapper" "real jq accepted malformed JSON"
 is "jq wrapper: keeps jq's exit status" "$want" "$got"
 
-TIER1_DONE='"tier1_git_hooks":true,"tier1_env_copy":true,"tier1_node":"skipped","tier1_notes_seed":true'
+TIER1_DONE='"tier1_git_hooks":true,"tier1_env_copy":true,"tier1_node":"skipped","tier1_notes_seed":true,"tier2_model_choice":true'
 
 onboarding_case() {
   newcase "$1"
@@ -792,6 +792,65 @@ for shape in own foreign; do
     check271 "$n: cache does not rescue it" missing "$(upd271 1.0.0 "$FOREIGN271")"
   fi
 done
+
+# Plan 242: tier2_model_choice maps to onboard.md Step 6's Fable access
+# question, asked once on a first-time auto-onboard.
+HPATH="$PATH"
+DONE_BUT_MODEL='"tier1_git_hooks":true,"tier1_env_copy":true,"tier1_node":"skipped","tier1_notes_seed":true,"tier2_caveman":"skipped","tier2_plugin_document_skills":"skipped","tier2_plugin_skill_creator":"skipped","tier2_plugin_frontend_design":"skipped"'
+
+n="plan 242 first run, no flags file"
+newcase p242-first; enable "context-mode@mkt-a"; record "context-mode@mkt-a"
+run_hook "$n"
+has "$n: key missing" "tier2_model_choice"
+has "$n: runs Steps 6 and 7" "onboard.md (Steps 6 and 7)"
+has "$n: map names Step 6's question" "tier2_model_choice = Step 6's Fable access question"
+
+n="plan 242 first run, only Step 6 outstanding"
+newcase p242-step6; enable "context-mode@mkt-a"; record "context-mode@mkt-a"
+flags "${DONE_BUT_MODEL/\"tier1_env_copy\":true,/}"
+run_hook "$n"
+is "$n: missing line" "Missing flags: tier1_env_copy tier2_model_choice" "$(missing_line)"
+has "$n: runs Step 6 only" "onboard.md (Step 6)"
+
+n="plan 242 top-up, question never asked"
+newcase p242-topup; enable "context-mode@mkt-a"; record "context-mode@mkt-a"
+flags "$DONE_BUT_MODEL"
+run_hook "$n"
+has "$n: top-up" "AUTO-ONBOARDING: TOP-UP"
+is "$n: missing line" "Missing flags: tier2_model_choice" "$(missing_line)"
+has "$n: one setup line" "Setup not finished: Fable access check — run /onboard when convenient."
+
+n="plan 242 top-up, with Caveman too"
+newcase p242-topup-caveman; enable "context-mode@mkt-a"; record "context-mode@mkt-a"
+flags "${DONE_BUT_MODEL/\"tier2_caveman\":\"skipped\",/}"
+run_hook "$n"
+has "$n: both named" "Setup not finished: Caveman, Fable access check — run /onboard when convenient."
+
+n="plan 242 top-up, question snoozed"
+newcase p242-snoozed; enable "context-mode@mkt-a"; record "context-mode@mkt-a"
+flags "${DONE_BUT_MODEL/\"tier1_node\":\"skipped\",/}"',"tier2_model_choice":{"snoozed_until":"9999-12-31"}'
+run_hook "$n"
+is "$n: snoozed key not missing" "Missing flags: tier1_node" "$(missing_line)"
+
+# Migration: every signal passes on disk, but the Fable answer is not on disk,
+# so the migration must not write tier2_model_choice.
+n="plan 242 migration"
+if command -v node >/dev/null 2>&1; then
+  newcase p242-migration
+  git -C "$D" init -q && git -C "$D" config core.hooksPath .githooks
+  : > "$D/${SAMPLE%".example"}"
+  mkdir -p "$D/Workspace/Inbox" && : > "$D/Workspace/Inbox/Notes.md"
+  M242="context-mode document-skills skill-creator frontend-design caveman"
+  jq -n --arg ids "$M242" '{enabledPlugins: ($ids | split(" ") | map({key: (. + "@mkt"), value: true}) | from_entries)}' > "$D/.claude/settings.json"
+  jq -r '.enabledPlugins | keys[]' "$D/.claude/settings.json" | sort > "$D/Vault/Memory/.onboarding-plugin-snapshot"
+  jq -n --arg ids "$M242" '{version: 2, plugins: ($ids | split(" ") | map({key: (. + "@mkt"), value: [{scope: "user"}]}) | from_entries)}' > "$P/installed_plugins.json"
+  run_hook "$n"
+  has "$n: migration path taken" "AUTO-ONBOARDING: MIGRATION"
+  lacks "$n: key not in the set-true list" "tier1_notes_seed, tier2_model_choice"
+  has "$n: says to leave the key for the next session" "Write nothing for tier2_model_choice"
+else
+  echo "info  $n: node not on PATH, migration case not run"
+fi
 
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s))"; exit 1

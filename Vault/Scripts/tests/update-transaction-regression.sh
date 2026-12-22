@@ -124,8 +124,9 @@ seed() {
 seed || setup_failed seed
 
 # fixture <name>: fresh repositories, vault on local/main with one personal commit.
+# SEED_DIR picks another seed to copy.
 fixture() {
-  cp -R "$T/seed" "$T/$1" || setup_failed "$1"
+  cp -R "${SEED_DIR:-$T/seed}" "$T/$1" || setup_failed "$1"
   V="$T/$1/vault"; UP="$T/$1/up"; STATE="$V/Vault/Memory/.update-check-state"
   ERRLOG="$V/Vault/Memory/update-check-errors.md"
   vg remote set-url origin "$T/$1/origin.git" \
@@ -330,8 +331,8 @@ UPDATER_FETCH="-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 fetch origin"
 TAKE="update-ref refs/vault/update-lock"
 UPDATER=Vault/Scripts/update.sh
 
-# Three parts run side by side, because validate.sh stops a test after 120 s.
-# The first two run in the background with their own logs. The last one sends
+# Four parts run side by side, because validate.sh stops a test after 120 s.
+# Parts 1, 2 and 4 run in the background with their own logs. Part 3 sends
 # signals, so it runs in the foreground: background jobs start with INT ignored.
 own_logs() { STUB_LOG="$T/$1-stubs.log"; SHIM_LOG="$T/$1-shim.log"; SHIM_SEEN="$T/$1-shim-seen.log"; }
 
@@ -1128,6 +1129,210 @@ echo "$passes $failures" > "$T/outcomes.tally"
 ) > "$T/outcomes.out" 2>&1 &
 OUTCOMES=$!; PARTS="$PARTS $OUTCOMES"
 
+( # Part 4: per-clone model choices (plan 242) survive every exit path
+own_logs choices
+
+# The real model-choices.sh when there is one, else a stub with its contract:
+# apply / unapply (exit 3 on other local edits) / notices <old> <new> (NOTICE
+# lines for kept choices whose template default changed).
+CHOICES_SCRIPT="${MODEL_CHOICES_SCRIPT:-Vault/Scripts/model-choices.sh}"
+if [ -f "$CHOICES_SCRIPT" ]; then
+  echo "info  model choices: testing against $CHOICES_SCRIPT"
+else
+  echo "info  model choices: $CHOICES_SCRIPT absent, testing against a contract stub"
+  CHOICES_SCRIPT="$T/model-choices-stub.sh"
+  cat > "$CHOICES_SCRIPT" <<'EOF'
+#!/usr/bin/env bash
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+F=Vault/Config/model-choices.local.md
+persona() {
+  local p
+  for p in .claude/agents/*.md; do
+    [ "$(sed -n 's/^name: *//p' "$p" | head -1 | tr -d ' ')" = "$1" ] && { echo "$p"; return 0; }
+  done
+  return 1
+}
+choices() { sed -n 's/^\([A-Za-z]*\): *\([^ ]*\) *\([^ ]*\)$/\1 \2 \3/p' "$F"; }
+strip() { grep -v -e '^model:' -e '^effort:'; }
+case "${1:-}" in
+  apply)
+    [ -f "$F" ] || exit 0
+    choices | while read -r tok model effort; do
+      p="$(persona "$tok")" || { echo "unknown token $tok"; exit 2; }
+      if [ -n "$(git ls-files -u -- "$p")" ]; then echo "warning: $p is in conflict, choice not applied"; continue; fi
+      sed -e "s/^model:.*/model: $model/" -e "s/^effort:.*/effort: $effort/" "$p" > "$p.tmp" && mv "$p.tmp" "$p" \
+        && git update-index --skip-worktree -- "$p" || exit 1
+    done ;;
+  unapply)
+    files="$(git ls-files -v -- .claude/agents | sed -n 's/^S //p')"
+    for p in $files; do
+      [ "$(git show ":$p" | strip)" = "$(strip < "$p")" ] || { echo "$p has local edits besides model: and effort:"; exit 3; }
+    done
+    for p in $files; do
+      git update-index --no-skip-worktree -- "$p" && git checkout -- "$p" || exit 1
+    done ;;
+  notices)
+    [ -f "$F" ] || exit 0
+    at() { git show "$1:$2" | sed -n -e 's/^model: *//p' -e 's/^effort: *//p' | tr '\n' ' ' | sed 's/ $//'; }
+    choices | while read -r tok model effort; do
+      p="$(persona "$tok")" || continue
+      old="$(at "$2" "$p")" new="$(at "$3" "$p")"
+      [ "$old" = "$new" ] || [ "$new" = "$model $effort" ] \
+        || echo "NOTICE: template default for $tok changed from $old to $new; you're keeping $model $effort"
+    done ;;
+  *) exit 1 ;;
+esac
+EOF
+fi
+
+PERSONA=.claude/agents/senior-adviser.md
+# persona_text <model> <body line>
+persona_text() { printf -- '---\nname: Senior Adviser\nmodel: %s\neffort: high\n---\n%s\n' "$1" "$2"; }
+
+# A second seed: the template ships the persona and model-choices.sh, and this
+# clone has chosen another model for it, applied.
+C="$T/seed-choices"
+cp -R "$T/seed" "$C" || setup_failed seed-choices
+vg_c() { git -C "$C/vault" "$@"; }
+vg_c remote set-url origin "$C/origin.git" && git -C "$C/up" remote set-url origin "$C/origin.git" \
+  && mkdir -p "$C/up/.claude/agents" "$C/up/Vault/Scripts" \
+  && persona_text claude-fable-5-2 "body one" > "$C/up/$PERSONA" \
+  && cp "$CHOICES_SCRIPT" "$C/up/Vault/Scripts/model-choices.sh" \
+  && echo 'Vault/Config/*.local.md' >> "$C/up/.gitignore" \
+  && git -C "$C/up" add -A && git -C "$C/up" commit -qm "ship persona and model choices" \
+  && git -C "$C/up" push -q origin main \
+  && vg_c fetch -q origin && vg_c branch -f main origin/main && vg_c rebase -q main \
+  && mkdir -p "$C/vault/Vault/Config" \
+  && echo 'SeniorAdviser: claude-opus-5-6 xhigh' > "$C/vault/Vault/Config/model-choices.local.md" \
+  && (cd "$C/vault" && bash Vault/Scripts/model-choices.sh apply) \
+  || setup_failed seed-choices
+fixture_c() { SEED_DIR="$C" fixture "$1"; }
+
+# applied: the working copy carries the choice, git sees nothing, the index
+# keeps the template's own pin.
+applied() {
+  grep -qx 'model: claude-opus-5-6' "$V/$PERSONA" && grep -qx 'effort: xhigh' "$V/$PERSONA" \
+    && [ "$(vg ls-files -v -- "$PERSONA" | cut -c1)" = S ] && [ -z "$(vg status --porcelain)" ] \
+    && ! vg show ":$PERSONA" | grep -q claude-opus-5-6
+}
+not_applied() { grep -qx 'model: claude-fable-5-2' "$V/$PERSONA" && [ "$(vg ls-files -v -- "$PERSONA" | cut -c1)" = H ]; }
+
+fixture_c choice-seed
+check "choices seed: choice applied before any update" 'applied'
+
+for mode in manual unattended; do
+  fixture_c "choice-unrelated-$mode"
+  upstream template.md two
+  if [ "$mode" = unattended ]; then run --unattended; else run; fi
+  check "choice, unrelated upstream change, $mode: exit 0, updated" '[ "$CODE" -eq 0 ] && [ "$(now main)" = "$TIP" ] && replayed 1'
+  check "choice, unrelated upstream change, $mode: still applied" 'applied'
+  check "choice, unrelated upstream change, $mode: no NOTICE (default unchanged)" '! says NOTICE'
+done
+
+fixture_c choice-same-file
+persona_text claude-fable-5-2 "body two" > "$UP/$PERSONA"
+git -C "$UP" commit -qam "persona body" && git -C "$UP" push -q origin main || setup_failed "persona body"
+run
+check "choice, upstream persona body change: exit 0" '[ "$CODE" -eq 0 ] && replayed 1'
+check "choice, upstream persona body change: new body arrives, choice kept" 'grep -qx "body two" "$V/$PERSONA" && applied'
+check "choice, upstream persona body change: no NOTICE (default unchanged)" '! says NOTICE'
+
+fixture_c choice-default-changed
+persona_text claude-sonnet-5-6 "body one" > "$UP/$PERSONA"
+git -C "$UP" commit -qam "persona default" && git -C "$UP" push -q origin main || setup_failed "persona default"
+run
+check "choice, template default changed: exit 0, choice kept" '[ "$CODE" -eq 0 ] && applied'
+check "choice, template default changed: index holds the new default" 'vg show ":$PERSONA" | grep -qx "model: claude-sonnet-5-6"'
+check "choice, template default changed: notice names old and new default and the kept choice" 'says "NOTICE: template default for SeniorAdviser changed from claude-fable-5-2 high to claude-sonnet-5-6 high; you'"'"'re keeping claude-opus-5-6 xhigh"'
+
+for mode in manual unattended; do
+  fixture_c "choice-refused-$mode"
+  upstream template.md two
+  echo "my own line" >> "$V/$PERSONA"
+  if [ "$mode" = unattended ]; then run --unattended; else run; fi
+  check "unapply refused, $mode: exit 5, persona file named, no branch moved" '[ "$CODE" -eq 5 ] && says "$PERSONA" && says "no branch was moved"'
+  check "unapply refused, $mode: nothing moved, edit and choice kept" 'unchanged && grep -qx "my own line" "$V/$PERSONA" && grep -qx "model: claude-opus-5-6" "$V/$PERSONA"'
+done
+
+fixture_c choice-up-to-date
+run
+check "choice, exit 9: nothing moved, still applied" '[ "$CODE" -eq 9 ] && unchanged && applied'
+
+# Exit 8 with the conflict elsewhere: the persona stays on the template while
+# the rebase is open, and the next session start re-applies after --continue.
+fixture_c choice-conflict-other
+commit_in "$V" shared.md local; upstream shared.md template
+run
+check "choice, exit 8 elsewhere: mid-rebase, persona left on the template" '[ "$CODE" -eq 8 ] && [ "$(now progress)" = rebase ] && not_applied && says "choices not applied"'
+echo resolved > "$V/shared.md"
+vg add shared.md && vg -c core.editor=: rebase --continue >/dev/null 2>&1
+check "choice, exit 8 elsewhere: rebase --continue completes" '[ "$(in_progress)" = none ] && not_applied'
+hook
+check "choice, exit 8 elsewhere: next session start re-applies" '[ "$CODE" -eq 0 ] && applied'
+
+# Exit 8 elsewhere when the update also changes the persona file: nothing
+# applied mid-rebase stops git rebase --abort or --continue from finishing.
+for end in abort continue; do
+  fixture_c "choice-conflict-persona-changed-$end"
+  commit_in "$V" shared.md local
+  persona_text claude-fable-5-2 "body two" > "$UP/$PERSONA"
+  git -C "$UP" commit -qam "persona body" || setup_failed "persona body"
+  upstream shared.md template
+  run
+  check "choice, exit 8, persona changed upstream, $end: mid-rebase on the template's new persona" '[ "$CODE" -eq 8 ] && [ "$(now progress)" = rebase ] && not_applied && grep -qx "body two" "$V/$PERSONA"'
+  hook
+  check "choice, exit 8, persona changed upstream, $end: hook mid-rebase applies nothing" '[ "$CODE" -eq 0 ] && not_applied && [ "$(in_progress)" = rebase ]'
+  if [ "$end" = abort ]; then
+    check "choice, exit 8, persona changed upstream, abort: git rebase --abort succeeds" 'vg rebase --abort >/dev/null 2>&1 && [ "$(in_progress)" = none ] && grep -qx "body one" "$V/$PERSONA"'
+    (cd "$V" && bash Vault/Scripts/model-choices.sh apply) >/dev/null 2>&1
+    check "choice, exit 8, persona changed upstream, abort: next apply restores the choice" 'applied'
+  else
+    echo resolved > "$V/shared.md"
+    check "choice, exit 8, persona changed upstream, continue: git rebase --continue succeeds" 'vg add shared.md && vg -c core.editor=: rebase --continue >/dev/null 2>&1 && [ "$(in_progress)" = none ] && grep -qx "body two" "$V/$PERSONA"'
+    hook
+    check "choice, exit 8, persona changed upstream, continue: next session start restores the choice" '[ "$CODE" -eq 0 ] && applied'
+  fi
+done
+
+# Exit 8 in the persona file itself: apply leaves the conflict alone, and the
+# session-start hook re-applies once the rebase is finished by hand.
+fixture_c choice-conflict-persona
+(cd "$V" && bash Vault/Scripts/model-choices.sh unapply) >/dev/null || setup_failed "unapply for local commit"
+persona_text claude-fable-5-2 "body local" > "$V/$PERSONA"
+vg commit -qam "local persona body" || setup_failed "local persona body"
+(cd "$V" && bash Vault/Scripts/model-choices.sh apply) >/dev/null || setup_failed "re-apply"
+persona_text claude-fable-5-2 "body template" > "$UP/$PERSONA"
+git -C "$UP" commit -qam "template persona body" && git -C "$UP" push -q origin main || setup_failed "template persona body"
+run
+check "choice, exit 8 in the persona: exit 8 kept, conflict markers left alone" '[ "$CODE" -eq 8 ] && [ "$(vg diff --name-only --diff-filter=U)" = "$PERSONA" ] && grep -q "^<<<<<<<" "$V/$PERSONA"'
+hook
+check "choice, exit 8 in the persona: hook mid-rebase leaves the conflict alone" '[ "$CODE" -eq 0 ] && grep -q "^<<<<<<<" "$V/$PERSONA" && [ "$(in_progress)" = rebase ]'
+persona_text claude-fable-5-2 "body merged" > "$V/$PERSONA"
+vg add "$PERSONA" && vg -c core.editor=: rebase --continue >/dev/null 2>&1
+check "choice, exit 8 in the persona: rebase finished by hand, not yet applied" '[ "$(in_progress)" = none ] && not_applied'
+hook
+check "choice, exit 8 in the persona: next session start re-applies" '[ "$CODE" -eq 0 ] && applied && grep -qx "body merged" "$V/$PERSONA"'
+
+# A run that finds the lock held must not touch the persona: the other run may
+# have it un-applied mid-rebase.
+fixture_c choice-locked
+upstream template.md two
+(cd "$V" && bash Vault/Scripts/model-choices.sh unapply) >/dev/null || setup_failed "unapply for lock"
+plant_lock "$$" "$(date +%s)"
+run
+check "choice, lock held: exit 11, persona left un-applied" '[ "$CODE" -eq 11 ] && not_applied'
+# The hook exits 0 while the planted lock stays, which start() counts as a leak.
+KEPT_LEAKS="$LEAKS"; hook; LEAKS="$KEPT_LEAKS"
+check "choice, lock held: session start leaves the persona alone too" '[ "$CODE" -eq 0 ] && not_applied'
+vg update-ref -d "$LOCK" "$PLANTED"
+
+check "every run in this part released its lock" '[ -z "$LEAKS" ]'
+
+echo "$passes $failures" > "$T/choices.tally"
+) > "$T/choices.out" 2>&1 &
+CHOICES=$!; PARTS="$PARTS $CHOICES"
+
 # Part 3
 # --- One update at a time ---
 # contended <label>: the run that just ended lost to the one holding $HELD.
@@ -1505,12 +1710,14 @@ check "old lock file left behind: hook still updates" '[ "$CODE" -eq 0 ] && noti
 
 wait "$PATHS"; PATHS_RC=$?
 wait "$OUTCOMES"; OUTCOMES_RC=$?
+wait "$CHOICES"; CHOICES_RC=$?
 PARTS=""
-cat "$T/paths.out" "$T/outcomes.out"
+cat "$T/paths.out" "$T/outcomes.out" "$T/choices.out"
 # A part that stopped early has already said why.
 [ "$PATHS_RC" -eq 0 ] || exit "$PATHS_RC"
 [ "$OUTCOMES_RC" -eq 0 ] || exit "$OUTCOMES_RC"
-for part in paths outcomes; do
+[ "$CHOICES_RC" -eq 0 ] || exit "$CHOICES_RC"
+for part in paths outcomes choices; do
   read -r p f < "$T/$part.tally" || exit 1
   passes=$((passes + p)); failures=$((failures + f))
 done

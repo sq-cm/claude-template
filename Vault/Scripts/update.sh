@@ -9,6 +9,8 @@
 #   9 already up to date
 #  10 not on local/main (unattended mode only)
 #  11 another update holds the lock (nothing changed)
+# Exit 5 also covers a persona file whose model choice cannot be lifted for the
+# rebase because it has other local edits (nothing moved).
 # INT, TERM and HUP release the lock and exit 130, 143 and 129.
 #
 # State file, written only while the lock is held: a one-hour retry that keeps
@@ -23,6 +25,8 @@ UNATTENDED=false
 
 STATE_FILE="Vault/Memory/.update-check-state"
 ORIGIN_SHA=""
+# Per-clone persona model choices (plan 242); a clone without it skips them.
+MODEL_CHOICES="Vault/Scripts/model-choices.sh"
 
 fail() {
   code="$1"
@@ -164,7 +168,22 @@ finish_run() {
   case "$code" in
     0|5|7|8|9|10) [ -z "$ORIGIN_SHA" ] || stamp_state "$ORIGIN_SHA" ;;
   esac
+  reapply_choices
   release_lock
+}
+
+# reapply_choices: put this clone's model choices back on every exit. On 8
+# (rebase left open) apply is a no-op, so git rebase --abort still works; the
+# next session's hook re-applies once the rebase is finished. Only a run
+# holding the lock does it: without the lock another run may be mid-rebase with
+# the choices lifted. A failure is reported but does not change the exit code.
+reapply_choices() {
+  local out rc=0
+  [ -n "$LOCK_ID" ] && [ -f "$MODEL_CHOICES" ] || return 0
+  # stderr too: the SessionStart hook drops update.sh's stderr.
+  out="$(bash "$MODEL_CHOICES" apply 2>&1)" || rc=$?
+  [ -z "$out" ] || printf '%s\n' "$out"
+  [ "$rc" -eq 0 ] || echo "Your persona model choices could not be re-applied (model-choices.sh exit $rc), so the template's models are in use. Fix the line named above if there is one, then run: bash $MODEL_CHOICES apply"
 }
 
 release_lock() {
@@ -338,6 +357,24 @@ if [ "$UNATTENDED" = "true" ]; then
   fi
 fi
 
+# Lift the model choices before the first branch move, so the checkout and
+# rebase see the tracked persona files; finish_run puts them back on any exit.
+if [ -f "$MODEL_CHOICES" ]; then
+  CHOICES_RC=0
+  CHOICES_OUT="$(bash "$MODEL_CHOICES" unapply 2>&1)" || CHOICES_RC=$?
+  if [ "$CHOICES_RC" -eq 3 ]; then
+    fail 5 "A persona file in .claude/agents/ has local edits besides your model choice, so /update cannot lift the choice for the rebase and no branch was moved." \
+      "$CHOICES_OUT" \
+      "To see the edit: git update-index --no-skip-worktree <file>, then git diff -- <file>." \
+      "To keep it, commit only that edit on local/main (git add -p -- <file>, leaving out the model: and effort: lines), then drop the rest with git checkout -- <file>. To discard it, just run git checkout -- <file>." \
+      "Then run bash $MODEL_CHOICES apply and re-run /update."
+  elif [ "$CHOICES_RC" -ne 0 ]; then
+    fail 1 "Unexpected failure: model-choices.sh unapply exited $CHOICES_RC, so no branch was moved." \
+      "$CHOICES_OUT" \
+      "Re-run /update. If it fails again, run: bash $MODEL_CHOICES unapply"
+  fi
+fi
+
 if [ "$AHEAD" -gt 0 ]; then
   # git branch -f refuses to move the checked-out branch.
   if [ "$(git symbolic-ref --short -q HEAD 2>/dev/null || echo "")" = "main" ]; then
@@ -399,6 +436,12 @@ if git rebase main >/dev/null 2>&1; then
     done
     MORE=$((TOTAL - 15))
     echo "…and $MORE more — see CHANGELOG.md"
+  fi
+
+  # Name each kept choice whose template default this update changed (plan 242).
+  if [ -f "$MODEL_CHOICES" ]; then
+    NOTICES="$(bash "$MODEL_CHOICES" notices "$LIST_BASE" main 2>/dev/null)"
+    [ -z "$NOTICES" ] || printf '\n%s\n' "$NOTICES"
   fi
 
   if [ -f "Vault/Scripts/migrate-notes-to-inbox.sh" ]; then

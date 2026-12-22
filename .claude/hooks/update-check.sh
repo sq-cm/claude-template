@@ -70,6 +70,17 @@ log_guard() {
   esac
 }
 
+# Re-apply this clone's persona model choices (plan 242) before anything can
+# exit: after an update stopped mid-rebase (exit 8) and finished by hand with
+# git rebase --continue, nothing else puts them back. Skipped while an update
+# holds the lock: that run has them lifted for its rebase and re-applies them
+# itself when it exits.
+if [ -f "Vault/Scripts/model-choices.sh" ] && ! git rev-parse -q --verify refs/vault/update-lock >/dev/null 2>&1; then
+  CHOICES_OUT="$(bash Vault/Scripts/model-choices.sh apply 2>&1)"
+  CHOICES_RC=$?
+  [ "$CHOICES_RC" -eq 0 ] || log_error "model-choices.sh apply failed (exit $CHOICES_RC): $(printf '%s' "$CHOICES_OUT" | LC_ALL=C tr '\n' ' ')"
+fi
+
 PREV_ORIGIN=""
 
 if [ -f "$STATE_FILE" ]; then

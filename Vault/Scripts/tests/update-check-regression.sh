@@ -2,7 +2,8 @@
 # Regression test for .claude/hooks/update-check.sh: a failed fetch keeps the
 # previous last_seen_origin and retries after 1 h; a successful fetch, or a
 # state file in update.sh's two-key format, keeps the 24 h window; the
-# git-dfs-guard clean-case string is recognised only when it ends the output.
+# git-dfs-guard clean-case string is recognised only when it ends the output;
+# model-choices.sh apply runs at every session start and never fails the hook.
 # Runs the hook against a throwaway fixture repo with no update.sh, so the
 # real vault's state file and update.sh are never touched.
 
@@ -120,6 +121,46 @@ write_state 1 "$ORIGIN_MAIN"
 run
 check "dfs kept twin: logged, not swallowed" 'grep -q "kept b 2.md" "$ERRLOG" 2>/dev/null'
 check "dfs kept twin: both files still there" '[ -f "$D/b 2.md" ] && [ -f "$D/b.md" ]'
+rm -f "$D/b 2.md"
+
+# model-choices.sh apply runs at every session start (plan 242), the throttled
+# and mid-rebase paths included, and never fails the hook. A recording stub
+# stands in for the script; $T/choices-rc sets its exit code.
+CHOICES_LOG="$T/choices.log"
+cat > "$D/Vault/Scripts/model-choices.sh" <<EOF
+#!/usr/bin/env bash
+echo "\$*" >> "$CHOICES_LOG"
+echo "stub said this"
+exit "\$(cat "$T/choices-rc" 2>/dev/null || echo 0)"
+EOF
+applied_once() { [ "$(cat "$CHOICES_LOG" 2>/dev/null)" = apply ]; }
+
+: > "$CHOICES_LOG"; write_state 1 "$ORIGIN_MAIN"
+run
+check "choices: applied on a full check" '[ "$CODE" -eq 0 ] && applied_once'
+check "choices: script output kept out of the context" '[ -z "$OUT" ]'
+
+: > "$CHOICES_LOG"; LC=$(ago 60); write_state "$LC" "$ORIGIN_MAIN"
+run
+check "choices: applied on a throttled start" '[ "$CODE" -eq 0 ] && ! rechecked "$LC" && applied_once'
+
+: > "$CHOICES_LOG"; rm -f "$ERRLOG"; write_state 1 "$ORIGIN_MAIN"
+mkdir "$D/.git/rebase-merge"
+run
+rmdir "$D/.git/rebase-merge"
+check "choices: applied mid-rebase" '[ "$CODE" -eq 0 ] && applied_once && grep -q "mid-rebase" "$ERRLOG"'
+
+: > "$CHOICES_LOG"; rm -f "$ERRLOG"; echo 2 > "$T/choices-rc"; LC=$(ago 60); write_state "$LC" "$ORIGIN_MAIN"
+run
+rm -f "$T/choices-rc"
+check "choices: a failed apply still exits 0, silent" '[ "$CODE" -eq 0 ] && [ -z "$OUT" ] && applied_once'
+check "choices: a failed apply is logged with its output" 'grep -q "model-choices.sh apply failed (exit 2): stub said this" "$ERRLOG"'
+
+: > "$CHOICES_LOG"; LC=$(ago 60); write_state "$LC" "$ORIGIN_MAIN"
+LOCK_BLOB="$(echo planted | git -C "$D" hash-object -w --stdin)" && git -C "$D" update-ref refs/vault/update-lock "$LOCK_BLOB"
+run
+git -C "$D" update-ref -d refs/vault/update-lock
+check "choices: not applied while an update holds the lock" '[ "$CODE" -eq 0 ] && [ ! -s "$CHOICES_LOG" ]'
 
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s), $passes passed)"; exit 1
