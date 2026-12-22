@@ -28,7 +28,7 @@ This file is committed to git.
 - [Theme name map](theme-name-map.md) — canonical token→name mappings + agent file paths; loaded at session start
 
 ## System logs
-
+_These three logs are git-ignored and are created the first time each is written, so their links are dead in a fresh clone._
 - [Repo conflict rulings](repo-conflicts.md) — log of conflicts between `Resources/Git/` guidance and AGENTS.md/SOPs, with Odin rulings and outcomes
 - [Theme change log](theme-change-log.md) — append-only log of all theme operations; see `Resources/SOPs/Theme SOP.md` for workflow
 - [Odin misses log](odin-misses.md) — append-only log of issues Odin's checkpoints failed to catch; used to improve checkpoint prompts and SOP coverage
