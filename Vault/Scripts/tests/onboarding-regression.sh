@@ -19,7 +19,7 @@ trap 'rm -rf "$T"' EXIT
 # Built from parts: read-guard.sh blocks Bash commands that name this file.
 SAMPLE=".env"".example"
 NO_FAKE="Never set an onboarding flag true unless its step really ran"
-ALL_BUT_PLUGINS='"tier1_git_hooks":true,"tier1_node":true,"tier2_caveman":"skipped","tier1_notes_seed":true,"tier2_model_choice":true'
+ALL_BUT_PLUGINS='"tier1_git_hooks":true,"tier1_notes_seed":true,"tier2_model_choice":true'
 
 failures=0
 CTX=""
@@ -186,7 +186,8 @@ printf '{ not json\n' | "$T/crlf/jq" . >/dev/null 2>&1; got=$?
 [ "$want" -ne 0 ] || bad "jq wrapper" "real jq accepted malformed JSON"
 is "jq wrapper: keeps jq's exit status" "$want" "$got"
 
-TIER1_DONE='"tier1_git_hooks":true,"tier1_env_copy":true,"tier1_node":"skipped","tier1_notes_seed":true,"tier2_model_choice":true'
+TIER1_DONE='"tier1_git_hooks":true,"tier1_env_copy":true,"tier1_notes_seed":true,"tier2_model_choice":true'
+DONE_BUT_MODEL='"tier1_git_hooks":true,"tier1_env_copy":true,"tier1_notes_seed":true,"tier2_plugin_document_skills":"skipped","tier2_plugin_skill_creator":"skipped","tier2_plugin_frontend_design":"skipped"'
 
 onboarding_case() {
   newcase "$1"
@@ -248,7 +249,7 @@ mkdir -p "$V/.claude/hooks" "$V/.claude/agents" "$V/Vault/Scripts" "$V/Vault/Mem
 cp "$VALIDATOR" "$V/Vault/Scripts/validate.sh"
 cp -R Vault/Scripts/lib "$V/Vault/Scripts/lib"
 : > "$V/Vault/Memory/theme-name-map.md"
-printf 'REQUIRED_KEYS="tier1_node tier2_plugin_alpha_one"\n' > "$V/.claude/hooks/session-start-onboarding.sh"
+printf 'REQUIRED_KEYS="tier1_git_hooks tier2_plugin_alpha_one"\n' > "$V/.claude/hooks/session-start-onboarding.sh"
 run_validator() {
   printf '%s\n' "$1" > "$V/.claude/settings.json"
   OUT=$(PATH="$HPATH" HOME="$T/home" TMPDIR="$T" VALIDATE_RUNNING_TESTS=1 bash "$V/Vault/Scripts/validate.sh" 2>/dev/null </dev/null)
@@ -263,7 +264,7 @@ for EOL in LF CRLF; do
 
   n="$EOL onboarding"
   onboarding_case "onboarding-$EOL"
-  flags "$TIER1_DONE"',"tier2_caveman":"skipped","tier2_plugin_document_skills":{"snoozed_until":"2000-01-01"},"tier2_plugin_skill_creator":"skipped"'
+  flags "$TIER1_DONE"',"tier2_plugin_document_skills":{"snoozed_until":"2000-01-01"},"tier2_plugin_skill_creator":"skipped"'
   run_hook "$n"
   is "$n: installed, done, skipped and expired-snooze keys are counted right" \
     "Missing flags: tier2_plugin_document_skills tier2_plugin_frontend_design" "$(missing_line)"
@@ -276,16 +277,16 @@ for EOL in LF CRLF; do
   # plugin key gets its own case: same vault, skill_creator snoozed, not skipped.
   n="$EOL onboarding, active snooze"
   onboarding_case "snoozed-$EOL"
-  flags "$TIER1_DONE"',"tier2_caveman":"skipped","tier2_plugin_document_skills":{"snoozed_until":"2000-01-01"},"tier2_plugin_skill_creator":{"snoozed_until":"9999-12-31"}'
+  flags "$TIER1_DONE"',"tier2_plugin_document_skills":{"snoozed_until":"2000-01-01"},"tier2_plugin_skill_creator":{"snoozed_until":"9999-12-31"}'
   run_hook "$n"
   is "$n: snoozed key is not missing" \
     "Missing flags: tier2_plugin_document_skills tier2_plugin_frontend_design" "$(missing_line)"
 
   n="$EOL onboarding, CR inside a flag value"
   onboarding_case "inner-cr-$EOL"
-  flags "$TIER1_DONE"',"tier2_caveman":"skip\rped","tier2_plugin_document_skills":"skipped","tier2_plugin_skill_creator":"skipped","tier2_plugin_frontend_design":"skipped"'
+  flags "$TIER1_DONE"',"tier2_plugin_document_skills":"skip\rped","tier2_plugin_skill_creator":"skipped","tier2_plugin_frontend_design":"skipped"'
   run_hook "$n"
-  is "$n: not read as skipped" "Missing flags: tier2_caveman" "$(missing_line)"
+  is "$n: not read as skipped" "Missing flags: tier2_plugin_document_skills" "$(missing_line)"
 
   n="$EOL plugin versions"
   versions_case "versions-$EOL"
@@ -572,8 +573,8 @@ RAW271=https://raw.githubusercontent.com/owner/mkt-271/HEAD
 serve "$RAW271/.claude-plugin/marketplace.json" '{"plugins":[{"name":"context-mode","source":"./plugins/context-mode"}]}'
 serve "$RAW271/plugins/context-mode/.claude-plugin/plugin.json" '{"version":"2.0.0"}'
 
-MISS271_NONE="Missing flags: tier2_caveman"
-MISS271_STANDIN="Missing flags: tier2_caveman tier2_plugin_context_mode"
+MISS271_NONE="Missing flags: tier2_model_choice"
+MISS271_STANDIN="Missing flags: tier2_plugin_context_mode tier2_model_choice"
 FOREIGN271="context-mode@mkt-271 is installed for another project only: use the /plugin menu in this vault"
 scoped271() { printf 'claude plugin marketplace update mkt-271 && claude plugin update context-mode@mkt-271 --scope %s' "$1"; }
 # upd271 VERSION COMMAND-LINE: the version hook's full notification.
@@ -582,7 +583,7 @@ upd271() {
 }
 
 # case271 NAME: a vault with context-mode@mkt-271 enabled and every other key done
-# or skipped except tier2_caveman, so the Missing flags line always exists and
+# or skipped except tier2_model_choice, so the Missing flags line always exists and
 # names context-mode only when the hook counts it as not installed.
 # K_OS picks the stub directory; "-" in K_HOME, K_UP or K_PROJ means unset.
 case271() {
@@ -592,7 +593,7 @@ case271() {
   HERE271="$D"; THERE271="/elsewhere/other vault"
   printf '%s\n' '{"enabledPlugins":{"context-mode@mkt-271":true},"extraKnownMarketplaces":{"mkt-271":{"source":{"source":"github","repo":"owner/mkt-271"}}}}' > "$D/.claude/settings.json"
   printf '%s\n' context-mode@mkt-271 > "$D/Vault/Memory/.onboarding-plugin-snapshot"
-  flags "$TIER1_DONE"',"tier2_plugin_document_skills":"skipped","tier2_plugin_skill_creator":"skipped","tier2_plugin_frontend_design":"skipped"'
+  flags "$DONE_BUT_MODEL"
 }
 # rec271 PLUGINS-ROOT ROWS: a v2 record whose context-mode rows are the jq
 # expression ROWS ($here = HERE271, $there = THERE271).
@@ -796,13 +797,13 @@ done
 # Plan 242: tier2_model_choice maps to onboard.md Step 6's Fable access
 # question, asked once on a first-time auto-onboard.
 HPATH="$PATH"
-DONE_BUT_MODEL='"tier1_git_hooks":true,"tier1_env_copy":true,"tier1_node":"skipped","tier1_notes_seed":true,"tier2_caveman":"skipped","tier2_plugin_document_skills":"skipped","tier2_plugin_skill_creator":"skipped","tier2_plugin_frontend_design":"skipped"'
 
 n="plan 242 first run, no flags file"
 newcase p242-first; enable "context-mode@mkt-a"; record "context-mode@mkt-a"
 run_hook "$n"
 has "$n: key missing" "tier2_model_choice"
-has "$n: runs Steps 6 and 7" "onboard.md (Steps 6 and 7)"
+has "$n: runs Step 6 only" "onboard.md (Step 6)"
+lacks "$n: no Node check" "node="
 has "$n: map names Step 6's question" "tier2_model_choice = Step 6's Fable access question"
 
 n="plan 242 first run, only Step 6 outstanding"
@@ -820,37 +821,41 @@ has "$n: top-up" "AUTO-ONBOARDING: TOP-UP"
 is "$n: missing line" "Missing flags: tier2_model_choice" "$(missing_line)"
 has "$n: one setup line" "Setup not finished: Fable access check — run /onboard when convenient."
 
-n="plan 242 top-up, with Caveman too"
-newcase p242-topup-caveman; enable "context-mode@mkt-a"; record "context-mode@mkt-a"
-flags "${DONE_BUT_MODEL/\"tier2_caveman\":\"skipped\",/}"
-run_hook "$n"
-has "$n: both named" "Setup not finished: Caveman, Fable access check — run /onboard when convenient."
-
 n="plan 242 top-up, question snoozed"
 newcase p242-snoozed; enable "context-mode@mkt-a"; record "context-mode@mkt-a"
-flags "${DONE_BUT_MODEL/\"tier1_node\":\"skipped\",/}"',"tier2_model_choice":{"snoozed_until":"9999-12-31"}'
+flags "${DONE_BUT_MODEL/\"tier1_env_copy\":true,/}"',"tier2_model_choice":{"snoozed_until":"9999-12-31"}'
 run_hook "$n"
-is "$n: snoozed key not missing" "Missing flags: tier1_node" "$(missing_line)"
+is "$n: snoozed key not missing" "Missing flags: tier1_env_copy" "$(missing_line)"
 
 # Migration: every signal passes on disk, but the Fable answer is not on disk,
 # so the migration must not write tier2_model_choice.
 n="plan 242 migration"
-if command -v node >/dev/null 2>&1; then
-  newcase p242-migration
-  git -C "$D" init -q && git -C "$D" config core.hooksPath .githooks
-  : > "$D/${SAMPLE%".example"}"
-  mkdir -p "$D/Workspace/Inbox" && : > "$D/Workspace/Inbox/Notes.md"
-  M242="context-mode document-skills skill-creator frontend-design caveman"
-  jq -n --arg ids "$M242" '{enabledPlugins: ($ids | split(" ") | map({key: (. + "@mkt"), value: true}) | from_entries)}' > "$D/.claude/settings.json"
-  jq -r '.enabledPlugins | keys[]' "$D/.claude/settings.json" | sort > "$D/Vault/Memory/.onboarding-plugin-snapshot"
-  jq -n --arg ids "$M242" '{version: 2, plugins: ($ids | split(" ") | map({key: (. + "@mkt"), value: [{scope: "user"}]}) | from_entries)}' > "$P/installed_plugins.json"
+newcase p242-migration
+git -C "$D" init -q && git -C "$D" config core.hooksPath .githooks
+: > "$D/${SAMPLE%".example"}"
+mkdir -p "$D/Workspace/Inbox" && : > "$D/Workspace/Inbox/Notes.md"
+M242="context-mode document-skills skill-creator frontend-design"
+jq -n --arg ids "$M242" '{enabledPlugins: ($ids | split(" ") | map({key: (. + "@mkt"), value: true}) | from_entries)}' > "$D/.claude/settings.json"
+jq -r '.enabledPlugins | keys[]' "$D/.claude/settings.json" | sort > "$D/Vault/Memory/.onboarding-plugin-snapshot"
+jq -n --arg ids "$M242" '{version: 2, plugins: ($ids | split(" ") | map({key: (. + "@mkt"), value: [{scope: "user"}]}) | from_entries)}' > "$P/installed_plugins.json"
+run_hook "$n"
+has "$n: migration path taken" "AUTO-ONBOARDING: MIGRATION"
+lacks "$n: key not in the set-true list" "tier1_notes_seed, tier2_model_choice"
+has "$n: says to leave the key for the next session" "Write nothing for tier2_model_choice"
+
+# Plan 250: flags left by the retired Caveman step are ignored. A complete clone
+# stays silent whatever they hold; an unfinished one gets only its own prompt.
+for old in absent true '"skipped"' '{"snoozed_until":"9999-12-31"}' '{"snoozed_until":"2000-01-01"}'; do
+  n="plan 250 old Caveman and Node flags $old"
+  newcase p250; enable "context-mode@mkt-a"; record "context-mode@mkt-a"
+  extra=""; [ "$old" = absent ] || extra=",\"tier1_node\":$old,\"tier2_caveman\":$old"
+  flags "$DONE_BUT_MODEL,\"tier2_model_choice\":true$extra"
+  is "$n: complete clone stays silent" "" "$(CLAUDE_PROJECT_DIR="$D" CLAUDE_CONFIG_DIR="$C" CLAUDE_CODE_PLUGIN_CACHE_DIR="" bash "$HOOK" 2>&1)"
+  flags "$DONE_BUT_MODEL$extra"
   run_hook "$n"
-  has "$n: migration path taken" "AUTO-ONBOARDING: MIGRATION"
-  lacks "$n: key not in the set-true list" "tier1_notes_seed, tier2_model_choice"
-  has "$n: says to leave the key for the next session" "Write nothing for tier2_model_choice"
-else
-  echo "info  $n: node not on PATH, migration case not run"
-fi
+  has "$n: unfinished clone gets a top-up" "AUTO-ONBOARDING: TOP-UP"
+  is "$n: only the open key is missing" "Missing flags: tier2_model_choice" "$(missing_line)"
+done
 
 if [ "$failures" -gt 0 ]; then
   echo "RESULT: FAIL ($failures check(s))"; exit 1

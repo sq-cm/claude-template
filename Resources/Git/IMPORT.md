@@ -17,7 +17,6 @@ https://github.com/ComposioHQ/awesome-claude-plugins
 https://github.com/quemsah/awesome-claude-plugins
 https://github.com/ComposioHQ/awesome-claude-skills
 https://github.com/walidboulanouar/Ay-Skills
-https://github.com/JuliusBrussee/caveman
 https://github.com/kkoppenhaver/cc-nano-banana
 https://github.com/kkoppenhaver/cc-skills
 https://github.com/anthropics/claude-code

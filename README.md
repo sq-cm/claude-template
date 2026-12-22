@@ -34,7 +34,7 @@ That's it. Sam responds immediately. No API keys to wire up.
 
 **New users: start with [Resources/Onboarding/team-onboarding-guide.md](Resources/Onboarding/team-onboarding-guide.md)** — how to talk to the team, what the skills cover, sample workflows.
 
-Maintainers/ops: see [Resources/Onboarding/SETUP.md](Resources/Onboarding/SETUP.md) for install script, secrets hygiene, git hooks, theme application, repo index, and the recommended plugin roster — including Caveman mode, which auto-installs by default (see `.claude/settings.json` `enabledPlugins`).
+Maintainers/ops: see [Resources/Onboarding/SETUP.md](Resources/Onboarding/SETUP.md) for install script, secrets hygiene, git hooks, theme application, repo index, and the recommended plugin roster (see `.claude/settings.json` `enabledPlugins`).
 
 ---
 
@@ -57,7 +57,7 @@ A job is risky when it changes a rule file or guard, can't be taken back (send, 
 - `Vault/Scripts/validate.sh` — read-only consistency checks (roster ↔ theme map, persona pins, links, CHANGELOG ↔ PRs); run before every template PR
 - `Vault/Memory/` — persistent memory: `context.md` (this clone, git-ignored) and `MEMORY.md` (shipped index); each project also carries its own `CONTEXT.md` and `HISTORY.md`
 - `.claude/skills/` — reusable skill modules: brainstorming, HyperFrames video rendering, the /teach tutor, cinema prompt skills, and more; see `.claude/skills/README.md` for the full catalog
-- `.claude/output-styles/` — optional reply styles (ELI5, ASD-STE100) switched with the built-in `/output-style` command; a style reshapes how replies read but yields to skills and project rules, and wins over the caveman plugin's register
+- `.claude/output-styles/` — optional reply styles (ELI5, ASD-STE100) switched with the built-in `/output-style` command; a style reshapes how replies read but yields to skills and project rules
 - `CHANGELOG.md` — append-only log of shipped template changes; your upgrade reference when pulling updates via `/update`
 
 See ["Who this is for"](Resources/Learn/index.html) on the Learn page for who this vault is for and what each role gets out of it.

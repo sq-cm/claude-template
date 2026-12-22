@@ -1,5 +1,5 @@
 ---
-description: "Runs first-time workspace setup: pull-only repo lock, .env and local memory, Caveman, recommended plugins, onboarding guide."
+description: "Runs first-time workspace setup: pull-only repo lock, .env and local memory, recommended plugins, onboarding guide."
 ---
 
 # /onboard
@@ -105,57 +105,7 @@ Then tell the user: "You can change any persona's model later with `bash Vault/S
 
 ---
 
-## Step 7 — Install Caveman + activate lite
-
-First, check if Node.js is available:
-
-```bash
-node --version
-```
-
-**If Node.js not found:** on Windows, install it via `winget` (below) and retry. On macOS and Linux, do not install anything — give the user the instruction below and skip Caveman.
-
-**Windows:**
-```powershell
-winget install -e --id OpenJS.NodeJS.LTS --silent
-```
-
-**macOS:** do **not** auto-install. Tell the user:
-
-> ⚠️ Caveman needs Node.js, which is not installed. Install it yourself with either:
->   - Homebrew (if you have it): `brew install node`
->   - Or the official installer: https://nodejs.org/en/download
->
-> Then re-run `/onboard`. Everything else is already set up — Caveman is an optional token-saving plugin, not a requirement.
-
-Write `tier1_node` and `tier2_caveman` as `"skipped"` (never `true`) in `Vault/Memory/onboarding-flags.json`, then skip to Step 8. Do not install Homebrew on the user's behalf: it is a system-wide change that is theirs to make.
-
-**Linux:** do **not** auto-install. Tell the user:
-
-> ⚠️ Caveman needs Node.js, which is not installed. Install it with your distribution's package manager — for example `sudo apt-get install nodejs npm` on Debian or Ubuntu — then re-run `/onboard`. Caveman is an optional token-saving plugin, not a requirement.
-
-Write `tier1_node` and `tier2_caveman` as `"skipped"` (never `true`) in `Vault/Memory/onboarding-flags.json`, then skip to Step 8. Do not run `sudo` on the user's behalf.
-
-After a Windows install, refresh PATH and retry `node --version`. If that install fails too, write `tier1_node` and `tier2_caveman` as `"skipped"` (never `true`) in `Vault/Memory/onboarding-flags.json` and print:
-
-> ⚠️ Caveman skipped — could not install Node.js automatically. Install Node.js LTS manually then re-run `/onboard`.
-
-**Once Node.js is confirmed**, confirm the Caveman plugin is installed (its hooks run via Node at session start). The vault's `.claude/settings.json` already declares the caveman marketplace and enables `caveman@caveman`, so Claude Code installs it at the trust prompt. `autoUpdate` is explicitly `false` (see the accepted-risk note in `Resources/Onboarding/SETUP.md`), so the user runs `/plugin marketplace update` manually to get the latest.
-
-**If it isn't installed**, don't install it yourself: as with Step 8, you can't run `/plugin`. Print these commands for the user to run:
-
-```
-/plugin marketplace add JuliusBrussee/caveman
-/plugin install caveman@caveman
-```
-
-Then write `{"snoozed_until":"YYYY-MM-DD"}` (30 days on) for `tier2_caveman` in `Vault/Memory/onboarding-flags.json` and move on to Step 8. The session-start hook reminds the user after that date.
-
-**Once it's installed**, activate lite mode by invoking `/caveman lite`, set `tier2_caveman` to `true`, and report: "Caveman installed (plugin) and set to lite mode."
-
----
-
-## Step 8 — Install recommended plugins
+## Step 7 — Install recommended plugins
 
 The full recommended plugin roster is declared in `.claude/settings.json` (`extraKnownMarketplaces` + `enabledPlugins`) and auto-installs on first launch after the trust prompt. For whichever plugin failed to auto-install (check `/plugin`), print its commands below for the user to run.
 
@@ -225,7 +175,7 @@ Clones that used higgsfield before 30/09/2026: run `/plugin install higgsfield@h
 ---
 
 
-## Step 9 — Setup complete
+## Step 8 — Setup complete
 
 Read the team roster from `Vault/Memory/theme-name-map.md` (the role → name map and file-path table) and print it. Root `AGENTS.md` carries no roster table — its `## Theme & Roster` section only points to the name map.
 
@@ -239,7 +189,7 @@ Then print:
 
 ---
 
-## Step 10 — Open the onboarding guide
+## Step 9 — Open the onboarding guide
 
 Open `Resources/Learn/index.html` in the default browser:
 

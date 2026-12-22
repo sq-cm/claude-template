@@ -39,14 +39,13 @@ def check(data):
             "missing frontmatter description")
     text = "\n".join(lines[frontmatter_end + 1:])
     headings = list(SECTION.finditer(text))
-    require([int(heading[1]) for heading in headings] == list(range(1, 11)),
-            "expected exactly ten ordered Step headings")
+    require([int(heading[1]) for heading in headings] == list(range(1, 10)),
+            "expected exactly nine ordered Step headings")
 
     def step(n):
-        end = headings[n].start() if n < 10 else len(text)
+        end = headings[n].start() if n < 9 else len(text)
         return text[headings[n - 1].start():end]
 
-    require("caveman" in step(7).lower(), "Step 7 must retain Caveman instructions")
     require("Do you have Fable access" in step(6) and "`tier2_model_choice`" in step(6),
             "Step 6 must ask the Fable access question and set tier2_model_choice")
 

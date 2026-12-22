@@ -351,9 +351,9 @@ rows_problems() {
   Q="$M/Resources/Git/IMPORT.md"
   tl=$(wc -l < "$TPL" | tr -d ' ')
 
-  # The shipped template: 48 samples present, none active.
+  # The shipped template: 47 samples present, none active.
   rowsrun "$B" "$M" queue
-  [ "$(grep -c '^https://github.com/' "$Q")" = 48 ] && echo "ok template holds 48 samples" || echo "bad template holds 48 samples"
+  [ "$(grep -c '^https://github.com/' "$Q")" = 47 ] && echo "ok template holds 47 samples" || echo "bad template holds 47 samples"
   want "template: 0 active rows" ""
   rowsrun "$B" "$M" ""
   [ "$RC" -ne 0 ] && echo "ok IMPORT_ROWS unset fails closed" || echo "bad IMPORT_ROWS unset fails closed"
@@ -396,13 +396,13 @@ https://github.com/o/dup
     echo "ok unclosed comment hides the rest and warns by line"
   else echo "bad unclosed comment hides the rest and warns by line: exit $RC, [$(printf '%s' "$ROWS" | tr '\n' '|')], [$ERR]"; fi
 
-  # A maintainer un-comments the samples: all 48 become active, and Step 3
+  # A maintainer un-comments the samples: all 47 become active, and Step 3
   # clears exactly them, leaving the header and blank lines.
   cp "$TPL" "$Q"; drop "$Q" "$(delims)"
   rowsrun "$B" "$M" queue
   if [ "$RC" -eq 0 ] && [ "$(printf '%s\n' "$ROWS" | sed 's/^[0-9]*: //')" = "$(grep '^https://' "$TPL")" ]; then
-    echo "ok un-commented samples: 48 active rows"
-  else echo "bad un-commented samples: 48 active rows"; fi
+    echo "ok un-commented samples: 47 active rows"
+  else echo "bad un-commented samples: 47 active rows"; fi
   drop "$Q" "$(nums)"
   [ "$(cat "$Q")" = "$(grep -v -e '^https://' -e '^<!-- TEMPLATE' -e '^-->$' "$TPL")" ] \
     && echo "ok un-commented samples: clearing leaves the header and blank lines" \
@@ -490,7 +490,7 @@ EOF
 
 hdr=$(awk '/^<!-- TEMPLATE/ { exit } { print }' "$TPL")
 check "IMPORT.md header says URLs inside <!-- … --> are ignored" 'printf "%s\n" "$hdr" | grep -qF "URLs inside \`<!-- … -->\`"'
-check "IMPORT.md sample block unchanged: 48 samples between the markers" '[ "$(awk "/^<!-- TEMPLATE/ { on = 1 } on && /^https:\\/\\/github.com\\// { n++ } on && /^-->\$/ { print n + 0; exit }" "$TPL")" = 48 ]'
+check "IMPORT.md sample block unchanged: 47 samples between the markers" '[ "$(awk "/^<!-- TEMPLATE/ { on = 1 } on && /^https:\\/\\/github.com\\// { n++ } on && /^-->\$/ { print n + 0; exit }" "$TPL")" = 47 ]'
 
 # Broken copies: the active-row block removed; the block replaced by one that
 # ignores comments.

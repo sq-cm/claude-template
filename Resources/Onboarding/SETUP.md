@@ -2,7 +2,7 @@
 
 Everything needed to deploy a new instance of this vault from scratch.
 
-> **Auto-onboarding is on.** The first time you open this folder in Claude Code, a SessionStart hook detects missing setup and runs onboarding automatically — silent where possible, narrated only for slash-command installs (plugins, Caveman). If you've already onboarded (signals: git hooks active, `.env` present, plugins installed), the hook back-fills flags silently and you'll see nothing.
+> **Auto-onboarding is on.** The first time you open this folder in Claude Code, a SessionStart hook detects missing setup and runs onboarding automatically — silent where possible, narrated only for slash-command installs (plugins). If you've already onboarded (signals: git hooks active, `.env` present, plugins installed), the hook back-fills flags silently and you'll see nothing.
 >
 > If you prefer the manual flow, follow the steps below — they still work, and explain what the hook does under the hood. Maintainers should `export CLAUDE_TEMPLATE_MAINTAINER=1` to suppress the hook entirely. Set it in your shell profile only and never save it as a permission allow rule: a saved `CLAUDE_TEMPLATE_MAINTAINER=1 git commit *` or `CLAUDE_TEMPLATE_MAINTAINER=1 git push *` rule bypasses the pre-commit and pre-push guards for every later command.
 
@@ -195,47 +195,21 @@ Or just describe what you need — Sam will intercept and route.
 
 ---
 
-## Appendix — Caveman Mode (optional)
-
-Caveman mode reduces Claude's output tokens by ~65% by stripping filler, articles, and pleasantries while keeping full technical accuracy. The recommended default is **lite** — terse but readable. Auto-onboarding installs this automatically; the manual install is documented here for completeness.
-
-### Install
-
-The vault's `.claude/settings.json` declares the caveman marketplace and enables the plugin — Claude Code prompts to install it when you trust the folder. `autoUpdate` is `false`, matching every other declared marketplace (see the accepted-risk note below) — update it manually with `/plugin marketplace update` when you want the latest. Manual install, if the prompt was dismissed:
-
-```
-claude plugin marketplace add JuliusBrussee/caveman && claude plugin install caveman@caveman
-```
-
-> The old standalone-hooks installer (`hooks/install.sh` / `hooks/install.ps1`) no longer exists upstream — the plugin is the only supported install path.
-
-### Levels
-
-| Command | Style |
-|---------|-------|
-| `/caveman lite` | Drop filler, keep grammar. Professional but no fluff. |
-| `/caveman` | Drop articles, fragments OK. Default grunt mode. |
-| `/caveman ultra` | Maximum compression. Telegraphic. |
-
-Set lite as default per session with `/caveman lite`. Repo & docs: [github.com/JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman).
-
----
-
 ## Appendix — Recommended plugins
 
-Claude Code installs the recommended plugins itself, at the trust prompt; onboarding never installs one. When a declared plugin is missing, the session-start hook shows you the exact `/plugin` commands once, after answering your first message, and asks again 30 days later. The canonical, current roster — plugin IDs, marketplace sources, and enabled state — lives in `.claude/settings.json` (`extraKnownMarketplaces` + `enabledPlugins`); do not restate it here. If you onboarded manually or a plugin failed, `.claude/commands/onboard.md` Step 8 gives the exact `/plugin marketplace add` + `/plugin install` command pair for each declared plugin.
+Claude Code installs the recommended plugins itself, at the trust prompt; onboarding never installs one. When a declared plugin is missing, the session-start hook shows you the exact `/plugin` commands once, after answering your first message, and asks again 30 days later. The canonical, current roster — plugin IDs, marketplace sources, and enabled state — lives in `.claude/settings.json` (`extraKnownMarketplaces` + `enabledPlugins`); do not restate it here. If you onboarded manually or a plugin failed, `.claude/commands/onboard.md` Step 7 gives the exact `/plugin marketplace add` + `/plugin install` command pair for each declared plugin.
 
 **herdr** ([herdr.dev](https://herdr.dev)) — optional, and **not** installed or version-checked by this vault. Onboarding used to install it automatically; that step was removed, so install it yourself from [herdr.dev/docs/install](https://herdr.dev/docs/install/) if you want it. Day-to-day usage, the concept model, and troubleshooting live in the [Herdr SOP](../SOPs/Herdr%20SOP.md).
 
 Restart Claude Code after any plugin install.
 
-**Plugin version check.** Once a day, at session start, `.claude/hooks/session-start-plugin-versions.sh` compares each enabled plugin with its upstream marketplace and tells you which ones are behind, with the update commands to run. It only warns. It never updates anything, it says nothing when everything is current or the network is down, and it skips caveman because that marketplace explicitly sets `autoUpdate: false`. To check again before the day is up, delete `Vault/Memory/.plugin-version-check-state`. To turn it off, remove the hook's entry from `hooks.SessionStart` in `.claude/settings.json`. Failures go to `Vault/Memory/plugin-version-check-errors.md`.
+**Plugin version check.** Once a day, at session start, `.claude/hooks/session-start-plugin-versions.sh` compares each enabled plugin with its upstream marketplace and tells you which ones are behind, with the update commands to run. It only warns. It never updates anything, it says nothing when everything is current or the network is down, and it skips any marketplace that explicitly sets `autoUpdate: false`. To check again before the day is up, delete `Vault/Memory/.plugin-version-check-state`. To turn it off, remove the hook's entry from `hooks.SessionStart` in `.claude/settings.json`. Failures go to `Vault/Memory/plugin-version-check-errors.md`.
 
 ### Accepted risk — unpinned third-party code paths
 
-Every marketplace in `.claude/settings.json` `extraKnownMarketplaces` sourced from GitHub (`context-mode`, `caveman`, `anthropic-agent-skills`) tracks its repo's default branch at HEAD, not a pinned commit or tag. None of the three publishes tags, and commit-SHA refs were tested and rejected by the clone mechanism (`git clone --branch <sha>` fails), so branch-at-HEAD is the only option. `autoUpdate` is explicitly `false` on the caveman entry (previously `true`); the other two entries omit the key, which defaults to `false`. Either way, a fresh trust-prompt install always uses whatever is at HEAD at trust time, and updates only happen when a maintainer explicitly runs `/plugin marketplace update`.
+Every marketplace in `.claude/settings.json` `extraKnownMarketplaces` sourced from GitHub (`context-mode`, `anthropic-agent-skills`) tracks its repo's default branch at HEAD, not a pinned commit or tag. Neither publishes tags, and commit-SHA refs were tested and rejected by the clone mechanism (`git clone --branch <sha>` fails), so branch-at-HEAD is the only option. Both entries omit `autoUpdate`, which defaults to `false`. A fresh trust-prompt install always uses whatever is at HEAD at trust time, and updates only happen when a maintainer explicitly runs `/plugin marketplace update`.
 
-**Privileged installs during `/onboard` — removed rather than accepted.** Earlier versions of `.claude/commands/onboard.md` Step 7 auto-installed Node.js on the user's behalf: on macOS by piping `https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh` into `/bin/bash` at a moving HEAD, and on Linux with `sudo apt-get install -y nodejs npm`. Neither was reviewable before it ran and neither was recorded here. Both are now gone: Step 7 tells the user how to install Node.js and skips Caveman if they have not, because Caveman is an optional token-saving plugin and installing a system-wide package manager to enable it is out of proportion. Windows still uses `winget`, which needs no privilege escalation and pipes nothing into a shell. The onboarding path no longer escalates privilege anywhere. The last exception was a `sudo -n` move that placed a downloaded binary in `/usr/local/bin`, and it went when that binary's onboarding step was removed (see `Vault/Logs/CHANGELOG-Archive.md`). The GitHub CLI (`gh`) is no longer used anywhere in onboarding either.
+**Privileged installs during `/onboard` — removed rather than accepted.** Earlier versions of `.claude/commands/onboard.md` auto-installed Node.js on the user's behalf: on macOS by piping `https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh` into `/bin/bash` at a moving HEAD, and on Linux with `sudo apt-get install -y nodejs npm`. Neither was reviewable before it ran and neither was recorded here. Both are gone, and onboarding no longer checks for or installs Node.js on any platform; [dependencies.md](dependencies.md) lists what needs it. The onboarding path no longer escalates privilege anywhere. The last exception was a `sudo -n` move that placed a downloaded binary in `/usr/local/bin`, and it went when that binary's onboarding step was removed (see `Vault/Logs/CHANGELOG-Archive.md`). The GitHub CLI (`gh`) is no longer used anywhere in onboarding either.
 
 The daily template pull adds no privilege escalation — it is plain git against the template repository. `update.sh --unattended`, run by the SessionStart hook once a day at most, only fires when the vault is already on `local/main` with a clean working tree — plus every commit on local `main` also present on `local/main` (a `main` left ahead of `origin/main` by such commits is first moved back to the template's history, which loses nothing), no rebase or merge already in progress, network reachable, no other session holding the update lock, and not a maintainer clone (`CLAUDE_TEMPLATE_MAINTAINER=1` skips it outright). When those hold, it fast-forwards `main` to `origin/main` and rebases `local/main` on top. A conflicting rebase is cancelled automatically and `main` is reset to where it stood before the update (or, if the run first realigned a `main` that was ahead of `origin/main`, to that realigned point, its merge base with `origin/main`, which loses nothing because those commits are on `local/main`), with the conflicting files listed in the session context — unlike interactive `/update`, which deliberately leaves the repo mid-rebase for you to resolve. Run `/update` when you're ready to resolve it interactively. If that automatic recovery itself fails, a `RECOVERY FAILED` line is reported in the session context instead.
 
@@ -244,12 +218,20 @@ The trade-off accepted in its place: each repo's HEAD commit was reviewed (see p
 | Repo | Reviewed HEAD SHA | Reviewed |
 |------|--------------------|----------|
 | mksglu/context-mode | `f267bdae970f0b01652a2ab413793318ed02065a` | 2026-07-06 |
-| JuliusBrussee/caveman | `0d95a81d35a9f2d123a5e9430d1cfc43d55f1bb0` | 2026-07-06 |
 | anthropics/skills | `9d2f1ae187231d8199c64b5b762e1bdf2244733d` | 2026-07-06 |
 
-**Retired marketplace — `coreyhaines31/marketingskills`.** Removed from `extraKnownMarketplaces` on 04/09/2026 (plan 121, maintainer decision of 03/09/2026). Its plugin, `marketing-skills@marketingskills`, had already been unbundled from `enabledPlugins`, onboarding and `REQUIRED_KEYS` on 04/08/2026 (`Vault/Logs/CHANGELOG-Archive.md` entry "(#263)"), and nothing in the roster depended on the registration. It is now a two-command local opt-in rather than one: `/plugin marketplace add coreyhaines31/marketingskills` then `/plugin install marketing-skills@marketingskills`. A clone that already registered the marketplace keeps that registration — it is local Claude Code state (`~/.claude/plugins/known_marketplaces.json`), not something this repository controls — and `/plugin marketplace remove marketingskills` clears it. If you would rather declare it in git-ignored `.claude/settings.local.json` under `extraKnownMarketplaces`: the Claude Code docs state that list-valued keys such as `permissions.allow` merge across settings files, but do not say how an object-valued key like `extraKnownMarketplaces` combines, so after adding it run `/plugin marketplace list` and confirm the three template marketplaces (`context-mode`, `caveman`, `anthropic-agent-skills`) are still registered — if any are missing, copy the template's full `extraKnownMarketplaces` block into the local file alongside your addition (docs checked 04/09/2026).
+**Retired marketplace — `coreyhaines31/marketingskills`.** Removed from `extraKnownMarketplaces` on 04/09/2026 (plan 121, maintainer decision of 03/09/2026). Its plugin, `marketing-skills@marketingskills`, had already been unbundled from `enabledPlugins`, onboarding and `REQUIRED_KEYS` on 04/08/2026 (`Vault/Logs/CHANGELOG-Archive.md` entry "(#263)"), and nothing in the roster depended on the registration. It is now a two-command local opt-in rather than one: `/plugin marketplace add coreyhaines31/marketingskills` then `/plugin install marketing-skills@marketingskills`. A clone that already registered the marketplace keeps that registration — it is local Claude Code state (`~/.claude/plugins/known_marketplaces.json`), not something this repository controls — and `/plugin marketplace remove marketingskills` clears it. If you would rather declare it in git-ignored `.claude/settings.local.json` under `extraKnownMarketplaces`: the Claude Code docs state that list-valued keys such as `permissions.allow` merge across settings files, but do not say how an object-valued key like `extraKnownMarketplaces` combines, so after adding it run `/plugin marketplace list` and confirm the two template marketplaces (`context-mode`, `anthropic-agent-skills`) are still registered — if any are missing, copy the template's full `extraKnownMarketplaces` block into the local file alongside your addition (docs checked 04/09/2026).
 
 **Retired marketplace — `thedotmack/claude-mem`.** Removed from `extraKnownMarketplaces` and `enabledPlugins` on 21/12/2026 (maintainer decision of 18/12/2026), together with its `tier2_plugin_claude_mem` onboarding key and its `/onboard` install step. It added about 2,500 tokens at every session start, plus around 20 skills and 14 tools; v17.13.0 installs incompletely; and on 30/09/2026 it went missing from the install record on two machines. Nothing in the vault used it: `/recall` and the [Memory Protocol SOP](../SOPs/Memory%20Protocol%20SOP.md) read vault files, and `/queue` keeps its status in the queue file. To clean up a clone, delete any `"claude-mem@thedotmack": false` override and any `mcp__plugin_claude-mem_mcp-search__*` permission from `.claude/settings.local.json`, then run `claude plugin uninstall claude-mem@thedotmack`.
+
+**Retired marketplace — `JuliusBrussee/caveman`.** Removed from `extraKnownMarketplaces` and `enabledPlugins` on 22/12/2026 (plan 250, maintainer decision of the same day), together with its `tier2_caveman` onboarding key and its `/onboard` install step. The onboarding hook's Node.js check and flag went too, because only that step used them. Old values for either flag in `Vault/Memory/onboarding-flags.json` are ignored and can stay. To clean up a clone, run these from the vault root:
+
+```bash
+claude plugin uninstall caveman@caveman --scope project
+claude plugin marketplace remove caveman
+```
+
+If the first command says the plugin is installed in another scope, run it again with the scope it names. The second removes the marketplace for every vault on the machine, so skip it if you use Caveman elsewhere. These clear the install record and the marketplace registration. What they leave is local state this repository doesn't control: cached plugin files under `~/.claude/plugins/cache/caveman/`, Caveman's own `~/.claude/.caveman-*` files, and any `caveman@caveman` line in `.claude/settings.local.json` or `~/.claude/settings.json`. Delete those by hand if you want them gone.
 
 **Maintainer only.** Disabling any plugin listed here requires removing its matching `tier2_plugin_<name>` entry from `REQUIRED_KEYS` in `.claude/hooks/session-start-onboarding.sh` in the same change — a `REQUIRED_KEYS` entry that can never become true makes onboarding re-fire every session, forever.
 
@@ -257,7 +239,7 @@ This is the single place this SHA list is recorded — other docs link here rath
 
 ### What enabling a plugin grants
 
-Five plugins are enabled by default in `.claude/settings.json` `enabledPlugins`. Two are third-party (`context-mode`, `caveman`); three are Anthropic's own — `document-skills@anthropic-agent-skills` (from `anthropics/skills`), plus `skill-creator` and `frontend-design` (from `claude-plugins-official`). They install at the trust prompt, before the user has reviewed anything.
+Four plugins are enabled by default in `.claude/settings.json` `enabledPlugins`. One is third-party (`context-mode`); three are Anthropic's own — `document-skills@anthropic-agent-skills` (from `anthropics/skills`), plus `skill-creator` and `frontend-design` (from `claude-plugins-official`). They install at the trust prompt, before the user has reviewed anything.
 
 `higgsfield` (from `higgsfield-ai/skills`) was removed from the roster on 30/09/2026 and is now optional: install it yourself if you want it. See `.claude/commands/onboard.md` § Optional plugins (install yourself).
 
@@ -267,7 +249,7 @@ A Claude Code plugin, once enabled, can register hooks via its own `hooks/hooks.
 
 **To opt out (maintainer only).** On a teammate copy, don't make this edit: `.claude/settings.json` and `.claude/hooks/session-start-onboarding.sh` belong to the template, so the change can't be committed there, and the daily pull skips and `/update` stops while it is in place. Ask the maintainer to change the template instead. Declining a plugin's setup reminder only stops the reminder; it doesn't turn the plugin off.
 
-On the maintainer's copy, set the plugin to `false` in `.claude/settings.json` `enabledPlugins`, and in the same change remove its `tier2_plugin_<name>` entry from `REQUIRED_KEYS` in `.claude/hooks/session-start-onboarding.sh`, as the disabling paragraph above says. For every `tier2_plugin_*` plugin, that is the only roster site to edit: since plan 128 the hook derives its install check, the migration branch's key list and the flag→step map from `REQUIRED_KEYS`. A stale entry makes onboarding re-fire every session, forever, and `Vault/Scripts/validate.sh` Check 14 fails on it. `superpowers` was exactly this case from 17/07/2026 until plan 060 fixed it. Caveman is the one exception: its key is `tier2_caveman`, not a `tier2_plugin_*` key, so it also appears by name in the hook's `SKIPPABLE_KEYS`, install-check loop, Step 7 case line and flag→step map.
+On the maintainer's copy, set the plugin to `false` in `.claude/settings.json` `enabledPlugins`, and in the same change remove its `tier2_plugin_<name>` entry from `REQUIRED_KEYS` in `.claude/hooks/session-start-onboarding.sh`, as the disabling paragraph above says. For every `tier2_plugin_*` plugin, that is the only roster site to edit: since plan 128 the hook derives its install check, the migration branch's key list and the flag→step map from `REQUIRED_KEYS`. A stale entry makes onboarding re-fire every session, forever, and `Vault/Scripts/validate.sh` Check 14 fails on it. `superpowers` was exactly this case from 17/07/2026 until plan 060 fixed it.
 
 ---
 
